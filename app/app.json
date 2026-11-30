@@ -8,19 +8,40 @@
     "userInterfaceStyle": "dark",
     "backgroundColor": "#0B0A10",
     "newArchEnabled": true,
-    "splash": { "backgroundColor": "#0B0A10" },
+    "splash": {
+      "backgroundColor": "#0B0A10"
+    },
     "android": {
       "package": "com.dedro.app",
       "versionCode": 1,
-      "adaptiveIcon": { "backgroundColor": "#4B2A86" },
+      "adaptiveIcon": {
+        "backgroundColor": "#4B2A86"
+      },
       "softwareKeyboardLayoutMode": "pan",
       "permissions": []
     },
-    "ios": { "bundleIdentifier": "com.dedro.app", "supportsTablet": false },
+    "ios": {
+      "bundleIdentifier": "com.dedro.app",
+      "supportsTablet": false
+    },
     "plugins": [
       "expo-router",
-      ["expo-image-picker", { "photosPermission": "DEDRO needs photo access so you can upload logos and ad images." }]
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "DEDRO needs photo access so you can upload logos and ad images."
+        }
+      ]
     ],
-    "experiments": { "typedRoutes": false }
+    "experiments": {
+      "typedRoutes": false
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "name": "DEDRO",
+      "themeColor": "#0B0A10",
+      "backgroundColor": "#0B0A10"
+    }
   }
 }

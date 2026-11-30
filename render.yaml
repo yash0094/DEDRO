@@ -1,0 +1,26 @@
+# Render Blueprint — free static website for DEDRO (web version of the app).
+# Render → New → Blueprint → pick this repo. Builds on every push to main.
+services:
+  - type: web
+    name: dedro
+    runtime: static
+    branch: main
+    buildCommand: cd app && npm install && npx expo export -p web
+    staticPublishPath: app/dist
+    routes:
+      - type: rewrite        # every page loads the app; Expo Router picks the screen
+        source: /*
+        destination: /index.html
+    headers:
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+    envVars:
+      # Public by design (shipped to every browser). Security comes from
+      # Supabase Row Level Security. NEVER put the service_role/secret key here.
+      - key: EXPO_PUBLIC_SUPABASE_URL
+        value: https://zjcppkxbucjyitfaeeil.supabase.co
+      - key: EXPO_PUBLIC_SUPABASE_ANON_KEY
+        value: sb_publishable_fxei7OoAnAzYsadroHBF3A_cYVPUy_O
+      - key: NODE_VERSION
+        value: "20"
