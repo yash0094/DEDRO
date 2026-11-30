@@ -1,0 +1,36 @@
+export type Company = {
+  id: string; owner_id: string; name: string; tagline: string; short_description: string;
+  description: string; problem_solved: string; future_ventures: string; location: string;
+  branches: string[]; established_year: number | null; total_revenue: number | null;
+  last_year_performance: string; share_value_info: string; contact_email: string;
+  contact_phone: string; website: string; logo_path: string | null;
+  status: 'pending' | 'approved' | 'rejected'; verified: boolean;
+};
+
+export type Post = {
+  id: string; company_id: string; image_path: string; caption: string;
+  label: 'sponsored' | 'business_update' | 'venture' | 'announcement'; created_at: string;
+  company: Pick<Company, 'id' | 'name' | 'logo_path' | 'verified' | 'short_description'> | null;
+};
+
+export type Job = {
+  id: string; company_id: string; title: string; description: string;
+  work_mode: 'remote' | 'onsite' | 'hybrid'; stipend: string; working_hours: string;
+  location: string; ad_image_path: string | null; is_open: boolean;
+  company: Pick<Company, 'id' | 'name' | 'logo_path' | 'verified'> | null;
+};
+
+export type EventRow = {
+  id: string; organizer_name: string; title: string; short_description: string; details: string;
+  category: 'general' | 'dedro_special'; is_trending: boolean; starts_at: string; venue: string;
+  capacity: number | null; cover_path: string | null; created_by: string;
+};
+
+export type Profile = {
+  id: string; full_name: string; username: string | null; headline: string; bio: string;
+  avatar_path: string | null; role: 'user' | 'admin'; is_premium: boolean;
+};
+
+export const POST_LABELS: Record<Post['label'], string> = {
+  sponsored: 'Sponsored', business_update: 'Business Update', venture: 'Venture', announcement: 'Announcement',
+};

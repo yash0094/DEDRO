@@ -1,0 +1,45 @@
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { Image, Text, View } from 'react-native';
+import { Header } from '../../src/components/Header';
+import { Button, Card, Empty, ErrorText, Loading, Screen } from '../../src/components/ui';
+import { errorText, mediaUrl, supabase } from '../../src/lib/supabase';
+import type { Job } from '../../src/lib/types';
+import { c, r } from '../../src/theme';
+
+const MODE = { remote: 'Remote', onsite: 'Onsite', hybrid: 'Hybrid' } as const;
+
+export default function Work() {
+  const [jobs, setJobs] = useState<Job[] | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+
+  useFocusEffect(useCallback(() => {
+    supabase.from('jobs').select('*, company:companies(id,name,logo_path,verified)').eq('is_open', true).order('created_at', { ascending: false })
+      .then(({ data, error }) => { if (error) setErr(errorText(error)); setJobs((data as Job[]) ?? []); });
+  }, []));
+
+  return (
+    <Screen header={<Header variant="inner" title="Work & Earn" />}>
+      <ErrorText text={err} />
+      {jobs === null ? <Loading /> : jobs.length === 0 ? (
+        <Empty title="No openings yet" body="Internships and roles from registered companies will be listed here."
+          action={<Button title="Post an opening for your company" kind="ghost" onPress={() => router.push('/company/job')} />} />
+      ) : jobs.map((j) => (
+        <Card key={j.id} style={{ padding: 0, overflow: 'hidden' }}>
+          <Text style={{ color: c.ink, fontWeight: '800', fontSize: 17, padding: 14, paddingBottom: 0 }}>{j.company?.name}{j.company?.verified ? '  ✓' : ''}</Text>
+          {j.ad_image_path ? <Image source={{ uri: mediaUrl(j.ad_image_path) }} style={{ width: '100%', aspectRatio: 16 / 10, marginTop: 10 }} /> : null}
+          <View style={{ padding: 14, gap: 8 }}>
+            <Text style={{ color: c.ink, fontSize: 16, fontWeight: '700' }}>{j.title}</Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+              {[MODE[j.work_mode], j.stipend && `Stipend ${j.stipend}`, j.working_hours, j.location].filter(Boolean).map((t) => (
+                <Text key={String(t)} style={{ color: c.amethystBright, borderColor: c.line, borderWidth: 1, borderRadius: r.pill, paddingHorizontal: 10, paddingVertical: 4, fontSize: 12 }}>{t}</Text>
+              ))}
+            </View>
+            <Text style={{ color: c.muted, lineHeight: 20 }} numberOfLines={4}>{j.description}</Text>
+            <Button title="Work" onPress={() => router.push(`/apply/${j.id}`)} style={{ alignSelf: 'center', minWidth: 160 }} />
+          </View>
+        </Card>
+      ))}
+    </Screen>
+  );
+}
