@@ -1,43 +1,69 @@
 import { Link } from 'expo-router';
 import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { Button, ErrorText, Field, Screen } from '../../src/components/ui';
 import { errorText, supabase } from '../../src/lib/supabase';
 import { c } from '../../src/theme';
 
+/**
+ * Demo-friendly login.
+ * Default: type your name → "Get started" (Supabase anonymous sign-in: a real
+ * account with a real session, so every database security rule still applies).
+ * Optional: email + password for people who want to keep their account across devices.
+ * Google login can be added here later.
+ */
 export default function SignIn() {
+  const [mode, setMode] = useState<'quick' | 'email'>('quick');
+  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
-  const [info, setInfo] = useState<string | null>(null);
 
-  async function signIn() {
+  async function quickStart() {
+    setBusy(true); setErr(null);
+    const { error } = await supabase.auth.signInAnonymously({ options: { data: { full_name: name.trim() } } });
+    setBusy(false);
+    if (error) setErr(error.message.includes('Anonymous') ? 'Quick start is switched off on the server. Use email instead.' : errorText(error));
+  }
+
+  async function emailSignIn() {
     setBusy(true); setErr(null);
     const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
     setBusy(false);
     if (error) setErr(errorText(error));
   }
 
-  async function reset() {
-    if (!email.trim()) return setErr('Enter your email first.');
-    const { error } = await supabase.auth.resetPasswordForEmail(email.trim());
-    if (error) setErr(errorText(error)); else setInfo('Check your inbox for a reset link.');
-  }
-
   return (
     <Screen withNav={false}>
-      <View style={{ paddingTop: 60, gap: 8 }}>
+      <View style={{ paddingTop: 70, gap: 8 }}>
         <Text style={{ color: c.ink, fontSize: 40, fontWeight: '900', letterSpacing: 6 }}>DEDRO</Text>
         <Text style={{ color: c.muted, fontSize: 16 }}>Discover companies. Work, invest and grow.</Text>
       </View>
-      <Field label="Email" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoComplete="email" textContentType="emailAddress" />
-      <Field label="Password" value={password} onChangeText={setPassword} secureTextEntry autoComplete="password" textContentType="password" />
-      <ErrorText text={err} />
-      {info ? <Text style={{ color: c.gain }}>{info}</Text> : null}
-      <Button title="Sign in" onPress={signIn} busy={busy} disabled={!email || !password} />
-      <Button title="Forgot password" kind="ghost" onPress={reset} />
-      <Link href="/sign-up" style={{ color: c.amethystBright, textAlign: 'center', padding: 12 }}>New here? Create an account</Link>
+
+      {mode === 'quick' ? (
+        <>
+          <Field label="Your name" value={name} onChangeText={setName} autoComplete="name" maxLength={80}
+            returnKeyType="go" onSubmitEditing={() => name.trim().length >= 2 && quickStart()} />
+          <ErrorText text={err} />
+          <Button title="Get started" onPress={quickStart} busy={busy} disabled={name.trim().length < 2} />
+          <Text style={{ color: c.muted, fontSize: 12, textAlign: 'center' }}>No email or password needed. Your account stays on this device until you log out.</Text>
+          <Pressable onPress={() => { setMode('email'); setErr(null); }} style={{ padding: 12 }}>
+            <Text style={{ color: c.amethystBright, textAlign: 'center' }}>Sign in with email instead</Text>
+          </Pressable>
+        </>
+      ) : (
+        <>
+          <Field label="Email" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoComplete="email" />
+          <Field label="Password" value={password} onChangeText={setPassword} secureTextEntry autoComplete="password" />
+          <ErrorText text={err} />
+          <Button title="Sign in" onPress={emailSignIn} busy={busy} disabled={!email || !password} />
+          <Link href="/sign-up" style={{ color: c.amethystBright, textAlign: 'center', padding: 12 }}>New here? Create an email account</Link>
+          <Pressable onPress={() => { setMode('quick'); setErr(null); }} style={{ padding: 8 }}>
+            <Text style={{ color: c.muted, textAlign: 'center' }}>← Back to quick start</Text>
+          </Pressable>
+        </>
+      )}
     </Screen>
   );
 }

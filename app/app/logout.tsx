@@ -25,6 +25,7 @@ export default function Logout() {
   return (
     <Screen header={<Header variant="inner" title="Log out" />} withNav={false}>
       <Text style={{ color: c.muted }}>Before you go — why are you logging out? (optional)</Text>
+      <Text style={{ color: c.muted, fontSize: 12 }}>If you joined with Quick start (no email), logging out ends that account — you'll start fresh next time.</Text>
       {REASONS.map((r) => <Chip key={r} label={r} active={reason === r} onPress={() => setReason(r)} />)}
       <Field label="Or in your words" value={REASONS.includes(reason) ? '' : reason} onChangeText={setReason} maxLength={300} />
       <ErrorText text={err} />
