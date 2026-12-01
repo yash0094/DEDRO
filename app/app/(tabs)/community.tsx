@@ -19,7 +19,7 @@ export default function Community() {
 
   useFocusEffect(useCallback(() => {
     Promise.all([
-      supabase.from('events').select('*').gte('starts_at', new Date(Date.now() - 864e5).toISOString()).order('starts_at'),
+      supabase.from('events').select('*').gte('starts_at', new Date(Date.now() - 864e5).toISOString()).order('starts_at').limit(50),
       supabase.from('company_founders').select('id,name,photo_path,company_id').limit(30),
     ]).then(([ev, fo]) => {
       if (ev.error || fo.error) setErr(errorText(ev.error || fo.error));

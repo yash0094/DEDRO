@@ -3,20 +3,20 @@ import * as ImagePicker from 'expo-image-picker';
 import { supabase } from './supabase';
 
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-const MAX_IMAGE = 5 * 1024 * 1024;
+const MAX_IMAGE = 2 * 1024 * 1024;
 const MAX_PDF = 10 * 1024 * 1024;
 
 /** Pick one image and upload it to public-media/<userId>/… Returns the storage path, or null if cancelled. */
 export async function pickAndUploadImage(userId: string, aspect: [number, number] = [4, 5]): Promise<string | null> {
   const res = await ImagePicker.launchImageLibraryAsync({
-    mediaTypes: ['images'], allowsEditing: true, aspect, quality: 0.8,
+    mediaTypes: ['images'], allowsEditing: true, aspect, quality: 0.6,
   });
   if (res.canceled) return null;
   const a = res.assets[0];
   const type = a.mimeType ?? 'image/jpeg';
   if (!IMAGE_TYPES.includes(type)) throw new Error('Please choose a JPG, PNG or WebP image.');
   const body = await (await fetch(a.uri)).arrayBuffer();
-  if (body.byteLength > MAX_IMAGE) throw new Error('Images must be 5 MB or smaller.');
+  if (body.byteLength > MAX_IMAGE) throw new Error('Images must be 2 MB or smaller.');
   const ext = type.split('/')[1].replace('jpeg', 'jpg');
   const path = `${userId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
   const { error } = await supabase.storage.from('public-media').upload(path, body, { contentType: type });

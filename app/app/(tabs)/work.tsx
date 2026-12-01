@@ -14,7 +14,7 @@ export default function Work() {
   const [err, setErr] = useState<string | null>(null);
 
   useFocusEffect(useCallback(() => {
-    supabase.from('jobs').select('*, company:companies(id,name,logo_path,verified)').eq('is_open', true).order('created_at', { ascending: false })
+    supabase.from('jobs').select('*, company:companies(id,name,logo_path,verified)').eq('is_open', true).order('created_at', { ascending: false }).limit(50)
       .then(({ data, error }) => { if (error) setErr(errorText(error)); setJobs((data as Job[]) ?? []); });
   }, []));
 

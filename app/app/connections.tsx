@@ -19,7 +19,7 @@ export default function Connections() {
   const [err, setErr] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    const { data } = await supabase.from('connections').select('*');
+    const { data } = await supabase.from('connections').select('*').limit(200);
     const list = data ?? [];
     setConns(list);
     const ids = [...new Set(list.flatMap((x) => [x.requester_id, x.addressee_id]))].filter((i) => i !== uid);
