@@ -34,3 +34,18 @@ export type Profile = {
 export const POST_LABELS: Record<Post['label'], string> = {
   sponsored: 'Sponsored', business_update: 'Business Update', venture: 'Venture', announcement: 'Announcement',
 };
+
+export type IdeaAuthor = { id: string; full_name: string; username: string | null; avatar_path: string | null };
+export type Idea = {
+  id: string; author_id: string; channel: IdeaChannel; body: string;
+  like_count: number; reply_count: number; created_at: string; author: IdeaAuthor | null;
+};
+export type IdeaReply = { id: string; idea_id: string; author_id: string; body: string; created_at: string; author: IdeaAuthor | null };
+export type IdeaChannel = 'general' | 'startups' | 'careers' | 'investing' | 'feedback';
+export const CHANNELS: { id: IdeaChannel; label: string }[] = [
+  { id: 'general', label: '# general' },
+  { id: 'startups', label: '# startups' },
+  { id: 'careers', label: '# careers' },
+  { id: 'investing', label: '# investing' },
+  { id: 'feedback', label: '# feedback' },
+];

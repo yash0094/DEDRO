@@ -34,3 +34,9 @@
 - `delete_my_account()` erases the signed-in user's account and all owned rows.
   Known limit: uploaded files in Storage are not yet removed on deletion (planned: server function).
 - `profiles.terms_accepted_at` records acceptance of the terms (screen planned with Explore Ideas).
+
+## Explore Ideas (added Dec 2026)
+- Posting needs accepted terms (checked in the database, not just the app), 20 ideas / 60 replies per hour per person, and 500-character limits.
+- Like and reply counters are updated by triggers only; clients cannot edit them.
+- Blocked authors are hidden from the blocker by row-level security.
+- Known limit: Quick-start (anonymous) accounts can post. Once Google login ships, posting should require a real account.
