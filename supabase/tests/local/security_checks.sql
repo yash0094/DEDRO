@@ -54,3 +54,23 @@ insert into public.messages (connection_id,body) select id,'hello' from public.c
 select pg_temp.ok(true,'message allowed after acceptance');
 reset role;
 select pg_temp.ok((select count(*) from public.notifications)>=6,'all activity landed in notifications table: '||(select count(*) from public.notifications));
+-- safety: reports, blocks, account deletion
+set role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000b');
+insert into public.reports (target_type,target_id,reason) values ('company','00000000-0000-0000-0000-0000000000c1','looks fake');
+select pg_temp.ok((select count(*) from public.reports)=1,'user can report content and read own report');
+do $$ begin insert into public.reports (target_type,target_id,reason) values ('company','00000000-0000-0000-0000-0000000000c1','again'); raise notice 'FAIL  duplicate report accepted'; exception when others then raise notice 'PASS  duplicate report rejected'; end $$;
+do $$ begin insert into public.reports (reporter_id,target_type,target_id,reason) values ('00000000-0000-0000-0000-00000000000a','user',gen_random_uuid(),'spoof'); raise notice 'FAIL  report filed as someone else'; exception when others then raise notice 'PASS  cannot file a report as someone else'; end $$;
+insert into public.blocks (blocked_id) values ('00000000-0000-0000-0000-00000000000a');
+select pg_temp.ok((select count(*) from public.blocks)=1,'user can block someone');
+do $$ begin insert into public.blocks (blocked_id) values (auth.uid()); raise notice 'FAIL  blocked self'; exception when others then raise notice 'PASS  cannot block yourself'; end $$;
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+select pg_temp.ok((select count(*) from public.reports)=0,'A cannot read B''s report');
+select pg_temp.ok((select count(*) from public.blocks)=0,'A cannot see who blocked them');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000ad');
+select pg_temp.ok((select count(*) from public.reports)=1,'admin reads all reports');
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000b');
+select public.delete_my_account();
+reset role;
+select pg_temp.ok((select count(*) from public.profiles where id='00000000-0000-0000-0000-00000000000b')=0,'account deletion removes the profile');
+select pg_temp.ok((select count(*) from public.follows where user_id='00000000-0000-0000-0000-00000000000b')=0 and (select count(*) from public.reports)=0,'account deletion removes follows and reports');

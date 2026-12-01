@@ -28,3 +28,9 @@
 6. **Rate limiting** relies on Supabase defaults. AI Mode has no per-user daily cap yet — set a spending limit on your Anthropic account.
 7. **Not tested on a live Supabase project or a phone from this workspace**: the app's dependencies couldn't be installed here, so the full TypeScript check and device testing still need to run on your machine (`npm run typecheck`, `npx expo start`).
 8. **Legal review** of Invest & Earn is required before public launch in India.
+
+## Safety basics (added Dec 2026)
+- `reports` and `blocks` tables with row-level security; admins are notified of every report.
+- `delete_my_account()` erases the signed-in user's account and all owned rows.
+  Known limit: uploaded files in Storage are not yet removed on deletion (planned: server function).
+- `profiles.terms_accepted_at` records acceptance of the terms (screen planned with Explore Ideas).

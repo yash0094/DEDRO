@@ -20,6 +20,7 @@ const MORE: { label: string; href: Href; danger?: boolean }[] = [
   { label: 'Settings', href: '/edit-profile' },
   { label: 'Support & feedback', href: '/support' },
   { label: 'Log out', href: '/logout', danger: true },
+  { label: 'Delete account', href: '/delete-account', danger: true },
 ];
 
 type Tile = { key: string; path: string | null; label?: string; href: Href };
