@@ -71,28 +71,32 @@ Deno.serve(async (req) => {
   if (allowed === false) return json({ error: "daily_limit", detail: "You have used today's 20 AI questions. Try again tomorrow." });
 
   let last = { status: 0, message: "no model tried" };
-  for (const model of await candidateModels(key)) {
-    const r = await fetch(`${API}/models/${model}:generateContent`, {
-      method: "POST",
-      headers: { "x-goog-api-key": key, "content-type": "application/json" },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: SYSTEM }] },
-        contents: messages,
-        generationConfig: { maxOutputTokens: 800 },
-      }),
-    });
-    if (r.ok) {
-      const j = await r.json();
-      const text = (j?.candidates?.[0]?.content?.parts ?? []).map((p: { text?: string }) => p.text ?? "").join("").trim();
-      if (text) return json({ text, model });
-      last = { status: 200, message: "Gemini returned an empty answer (it may have blocked the question)." };
-      break;
+  const models = await candidateModels(key);
+  // Busy models (503) get a short retry; then we move on to the next model.
+  for (const model of [...models, ...models.filter((m) => m.includes("lite"))]) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const r = await fetch(`${API}/models/${model}:generateContent`, {
+        method: "POST",
+        headers: { "x-goog-api-key": key, "content-type": "application/json" },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: SYSTEM }] },
+          contents: messages,
+          generationConfig: { maxOutputTokens: 800 },
+        }),
+      });
+      if (r.ok) {
+        const j = await r.json();
+        const text = (j?.candidates?.[0]?.content?.parts ?? []).map((p: { text?: string }) => p.text ?? "").join("").trim();
+        if (text) return json({ text, model });
+        return json({ error: "unavailable", detail: "Gemini returned an empty answer (it may have blocked the question)." });
+      }
+      const err = await r.json().catch(() => ({}));
+      last = { status: r.status, message: String(err?.error?.message ?? r.statusText).slice(0, 200) };
+      console.error("gemini", model, attempt, last.status, last.message);   // visible in Supabase function logs
+      if (r.status === 503 && attempt === 0) { await new Promise((res) => setTimeout(res, 1200)); continue; }
+      if (r.status === 404 || r.status === 429 || r.status === 503) break;      // try the next model
+      return json({ error: r.status === 400 || r.status === 401 || r.status === 403 ? "key_problem" : "unavailable", detail: last.message });
     }
-    const err = await r.json().catch(() => ({}));
-    last = { status: r.status, message: String(err?.error?.message ?? r.statusText).slice(0, 200) };
-    console.error("gemini", model, last.status, last.message);       // visible in Supabase function logs
-    if (r.status === 404 || r.status === 429 || r.status === 503) continue;   // try the next model
-    break;                                                                      // key/permission problems: stop
   }
 
   const code = last.status === 400 || last.status === 401 || last.status === 403 ? "key_problem"
