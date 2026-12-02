@@ -20,24 +20,27 @@ directly with companies, community events and startup pitches. DEDRO never takes
 Explain business, investing and startup concepts simply. Never give personalised financial or legal
 advice; suggest consulting a qualified advisor for decisions. Keep answers short.`;
 
-// Preferred models, best first. GEMINI_MODEL (a secret) overrides the list.
-const PREFER = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-3-flash", "gemini-3.1-flash-lite", "gemini-flash-latest", "gemini-flash-lite-latest"];
+// Model choice: GEMINI_MODEL (a secret) wins. Otherwise ask Google which models exist and
+// take the newest stable "flash" models (names change often, so nothing is hard-coded).
+const FALLBACK = ["gemini-flash-latest", "gemini-flash-lite-latest", "gemini-2.5-flash", "gemini-2.5-flash-lite"];
 
 async function candidateModels(key: string): Promise<string[]> {
   const forced = Deno.env.get("GEMINI_MODEL");
   if (forced) return [forced];
   try {
     const r = await fetch(`${API}/models?pageSize=200`, { headers: { "x-goog-api-key": key } });
-    if (!r.ok) return PREFER;
+    if (!r.ok) return FALLBACK;
     const j = await r.json();
-    const ok = new Set<string>(
-      (j.models ?? [])
-        .filter((m: { supportedGenerationMethods?: string[] }) => m.supportedGenerationMethods?.includes("generateContent"))
-        .map((m: { name: string }) => m.name.replace("models/", "")),
-    );
-    const found = PREFER.filter((m) => ok.has(m));
-    return found.length ? found : PREFER;
-  } catch { return PREFER; }
+    const stable = (j.models ?? [])
+      .filter((m: { supportedGenerationMethods?: string[] }) => m.supportedGenerationMethods?.includes("generateContent"))
+      .map((m: { name: string }) => m.name.replace("models/", ""))
+      .map((n: string) => ({ n, m: /^gemini-(\d+(?:\.\d+)?)-flash(-lite)?$/.exec(n) }))
+      .filter((x: { m: RegExpExecArray | null }) => x.m)
+      .sort((a: { m: RegExpExecArray | null }, b: { m: RegExpExecArray | null }) =>
+        parseFloat(b.m![1]) - parseFloat(a.m![1]) || (a.m![2] ? 1 : 0) - (b.m![2] ? 1 : 0))
+      .map((x: { n: string }) => x.n);
+    return [...stable.slice(0, 3), ...FALLBACK.filter((f) => !stable.includes(f))];
+  } catch { return FALLBACK; }
 }
 
 Deno.serve(async (req) => {
