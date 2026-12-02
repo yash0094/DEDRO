@@ -39,12 +39,21 @@ export default function AiMode() {
       {msgs.length === 0 ? <Card><Text style={{ color: c.muted, lineHeight: 20 }}>Ask about how startup investing works, what a term means, or how to use DEDRO. Answers are general information, not financial advice.</Text></Card> : null}
       {msgs.map((m, i) => (
         <View key={i} style={{ alignSelf: m.role === 'user' ? 'flex-end' : 'flex-start', maxWidth: '88%', backgroundColor: m.role === 'user' ? c.amethyst : c.surface2, borderRadius: 16, padding: 12 }}>
-          <Text style={{ color: c.ink, lineHeight: 21 }}>{m.content}</Text>
+          <Text style={{ color: c.ink, lineHeight: 21 }}>{m.role === 'assistant' ? renderBold(m.content) : m.content}</Text>
         </View>
       ))}
       <ErrorText text={err} />
       <Field label="Your question" value={q} onChangeText={setQ} multiline maxLength={2000} />
       <Button title="Ask" onPress={ask} busy={busy} disabled={!q.trim()} />
     </Screen>
+  );
+}
+
+// Turns **bold** markers into real bold text and "* " bullets into "• ".
+function renderBold(text: string) {
+  return text.replace(/^\* /gm, '• ').split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
+    part.startsWith('**') && part.endsWith('**') && part.length > 4
+      ? <Text key={i} style={{ fontWeight: '700' }}>{part.slice(2, -2)}</Text>
+      : part.replace(/\*([^*]+)\*/g, '$1'),
   );
 }
