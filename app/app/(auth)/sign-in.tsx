@@ -1,6 +1,6 @@
 import { Link } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Platform, Pressable, Text, View } from 'react-native';
 import { Button, ErrorText, Field, Screen } from '../../src/components/ui';
 import { errorText, supabase } from '../../src/lib/supabase';
 import { c } from '../../src/theme';
@@ -10,7 +10,7 @@ import { c } from '../../src/theme';
  * Default: type your name → "Get started" (Supabase anonymous sign-in: a real
  * account with a real session, so every database security rule still applies).
  * Optional: email + password for people who want to keep their account across devices.
- * Google login can be added here later.
+ * Google login (web) sits above Quick start.
  */
 export default function SignIn() {
   const [mode, setMode] = useState<'quick' | 'email'>('quick');
@@ -25,6 +25,16 @@ export default function SignIn() {
     const { error } = await supabase.auth.signInAnonymously({ options: { data: { full_name: name.trim() } } });
     setBusy(false);
     if (error) setErr(error.message.includes('Anonymous') ? 'Quick start is switched off on the server. Use email instead.' : errorText(error));
+  }
+
+  // Google login (web). The Android build gets native Google sign-in with the Play release.
+  async function google() {
+    setBusy(true); setErr(null);
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: typeof window !== 'undefined' ? window.location.origin : undefined },
+    });
+    if (error) { setBusy(false); setErr(error.message.includes('provider is not enabled') ? 'Google login is not switched on yet.' : errorText(error)); }
   }
 
   async function emailSignIn() {
@@ -46,6 +56,7 @@ export default function SignIn() {
           <Field label="Your name" value={name} onChangeText={setName} autoComplete="name" maxLength={80}
             returnKeyType="go" onSubmitEditing={() => name.trim().length >= 2 && quickStart()} />
           <ErrorText text={err} />
+          {Platform.OS === 'web' ? <Button title="Continue with Google" kind="ghost" onPress={google} busy={busy} /> : null}
           <Button title="Get started" onPress={quickStart} busy={busy} disabled={name.trim().length < 2} />
           <Text style={{ color: c.muted, fontSize: 12, textAlign: 'center' }}>No email or password needed. Your account stays on this device until you log out.</Text>
           <Pressable onPress={() => { setMode('email'); setErr(null); }} style={{ padding: 12 }}>
