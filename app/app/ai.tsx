@@ -19,7 +19,18 @@ export default function AiMode() {
     setMsgs(next); setQ(''); setBusy(true); setErr(null);
     const { data, error } = await supabase.functions.invoke('ai-assistant', { body: { messages: next } });
     setBusy(false);
-    if (error) { setErr('AI Mode is unavailable right now. If this keeps happening, the server key may not be configured.'); return; }
+    if (error) { setErr('AI Mode could not be reached. Check that the ai-assistant function is deployed in Supabase.'); return; }
+    if (data?.error) {
+      const why: Record<string, string> = {
+        not_configured: 'AI Mode is not switched on yet (the Gemini key is missing on the server).',
+        key_problem: 'The Gemini key was rejected. Please check the key and that it is for the Gemini API.',
+        quota: 'The free Gemini limit is used up for now. Please try again in a few minutes.',
+        daily_limit: "You've used today's 20 AI questions. Try again tomorrow.",
+        unavailable: 'Gemini is not answering right now. Please try again shortly.',
+      };
+      setErr(`${why[data.error] ?? 'Something went wrong.'}${data.detail && data.error !== 'daily_limit' ? `\n(${data.detail})` : ''}`);
+      return;
+    }
     setMsgs([...next, { role: 'assistant', content: String(data?.text ?? '') }]);
   }
 

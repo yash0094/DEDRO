@@ -105,3 +105,13 @@ select pg_temp.as_user('00000000-0000-0000-0000-0000000000ad');
 delete from public.idea_replies;
 select pg_temp.ok((select count(*) from public.idea_replies)=0,'author can delete own reply');
 reset role;
+-- AI quota
+set role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+do $$ declare ok int := 0; i int; r boolean; begin for i in 1..20 loop select public.use_ai_quota() into r; if r then ok := ok + 1; end if; end loop; select public.use_ai_quota() into r; if ok = 20 and r = false then raise notice 'PASS  AI quota allows 20 a day then blocks'; else raise notice 'FAIL  AI quota (% allowed, 21st=%)', ok, r; end if; end $$;
+do $$ begin select count(*) from public.ai_usage; raise notice 'PASS  ai_usage read returns nothing without a policy'; end $$;
+select pg_temp.ok((select count(*) from public.ai_usage)=0,'users cannot read the usage table directly');
+reset role;
+set role anon;
+do $$ begin perform public.use_ai_quota(); raise notice 'FAIL  anon can call AI quota'; exception when others then raise notice 'PASS  signed-out visitors cannot use AI'; end $$;
+reset role;

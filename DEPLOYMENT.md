@@ -17,7 +17,7 @@ From this folder to a live app on the Google Play Store, written for someone who
 | An **Expo** account | expo.dev | Builds the Android app in the cloud |
 | A **Google Play Console** account | play.google.com/console | Publishes to the Play Store |
 | An Android phone with **Expo Go** installed | Play Store | Lets you try the app before building it |
-| Optional: an **Anthropic API key** | console.anthropic.com | Powers AI Mode and news summaries |
+| Optional: a free **Gemini API key** | aistudio.google.com/apikey | Powers AI Mode |
 
 Open a terminal (Command Prompt / PowerShell on Windows, Terminal on Mac) and check Node:
 
@@ -106,7 +106,7 @@ These run on Supabase's servers, so secret keys never sit inside the phone app.
 
 ```bash
 # from the dedro folder
-supabase secrets set ANTHROPIC_API_KEY=sk-ant-...          # optional, enables AI Mode + smart summaries
+supabase secrets set GEMINI_API_KEY=...                  # optional, enables AI Mode
 supabase secrets set CRON_SECRET=$(openssl rand -hex 24)   # any long random string; write it down
 supabase secrets set NEWS_FEEDS="https://feed-one.example/rss,https://feed-two.example/rss"
 
@@ -217,6 +217,6 @@ To send later builds straight from your computer: create a Google Cloud service 
 | App crashes on start: *"DEDRO is not configured"* | `.env` missing, or EAS env variables not set for that profile |
 | Sign up works but nothing appears | Email confirmation is on — check the inbox |
 | *"new row violates row-level security"* | Working as designed: the user isn't allowed to do that (e.g. company not approved yet) |
-| AI Mode says unavailable | `ANTHROPIC_API_KEY` not set, or function not deployed |
+| AI Mode says unavailable | `GEMINI_API_KEY` secret missing, or function not deployed (the app shows the exact reason) |
 | News is empty | `NEWS_FEEDS` not set, or the cron job hasn't run yet |
 | Chat doesn't update live | Realtime not enabled on `messages` (step 2) |

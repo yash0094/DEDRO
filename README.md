@@ -11,7 +11,7 @@ A mobile app that connects people with registered companies and startups — bro
 |---|---|
 | Mobile app (Android first, iOS ready) | Expo SDK 54 · React Native · TypeScript · Expo Router |
 | Login, database, files, realtime chat | Supabase (Postgres + Row Level Security + Storage) |
-| AI Mode, daily news summaries | Supabase Edge Functions (Deno) → Anthropic API |
+| AI Mode, daily news summaries | Supabase Edge Functions (Deno) → Google Gemini API |
 | Builds & Play Store upload | EAS Build / EAS Submit |
 
 ## Screens

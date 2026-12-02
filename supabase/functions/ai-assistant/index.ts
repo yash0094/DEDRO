@@ -1,19 +1,44 @@
-// DEDRO — AI Mode (Supabase Edge Function, Deno).
-// Signed-in users only: Supabase verifies the JWT before this runs
-// (verify_jwt = true in config.toml), and we re-check the user here.
-// The Anthropic key stays on the server; the app never sees it.
+// DEDRO — AI Mode (Supabase Edge Function, Deno), powered by Google Gemini.
+// Signed-in users only. The Gemini key lives in a Supabase secret (GEMINI_API_KEY);
+// the app never sees it. Built so it is hard to fail:
+//   - picks a working model automatically (asks Google which models exist),
+//   - falls back to the next model on "not found" or "quota" errors,
+//   - always answers with {text} or {error, detail} so the app can show the real reason,
+//   - limits each person to 20 questions a day to protect the free quota.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
+const API = "https://generativelanguage.googleapis.com/v1beta";
 const cors = {
-  "Access-Control-Allow-Origin": Deno.env.get("ALLOWED_ORIGIN") ?? "",
+  "Access-Control-Allow-Origin": Deno.env.get("ALLOWED_ORIGIN") ?? "https://dedro.onrender.com",
   "Access-Control-Allow-Headers": "authorization, content-type, apikey, x-client-info",
 };
+const json = (b: unknown) => Response.json(b, { headers: cors });
 
 const SYSTEM = `You are DEDRO's AI assistant. DEDRO connects users with registered companies and startups:
 an advertisement feed, Work & Earn internships, a portfolio where users record investments they made
-directly with companies, community events and startup pitches. DEDRO never takes payments.
+directly with companies, community events and startup pitches. DEDRO never takes investment money.
 Explain business, investing and startup concepts simply. Never give personalised financial or legal
 advice; suggest consulting a qualified advisor for decisions. Keep answers short.`;
+
+// Preferred models, best first. GEMINI_MODEL (a secret) overrides the list.
+const PREFER = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-3-flash", "gemini-3.1-flash-lite", "gemini-flash-latest", "gemini-flash-lite-latest"];
+
+async function candidateModels(key: string): Promise<string[]> {
+  const forced = Deno.env.get("GEMINI_MODEL");
+  if (forced) return [forced];
+  try {
+    const r = await fetch(`${API}/models?pageSize=200`, { headers: { "x-goog-api-key": key } });
+    if (!r.ok) return PREFER;
+    const j = await r.json();
+    const ok = new Set<string>(
+      (j.models ?? [])
+        .filter((m: { supportedGenerationMethods?: string[] }) => m.supportedGenerationMethods?.includes("generateContent"))
+        .map((m: { name: string }) => m.name.replace("models/", "")),
+    );
+    const found = PREFER.filter((m) => ok.has(m));
+    return found.length ? found : PREFER;
+  } catch { return PREFER; }
+}
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
@@ -26,25 +51,48 @@ Deno.serve(async (req) => {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return new Response("Unauthorized", { status: 401, headers: cors });
 
-  const key = Deno.env.get("ANTHROPIC_API_KEY");
-  if (!key) return new Response("AI Mode is not configured", { status: 503, headers: cors });
+  const key = Deno.env.get("GEMINI_API_KEY");
+  if (!key) return json({ error: "not_configured", detail: "GEMINI_API_KEY secret is missing in Supabase." });
 
   let body: { messages?: { role: string; content: string }[] };
   try { body = await req.json(); } catch { return new Response("Bad JSON", { status: 400, headers: cors }); }
   const messages = (body.messages ?? [])
     .filter((m) => (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
     .slice(-12)
-    .map((m) => ({ role: m.role, content: m.content.slice(0, 4000) }));
+    .map((m) => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content.slice(0, 4000) }] }));
   if (!messages.length || messages[messages.length - 1].role !== "user") {
     return new Response("Last message must be from the user", { status: 400, headers: cors });
   }
 
-  const res = await fetch("https://api.anthropic.com/v1/messages", {
-    method: "POST",
-    headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-    body: JSON.stringify({ model: Deno.env.get("AI_MODEL") ?? "claude-haiku-5-5", max_tokens: 800, system: SYSTEM, messages }),
-  });
-  if (!res.ok) return new Response("AI service error", { status: 502, headers: cors });
-  const json = await res.json();
-  return Response.json({ text: json?.content?.[0]?.text ?? "" }, { headers: cors });
+  const { data: allowed } = await supabase.rpc("use_ai_quota");
+  if (allowed === false) return json({ error: "daily_limit", detail: "You have used today's 20 AI questions. Try again tomorrow." });
+
+  let last = { status: 0, message: "no model tried" };
+  for (const model of await candidateModels(key)) {
+    const r = await fetch(`${API}/models/${model}:generateContent`, {
+      method: "POST",
+      headers: { "x-goog-api-key": key, "content-type": "application/json" },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: SYSTEM }] },
+        contents: messages,
+        generationConfig: { maxOutputTokens: 800 },
+      }),
+    });
+    if (r.ok) {
+      const j = await r.json();
+      const text = (j?.candidates?.[0]?.content?.parts ?? []).map((p: { text?: string }) => p.text ?? "").join("").trim();
+      if (text) return json({ text, model });
+      last = { status: 200, message: "Gemini returned an empty answer (it may have blocked the question)." };
+      break;
+    }
+    const err = await r.json().catch(() => ({}));
+    last = { status: r.status, message: String(err?.error?.message ?? r.statusText).slice(0, 200) };
+    console.error("gemini", model, last.status, last.message);       // visible in Supabase function logs
+    if (r.status === 404 || r.status === 429 || r.status === 503) continue;   // try the next model
+    break;                                                                      // key/permission problems: stop
+  }
+
+  const code = last.status === 400 || last.status === 401 || last.status === 403 ? "key_problem"
+    : last.status === 429 ? "quota" : "unavailable";
+  return json({ error: code, detail: last.message });
 });
