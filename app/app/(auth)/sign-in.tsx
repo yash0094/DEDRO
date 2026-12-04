@@ -1,6 +1,7 @@
 import { Link } from 'expo-router';
 import { useState } from 'react';
 import { Platform, Pressable, Text, View } from 'react-native';
+import { Captcha, captchaEnabled } from '../../src/components/Captcha';
 import { Button, ErrorText, Field, Screen } from '../../src/components/ui';
 import { errorText, supabase } from '../../src/lib/supabase';
 import { c } from '../../src/theme';
@@ -19,11 +20,15 @@ export default function SignIn() {
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [token, setToken] = useState<string | null>(null);
+  const [resetKey, setResetKey] = useState(0);
+  const needsCheck = captchaEnabled && !token;
+  const nextCheck = () => { setToken(null); setResetKey((k) => k + 1); };
 
   async function quickStart() {
     setBusy(true); setErr(null);
-    const { error } = await supabase.auth.signInAnonymously({ options: { data: { full_name: name.trim() } } });
-    setBusy(false);
+    const { error } = await supabase.auth.signInAnonymously({ options: { data: { full_name: name.trim() }, captchaToken: token ?? undefined } });
+    setBusy(false); nextCheck();
     if (error) setErr(error.message.includes('Anonymous') ? 'Quick start is switched off on the server. Use email instead.' : errorText(error));
   }
 
@@ -39,8 +44,8 @@ export default function SignIn() {
 
   async function emailSignIn() {
     setBusy(true); setErr(null);
-    const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
-    setBusy(false);
+    const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password, options: { captchaToken: token ?? undefined } });
+    setBusy(false); nextCheck();
     if (error) setErr(errorText(error));
   }
 
@@ -57,7 +62,8 @@ export default function SignIn() {
             returnKeyType="go" onSubmitEditing={() => name.trim().length >= 2 && quickStart()} />
           <ErrorText text={err} />
           {Platform.OS === 'web' ? <Button title="Continue with Google" kind="ghost" onPress={google} busy={busy} /> : null}
-          <Button title="Get started" onPress={quickStart} busy={busy} disabled={name.trim().length < 2} />
+          <Captcha onToken={setToken} resetKey={resetKey} />
+          <Button title="Get started" onPress={quickStart} busy={busy} disabled={name.trim().length < 2 || needsCheck} />
           <Text style={{ color: c.muted, fontSize: 12, textAlign: 'center' }}>No email or password needed. Your account stays on this device until you log out.</Text>
           <Pressable onPress={() => { setMode('email'); setErr(null); }} style={{ padding: 12 }}>
             <Text style={{ color: c.amethystBright, textAlign: 'center' }}>Sign in with email instead</Text>
@@ -68,7 +74,8 @@ export default function SignIn() {
           <Field label="Email" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoComplete="email" />
           <Field label="Password" value={password} onChangeText={setPassword} secureTextEntry autoComplete="password" />
           <ErrorText text={err} />
-          <Button title="Sign in" onPress={emailSignIn} busy={busy} disabled={!email || !password} />
+          <Captcha onToken={setToken} resetKey={resetKey} />
+          <Button title="Sign in" onPress={emailSignIn} busy={busy} disabled={!email || !password || needsCheck} />
           <Link href="/sign-up" style={{ color: c.amethystBright, textAlign: 'center', padding: 12 }}>New here? Create an email account</Link>
           <Pressable onPress={() => { setMode('quick'); setErr(null); }} style={{ padding: 8 }}>
             <Text style={{ color: c.muted, textAlign: 'center' }}>← Back to quick start</Text>
