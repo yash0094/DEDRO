@@ -53,6 +53,9 @@ Deno.serve(async (req) => {
   });
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return new Response("Unauthorized", { status: 401, headers: cors });
+  // Anonymous "Quick start" accounts are free to create in bulk, so they must not
+  // be able to drain the shared Gemini quota. AI Mode needs a real (Google/email) account.
+  if (user.is_anonymous) return json({ error: "sign_in_required" });
 
   const key = Deno.env.get("GEMINI_API_KEY");
   if (!key) return json({ error: "not_configured", detail: "GEMINI_API_KEY secret is missing in Supabase." });

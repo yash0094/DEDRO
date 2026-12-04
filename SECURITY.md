@@ -47,3 +47,21 @@
 - **Limits:** 20 questions per user per day (server-enforced). Login required.
 - **Escalates to:** Support & feedback screen / a qualified advisor. Answers carry a "not financial advice" note.
 - **Review:** change this section whenever AI Mode gains a new ability (e.g. reading company data). Any action-taking ability needs explicit approval first.
+
+## Attack checklist (the "14 hacks"), status 2026-12-04
+| # | Attack | Status |
+|---|---|---|
+| 1 | Guess /admin | No admin UI exists yet; admin power is the `role` column, enforced by RLS + guard trigger. When the admin page is built, every query must still pass RLS. |
+| 2 | Change an ID in the URL | RLS on every table; verified by local checks (cannot read/edit others' rows). |
+| 3 | Secret key in the browser | Only the public publishable key ships. No service_role/Gemini key in app/ or git history (grepped). |
+| 4 | Edit the price | No payments yet. Rule for Razorpay: price is read from the DB on the server, never sent by the client. |
+| 5 | Order -1 items | CHECK constraints (amount > 0, capacity trigger). Add the same to every new money/quantity column. |
+| 6 | Fake a payment | No payments yet. Rule: only a signature-verified Razorpay webhook may mark anything paid. |
+| 7 | Redeem 100 times | UNIQUE constraints on likes/follows/applications; rate limits on ideas/replies; AI 20/day. Coupons (if added) need a unique redemption row. |
+| 8 | Make yourself admin at sign-up | Role is not read from signup metadata; guard trigger blocks role/premium changes by non-admins. |
+| 9 | Guess the login code | Handled by Supabase Auth rate limits. TODO in dashboard: CAPTCHA, min password length 8+. |
+| 10 | Prompt-inject the AI | AI has no tools and no data access; it can only return text. Worst case is a rude answer. Anonymous accounts cannot use it. |
+| 11 | Script in a username | React renders text as text; no HTML sinks anywhere (grepped). usernames limited to [a-z0-9_.]. |
+| 12 | Upload a non-photo | Buckets accept only jpeg/png/webp (5 MB) or PDF (10 MB), in the user's own folder. Type is declared by the client, so Dec 7 image re-encoding closes the rest. |
+| 13 | .env in Git | .env ignored; none ever committed; no keys in history. |
+| 14 | Query the DB directly | RLS on all tables, functions revoked from anon/public, guarded by local checks. |

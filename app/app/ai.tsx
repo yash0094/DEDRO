@@ -22,6 +22,7 @@ export default function AiMode() {
     if (error) { setErr('AI Mode could not be reached. Check that the ai-assistant function is deployed in Supabase.'); return; }
     if (data?.error) {
       const why: Record<string, string> = {
+        sign_in_required: 'AI Mode needs a full account. Log out and use Continue with Google or email.',
         not_configured: 'AI Mode is not switched on yet (the Gemini key is missing on the server).',
         key_problem: 'The Gemini key was rejected. Please check the key and that it is for the Gemini API.',
         quota: 'The free Gemini limit is used up for now. Please try again in a few minutes.',
