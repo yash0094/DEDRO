@@ -40,3 +40,10 @@
 - Like and reply counters are updated by triggers only; clients cannot edit them.
 - Blocked authors are hidden from the blocker by row-level security.
 - Known limit: Quick-start (anonymous) accounts can post. Once Google login ships, posting should require a real account.
+
+## AI Mode: decision rights (one page)
+- **Can do:** explain terms, how startup investing works, how to use DEDRO. General information only.
+- **Cannot do:** take any action in the app (no posting, no payments, no data changes), give personal investment advice, or see other users' data. It only receives the user's question.
+- **Limits:** 20 questions per user per day (server-enforced). Login required.
+- **Escalates to:** Support & feedback screen / a qualified advisor. Answers carry a "not financial advice" note.
+- **Review:** change this section whenever AI Mode gains a new ability (e.g. reading company data). Any action-taking ability needs explicit approval first.
