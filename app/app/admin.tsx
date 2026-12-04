@@ -73,18 +73,26 @@ function Companies() {
 }
 
 function CompanyReview({ co, onDone }: { co: Company; onDone: () => void }) {
+  const uid = useUserId();
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
   async function decide(status: 'approved' | 'rejected') {
     setBusy(true); setErr(null);
-    // review_note is optional: it is only sent when the admin typed a reason (needs the 20261205 migration).
-    const payload: Record<string, unknown> = { status, verified: status === 'approved' };
-    if (status === 'rejected' && note.trim()) payload.review_note = note.trim().slice(0, 300);
-    const { error } = await supabase.from('companies').update(payload).eq('id', co.id);
+    const { error } = await supabase.from('companies').update({ status, verified: status === 'approved' }).eq('id', co.id);
+    if (error) { setBusy(false); setErr(errorText(error)); return; }
+    // Tell the owner. Admins are allowed to send this one notification type (see migration 20261205).
+    const reason = note.trim().slice(0, 300);
+    const { error: nErr } = await supabase.from('notifications').insert({
+      recipient_id: co.owner_id, actor_id: uid, type: 'company_review', entity_table: 'companies', entity_id: co.id,
+      title: status === 'approved' ? 'Your company is approved' : 'Your company was not approved',
+      body: status === 'approved'
+        ? `${co.name} is now visible to everyone on DEDRO.`
+        : `${co.name}: ${reason || 'please review your details and register again.'}`,
+    });
     setBusy(false);
-    if (error) setErr(errorText(error)); else onDone();
+    if (nErr) setErr(`Saved, but the owner could not be notified: ${errorText(nErr)}`); else onDone();
   }
 
   const line = (k: string, v: string | number | null | undefined) => (v ? <Text style={{ color: c.muted }}>{k}: <Text style={{ color: c.ink }}>{String(v)}</Text></Text> : null);

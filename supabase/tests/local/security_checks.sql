@@ -115,12 +115,14 @@ reset role;
 set role anon;
 do $$ begin perform public.use_ai_quota(); raise notice 'FAIL  anon can call AI quota'; exception when others then raise notice 'PASS  signed-out visitors cannot use AI'; end $$;
 reset role;
--- Admin review of companies
+-- Admin review notifications
 set role authenticated;
-select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
-select pg_temp.ok((select count(*) from public.notifications where type='company_review')=1,'owner is told when the company is approved');
-do $$ begin update public.companies set review_note='hack' where id='00000000-0000-0000-0000-0000000000c1'; raise notice 'FAIL  owner wrote a review note'; exception when others then raise notice 'PASS  owner cannot write review notes'; end $$;
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000ad');
-update public.companies set review_note='Looks good' where id='00000000-0000-0000-0000-0000000000c1';
-select pg_temp.ok((select review_note='Looks good' from public.companies where id='00000000-0000-0000-0000-0000000000c1'),'admin can write a review note');
+insert into public.notifications (recipient_id, actor_id, type, title, body, entity_table, entity_id)
+  values ('00000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-0000000000ad', 'company_review', 'Your company is approved', 'ok', 'companies', '00000000-0000-0000-0000-0000000000c1');
+do $$ begin insert into public.notifications (recipient_id, actor_id, type, title, body, entity_table, entity_id) values ('00000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-0000000000ad', 'idea_reply', 'fake', '', 'ideas', '00000000-0000-0000-0000-0000000000c1'); raise notice 'FAIL  admin sent another notification type'; exception when others then raise notice 'PASS  admins can only send company_review notifications'; end $$;
+do $$ begin insert into public.notifications (recipient_id, actor_id, type, title, body, entity_table, entity_id) values ('00000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-00000000000b', 'company_review', 'spoof', '', 'companies', '00000000-0000-0000-0000-0000000000c1'); raise notice 'FAIL  admin spoofed another actor'; exception when others then raise notice 'PASS  admin cannot spoof the sender'; end $$;
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+select pg_temp.ok((select count(*) from public.notifications where type='company_review' and title='Your company is approved')=1,'owner receives the review notification');
+do $$ begin insert into public.notifications (recipient_id, actor_id, type, title, body, entity_table, entity_id) values ('00000000-0000-0000-0000-00000000000b', '00000000-0000-0000-0000-00000000000a', 'company_review', 'fake approval', '', 'companies', '00000000-0000-0000-0000-0000000000c1'); raise notice 'FAIL  normal user sent a notification'; exception when others then raise notice 'PASS  normal users cannot send notifications'; end $$;
 reset role;
