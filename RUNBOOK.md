@@ -16,3 +16,4 @@
 - Google login only works for test users until the OAuth app is published.
 - Supabase free project pauses after about a week of inactivity.
 - Account deletion does not yet remove uploaded files.
+- Bot check: Cloudflare Turnstile. Site key is in app/src/components/Captcha.tsx (public). Secret key only in Supabase → Authentication → Attack Protection. If sign-in ever fails for everyone, check this first.

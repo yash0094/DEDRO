@@ -59,7 +59,7 @@
 | 6 | Fake a payment | No payments yet. Rule: only a signature-verified Razorpay webhook may mark anything paid. |
 | 7 | Redeem 100 times | UNIQUE constraints on likes/follows/applications; rate limits on ideas/replies; AI 20/day. Coupons (if added) need a unique redemption row. |
 | 8 | Make yourself admin at sign-up | Role is not read from signup metadata; guard trigger blocks role/premium changes by non-admins. |
-| 9 | Guess the login code | Handled by Supabase Auth rate limits. TODO in dashboard: CAPTCHA, min password length 8+. |
+| 9 | Guess the login code | Supabase Auth rate limits + Cloudflare Turnstile CAPTCHA on sign-in/sign-up (live 2026-12-04). Password min length 8 enforced in the sign-up screen. |
 | 10 | Prompt-inject the AI | AI has no tools and no data access; it can only return text. Worst case is a rude answer. Anonymous accounts cannot use it. |
 | 11 | Script in a username | React renders text as text; no HTML sinks anywhere (grepped). usernames limited to [a-z0-9_.]. |
 | 12 | Upload a non-photo | Buckets accept only jpeg/png/webp (5 MB) or PDF (10 MB), in the user's own folder. Type is declared by the client, so Dec 7 image re-encoding closes the rest. |
