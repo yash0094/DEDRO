@@ -79,9 +79,10 @@ function CompanyReview({ co, onDone }: { co: Company; onDone: () => void }) {
 
   async function decide(status: 'approved' | 'rejected') {
     setBusy(true); setErr(null);
-    const { error } = await supabase.from('companies')
-      .update({ status, verified: status === 'approved', review_note: status === 'rejected' ? note.trim().slice(0, 300) : '' })
-      .eq('id', co.id);
+    // review_note is optional: it is only sent when the admin typed a reason (needs the 20261205 migration).
+    const payload: Record<string, unknown> = { status, verified: status === 'approved' };
+    if (status === 'rejected' && note.trim()) payload.review_note = note.trim().slice(0, 300);
+    const { error } = await supabase.from('companies').update(payload).eq('id', co.id);
     setBusy(false);
     if (error) setErr(errorText(error)); else onDone();
   }
