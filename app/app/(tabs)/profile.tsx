@@ -68,7 +68,7 @@ export default function ProfileTab() {
       </View>
       {menu ? (
         <Card style={{ padding: 6, gap: 0 }}>
-          {MORE.map((m) => (
+          {(p?.role === 'admin' ? [{ label: 'Admin', href: '/admin' as Href, danger: false }, ...MORE] : MORE).map((m) => (
             <Pressable key={m.label} onPress={() => { setMenu(false); router.push(m.href); }}
               style={({ pressed }) => ({ padding: 14, borderRadius: 12, backgroundColor: pressed ? c.surface2 : 'transparent' })}>
               <Text style={{ color: m.danger ? c.loss : c.ink, fontWeight: '700' }}>{m.label}</Text>

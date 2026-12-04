@@ -4,7 +4,7 @@ export type Company = {
   branches: string[]; established_year: number | null; total_revenue: number | null;
   last_year_performance: string; share_value_info: string; contact_email: string;
   contact_phone: string; website: string; logo_path: string | null;
-  status: 'pending' | 'approved' | 'rejected'; verified: boolean;
+  status: 'pending' | 'approved' | 'rejected'; verified: boolean; review_note?: string;
 };
 
 export type Post = {

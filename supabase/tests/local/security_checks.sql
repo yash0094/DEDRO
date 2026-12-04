@@ -115,3 +115,12 @@ reset role;
 set role anon;
 do $$ begin perform public.use_ai_quota(); raise notice 'FAIL  anon can call AI quota'; exception when others then raise notice 'PASS  signed-out visitors cannot use AI'; end $$;
 reset role;
+-- Admin review of companies
+set role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+select pg_temp.ok((select count(*) from public.notifications where type='company_review')=1,'owner is told when the company is approved');
+do $$ begin update public.companies set review_note='hack' where id='00000000-0000-0000-0000-0000000000c1'; raise notice 'FAIL  owner wrote a review note'; exception when others then raise notice 'PASS  owner cannot write review notes'; end $$;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000ad');
+update public.companies set review_note='Looks good' where id='00000000-0000-0000-0000-0000000000c1';
+select pg_temp.ok((select review_note='Looks good' from public.companies where id='00000000-0000-0000-0000-0000000000c1'),'admin can write a review note');
+reset role;

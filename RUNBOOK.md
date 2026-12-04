@@ -17,3 +17,4 @@
 - Supabase free project pauses after about a week of inactivity.
 - Account deletion does not yet remove uploaded files.
 - Bot check: Cloudflare Turnstile. Site key is in app/src/components/Captcha.tsx (public). Secret key only in Supabase → Authentication → Attack Protection. If sign-in ever fails for everyone, check this first.
+- Admin screen: Profile → ⋯ → Admin (only visible when profiles.role = 'admin'). Tabs: Companies (approve/reject), Reports, Support. Make an account admin once in the SQL editor: update public.profiles set role='admin' where id=(select id from auth.users where email='YOUR_EMAIL'); then log out and in again. Use a Google/email account, not Quick start.
