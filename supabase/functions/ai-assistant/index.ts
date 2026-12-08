@@ -59,7 +59,9 @@ async function candidateModels(key: string): Promise<string[]> {
       .sort((a: { m: RegExpExecArray | null }, b: { m: RegExpExecArray | null }) =>
         parseFloat(b.m![1]) - parseFloat(a.m![1]) || (a.m![2] ? 1 : 0) - (b.m![2] ? 1 : 0))
       .map((x: { n: string }) => x.n);
-    return [...stable.slice(0, 3), ...FALLBACK.filter((f) => !stable.includes(f))];
+    // "lite" models have the biggest free quota, so try them first; newest regular models after.
+    const pool = [...stable.slice(0, 4), ...FALLBACK.filter((f) => !stable.includes(f))];
+    return [...pool.filter((n) => n.includes("lite")), ...pool.filter((n) => !n.includes("lite"))].slice(0, 4);
   } catch { return FALLBACK; }
 }
 
@@ -95,12 +97,16 @@ Deno.serve(async (req) => {
 
   let last = { status: 0, message: "no model tried" };
   const models = await candidateModels(key);
-  // Busy models (503) get a short retry; then we move on to the next model.
-  for (const model of [...models, ...models.filter((m) => m.includes("lite"))]) {
-    // Live Google Search first. If this model or plan does not allow it (free-tier limits differ
-    // by model), the next attempt asks the same model without search so users still get an answer.
-    let search = true;
-    for (let attempt = 0; attempt < 3; attempt++) {
+  const started = Date.now();
+  // Live Google Search costs extra quota and often fails on the free plan, so use it only for
+  // questions that can go stale (people, news, prices, laws, "latest", "current", "today"...).
+  const lastQ = messages[messages.length - 1].parts[0].text;
+  const wantsSearch = /\b(latest|current|currently|today|now|news|price|rate|alive|dead|died|ceo|president|minister|won|result|202\d|this (week|month|year)|new rules?|law|sebi|rbi)\b/i.test(lastQ);
+  // Few tries, short waits: the whole call must finish inside the function time limit.
+  outer: for (const model of models) {
+    let search = wantsSearch;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      if (Date.now() - started > 40000) break outer;
       const r = await fetch(`${API}/models/${model}:generateContent`, {
         method: "POST",
         headers: { "x-goog-api-key": key, "content-type": "application/json" },
@@ -115,7 +121,6 @@ Deno.serve(async (req) => {
         const j = await r.json();
         const text = (j?.candidates?.[0]?.content?.parts ?? []).map((p: { text?: string }) => p.text ?? "").join("").trim();
         if (text) return json({ text, model });
-        // Empty answer: usually the thinking step used up the budget, or search returned nothing usable.
         last = { status: 200, message: `empty answer (finishReason ${j?.candidates?.[0]?.finishReason ?? "none"}, blocked ${j?.promptFeedback?.blockReason ?? "no"})` };
         console.error("gemini", model, attempt, last.message);
         if (search) { search = false; continue; }   // same model again, without search
@@ -125,7 +130,7 @@ Deno.serve(async (req) => {
       last = { status: r.status, message: String(err?.error?.message ?? r.statusText).slice(0, 200) };
       console.error("gemini", model, attempt, last.status, last.message);   // visible in Supabase function logs
       if (search && (r.status === 400 || r.status === 403 || r.status === 429)) { search = false; continue; }  // retry without search
-      if (r.status === 503 && attempt < 2) { await new Promise((res) => setTimeout(res, 1200)); continue; }
+      if (r.status === 503 && attempt === 0) { await new Promise((res) => setTimeout(res, 1500)); continue; }
       if (r.status === 404 || r.status === 429 || r.status === 503) break;      // try the next model
       return json({ error: r.status === 400 || r.status === 401 || r.status === 403 ? "key_problem" : "unavailable", detail: last.message });
     }
