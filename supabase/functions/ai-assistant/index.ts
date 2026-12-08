@@ -40,6 +40,11 @@ Today's date is ${new Date().toISOString().slice(0, 10)} (UTC). Your training kn
 For anything that can change (people, news, prices, laws, companies, "latest" or "current" facts) use
 Google Search and trust fresh results over memory. If you cannot verify a current fact, say you are not sure.`;
 
+// Used when a question needs fresh facts but live search failed: the model must not guess.
+const NO_LIVE = `\nIMPORTANT: Live search is NOT available for this answer. Your memory is older than today's date, so for any
+fact that can change (is someone alive, who holds a job, prices, news, laws) do not state it as fact. Say clearly:
+"I can't check live information right now, so I'm not sure. Please verify on a news site." Then explain only what is stable.`;
+
 // Model choice: GEMINI_MODEL (a secret) wins. Otherwise ask Google which models exist and
 // take the newest stable "flash" models (names change often, so nothing is hard-coded).
 const FALLBACK = ["gemini-flash-latest", "gemini-flash-lite-latest", "gemini-2.5-flash", "gemini-2.5-flash-lite"];
@@ -111,7 +116,7 @@ Deno.serve(async (req) => {
         method: "POST",
         headers: { "x-goog-api-key": key, "content-type": "application/json" },
         body: JSON.stringify({
-          systemInstruction: { parts: [{ text: systemPrompt() }] },
+          systemInstruction: { parts: [{ text: systemPrompt() + (wantsSearch && !search ? NO_LIVE : "") }] },
           contents: messages,
           ...(search ? { tools: [{ google_search: {} }] } : {}),
           generationConfig: { maxOutputTokens: 4096 },   // newer Gemini models spend part of this on thinking
