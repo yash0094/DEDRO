@@ -1,27 +1,11 @@
 import { router, useFocusEffect, type Href } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Image, Pressable, ScrollView, Text, View } from 'react-native';
-import { Header } from '../../src/components/Header';
-import { Card, Empty, Screen } from '../../src/components/ui';
+import { Image, Pressable, Text, View } from 'react-native';
+import { Empty, Screen } from '../../src/components/ui';
 import { useUserId } from '../../src/lib/auth';
 import { mediaUrl, supabase } from '../../src/lib/supabase';
 import type { Profile } from '../../src/lib/types';
 import { c } from '../../src/theme';
-
-// Round "highlight" shortcuts, like Instagram story highlights.
-const HIGHLIGHTS: { glyph: string; label: string; href: Href }[] = [
-  { glyph: 'N', label: 'News', href: '/news' },
-  { glyph: '%', label: 'Calculators', href: '/calculators' },
-  { glyph: 'B', label: 'My business', href: '/company/mine' },
-  { glyph: '?', label: 'Support', href: '/support' },
-];
-
-const MORE: { label: string; href: Href; danger?: boolean }[] = [
-  { label: 'Settings', href: '/edit-profile' },
-  { label: 'Support & feedback', href: '/support' },
-  { label: 'Log out', href: '/logout', danger: true },
-  { label: 'Delete account', href: '/delete-account', danger: true },
-];
 
 type Tile = { key: string; path: string | null; label?: string; href: Href };
 
@@ -32,7 +16,6 @@ export default function ProfileTab() {
   const [tab, setTab] = useState<'posts' | 'following'>('posts');
   const [posts, setPosts] = useState<Tile[]>([]);
   const [following, setFollowing] = useState<Tile[]>([]);
-  const [menu, setMenu] = useState(false);
 
   useFocusEffect(useCallback(() => {
     (async () => {
@@ -57,25 +40,15 @@ export default function ProfileTab() {
   const avatar = 86;
 
   return (
-    <Screen header={<Header variant="inner" />}>
+    <Screen>
       {/* Top row: handle + menu */}
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <Text style={{ color: c.ink, fontSize: 20, fontWeight: '800' }}>{p?.username ? p.username : (p?.full_name || 'Your profile')}</Text>
-        <Pressable onPress={() => setMenu((m) => !m)} accessibilityLabel="More options" hitSlop={10}
+        <Pressable onPress={() => router.push('/menu')} accessibilityLabel="Settings and activity" hitSlop={10}
           style={{ paddingHorizontal: 8 }}>
           <Text style={{ color: c.ink, fontSize: 26, fontWeight: '800', letterSpacing: 2 }}>⋯</Text>
         </Pressable>
       </View>
-      {menu ? (
-        <Card style={{ padding: 6, gap: 0 }}>
-          {(p?.role === 'admin' ? [{ label: 'Admin', href: '/admin' as Href, danger: false }, ...MORE] : MORE).map((m) => (
-            <Pressable key={m.label} onPress={() => { setMenu(false); router.push(m.href); }}
-              style={({ pressed }) => ({ padding: 14, borderRadius: 12, backgroundColor: pressed ? c.surface2 : 'transparent' })}>
-              <Text style={{ color: m.danger ? c.loss : c.ink, fontWeight: '700' }}>{m.label}</Text>
-            </Pressable>
-          ))}
-        </Card>
-      ) : null}
 
       {/* Avatar + stats */}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 18 }}>
@@ -112,18 +85,6 @@ export default function ProfileTab() {
           <Text style={{ color: c.ink, fontWeight: '700' }}>Connections</Text>
         </Pressable>
       </View>
-
-      {/* Highlights */}
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 16, paddingVertical: 4 }}>
-        {HIGHLIGHTS.map((h) => (
-          <Pressable key={h.label} onPress={() => router.push(h.href)} style={{ alignItems: 'center', width: 68 }}>
-            <View style={{ width: 62, height: 62, borderRadius: 31, borderWidth: 1.5, borderColor: c.amethystBright, alignItems: 'center', justifyContent: 'center', backgroundColor: c.surface }}>
-              <Text style={{ color: c.amethystBright, fontSize: 20, fontWeight: '800' }}>{h.glyph}</Text>
-            </View>
-            <Text numberOfLines={1} style={{ color: c.ink, fontSize: 12, marginTop: 6 }}>{h.label}</Text>
-          </Pressable>
-        ))}
-      </ScrollView>
 
       {/* Tabs */}
       <View style={{ flexDirection: 'row', borderTopWidth: 1, borderTopColor: c.line }}>

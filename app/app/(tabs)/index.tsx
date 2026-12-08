@@ -1,14 +1,16 @@
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { FlatList, RefreshControl, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Header } from '../../src/components/Header';
 import { PostCard } from '../../src/components/PostCard';
+import { NearMe, type NearCompany } from '../../src/components/NearMe';
 import { StoryRow } from '../../src/components/StoryRow';
 import { Button, Empty, ErrorText } from '../../src/components/ui';
 import { useUserId } from '../../src/lib/auth';
 import { errorText, supabase } from '../../src/lib/supabase';
-import type { Company, Post } from '../../src/lib/types';
+import type { Post } from '../../src/lib/types';
+import { makeNavScroll } from '../../src/lib/navbar';
 import { c, NAV_CLEARANCE, s } from '../../src/theme';
 
 const PAGE = 10;
@@ -16,7 +18,8 @@ const PAGE = 10;
 export default function Home() {
   const uid = useUserId();
   const insets = useSafeAreaInsets();
-  const [companies, setCompanies] = useState<Pick<Company, 'id' | 'name' | 'logo_path' | 'verified'>[]>([]);
+  const navScroll = useMemo(() => makeNavScroll(), []);
+  const [companies, setCompanies] = useState<NearCompany[]>([]);
   const [posts, setPosts] = useState<Post[]>([]);
   const [following, setFollowing] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
@@ -25,14 +28,19 @@ export default function Home() {
 
   const load = useCallback(async () => {
     setLoading(true); setErr(null);
-    const [cs, ps, fs] = await Promise.all([
-      supabase.from('companies').select('id,name,logo_path,verified').eq('status', 'approved').order('created_at', { ascending: false }).limit(30),
+    const base = () => supabase.from('companies');
+    // lat/lng are optional columns: if they are not added yet, fall back to the plain list.
+    const withPlace = await base().select('id,name,logo_path,verified,lat,lng').eq('status', 'approved').order('created_at', { ascending: false }).limit(60);
+    const cs = withPlace.error
+      ? await base().select('id,name,logo_path,verified').eq('status', 'approved').order('created_at', { ascending: false }).limit(60)
+      : withPlace;
+    const [ps, fs] = await Promise.all([
       supabase.from('posts').select('*, company:companies(id,name,logo_path,verified,short_description)').order('created_at', { ascending: false }).range(0, PAGE - 1),
       supabase.from('follows').select('company_id').eq('user_id', uid),
     ]);
     const e = cs.error || ps.error || fs.error;
     if (e) setErr(errorText(e));
-    setCompanies(cs.data ?? []);
+    setCompanies((cs.data as unknown as NearCompany[]) ?? []);
     setPosts((ps.data as Post[]) ?? []);
     setMore((ps.data?.length ?? 0) === PAGE);
     setFollowing(new Set((fs.data ?? []).map((f) => f.company_id)));
@@ -59,6 +67,10 @@ export default function Home() {
     setFollowing((prev) => { const n = new Set(prev); next ? n.add(companyId) : n.delete(companyId); return n; });
   }
 
+  // Stories = companies you follow. Until you follow someone, show the newest companies so the row is never empty.
+  const followed = companies.filter((co) => following.has(co.id));
+  const stories = followed.length ? followed : companies.slice(0, 12);
+
   return (
     <View style={{ flex: 1, backgroundColor: c.obsidian, paddingTop: insets.top }}>
       <Header variant="home" />
@@ -66,12 +78,15 @@ export default function Home() {
         data={posts}
         keyExtractor={(p) => p.id}
         contentContainerStyle={{ paddingHorizontal: s(4), paddingBottom: NAV_CLEARANCE + insets.bottom, gap: s(4) }}
+        {...navScroll}
         refreshControl={<RefreshControl refreshing={loading} onRefresh={load} tintColor={c.amethystBright} />}
         onEndReached={loadMore}
         onEndReachedThreshold={0.5}
         ListHeaderComponent={
           <View style={{ gap: s(3), paddingBottom: s(1) }}>
-            <StoryRow items={companies.map((co) => ({ id: co.id, name: co.name, image_path: co.logo_path, verified: co.verified, onPress: () => router.push(`/company/${co.id}`) }))} />
+            <StoryRow items={stories.map((co) => ({ id: co.id, name: co.name, image_path: co.logo_path, verified: co.verified, onPress: () => router.push(`/company/${co.id}`) }))} />
+            {following.size === 0 && companies.length ? <Text style={{ color: c.muted, fontSize: 12 }}>Follow companies and they appear here as stories.</Text> : null}
+            <NearMe companies={companies} />
             <ErrorText text={err} />
           </View>
         }

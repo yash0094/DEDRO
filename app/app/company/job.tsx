@@ -6,6 +6,7 @@ import { Button, Chip, Empty, ErrorText, Field, Screen } from '../../src/compone
 import { useUserId } from '../../src/lib/auth';
 import { errorText, mediaUrl, supabase } from '../../src/lib/supabase';
 import { pickAndUploadImage } from '../../src/lib/upload';
+import { JOB_CATEGORIES, type JobCategory } from '../../src/lib/types';
 import { c } from '../../src/theme';
 
 export default function NewJob() {
@@ -15,6 +16,7 @@ export default function NewJob() {
   const [companyId, setCompanyId] = useState(params.company ?? '');
   const [v, setV] = useState({ title: '', description: '', stipend: '', working_hours: '', location: '' });
   const [mode, setMode] = useState<'remote' | 'onsite' | 'hybrid'>('remote');
+  const [category, setCategory] = useState<JobCategory>('day_to_day');
   const [img, setImg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -27,7 +29,10 @@ export default function NewJob() {
 
   async function save() {
     setBusy(true);
-    const { error } = await supabase.from('jobs').insert({ company_id: companyId, work_mode: mode, ad_image_path: img, ...v });
+    const row = { company_id: companyId, work_mode: mode, ad_image_path: img, ...v };
+    let { error } = await supabase.from('jobs').insert({ ...row, category });
+    // The category column is added in Supabase once; until then, still let the owner publish.
+    if (error && /category/i.test(errorText(error))) ({ error } = await supabase.from('jobs').insert(row));
     setBusy(false);
     if (error) return setErr(errorText(error));
     router.replace('/work');
@@ -42,6 +47,8 @@ export default function NewJob() {
   return (
     <Screen header={<Header variant="inner" title="Post an opening" />} withNav={false}>
       {companies.map((co) => <Chip key={co.id} label={co.name} active={co.id === companyId} onPress={() => setCompanyId(co.id)} />)}
+      <Text style={{ color: c.muted }}>Type of work</Text>
+      {JOB_CATEGORIES.map((k) => <Chip key={k.id} label={k.label} active={category === k.id} onPress={() => setCategory(k.id)} />)}
       <Field label="Role title" value={v.title} onChangeText={(t) => setV({ ...v, title: t })} />
       <Field label="Job description" value={v.description} onChangeText={(t) => setV({ ...v, description: t })} multiline />
       <Text style={{ color: c.muted }}>Work mode</Text>

@@ -1,18 +1,21 @@
-import type { ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import {
   ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput,
   View, type TextInputProps, type ViewStyle,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { makeNavScroll } from '../lib/navbar';
 import { c, NAV_CLEARANCE, r, s } from '../theme';
 
 /** Scrollable page that respects safe areas, the keyboard and the floating nav. */
 export function Screen({ children, withNav = true, header }: { children: ReactNode; withNav?: boolean; header?: ReactNode }) {
   const insets = useSafeAreaInsets();
+  const navScroll = useMemo(() => makeNavScroll(), []);
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.obsidian }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <View style={{ paddingTop: insets.top, backgroundColor: c.obsidian }}>{header}</View>
       <ScrollView
+        {...(withNav ? navScroll : {})}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ padding: s(4), paddingBottom: (withNav ? NAV_CLEARANCE : s(8)) + insets.bottom, gap: s(4) }}
       >

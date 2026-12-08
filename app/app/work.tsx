@@ -1,30 +1,36 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Image, Text, View } from 'react-native';
-import { Header } from '../../src/components/Header';
-import { Button, Card, Empty, ErrorText, Loading, Screen } from '../../src/components/ui';
-import { errorText, mediaUrl, supabase } from '../../src/lib/supabase';
-import type { Job } from '../../src/lib/types';
-import { c, r } from '../../src/theme';
+import { Image, ScrollView, Text, View } from 'react-native';
+import { Header } from '../src/components/Header';
+import { Button, Card, Chip, Empty, ErrorText, Loading, Screen } from '../src/components/ui';
+import { errorText, mediaUrl, supabase } from '../src/lib/supabase';
+import { JOB_CATEGORIES, type Job, type JobCategory } from '../src/lib/types';
+import { c, r } from '../src/theme';
 
 const MODE = { remote: 'Remote', onsite: 'Onsite', hybrid: 'Hybrid' } as const;
 
 export default function Work() {
   const [jobs, setJobs] = useState<Job[] | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const [cat, setCat] = useState<JobCategory>('day_to_day');
 
   useFocusEffect(useCallback(() => {
     supabase.from('jobs').select('*, company:companies(id,name,logo_path,verified)').eq('is_open', true).order('created_at', { ascending: false }).limit(50)
       .then(({ data, error }) => { if (error) setErr(errorText(error)); setJobs((data as Job[]) ?? []); });
   }, []));
 
+  const shown = (jobs ?? []).filter((j) => (j.category ?? 'day_to_day') === cat);
+
   return (
-    <Screen header={<Header variant="inner" title="Work & Earn" />}>
+    <Screen header={<Header variant="inner" title="Work & Earn" crown />} withNav={false}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+        {JOB_CATEGORIES.map((k) => <Chip key={k.id} label={k.label} active={cat === k.id} onPress={() => setCat(k.id)} />)}
+      </ScrollView>
       <ErrorText text={err} />
-      {jobs === null ? <Loading /> : jobs.length === 0 ? (
-        <Empty title="No openings yet" body="Internships and roles from registered companies will be listed here."
+      {jobs === null ? <Loading /> : shown.length === 0 ? (
+        <Empty title={`No ${JOB_CATEGORIES.find((k) => k.id === cat)?.label.toLowerCase()} openings yet`} body="Work from registered companies will be listed here."
           action={<Button title="Post an opening for your company" kind="ghost" onPress={() => router.push('/company/job')} />} />
-      ) : jobs.map((j) => (
+      ) : shown.map((j) => (
         <Card key={j.id} style={{ padding: 0, overflow: 'hidden' }}>
           <Text style={{ color: c.ink, fontWeight: '800', fontSize: 17, padding: 14, paddingBottom: 0 }}>{j.company?.name}{j.company?.verified ? '  ✓' : ''}</Text>
           {j.ad_image_path ? <Image source={{ uri: mediaUrl(j.ad_image_path) }} style={{ width: '100%', aspectRatio: 16 / 10, marginTop: 10 }} /> : null}

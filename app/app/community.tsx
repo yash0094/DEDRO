@@ -1,13 +1,13 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Image, ScrollView, Text, View } from 'react-native';
-import { Header } from '../../src/components/Header';
-import { StoryRow } from '../../src/components/StoryRow';
-import { IdeasFeed } from '../../src/components/IdeasFeed';
-import { Button, Card, Chip, Empty, ErrorText, Loading, Screen } from '../../src/components/ui';
-import { errorText, mediaUrl, supabase } from '../../src/lib/supabase';
-import type { EventRow } from '../../src/lib/types';
-import { c } from '../../src/theme';
+import { Header } from '../src/components/Header';
+import { StoryRow } from '../src/components/StoryRow';
+import { IdeasFeed } from '../src/components/IdeasFeed';
+import { Button, Card, Chip, Empty, ErrorText, Loading, Screen } from '../src/components/ui';
+import { errorText, mediaUrl, supabase } from '../src/lib/supabase';
+import type { EventRow } from '../src/lib/types';
+import { c } from '../src/theme';
 
 type Filter = 'all' | 'ideas' | 'pitch' | 'special';
 type Founder = { id: string; name: string; photo_path: string | null; company_id: string };
@@ -32,7 +32,7 @@ export default function Community() {
     filter === 'all' ? true : filter === 'special' ? e.category === 'dedro_special' : false);
 
   return (
-    <Screen header={<Header variant="inner" title="Community" />}>
+    <Screen header={<Header variant="inner" title="Community" crown />} withNav={false}>
       <StoryRow items={founders.map((f) => ({ id: f.id, name: f.name, image_path: f.photo_path, onPress: () => router.push(`/company/${f.company_id}`) }))} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
         <Chip label="All" active={filter === 'all'} onPress={() => setFilter('all')} />
@@ -46,9 +46,9 @@ export default function Community() {
         <IdeasFeed />
       ) : filter === 'pitch' ? (
         <Card>
-          <Text style={{ color: c.ink, fontSize: 18, fontWeight: '800' }}>Pitch your startup to DEDRO</Text>
-          <Text style={{ color: c.muted, lineHeight: 20 }}>Share your problem, solution, plan and contact details. The DEDRO team reviews every pitch.</Text>
-          <Button title="Start a pitch" onPress={() => router.push('/pitch')} />
+          <Text style={{ color: c.ink, fontSize: 18, fontWeight: '800' }}>Book a DEDRO Special appointment</Text>
+          <Text style={{ color: c.muted, lineHeight: 20 }}>Share your idea, the problem it solves, your budget and the support you need. The DEDRO team reviews every request.</Text>
+          <Button title="Request a DEDRO Special appointment" onPress={() => router.push('/pitch')} />
         </Card>
       ) : events === null ? <Loading /> : list.length === 0 ? (
         <Empty title="No events here yet" body="Upcoming events will be listed here." action={<Button title="Host an event" kind="ghost" onPress={() => router.push('/event/new')} />} />

@@ -18,7 +18,7 @@ type CStatus = 'pending' | 'approved' | 'rejected';
 export default function Admin() {
   const uid = useUserId();
   const [allowed, setAllowed] = useState<boolean | null>(null);
-  const [tab, setTab] = useState<'companies' | 'reports' | 'support'>('companies');
+  const [tab, setTab] = useState<'companies' | 'requests' | 'reports' | 'support'>('companies');
 
   useEffect(() => {
     supabase.from('profiles').select('role').eq('id', uid).single().then(({ data }) => setAllowed(data?.role === 'admin'));
@@ -36,10 +36,11 @@ export default function Admin() {
     <Screen header={<Header variant="inner" title="Admin" />} withNav={false}>
       <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
         <Chip label="Companies" active={tab === 'companies'} onPress={() => setTab('companies')} />
+        <Chip label="Special requests" active={tab === 'requests'} onPress={() => setTab('requests')} />
         <Chip label="Reports" active={tab === 'reports'} onPress={() => setTab('reports')} />
         <Chip label="Support" active={tab === 'support'} onPress={() => setTab('support')} />
       </View>
-      {tab === 'companies' ? <Companies /> : tab === 'reports' ? <Reports /> : <Tickets />}
+      {tab === 'companies' ? <Companies /> : tab === 'requests' ? <Requests /> : tab === 'reports' ? <Reports /> : <Tickets />}
     </Screen>
   );
 }
@@ -192,6 +193,50 @@ function Tickets() {
           <View style={{ flexDirection: 'row', gap: 8 }}>
             <Button title="Answered" kind="ghost" style={{ flex: 1 }} onPress={() => setStatus(t.id, 'answered')} />
             <Button title="Close" kind="ghost" style={{ flex: 1 }} onPress={() => setStatus(t.id, 'closed')} />
+          </View>
+        </Card>
+      ))}
+    </>
+  );
+}
+
+type Pitch = {
+  id: string; startup_name: string; problem: string; solution: string; plan: string; stage: string;
+  contact_email: string; contact_phone: string; status: 'submitted' | 'reviewing' | 'accepted' | 'declined'; created_at: string;
+};
+
+/** DEDRO Special appointment requests (stored as pitches). */
+function Requests() {
+  const [rows, setRows] = useState<Pitch[] | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const load = useCallback(async () => {
+    const { data, error } = await supabase.from('pitches').select('*').in('status', ['submitted', 'reviewing']).order('created_at', { ascending: true }).limit(50);
+    if (error) setErr(errorText(error));
+    setRows((data ?? []) as Pitch[]);
+  }, []);
+  useEffect(() => { load(); }, [load]);
+
+  async function setStatus(id: string, status: Pitch['status']) {
+    const { error } = await supabase.from('pitches').update({ status }).eq('id', id);
+    if (error) setErr(errorText(error)); else load();
+  }
+
+  if (rows === null) return <Loading />;
+  return (
+    <>
+      <ErrorText text={err} />
+      {rows.length === 0 ? <Empty title="No open requests" body="DEDRO Special appointment requests appear here." /> : rows.map((p) => (
+        <Card key={p.id} style={{ gap: 8 }}>
+          <Text style={{ color: c.muted }}>{p.status} · {ago(p.created_at)}</Text>
+          <Text style={{ color: c.ink, fontSize: 18, fontWeight: '800' }}>{p.startup_name}</Text>
+          <Text style={{ color: c.muted }}>Problem: <Text style={{ color: c.ink }}>{p.problem}</Text></Text>
+          <Text style={{ color: c.muted }}>Support needed: <Text style={{ color: c.ink }}>{p.solution}</Text></Text>
+          <Text style={{ color: c.muted }}>{p.plan}</Text>
+          <Text selectable style={{ color: c.muted }}>{p.contact_email}{p.contact_phone ? ` · ${p.contact_phone}` : ''}</Text>
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            <Button title="Reviewing" kind="ghost" style={{ flex: 1 }} onPress={() => setStatus(p.id, 'reviewing')} />
+            <Button title="Accept" style={{ flex: 1 }} onPress={() => setStatus(p.id, 'accepted')} />
+            <Button title="Decline" kind="danger" style={{ flex: 1 }} onPress={() => setStatus(p.id, 'declined')} />
           </View>
         </Card>
       ))}

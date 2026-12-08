@@ -1,12 +1,24 @@
+import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
+import { useAuth } from '../lib/auth';
+import { supabase } from '../lib/supabase';
 import { c } from '../theme';
 
-/** Premium crown. Decorative for now: every feature is free for everyone. */
+/** Premium crown. Shown only to users who have premium, and only on Work & Earn and Community. */
 export function PremiumBadge({ size = 40 }: { size?: number }) {
+  const { userId: uid } = useAuth();
+  const [premium, setPremium] = useState(false);
+
+  useEffect(() => {
+    if (!uid) return;
+    supabase.from('profiles').select('is_premium').eq('id', uid).single().then(({ data }) => setPremium(!!data?.is_premium));
+  }, [uid]);
+
+  if (!premium) return null;
   return (
     <View
-      accessibilityLabel="Premium section"
+      accessibilityLabel="Premium member"
       style={{ width: size, height: size, borderRadius: size / 2, borderWidth: 1.5, borderColor: c.amethystBright, alignItems: 'center', justifyContent: 'center', backgroundColor: c.amethystDeep }}
     >
       <Svg width={size * 0.55} height={size * 0.55} viewBox="0 0 24 24" fill={c.amethystBright}>

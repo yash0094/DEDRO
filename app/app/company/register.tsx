@@ -5,6 +5,7 @@ import { Header } from '../../src/components/Header';
 import { Button, ErrorText, Field, Screen } from '../../src/components/ui';
 import { useUserId } from '../../src/lib/auth';
 import { errorText, mediaUrl, supabase } from '../../src/lib/supabase';
+import { getCurrentCoords, type Coords } from '../../src/lib/geo';
 import { pickAndUploadImage } from '../../src/lib/upload';
 import { c } from '../../src/theme';
 
@@ -23,6 +24,7 @@ export default function RegisterCompany() {
   const uid = useUserId();
   const [v, setV] = useState<Record<string, string>>({});
   const [logo, setLogo] = useState<string | null>(null);
+  const [spot, setSpot] = useState<Coords | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
@@ -40,6 +42,7 @@ export default function RegisterCompany() {
       established_year: year, total_revenue: revenue, last_year_performance: v.last_year_performance ?? '',
       share_value_info: v.share_value_info ?? '', contact_email: v.contact_email ?? '', contact_phone: v.contact_phone ?? '',
       website: v.website?.trim() ?? '', logo_path: logo,
+      ...(spot ? { lat: spot.lat, lng: spot.lng } : {}),
     }).select('id').single();
     if (error) { setBusy(false); return setErr(errorText(error)); }
     if (v.founder_name?.trim()) {
@@ -54,6 +57,12 @@ export default function RegisterCompany() {
       <Text style={{ color: c.muted, lineHeight: 20 }}>Share accurate details: DEDRO shows them to users. A DEDRO admin reviews and approves every company before it goes public.</Text>
       {logo ? <Image source={{ uri: mediaUrl(logo) }} style={{ width: 96, height: 96, borderRadius: 48 }} /> : null}
       <Button title={logo ? 'Change logo' : 'Upload logo'} kind="ghost" onPress={async () => { try { setLogo(await pickAndUploadImage(uid, [1, 1])); } catch (e) { setErr(errorText(e)); } }} />
+      <Button
+        title={spot ? 'Business location saved ✓' : 'Use my current location as the business location'}
+        kind="ghost"
+        onPress={async () => { const p = await getCurrentCoords(); if (p) setSpot(p); else setErr('Could not read your location. Allow location access and try again.'); }}
+      />
+      <Text style={{ color: c.muted, fontSize: 12 }}>Stand at your business when you tap this. It lets nearby students find you under "Businesses near me".</Text>
       {FIELDS.map(([k, label]) => (
         <Field key={k} label={label} value={v[k] ?? ''} onChangeText={(t) => setV({ ...v, [k]: t })} multiline={MULTI.has(k)}
           keyboardType={k === 'established_year' || k === 'total_revenue' ? 'numeric' : k === 'contact_email' ? 'email-address' : 'default'}

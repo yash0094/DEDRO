@@ -13,10 +13,18 @@ export type Post = {
   company: Pick<Company, 'id' | 'name' | 'logo_path' | 'verified' | 'short_description'> | null;
 };
 
+export type JobCategory = 'day_to_day' | 'accounting' | 'marketing';
+export const JOB_CATEGORIES: { id: JobCategory; label: string }[] = [
+  { id: 'day_to_day', label: 'Day-to-day work' },
+  { id: 'accounting', label: 'Accounting' },
+  { id: 'marketing', label: 'Marketing' },
+];
+
 export type Job = {
   id: string; company_id: string; title: string; description: string;
   work_mode: 'remote' | 'onsite' | 'hybrid'; stipend: string; working_hours: string;
   location: string; ad_image_path: string | null; is_open: boolean;
+  category?: JobCategory | null;
   company: Pick<Company, 'id' | 'name' | 'logo_path' | 'verified'> | null;
 };
 

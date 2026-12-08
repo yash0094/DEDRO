@@ -15,44 +15,33 @@ const BellIcon = () => (
     <Path d="M6 16V11a6 6 0 1112 0v5l1.5 2h-15L6 16z" /><Path d="M10 20.5a2 2 0 004 0" strokeLinecap="round" />
   </Svg>
 );
-const BackIcon = () => (
-  <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" stroke={c.ink} strokeWidth={2} strokeLinecap="round">
-    <Path d="M15 5l-7 7 7 7" />
-  </Svg>
-);
 
 /**
- * Home header:  [search]        DEDRO ▾        [bell]
- * Inner pages:  [back]          DEDRO          [premium crown]
- * The wordmark sits in an absolutely-centred layer, so side icons never push it off-centre.
+ * Home header:   [search]      DEDRO ▾      [bell]      (the DEDRO name appears only here)
+ * Inner pages:   page title on the left, premium crown on the right (crown only on Work & Earn and Community,
+ *                and only for premium users). No back arrow: use the phone's back gesture or button.
  */
-export function Header({ variant = 'home', title }: { variant?: 'home' | 'inner'; title?: string }) {
+export function Header({ variant = 'home', title, crown = false }: { variant?: 'home' | 'inner'; title?: string; crown?: boolean }) {
   const [menu, setMenu] = useState(false);
+  if (variant === 'inner') {
+    return (
+      <View style={st.innerBar}>
+        <Text numberOfLines={1} style={st.title}>{title ?? ''}</Text>
+        {crown ? <PremiumBadge /> : null}
+      </View>
+    );
+  }
   return (
     <View>
       <View style={st.bar}>
         <View style={st.center} pointerEvents="box-none">
-          {variant === 'home' ? (
-            <Pressable onPress={() => setMenu(true)} style={st.brandBtn} accessibilityLabel="DEDRO menu">
-              <Text style={type.brand}>DEDRO</Text><Text style={st.caret}>▾</Text>
-            </Pressable>
-          ) : (
-            <Text style={type.brand}>DEDRO</Text>
-          )}
+          <Pressable onPress={() => setMenu(true)} style={st.brandBtn} accessibilityLabel="DEDRO menu">
+            <Text style={type.brand}>DEDRO</Text><Text style={st.caret}>▾</Text>
+          </Pressable>
         </View>
-        {variant === 'home' ? (
-          <>
-            <Pressable hitSlop={10} style={st.icon} onPress={() => router.push('/search')} accessibilityLabel="Search"><SearchIcon /></Pressable>
-            <Pressable hitSlop={10} style={st.icon} onPress={() => router.push('/notifications')} accessibilityLabel="Notifications"><BellIcon /></Pressable>
-          </>
-        ) : (
-          <>
-            <Pressable hitSlop={10} style={st.icon} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} accessibilityLabel="Back"><BackIcon /></Pressable>
-            <PremiumBadge />
-          </>
-        )}
+        <Pressable hitSlop={10} style={st.icon} onPress={() => router.push('/search')} accessibilityLabel="Search"><SearchIcon /></Pressable>
+        <Pressable hitSlop={10} style={st.icon} onPress={() => router.push('/notifications')} accessibilityLabel="Notifications and messages"><BellIcon /></Pressable>
       </View>
-      {title ? <Text style={st.title}>{title}</Text> : null}
 
       <Modal transparent visible={menu} animationType="fade" onRequestClose={() => setMenu(false)}>
         <Pressable style={st.scrim} onPress={() => setMenu(false)}>
@@ -70,11 +59,12 @@ export function Header({ variant = 'home', title }: { variant?: 'home' | 'inner'
 
 const st = StyleSheet.create({
   bar: { height: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: s(4) },
+  innerBar: { minHeight: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: s(4), gap: s(3) },
   center: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center' },
   brandBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, padding: 8 },
   caret: { color: c.amethystBright, fontSize: 14 },
   icon: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  title: { color: c.ink, fontSize: 24, fontWeight: '800', paddingHorizontal: s(4), paddingBottom: s(2) },
+  title: { color: c.ink, fontSize: 24, fontWeight: '800', flex: 1 },
   scrim: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', paddingTop: 100 },
   menu: { backgroundColor: c.surface2, borderRadius: r.md, borderWidth: 1, borderColor: c.line, width: 280, padding: 6 },
   menuItem: { padding: s(3), borderRadius: r.sm, gap: 2 },
