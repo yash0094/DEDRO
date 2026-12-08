@@ -9,7 +9,7 @@ import { Button, Chip, Empty, ErrorText, Field, Loading } from './ui';
 import { IdeaCard } from './IdeaCard';
 
 const PAGE = 20;
-const SELECT = '*, author:profiles(id,full_name,username,avatar_path)';
+const SELECT = '*, author:profiles!author_id(id,full_name,username,avatar_path)';
 
 /** Explore Ideas: channels, a composer and a feed (Twitter-style posts in Discord-style channels). */
 export function IdeasFeed() {

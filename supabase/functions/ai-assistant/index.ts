@@ -14,11 +14,17 @@ const cors = {
 };
 const json = (b: unknown) => Response.json(b, { headers: cors });
 
-const SYSTEM = `You are DEDRO's AI assistant. DEDRO connects users with registered companies and startups:
+// The model's own memory is months old, so every request carries today's date and, when
+// Google Search is available, the model is told to check anything that can change
+// (who is alive or in office, news, prices, rules) instead of answering from memory.
+const systemPrompt = () => `You are DEDRO's AI assistant. DEDRO connects users with registered companies and startups:
 an advertisement feed, Work & Earn internships, a portfolio where users record investments they made
 directly with companies, community events and startup pitches. DEDRO never takes investment money.
 Explain business, investing and startup concepts simply. Never give personalised financial or legal
-advice; suggest consulting a qualified advisor for decisions. Keep answers short.`;
+advice; suggest consulting a qualified advisor for decisions. Keep answers short.
+Today's date is ${new Date().toISOString().slice(0, 10)} (UTC). Your training knowledge is older than that.
+For anything that can change (people, news, prices, laws, companies, "latest" or "current" facts) use
+Google Search and trust fresh results over memory. If you cannot verify a current fact, say you are not sure.`;
 
 // Model choice: GEMINI_MODEL (a secret) wins. Otherwise ask Google which models exist and
 // take the newest stable "flash" models (names change often, so nothing is hard-coded).
@@ -77,13 +83,17 @@ Deno.serve(async (req) => {
   const models = await candidateModels(key);
   // Busy models (503) get a short retry; then we move on to the next model.
   for (const model of [...models, ...models.filter((m) => m.includes("lite"))]) {
-    for (let attempt = 0; attempt < 2; attempt++) {
+    // Live Google Search first. If this model or plan does not allow it (free-tier limits differ
+    // by model), the next attempt asks the same model without search so users still get an answer.
+    let search = true;
+    for (let attempt = 0; attempt < 3; attempt++) {
       const r = await fetch(`${API}/models/${model}:generateContent`, {
         method: "POST",
         headers: { "x-goog-api-key": key, "content-type": "application/json" },
         body: JSON.stringify({
-          systemInstruction: { parts: [{ text: SYSTEM }] },
+          systemInstruction: { parts: [{ text: systemPrompt() }] },
           contents: messages,
+          ...(search ? { tools: [{ google_search: {} }] } : {}),
           generationConfig: { maxOutputTokens: 800 },
         }),
       });
@@ -96,7 +106,8 @@ Deno.serve(async (req) => {
       const err = await r.json().catch(() => ({}));
       last = { status: r.status, message: String(err?.error?.message ?? r.statusText).slice(0, 200) };
       console.error("gemini", model, attempt, last.status, last.message);   // visible in Supabase function logs
-      if (r.status === 503 && attempt === 0) { await new Promise((res) => setTimeout(res, 1200)); continue; }
+      if (search && (r.status === 400 || r.status === 403 || r.status === 429)) { search = false; continue; }  // retry without search
+      if (r.status === 503 && attempt < 2) { await new Promise((res) => setTimeout(res, 1200)); continue; }
       if (r.status === 404 || r.status === 429 || r.status === 503) break;      // try the next model
       return json({ error: r.status === 400 || r.status === 401 || r.status === 403 ? "key_problem" : "unavailable", detail: last.message });
     }

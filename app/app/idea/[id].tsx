@@ -11,7 +11,7 @@ import { errorText, supabase } from '../../src/lib/supabase';
 import type { Idea, IdeaReply } from '../../src/lib/types';
 import { c } from '../../src/theme';
 
-const AUTHOR = 'author:profiles(id,full_name,username,avatar_path)';
+const AUTHOR = 'author:profiles!author_id(id,full_name,username,avatar_path)';
 
 export default function IdeaThread() {
   const { id } = useLocalSearchParams<{ id: string }>();
