@@ -11,19 +11,21 @@ import { useUserId } from '../../src/lib/auth';
 import { errorText, supabase } from '../../src/lib/supabase';
 import type { Post } from '../../src/lib/types';
 import { makeNavScroll } from '../../src/lib/navbar';
+import { rankPosts } from '../../src/lib/rank';
 import { c, NAV_CLEARANCE, s } from '../../src/theme';
 
 const PAGE = 10;
+const POOL = 60;
 
 export default function Home() {
   const uid = useUserId();
   const insets = useSafeAreaInsets();
   const navScroll = useMemo(() => makeNavScroll(), []);
   const [companies, setCompanies] = useState<NearCompany[]>([]);
-  const [posts, setPosts] = useState<Post[]>([]);
+  const [ranked, setRanked] = useState<Post[]>([]);
+  const [shown, setShown] = useState(PAGE);
   const [following, setFollowing] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
-  const [more, setMore] = useState(true);
   const [err, setErr] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -35,27 +37,29 @@ export default function Home() {
       ? await base().select('id,name,logo_path,verified').eq('status', 'approved').order('created_at', { ascending: false }).limit(60)
       : withPlace;
     const [ps, fs] = await Promise.all([
-      supabase.from('posts').select('*, company:companies(id,name,logo_path,verified,short_description)').order('created_at', { ascending: false }).range(0, PAGE - 1),
+      supabase.from('posts').select('*, company:companies(id,name,logo_path,verified,short_description)').order('created_at', { ascending: false }).limit(POOL),
       supabase.from('follows').select('company_id').eq('user_id', uid),
     ]);
+    const lk = await supabase.from('post_likes').select('post_id').eq('user_id', uid);
     const e = cs.error || ps.error || fs.error;
     if (e) setErr(errorText(e));
     setCompanies((cs.data as unknown as NearCompany[]) ?? []);
-    setPosts((ps.data as Post[]) ?? []);
-    setMore((ps.data?.length ?? 0) === PAGE);
-    setFollowing(new Set((fs.data ?? []).map((f) => f.company_id)));
+    const pool = (ps.data as Post[]) ?? [];
+    const follow = new Set((fs.data ?? []).map((f) => f.company_id as string));
+    const likedIds = new Set((lk.data ?? []).map((l) => l.post_id as string));
+    const likedCompanies = new Set(pool.filter((p) => likedIds.has(p.id)).map((p) => p.company_id));
+    setRanked(rankPosts(pool, { following: follow, likedCompanies }));
+    setShown(PAGE);
+    setFollowing(follow);
     setLoading(false);
   }, [uid]);
 
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
-  async function loadMore() {
-    if (!more || loading) return;
-    const { data } = await supabase.from('posts').select('*, company:companies(id,name,logo_path,verified,short_description)')
-      .order('created_at', { ascending: false }).range(posts.length, posts.length + PAGE - 1);
-    const seen = new Set(posts.map((p) => p.id));
-    setPosts([...posts, ...((data as Post[]) ?? []).filter((p) => !seen.has(p.id))]);
-    setMore((data?.length ?? 0) === PAGE);
+  const posts = ranked.slice(0, shown);
+  const more = shown < ranked.length;
+  function loadMore() {
+    if (more && !loading) setShown((n) => n + PAGE);
   }
 
   async function toggleFollow(companyId: string, next: boolean) {
