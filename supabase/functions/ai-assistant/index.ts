@@ -94,14 +94,18 @@ Deno.serve(async (req) => {
           systemInstruction: { parts: [{ text: systemPrompt() }] },
           contents: messages,
           ...(search ? { tools: [{ google_search: {} }] } : {}),
-          generationConfig: { maxOutputTokens: 800 },
+          generationConfig: { maxOutputTokens: 4096 },   // newer Gemini models spend part of this on thinking
         }),
       });
       if (r.ok) {
         const j = await r.json();
         const text = (j?.candidates?.[0]?.content?.parts ?? []).map((p: { text?: string }) => p.text ?? "").join("").trim();
         if (text) return json({ text, model });
-        return json({ error: "unavailable", detail: "Gemini returned an empty answer (it may have blocked the question)." });
+        // Empty answer: usually the thinking step used up the budget, or search returned nothing usable.
+        last = { status: 200, message: `empty answer (finishReason ${j?.candidates?.[0]?.finishReason ?? "none"}, blocked ${j?.promptFeedback?.blockReason ?? "no"})` };
+        console.error("gemini", model, attempt, last.message);
+        if (search) { search = false; continue; }   // same model again, without search
+        break;                                      // then the next model
       }
       const err = await r.json().catch(() => ({}));
       last = { status: r.status, message: String(err?.error?.message ?? r.statusText).slice(0, 200) };
