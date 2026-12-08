@@ -22,6 +22,7 @@ export default function Menu() {
     {
       title: 'Your DEDRO',
       rows: [
+        { label: 'Premium', hint: 'See anything, pay to do anything', href: '/premium' },
         { label: 'Work & Earn', hint: 'Day-to-day work, accounting, marketing', href: '/work' },
         { label: 'Community', hint: 'Ideas, pitches and DEDRO Special', href: '/community' },
         { label: 'AI Mode', hint: 'Ask about companies and startups', href: '/ai' },

@@ -5,6 +5,7 @@ import { Header } from '../src/components/Header';
 import { StoryRow } from '../src/components/StoryRow';
 import { IdeasFeed } from '../src/components/IdeasFeed';
 import { Button, Card, Chip, Empty, ErrorText, Loading, Screen } from '../src/components/ui';
+import { needsPremium, usePremium } from '../src/lib/premium';
 import { errorText, mediaUrl, supabase } from '../src/lib/supabase';
 import type { EventRow } from '../src/lib/types';
 import { c } from '../src/theme';
@@ -13,6 +14,7 @@ type Filter = 'all' | 'ideas' | 'pitch' | 'special';
 type Founder = { id: string; name: string; photo_path: string | null; company_id: string };
 
 export default function Community() {
+  const { premium } = usePremium();
   const [filter, setFilter] = useState<Filter>('all');
   const [events, setEvents] = useState<EventRow[] | null>(null);
   const [founders, setFounders] = useState<Founder[]>([]);
@@ -63,7 +65,7 @@ export default function Community() {
             <Text style={{ color: c.amethystBright, fontSize: 13 }}>{new Date(e.starts_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}{e.venue ? ` · ${e.venue}` : ''}</Text>
             <Text style={{ color: c.ink, lineHeight: 20 }}>{e.short_description}</Text>
             <View style={{ flexDirection: 'row', gap: 10 }}>
-              <Button title="Book a slot" onPress={() => router.push(`/event/${e.id}?book=1`)} style={{ flex: 1 }} />
+              <Button title={needsPremium(premium) ? '🔒 Book a slot (Premium)' : 'Book a slot'} onPress={() => router.push(needsPremium(premium) ? '/premium' : `/event/${e.id}?book=1`)} style={{ flex: 1 }} />
               <Button title="Event info" kind="ghost" onPress={() => router.push(`/event/${e.id}`)} style={{ flex: 1 }} />
             </View>
           </View>

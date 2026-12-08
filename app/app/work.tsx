@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react';
 import { Image, ScrollView, Text, View } from 'react-native';
 import { Header } from '../src/components/Header';
 import { Button, Card, Chip, Empty, ErrorText, Loading, Screen } from '../src/components/ui';
+import { needsPremium, usePremium } from '../src/lib/premium';
 import { errorText, mediaUrl, supabase } from '../src/lib/supabase';
 import { JOB_CATEGORIES, type Job, type JobCategory } from '../src/lib/types';
 import { c, r } from '../src/theme';
@@ -12,6 +13,7 @@ const MODE = { remote: 'Remote', onsite: 'Onsite', hybrid: 'Hybrid' } as const;
 export default function Work() {
   const [jobs, setJobs] = useState<Job[] | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const { premium } = usePremium();
   const [cat, setCat] = useState<JobCategory>('day_to_day');
 
   useFocusEffect(useCallback(() => {
@@ -42,7 +44,7 @@ export default function Work() {
               ))}
             </View>
             <Text style={{ color: c.muted, lineHeight: 20 }} numberOfLines={4}>{j.description}</Text>
-            <Button title="Work" onPress={() => router.push(`/apply/${j.id}`)} style={{ alignSelf: 'center', minWidth: 160 }} />
+            <Button title={needsPremium(premium) ? '🔒 Work (Premium)' : 'Work'} onPress={() => router.push(needsPremium(premium) ? '/premium' : `/apply/${j.id}`)} style={{ alignSelf: 'center', minWidth: 160 }} />
           </View>
         </Card>
       ))}
