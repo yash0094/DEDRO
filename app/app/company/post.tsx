@@ -1,3 +1,4 @@
+import { GuestNotice, useIsGuest } from '../../src/components/GuestNotice';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Image, Text } from 'react-native';
@@ -10,7 +11,7 @@ import { pickAndUploadImage } from '../../src/lib/upload';
 import { c } from '../../src/theme';
 
 /** Image-only advertisement post. Videos are intentionally not supported yet. */
-export default function NewPost() {
+function NewPostInner() {
   const uid = useUserId();
   const params = useLocalSearchParams<{ company?: string }>();
   const [companies, setCompanies] = useState<{ id: string; name: string }[]>([]);
@@ -55,4 +56,10 @@ export default function NewPost() {
       <Button title="Publish" onPress={publish} busy={busy} disabled={!image || !companyId} />
     </Screen>
   );
+}
+
+export default function NewPost() {
+  const isGuest = useIsGuest();
+  if (isGuest) return <Screen header={<Header variant="inner" title="Post an ad" />} withNav={false}><GuestNotice what="post ads" /></Screen>;
+  return <NewPostInner />;
 }

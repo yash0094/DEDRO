@@ -2,8 +2,8 @@ import type { Session } from '@supabase/supabase-js';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { supabase } from './supabase';
 
-type Ctx = { session: Session | null; loading: boolean; userId: string | null };
-const AuthCtx = createContext<Ctx>({ session: null, loading: true, userId: null });
+type Ctx = { session: Session | null; loading: boolean; userId: string | null; isGuest: boolean };
+const AuthCtx = createContext<Ctx>({ session: null, loading: true, userId: null, isGuest: false });
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
@@ -16,7 +16,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <AuthCtx.Provider value={{ session, loading, userId: session?.user.id ?? null }}>
+    <AuthCtx.Provider value={{ session, loading, userId: session?.user.id ?? null, isGuest: !!session?.user.is_anonymous }}>
       {children}
     </AuthCtx.Provider>
   );

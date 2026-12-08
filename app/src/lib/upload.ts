@@ -5,6 +5,23 @@ import { supabase } from './supabase';
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_IMAGE = 2 * 1024 * 1024;
 const MAX_PDF = 10 * 1024 * 1024;
+const MAX_SIDE = 1440;
+
+/** Web only: shrink big photos to at most 1440 px and re-save as JPEG so uploads are small and fast. */
+async function shrinkOnWeb(uri: string, fallbackType: string): Promise<{ body: ArrayBuffer; type: string }> {
+  const raw = await (await fetch(uri)).arrayBuffer();
+  const g = globalThis as unknown as { document?: Document; createImageBitmap?: (b: Blob) => Promise<ImageBitmap> };
+  if (!g.document || !g.createImageBitmap) return { body: raw, type: fallbackType };
+  try {
+    const bmp = await g.createImageBitmap(new Blob([raw], { type: fallbackType }));
+    const scale = Math.min(1, MAX_SIDE / Math.max(bmp.width, bmp.height));
+    const canvas = g.document.createElement('canvas');
+    canvas.width = Math.round(bmp.width * scale); canvas.height = Math.round(bmp.height * scale);
+    canvas.getContext('2d')?.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+    const blob: Blob | null = await new Promise((res) => canvas.toBlob(res, 'image/jpeg', 0.82));
+    return blob ? { body: await blob.arrayBuffer(), type: 'image/jpeg' } : { body: raw, type: fallbackType };
+  } catch { return { body: raw, type: fallbackType }; }
+}
 
 /** Pick one image and upload it to public-media/<userId>/… Returns the storage path, or null if cancelled. */
 export async function pickAndUploadImage(userId: string, aspect: [number, number] = [4, 5]): Promise<string | null> {
@@ -13,9 +30,9 @@ export async function pickAndUploadImage(userId: string, aspect: [number, number
   });
   if (res.canceled) return null;
   const a = res.assets[0];
-  const type = a.mimeType ?? 'image/jpeg';
-  if (!IMAGE_TYPES.includes(type)) throw new Error('Please choose a JPG, PNG or WebP image.');
-  const body = await (await fetch(a.uri)).arrayBuffer();
+  const picked = a.mimeType ?? 'image/jpeg';
+  if (!IMAGE_TYPES.includes(picked)) throw new Error('Please choose a JPG, PNG or WebP image.');
+  const { body, type } = await shrinkOnWeb(a.uri, picked);
   if (body.byteLength > MAX_IMAGE) throw new Error('Images must be 2 MB or smaller.');
   const ext = type.split('/')[1].replace('jpeg', 'jpg');
   const path = `${userId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;

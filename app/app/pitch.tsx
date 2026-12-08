@@ -1,3 +1,4 @@
+import { GuestNotice, useIsGuest } from '../src/components/GuestNotice';
 import { useState } from 'react';
 import { Text } from 'react-native';
 import { Header } from '../src/components/Header';
@@ -9,7 +10,7 @@ import { c } from '../src/theme';
 
 const STAGES = ['idea', 'prototype', 'revenue', 'scaling'] as const;
 
-export default function Pitch() {
+function PitchInner() {
   const uid = useUserId();
   const [v, setV] = useState({ startup_name: '', problem: '', solution: '', budget: '', contact_email: '', contact_phone: '' });
   const [stage, setStage] = useState<(typeof STAGES)[number]>('idea');
@@ -48,4 +49,10 @@ export default function Pitch() {
       )}
     </Screen>
   );
+}
+
+export default function Pitch() {
+  const isGuest = useIsGuest();
+  if (isGuest) return <Screen header={<Header variant="inner" title="DEDRO Special appointment" />} withNav={false}><GuestNotice what="request an appointment" /></Screen>;
+  return <PitchInner />;
 }

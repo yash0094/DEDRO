@@ -1,3 +1,4 @@
+import { GuestNotice, useIsGuest } from '../../src/components/GuestNotice';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Image, Text } from 'react-native';
@@ -20,7 +21,7 @@ const FIELDS = [
 ] as const;
 const MULTI = new Set(['short_description', 'problem_solved', 'description', 'future_ventures', 'last_year_performance', 'share_value_info']);
 
-export default function RegisterCompany() {
+function RegisterCompanyInner() {
   const uid = useUserId();
   const [v, setV] = useState<Record<string, string>>({});
   const [logo, setLogo] = useState<string | null>(null);
@@ -72,4 +73,10 @@ export default function RegisterCompany() {
       <Button title="Submit for approval" onPress={submit} busy={busy} disabled={!v.name || v.name.trim().length < 2} />
     </Screen>
   );
+}
+
+export default function RegisterCompany() {
+  const isGuest = useIsGuest();
+  if (isGuest) return <Screen header={<Header variant="inner" title="Register your company" />} withNav={false}><GuestNotice what="register a company" /></Screen>;
+  return <RegisterCompanyInner />;
 }

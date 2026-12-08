@@ -2,10 +2,21 @@ import { useState } from 'react';
 import { Text } from 'react-native';
 import { Header } from '../src/components/Header';
 import { Button, ErrorText, Field, Screen } from '../src/components/ui';
+import { useUserId } from '../src/lib/auth';
 import { errorText, supabase } from '../src/lib/supabase';
 import { c } from '../src/theme';
 
+/** Best effort: remove this user's uploaded files before the account is erased. */
+async function removeMyFiles(uid: string) {
+  for (const bucket of ['public-media', 'private-docs']) {
+    const { data } = await supabase.storage.from(bucket).list(uid, { limit: 1000 });
+    const paths = (data ?? []).map((f) => `${uid}/${f.name}`);
+    if (paths.length) await supabase.storage.from(bucket).remove(paths);
+  }
+}
+
 export default function DeleteAccount() {
+  const uid = useUserId();
   const [word, setWord] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -13,6 +24,7 @@ export default function DeleteAccount() {
   async function erase() {
     setBusy(true);
     setErr(null);
+    try { await removeMyFiles(uid); } catch { /* files are removed on a best-effort basis */ }
     const { error } = await supabase.rpc('delete_my_account');
     if (error) {
       setBusy(false);

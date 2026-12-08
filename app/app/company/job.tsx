@@ -1,3 +1,4 @@
+import { GuestNotice, useIsGuest } from '../../src/components/GuestNotice';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Image, Text } from 'react-native';
@@ -9,7 +10,7 @@ import { pickAndUploadImage } from '../../src/lib/upload';
 import { JOB_CATEGORIES, type JobCategory } from '../../src/lib/types';
 import { c } from '../../src/theme';
 
-export default function NewJob() {
+function NewJobInner() {
   const uid = useUserId();
   const params = useLocalSearchParams<{ company?: string }>();
   const [companies, setCompanies] = useState<{ id: string; name: string }[]>([]);
@@ -62,4 +63,10 @@ export default function NewJob() {
       <Button title="Publish opening" onPress={save} busy={busy} disabled={!v.title || v.description.length < 10} />
     </Screen>
   );
+}
+
+export default function NewJob() {
+  const isGuest = useIsGuest();
+  if (isGuest) return <Screen header={<Header variant="inner" title="Post an opening" />} withNav={false}><GuestNotice what="post openings" /></Screen>;
+  return <NewJobInner />;
 }

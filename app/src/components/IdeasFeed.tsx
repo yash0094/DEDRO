@@ -7,6 +7,7 @@ import { errorText, supabase } from '../lib/supabase';
 import { CHANNELS, type Idea, type IdeaChannel } from '../lib/types';
 import { Button, Chip, Empty, ErrorText, Field, Loading } from './ui';
 import { IdeaCard } from './IdeaCard';
+import { GuestNotice, useIsGuest } from './GuestNotice';
 
 const PAGE = 20;
 const SELECT = '*, author:profiles!author_id(id,full_name,username,avatar_path)';
@@ -59,16 +60,22 @@ export function IdeasFeed() {
     if (error) { setErr(errorText(error)); load(0); }
   }
 
+  const isGuest = useIsGuest();
+
   return (
     <View style={{ gap: 12 }}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
         <Chip label="All" active={channel === 'all'} onPress={() => setChannel('all')} />
         {CHANNELS.map((ch) => <Chip key={ch.id} label={ch.label} active={channel === ch.id} onPress={() => setChannel(ch.id)} />)}
       </ScrollView>
-      <Field label="Share an idea" value={text} onChangeText={setText} multiline maxLength={500}
-        placeholder={channel === 'all' ? 'What is on your mind? (posts to # general)' : `Post in ${CHANNELS.find((x) => x.id === channel)?.label}`}
-        hint={`${text.length}/500`} />
-      <Button title="Post" onPress={post} busy={busy} disabled={!text.trim()} />
+      {isGuest ? <GuestNotice what="post ideas" /> : (
+        <>
+          <Field label="Share an idea" value={text} onChangeText={setText} multiline maxLength={500}
+            placeholder={channel === 'all' ? 'What is on your mind? (posts to # general)' : `Post in ${CHANNELS.find((x) => x.id === channel)?.label}`}
+            hint={`${text.length}/500`} />
+          <Button title="Post" onPress={post} busy={busy} disabled={!text.trim()} />
+        </>
+      )}
       <ErrorText text={err} />
       {ideas === null ? <Loading /> : ideas.length === 0 ? (
         <Empty title="No ideas here yet" body="Be the first to share an idea in this channel." />
