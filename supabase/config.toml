@@ -5,6 +5,9 @@ project_id = "dedro"
 [functions.ai-assistant]
 verify_jwt = true
 
+[functions.ai-poster]
+verify_jwt = true
+
 [functions.news-ingest]
 # Called by the scheduler with x-cron-secret, not a user JWT.
 verify_jwt = false

@@ -26,6 +26,7 @@ export default function Menu() {
         { label: 'Work & Earn', hint: 'Day-to-day work, accounting, marketing', href: '/work' },
         { label: 'Community', hint: 'Ideas, pitches and DEDRO Special', href: '/community' },
         { label: 'AI Mode', hint: 'Ask about companies and startups', href: '/ai' },
+        { label: 'AI Poster', hint: 'Make a poster from a few words (Premium)', href: '/poster' },
         { label: 'My companies', hint: 'Register, post ads and openings', href: '/company/mine' },
         { label: 'Connections', hint: 'People and chats', href: '/connections' },
       ],
