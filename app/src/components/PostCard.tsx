@@ -5,6 +5,8 @@ import { c, r, s } from '../theme';
 import { errorText, mediaUrl, supabase } from '../lib/supabase';
 import { POST_LABELS, type Post } from '../lib/types';
 
+const DEMO_TILES = ['#5b21b6', '#0f766e', '#b45309', '#be123c', '#1d4ed8'];
+
 /** One image advertisement. Right-side actions follow the sketch: Connect/Follow, More details, Invest & Earn. */
 export function PostCard({ post, userId, following, onToggleFollow }: {
   post: Post; userId: string; following: boolean; onToggleFollow: (companyId: string, next: boolean) => Promise<void>;
@@ -49,7 +51,14 @@ export function PostCard({ post, userId, following, onToggleFollow }: {
       </Pressable>
 
       <View>
-        <Image source={{ uri: mediaUrl(post.image_path) }} style={{ width: '100%', aspectRatio: 4 / 5, backgroundColor: c.surface2 }} resizeMode="cover" />
+        {post.image_path.startsWith('demo:') ? (
+          <View style={{ width: '100%', aspectRatio: 4 / 5, backgroundColor: DEMO_TILES[Number(post.image_path.slice(5)) % DEMO_TILES.length] ?? c.amethystDeep, justifyContent: 'center', padding: 28 }}>
+            <Text style={{ color: '#fff', fontSize: 24, fontWeight: '800', lineHeight: 32 }}>{post.caption}</Text>
+            <Text style={{ color: '#ffffffaa', marginTop: 12, fontWeight: '700' }}>DEMO POST</Text>
+          </View>
+        ) : (
+          <Image source={{ uri: mediaUrl(post.image_path) }} style={{ width: '100%', aspectRatio: 4 / 5, backgroundColor: c.surface2 }} resizeMode="cover" />
+        )}
         <View style={{ position: 'absolute', right: 10, bottom: 14, gap: 12 }}>
           <Action label={following ? 'Following' : 'Follow'} glyph={following ? '✓' : '+'} on={following} onPress={() => onToggleFollow(company.id, !following)} />
           <Action label="Details" glyph="i" onPress={() => router.push(`/company/${company.id}`)} />
