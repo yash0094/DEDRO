@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react';
 import { Image, ScrollView, Text, View } from 'react-native';
 import { Header } from '../src/components/Header';
 import { StoryRow } from '../src/components/StoryRow';
+import { Groups } from '../src/components/Groups';
 import { IdeasFeed } from '../src/components/IdeasFeed';
 import { Button, Card, Chip, Empty, ErrorText, Loading, Screen } from '../src/components/ui';
 import { needsPremium, usePremium } from '../src/lib/premium';
@@ -10,7 +11,7 @@ import { errorText, mediaUrl, supabase } from '../src/lib/supabase';
 import type { EventRow } from '../src/lib/types';
 import { c } from '../src/theme';
 
-type Filter = 'all' | 'ideas' | 'pitch' | 'special';
+type Filter = 'all' | 'groups' | 'ideas' | 'pitch' | 'special';
 type Founder = { id: string; name: string; photo_path: string | null; company_id: string };
 
 export default function Community() {
@@ -38,13 +39,16 @@ export default function Community() {
       <StoryRow items={founders.map((f) => ({ id: f.id, name: f.name, image_path: f.photo_path, onPress: () => router.push(`/company/${f.company_id}`) }))} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
         <Chip label="All" active={filter === 'all'} onPress={() => setFilter('all')} />
+        <Chip label="Communities" active={filter === 'groups'} onPress={() => setFilter('groups')} />
         <Chip label="Explore ideas" active={filter === 'ideas'} onPress={() => setFilter('ideas')} />
         <Chip label="Pitch a startup" active={filter === 'pitch'} onPress={() => setFilter('pitch')} />
         <Chip label="DEDRO Special" active={filter === 'special'} onPress={() => setFilter('special')} />
       </ScrollView>
       <ErrorText text={err} />
 
-      {filter === 'ideas' ? (
+      {filter === 'groups' ? (
+        <Groups />
+      ) : filter === 'ideas' ? (
         <IdeasFeed />
       ) : filter === 'pitch' ? (
         <Card>

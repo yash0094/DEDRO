@@ -47,7 +47,9 @@ export type IdeaAuthor = { id: string; full_name: string; username: string | nul
 export type Idea = {
   id: string; author_id: string; channel: IdeaChannel; body: string;
   like_count: number; reply_count: number; created_at: string; author: IdeaAuthor | null;
+  community_id?: string | null;
 };
+export type Community = { id: string; owner_id: string; name: string; description: string; member_count: number; created_at: string };
 export type IdeaReply = { id: string; idea_id: string; author_id: string; body: string; created_at: string; author: IdeaAuthor | null };
 export type IdeaChannel = 'general' | 'startups' | 'careers' | 'investing' | 'feedback';
 export const CHANNELS: { id: IdeaChannel; label: string }[] = [

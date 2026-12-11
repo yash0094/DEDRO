@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
+import { c } from '../theme';
 import { useUserId } from '../lib/auth';
 import { hasAcceptedTerms } from '../lib/safety';
 import { errorText, supabase } from '../lib/supabase';
@@ -13,8 +14,9 @@ const PAGE = 20;
 const SELECT = '*, author:profiles!author_id(id,full_name,username,avatar_path)';
 
 /** Explore Ideas: channels, a composer and a feed (Twitter-style posts in Discord-style channels). */
-export function IdeasFeed() {
+export function IdeasFeed({ communityId, canPostHere = true }: { communityId?: string; canPostHere?: boolean } = {}) {
   const uid = useUserId();
+  const [sort, setSort] = useState<'new' | 'top'>('new');
   const [channel, setChannel] = useState<IdeaChannel | 'all'>('all');
   const [ideas, setIdeas] = useState<Idea[] | null>(null);
   const [liked, setLiked] = useState<Set<string>>(new Set());
@@ -24,8 +26,11 @@ export function IdeasFeed() {
   const [err, setErr] = useState<string | null>(null);
 
   const load = useCallback(async (from = 0) => {
-    let q = supabase.from('ideas').select(SELECT).order('created_at', { ascending: false }).range(from, from + PAGE - 1);
-    if (channel !== 'all') q = q.eq('channel', channel);
+    let q = supabase.from('ideas').select(SELECT);
+    q = communityId ? q.eq('community_id', communityId) : q.is('community_id', null);
+    if (!communityId && channel !== 'all') q = q.eq('channel', channel);
+    if (sort === 'top') q = q.order('like_count', { ascending: false });
+    q = q.order('created_at', { ascending: false }).range(from, from + PAGE - 1);
     const { data, error } = await q;
     if (error) return setErr(errorText(error));
     const rows = (data as unknown as Idea[]) ?? [];
@@ -35,7 +40,7 @@ export function IdeasFeed() {
       const { data: l } = await supabase.from('idea_likes').select('idea_id').eq('user_id', uid).in('idea_id', rows.map((r) => r.id));
       setLiked((prev) => new Set([...prev, ...(l ?? []).map((x) => x.idea_id)]));
     }
-  }, [channel, uid]);
+  }, [channel, uid, sort, communityId]);
 
   useEffect(() => { setIdeas(null); setErr(null); load(0); }, [load]);
 
@@ -44,7 +49,7 @@ export function IdeasFeed() {
     if (!body) return;
     setBusy(true); setErr(null);
     if (!(await hasAcceptedTerms(uid))) { setBusy(false); return router.push('/terms'); }
-    const { error } = await supabase.from('ideas').insert({ body, channel: channel === 'all' ? 'general' : channel });
+    const { error } = await supabase.from('ideas').insert({ body, channel: channel === 'all' ? 'general' : channel, ...(communityId ? { community_id: communityId } : {}) });
     setBusy(false);
     if (error) return setErr(errorText(error));
     setText(''); load(0);
@@ -64,11 +69,17 @@ export function IdeasFeed() {
 
   return (
     <View style={{ gap: 12 }}>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
-        <Chip label="All" active={channel === 'all'} onPress={() => setChannel('all')} />
-        {CHANNELS.map((ch) => <Chip key={ch.id} label={ch.label} active={channel === ch.id} onPress={() => setChannel(ch.id)} />)}
-      </ScrollView>
-      {isGuest ? <GuestNotice what="post ideas" /> : (
+      {communityId ? null : (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+          <Chip label="All" active={channel === 'all'} onPress={() => setChannel('all')} />
+          {CHANNELS.map((ch) => <Chip key={ch.id} label={ch.label} active={channel === ch.id} onPress={() => setChannel(ch.id)} />)}
+        </ScrollView>
+      )}
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        <Chip label="Latest" active={sort === 'new'} onPress={() => setSort('new')} />
+        <Chip label="Top" active={sort === 'top'} onPress={() => setSort('top')} />
+      </View>
+      {isGuest ? <GuestNotice what="post ideas" /> : !canPostHere ? <Text style={{ color: c.muted }}>Join this community to post.</Text> : (
         <>
           <Field label="Share an idea" value={text} onChangeText={setText} multiline maxLength={500}
             placeholder={channel === 'all' ? 'What is on your mind? (posts to # general)' : `Post in ${CHANNELS.find((x) => x.id === channel)?.label}`}
