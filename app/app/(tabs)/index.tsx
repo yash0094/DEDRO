@@ -6,6 +6,7 @@ import { Header } from '../../src/components/Header';
 import { PostCard } from '../../src/components/PostCard';
 import { NearMe, type NearCompany } from '../../src/components/NearMe';
 import { StoryRow } from '../../src/components/StoryRow';
+import { PostSkeleton } from '../../src/components/Skeleton';
 import { Button, Empty, ErrorText } from '../../src/components/ui';
 import { useUserId } from '../../src/lib/auth';
 import { errorText, supabase } from '../../src/lib/supabase';
@@ -16,20 +17,30 @@ import { c, NAV_CLEARANCE, s } from '../../src/theme';
 
 const PAGE = 10;
 const POOL = 60;
+const FRESH_MS = 60_000;
+
+// Remembers the last Home data while the app is open, so coming back to Home is instant and the
+// feed does not reshuffle every time you return from another screen.
+type HomeCache = { uid: string; at: number; companies: NearCompany[]; ranked: Post[]; following: Set<string> };
+let cache: HomeCache | null = null;
 
 export default function Home() {
   const uid = useUserId();
   const insets = useSafeAreaInsets();
   const navScroll = useMemo(() => makeNavScroll(), []);
-  const [companies, setCompanies] = useState<NearCompany[]>([]);
-  const [ranked, setRanked] = useState<Post[]>([]);
+  const hit = cache && cache.uid === uid ? cache : null;
+  const [companies, setCompanies] = useState<NearCompany[]>(hit?.companies ?? []);
+  const [ranked, setRanked] = useState<Post[]>(hit?.ranked ?? []);
   const [shown, setShown] = useState(PAGE);
-  const [following, setFollowing] = useState<Set<string>>(new Set());
-  const [loading, setLoading] = useState(true);
+  const [following, setFollowing] = useState<Set<string>>(hit?.following ?? new Set());
+  const [loading, setLoading] = useState(!hit);
+  const [refreshing, setRefreshing] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
-    setLoading(true); setErr(null);
+  const load = useCallback(async (manual = false) => {
+    if (manual) setRefreshing(true);
+    else if (!(cache && cache.uid === uid)) setLoading(true);
+    setErr(null);
     const base = () => supabase.from('companies');
     // lat/lng are optional columns: if they are not added yet, fall back to the plain list.
     const withPlace = await base().select('id,name,logo_path,verified,lat,lng').eq('status', 'approved').order('created_at', { ascending: false }).limit(60);
@@ -42,19 +53,25 @@ export default function Home() {
     ]);
     const lk = await supabase.from('post_likes').select('post_id').eq('user_id', uid);
     const e = cs.error || ps.error || fs.error;
-    if (e) setErr(errorText(e));
-    setCompanies((cs.data as unknown as NearCompany[]) ?? []);
+    if (e) { setErr(errorText(e)); setLoading(false); setRefreshing(false); return; }
+    const cos = (cs.data as unknown as NearCompany[]) ?? [];
+    setCompanies(cos);
     const pool = (ps.data as Post[]) ?? [];
     const follow = new Set((fs.data ?? []).map((f) => f.company_id as string));
     const likedIds = new Set((lk.data ?? []).map((l) => l.post_id as string));
     const likedCompanies = new Set(pool.filter((p) => likedIds.has(p.id)).map((p) => p.company_id));
-    setRanked(rankPosts(pool, { following: follow, likedCompanies }));
+    const order = rankPosts(pool, { following: follow, likedCompanies });
+    setRanked(order);
     setShown(PAGE);
     setFollowing(follow);
-    setLoading(false);
+    cache = { uid, at: Date.now(), companies: cos, ranked: order, following: follow };
+    setLoading(false); setRefreshing(false);
   }, [uid]);
 
-  useFocusEffect(useCallback(() => { load(); }, [load]));
+  // Reload when the screen opens, but only if the last load is older than a minute.
+  useFocusEffect(useCallback(() => {
+    if (!(cache && cache.uid === uid && Date.now() - cache.at < FRESH_MS)) load();
+  }, [load, uid]));
 
   const posts = ranked.slice(0, shown);
   const more = shown < ranked.length;
@@ -68,7 +85,7 @@ export default function Home() {
       : supabase.from('follows').delete().eq('user_id', uid).eq('company_id', companyId);
     const { error } = await q;
     if (error) return setErr(errorText(error));
-    setFollowing((prev) => { const n = new Set(prev); next ? n.add(companyId) : n.delete(companyId); return n; });
+    setFollowing((prev) => { const n = new Set(prev); next ? n.add(companyId) : n.delete(companyId); if (cache) cache.following = n; return n; });
   }
 
   // Stories = companies you follow. Until you follow someone, show the newest companies so the row is never empty.
@@ -83,7 +100,7 @@ export default function Home() {
         keyExtractor={(p) => p.id}
         contentContainerStyle={{ paddingHorizontal: s(4), paddingBottom: NAV_CLEARANCE + insets.bottom, gap: s(4) }}
         {...navScroll}
-        refreshControl={<RefreshControl refreshing={loading} onRefresh={load} tintColor={c.amethystBright} />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load(true)} tintColor={c.amethystBright} />}
         onEndReached={loadMore}
         onEndReachedThreshold={0.5}
         ListHeaderComponent={
@@ -99,7 +116,7 @@ export default function Home() {
             <ErrorText text={err} />
           </View>
         }
-        ListEmptyComponent={loading ? null : (
+        ListEmptyComponent={loading ? <View style={{ gap: s(4) }}><PostSkeleton /><PostSkeleton /></View> : (
           <Empty
             title="No advertisements yet"
             body="When registered companies publish image ads, they appear here."
