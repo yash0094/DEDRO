@@ -27,6 +27,12 @@
     "plugins": [
       "expo-router",
       [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "DEDRO uses your location only while the app is open, to show businesses and jobs near you. It is not stored."
+        }
+      ],
+      [
         "expo-image-picker",
         {
           "photosPermission": "DEDRO needs photo access so you can upload logos and ad images."
