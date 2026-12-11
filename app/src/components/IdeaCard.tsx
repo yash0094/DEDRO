@@ -30,7 +30,7 @@ export function IdeaCard({ idea, mine, liked, onLike, onChanged }: {
           <Text style={{ color: c.ink, fontWeight: '800' }}>{name}</Text>
           {idea.author?.username ? <Text style={{ color: c.muted }}>@{idea.author.username}</Text> : null}
           <Text style={{ color: c.muted }}>· {ago(idea.created_at)}</Text>
-          <Text style={{ color: c.amethystBright, fontSize: 12 }}>#{idea.channel}</Text>
+          {idea.community_id ? null : <Text style={{ color: c.amethystBright, fontSize: 12 }}>#{idea.channel}</Text>}
         </View>
         <Pressable onPress={() => router.push(`/idea/${idea.id}`)}>
           <Text style={{ color: c.ink, lineHeight: 21 }}>{idea.body}</Text>

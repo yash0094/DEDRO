@@ -82,7 +82,7 @@ export function IdeasFeed({ communityId, canPostHere = true }: { communityId?: s
       {isGuest ? <GuestNotice what="post ideas" /> : !canPostHere ? <Text style={{ color: c.muted }}>Join this community to post.</Text> : (
         <>
           <Field label="Share an idea" value={text} onChangeText={setText} multiline maxLength={500}
-            placeholder={channel === 'all' ? 'What is on your mind? (posts to # general)' : `Post in ${CHANNELS.find((x) => x.id === channel)?.label}`}
+            placeholder={communityId ? 'Share something with this community' : channel === 'all' ? 'What is on your mind? (posts to # general)' : `Post in ${CHANNELS.find((x) => x.id === channel)?.label}`}
             hint={`${text.length}/500`} />
           <Button title="Post" onPress={post} busy={busy} disabled={!text.trim()} />
         </>

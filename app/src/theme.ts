@@ -24,4 +24,4 @@ export const type = {
 };
 
 // Space every scroll view leaves for the floating bottom bar.
-export const NAV_CLEARANCE = 104;
+export const NAV_CLEARANCE = 84;
