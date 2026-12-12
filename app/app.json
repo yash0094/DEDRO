@@ -18,7 +18,7 @@
       "versionCode": 1,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-foreground.png",
-        "backgroundColor": "#5B2BC9"
+        "backgroundColor": "#1c122c"
       },
       "softwareKeyboardLayoutMode": "pan",
       "permissions": []
