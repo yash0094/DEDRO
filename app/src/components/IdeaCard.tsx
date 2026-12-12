@@ -14,7 +14,7 @@ export function Avatar({ name, path, size = 38 }: { name: string; path: string |
   return path
     ? <Image source={{ uri: mediaUrl(path) }} style={{ width: size, height: size, borderRadius: size / 2 }} />
     : <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: c.amethystDeep, alignItems: 'center', justifyContent: 'center' }}>
-        <Text style={{ color: c.ink, fontWeight: '800' }}>{(name || '?').slice(0, 1).toUpperCase()}</Text>
+        <Text style={{ color: c.ink, fontWeight: '700' }}>{(name || '?').slice(0, 1).toUpperCase()}</Text>
       </View>;
 }
 
@@ -27,7 +27,7 @@ export function IdeaCard({ idea, mine, liked, onLike, onChanged }: {
       <Avatar name={name} path={idea.author?.avatar_path ?? null} />
       <View style={{ flex: 1, gap: 6 }}>
         <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
-          <Text style={{ color: c.ink, fontWeight: '800' }}>{name}</Text>
+          <Text style={{ color: c.ink, fontWeight: '700' }}>{name}</Text>
           {idea.author?.username ? <Text style={{ color: c.muted }}>@{idea.author.username}</Text> : null}
           <Text style={{ color: c.muted }}>· {ago(idea.created_at)}</Text>
           {idea.community_id ? null : <Text style={{ color: c.amethystBright, fontSize: 12 }}>#{idea.channel}</Text>}

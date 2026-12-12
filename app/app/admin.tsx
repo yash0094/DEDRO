@@ -99,7 +99,7 @@ function CompanyReview({ co, onDone }: { co: Company; onDone: () => void }) {
   const line = (k: string, v: string | number | null | undefined) => (v ? <Text style={{ color: c.muted }}>{k}: <Text style={{ color: c.ink }}>{String(v)}</Text></Text> : null);
   return (
     <Card style={{ gap: 8 }}>
-      <Text style={{ color: c.ink, fontSize: 18, fontWeight: '800' }}>{co.name}</Text>
+      <Text style={{ color: c.ink, fontSize: 18, fontWeight: '700' }}>{co.name}</Text>
       {co.tagline ? <Text style={{ color: c.muted }}>{co.tagline}</Text> : null}
       {co.description || co.short_description ? <Text style={{ color: c.ink, lineHeight: 20 }}>{co.description || co.short_description}</Text> : null}
       {line('Location', co.location)}
@@ -152,7 +152,7 @@ function Reports() {
       <ErrorText text={err} />
       {rows.length === 0 ? <Empty title="No open reports" body="Nothing has been reported." /> : rows.map((r) => (
         <Card key={r.id} style={{ gap: 8 }}>
-          <Text style={{ color: c.ink, fontWeight: '800' }}>{r.target_type.toUpperCase()} · {ago(r.created_at)}</Text>
+          <Text style={{ color: c.ink, fontWeight: '700' }}>{r.target_type.toUpperCase()} · {ago(r.created_at)}</Text>
           <Text style={{ color: c.ink, lineHeight: 20 }}>{r.reason}</Text>
           {r.target_type === 'company' || r.target_type === 'idea' ? <Button title="Open" kind="ghost" onPress={() => open(r)} /> : null}
           {r.target_type === 'idea' || r.target_type === 'reply' ? <Button title="Delete the content" kind="danger" onPress={() => removeContent(r)} /> : null}
@@ -188,7 +188,7 @@ function Tickets() {
       {rows.length === 0 ? <Empty title="No open tickets" body="Support is all caught up." /> : rows.map((t) => (
         <Card key={t.id} style={{ gap: 8 }}>
           <Text style={{ color: c.muted }}>{t.kind} · {ago(t.created_at)}</Text>
-          <Text style={{ color: c.ink, fontWeight: '800' }}>{t.subject}</Text>
+          <Text style={{ color: c.ink, fontWeight: '700' }}>{t.subject}</Text>
           <Text selectable style={{ color: c.ink, lineHeight: 20 }}>{t.message}</Text>
           <View style={{ flexDirection: 'row', gap: 8 }}>
             <Button title="Answered" kind="ghost" style={{ flex: 1 }} onPress={() => setStatus(t.id, 'answered')} />
@@ -228,7 +228,7 @@ function Requests() {
       {rows.length === 0 ? <Empty title="No open requests" body="DEDRO Special appointment requests appear here." /> : rows.map((p) => (
         <Card key={p.id} style={{ gap: 8 }}>
           <Text style={{ color: c.muted }}>{p.status} · {ago(p.created_at)}</Text>
-          <Text style={{ color: c.ink, fontSize: 18, fontWeight: '800' }}>{p.startup_name}</Text>
+          <Text style={{ color: c.ink, fontSize: 18, fontWeight: '700' }}>{p.startup_name}</Text>
           <Text style={{ color: c.muted }}>Problem: <Text style={{ color: c.ink }}>{p.problem}</Text></Text>
           <Text style={{ color: c.muted }}>Support needed: <Text style={{ color: c.ink }}>{p.solution}</Text></Text>
           <Text style={{ color: c.muted }}>{p.plan}</Text>

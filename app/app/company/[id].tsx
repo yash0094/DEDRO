@@ -54,7 +54,7 @@ export default function CompanyDetail() {
         {co.logo_path ? <Image source={{ uri: mediaUrl(co.logo_path) }} style={{ width: 72, height: 72, borderRadius: 36 }} />
           : <View style={{ width: 72, height: 72, borderRadius: 36, backgroundColor: c.amethystDeep }} />}
         <View style={{ flex: 1 }}>
-          <Text style={{ color: c.ink, fontSize: 22, fontWeight: '800' }}>{co.name}{co.verified ? '  ✓' : ''}</Text>
+          <Text style={{ color: c.ink, fontSize: 22, fontWeight: '700' }}>{co.name}{co.verified ? '  ✓' : ''}</Text>
           {co.tagline ? <Text style={{ color: c.amethystBright }}>{co.tagline}</Text> : null}
           <Text style={{ color: c.muted, fontSize: 13 }}>{followers} follower{followers === 1 ? '' : 's'}{co.status !== 'approved' ? ` · ${co.status}` : ''}</Text>
         </View>

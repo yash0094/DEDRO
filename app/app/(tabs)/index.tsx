@@ -108,7 +108,7 @@ export default function Home() {
             <StoryRow items={stories.map((co) => ({ id: co.id, name: co.name, image_path: co.logo_path, verified: co.verified, onPress: () => router.push(`/company/${co.id}`) }))} />
             {following.size === 0 && !loading ? (
               <View style={{ backgroundColor: c.surface, borderRadius: 16, borderWidth: 1, borderColor: c.line, padding: 14, gap: 4 }}>
-                <Text style={{ color: c.ink, fontWeight: '800' }}>Welcome to DEDRO</Text>
+                <Text style={{ color: c.ink, fontWeight: '700' }}>Welcome to DEDRO</Text>
                 <Text style={{ color: c.muted, lineHeight: 20 }}>1. Follow a few companies below. They show up here as stories.{'\n'}2. Open the three dots on Profile to find Work & Earn and Community.{'\n'}3. Tap "Businesses near me" to find verified businesses around you.</Text>
               </View>
             ) : null}

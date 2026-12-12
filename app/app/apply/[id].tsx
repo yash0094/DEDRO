@@ -33,9 +33,9 @@ export default function Apply() {
 
   return (
     <Screen header={<Header variant="inner" title="Apply" />} withNav={false}>
-      {job ? <Card><Text style={{ color: c.ink, fontWeight: '800', fontSize: 16 }}>{job.title}</Text>
+      {job ? <Card><Text style={{ color: c.ink, fontWeight: '700', fontSize: 16 }}>{job.title}</Text>
         <Text style={{ color: c.muted }}>{job.company?.name} · {job.work_mode}{job.stipend ? ` · ${job.stipend}` : ''}{job.working_hours ? ` · ${job.working_hours}` : ''}</Text></Card> : null}
-      {done ? <Card><Text style={{ color: c.gain, fontWeight: '700' }}>Application sent. The company has been notified.</Text></Card> : (
+      {done ? <Card><Text style={{ color: c.gain, fontWeight: '600' }}>Application sent. The company has been notified.</Text></Card> : (
         <>
           <Field label="Full name" value={v.full_name} onChangeText={(t) => setV({ ...v, full_name: t })} autoComplete="name" />
           <Field label="Email" value={v.email} onChangeText={(t) => setV({ ...v, email: t })} keyboardType="email-address" autoCapitalize="none" />

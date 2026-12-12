@@ -12,7 +12,7 @@ export default function Premium() {
   const { premium } = usePremium();
   const list = (items: string[], mark: string, color: string) => items.map((t) => (
     <View key={t} style={{ flexDirection: 'row', gap: 10 }}>
-      <Text style={{ color, fontWeight: '800' }}>{mark}</Text>
+      <Text style={{ color, fontWeight: '700' }}>{mark}</Text>
       <Text style={{ color: c.ink, flex: 1, lineHeight: 20 }}>{t}</Text>
     </View>
   ));
@@ -20,24 +20,24 @@ export default function Premium() {
     <Screen header={<Header variant="inner" title="DEDRO Premium" crown />} withNav={false}>
       {premium ? (
         <Card style={{ borderColor: c.amethystBright }}>
-          <Text style={{ color: c.gain, fontWeight: '800', fontSize: 16 }}>You are a Premium member</Text>
+          <Text style={{ color: c.gain, fontWeight: '700', fontSize: 16 }}>You are a Premium member</Text>
           <Text style={{ color: c.muted }}>Everything in DEDRO is unlocked for you.</Text>
         </Card>
       ) : null}
       <Card>
-        <Text style={{ color: c.ink, fontSize: 18, fontWeight: '800' }}>See anything. Pay to do anything.</Text>
+        <Text style={{ color: c.ink, fontSize: 18, fontWeight: '700' }}>See anything. Pay to do anything.</Text>
         <Text style={{ color: c.muted }}>Viewing is free for everyone. Premium unlocks taking part.</Text>
       </Card>
       <Card>
-        <Text style={{ color: c.ink, fontWeight: '800' }}>Free for everyone</Text>
+        <Text style={{ color: c.ink, fontWeight: '700' }}>Free for everyone</Text>
         {list(FREE, '✓', c.gain)}
       </Card>
       <Card style={{ borderColor: c.amethyst }}>
-        <Text style={{ color: c.ink, fontWeight: '800' }}>With Premium</Text>
+        <Text style={{ color: c.ink, fontWeight: '700' }}>With Premium</Text>
         {list(PAID, '★', c.amethystBright)}
         <View style={{ gap: 4, paddingTop: 6 }}>
-          <Text style={{ color: c.ink }}>Students and users: <Text style={{ fontWeight: '800' }}>{PRICES.user}</Text></Text>
-          <Text style={{ color: c.ink }}>Businesses: <Text style={{ fontWeight: '800' }}>{PRICES.business}</Text></Text>
+          <Text style={{ color: c.ink }}>Students and users: <Text style={{ fontWeight: '700' }}>{PRICES.user}</Text></Text>
+          <Text style={{ color: c.ink }}>Businesses: <Text style={{ fontWeight: '700' }}>{PRICES.business}</Text></Text>
         </View>
       </Card>
       {premium ? null : <Button title="Get Premium: coming soon" disabled onPress={() => {}} />}

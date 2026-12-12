@@ -69,7 +69,7 @@ export function Empty({ title, body, action }: { title: string; body: string; ac
 export function Chip({ label, active, onPress }: { label: string; active?: boolean; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} style={[st.chip, active && { backgroundColor: c.amethyst, borderColor: c.amethyst }]}>
-      <Text style={{ color: active ? c.ink : c.muted, fontWeight: '600' }}>{label}</Text>
+      <Text style={{ color: active ? c.ink : c.muted, fontWeight: '600', fontSize: 15, letterSpacing: -0.24 }}>{label}</Text>
     </Pressable>
   );
 }
@@ -83,12 +83,12 @@ export function ErrorText({ text }: { text: string | null }) {
 }
 
 export const st = StyleSheet.create({
-  btn: { minHeight: 48, borderRadius: r.pill, borderWidth: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: s(5) },
-  btnText: { color: c.ink, fontWeight: '700', fontSize: 15 },
-  label: { color: c.muted, fontSize: 13, fontWeight: '600' },
+  btn: { minHeight: 50, borderRadius: r.pill, borderWidth: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: s(5) },
+  btnText: { color: c.ink, fontWeight: '600', fontSize: 17, letterSpacing: -0.41 },
+  label: { color: c.muted, fontSize: 13, fontWeight: '600', letterSpacing: -0.08 },
   hint: { color: c.muted, fontSize: 12 },
-  input: { minHeight: 48, borderRadius: r.sm, borderWidth: 1, borderColor: c.line, backgroundColor: c.surface, color: c.ink, paddingHorizontal: s(3), fontSize: 16 },
+  input: { minHeight: 48, borderRadius: r.sm, borderWidth: 1, borderColor: c.line, backgroundColor: c.surface, color: c.ink, paddingHorizontal: s(3), fontSize: 17, letterSpacing: -0.41 },
   card: { backgroundColor: c.surface, borderRadius: r.md, borderWidth: 1, borderColor: c.line, padding: s(4), gap: s(2) },
   chip: { paddingHorizontal: s(4), minHeight: 36, justifyContent: 'center', borderRadius: r.pill, borderWidth: 1, borderColor: c.line },
-  h2: { color: c.ink, fontSize: 18, fontWeight: '700' },
+  h2: { color: c.ink, fontSize: 20, lineHeight: 25, fontWeight: '600', letterSpacing: 0.38 },
 });

@@ -32,11 +32,11 @@ export default function Search() {
       <Field label="Search DEDRO" value={q} onChangeText={setQ} autoFocus placeholder="Companies, roles, events" returnKeyType="search" />
       {none ? <Text style={{ color: c.muted }}>No matches for “{q.trim()}”.</Text> : null}
       {companies.length ? <Text style={st.h2}>Companies</Text> : null}
-      {companies.map((x) => <Card key={x.id}><Pressable onPress={() => router.push(`/company/${x.id}`)}><Text style={{ color: c.ink, fontWeight: '700' }}>{x.name}</Text><Text style={{ color: c.muted }}>{x.tagline}</Text></Pressable></Card>)}
+      {companies.map((x) => <Card key={x.id}><Pressable onPress={() => router.push(`/company/${x.id}`)}><Text style={{ color: c.ink, fontWeight: '600' }}>{x.name}</Text><Text style={{ color: c.muted }}>{x.tagline}</Text></Pressable></Card>)}
       {jobs.length ? <Text style={st.h2}>Work & Earn</Text> : null}
-      {jobs.map((x) => <Card key={x.id}><Pressable onPress={() => router.push(`/apply/${x.id}`)}><Text style={{ color: c.ink, fontWeight: '700' }}>{x.title}</Text></Pressable></Card>)}
+      {jobs.map((x) => <Card key={x.id}><Pressable onPress={() => router.push(`/apply/${x.id}`)}><Text style={{ color: c.ink, fontWeight: '600' }}>{x.title}</Text></Pressable></Card>)}
       {events.length ? <Text style={st.h2}>Events</Text> : null}
-      {events.map((x) => <Card key={x.id}><Pressable onPress={() => router.push(`/event/${x.id}`)}><Text style={{ color: c.ink, fontWeight: '700' }}>{x.title}</Text></Pressable></Card>)}
+      {events.map((x) => <Card key={x.id}><Pressable onPress={() => router.push(`/event/${x.id}`)}><Text style={{ color: c.ink, fontWeight: '600' }}>{x.title}</Text></Pressable></Card>)}
     </Screen>
   );
 }

@@ -47,7 +47,7 @@ export function Header({ variant = 'home', title, crown = false }: { variant?: '
         <Pressable style={st.scrim} onPress={() => setMenu(false)}>
           <View style={st.menu}>
             <Pressable style={st.menuItem} onPress={() => { setMenu(false); router.push('/ai'); }}>
-              <Text style={{ color: c.ink, fontWeight: '700' }}>✦  AI Mode</Text>
+              <Text style={{ color: c.ink, fontWeight: '600' }}>✦  AI Mode</Text>
               <Text style={{ color: c.muted, fontSize: 12 }}>Ask about companies, startups and investing basics</Text>
             </Pressable>
           </View>
@@ -64,7 +64,7 @@ const st = StyleSheet.create({
   brandBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, padding: 8 },
   caret: { color: c.amethystBright, fontSize: 14 },
   icon: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  title: { color: c.ink, fontSize: 24, fontWeight: '800', flex: 1 },
+  title: { color: c.ink, fontSize: 24, fontWeight: '700', flex: 1 },
   scrim: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', paddingTop: 100 },
   menu: { backgroundColor: c.surface2, borderRadius: r.md, borderWidth: 1, borderColor: c.line, width: 280, padding: 6 },
   menuItem: { padding: s(3), borderRadius: r.sm, gap: 2 },

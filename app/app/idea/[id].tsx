@@ -67,7 +67,7 @@ export default function IdeaThread() {
           <View style={{ flexDirection: 'row', gap: 12 }}>
             <Avatar name={idea.author?.full_name ?? ''} path={idea.author?.avatar_path ?? null} size={44} />
             <View style={{ flex: 1, gap: 6 }}>
-              <Text style={{ color: c.ink, fontWeight: '800' }}>{idea.author?.full_name || 'Member'} <Text style={{ color: c.muted, fontWeight: '400' }}>· {ago(idea.created_at)} · #{idea.channel}</Text></Text>
+              <Text style={{ color: c.ink, fontWeight: '700' }}>{idea.author?.full_name || 'Member'} <Text style={{ color: c.muted, fontWeight: '400' }}>· {ago(idea.created_at)} · #{idea.channel}</Text></Text>
               <Text style={{ color: c.ink, fontSize: 16, lineHeight: 24 }}>{idea.body}</Text>
               <Text style={{ color: c.muted }}>♥ {idea.like_count}   💬 {idea.reply_count}</Text>
               {idea.author_id === uid
@@ -80,7 +80,7 @@ export default function IdeaThread() {
               <View key={r.id} style={{ flexDirection: 'row', gap: 10, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: c.line }}>
                 <Avatar name={r.author?.full_name ?? ''} path={r.author?.avatar_path ?? null} size={32} />
                 <View style={{ flex: 1, gap: 4 }}>
-                  <Text style={{ color: c.ink, fontWeight: '700' }}>{r.author?.full_name || 'Member'} <Text style={{ color: c.muted, fontWeight: '400' }}>· {ago(r.created_at)}</Text></Text>
+                  <Text style={{ color: c.ink, fontWeight: '600' }}>{r.author?.full_name || 'Member'} <Text style={{ color: c.muted, fontWeight: '400' }}>· {ago(r.created_at)}</Text></Text>
                   <Text style={{ color: c.ink, lineHeight: 20 }}>{r.body}</Text>
                   {r.author_id === uid
                     ? <Pressable onPress={() => remove('idea_replies', r.id)}><Text style={{ color: c.loss, fontSize: 12 }}>Delete</Text></Pressable>

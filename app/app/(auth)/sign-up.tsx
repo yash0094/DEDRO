@@ -30,7 +30,7 @@ export default function SignUp() {
   return (
     <Screen withNav={false}>
       <View style={{ paddingTop: 60 }}>
-        <Text style={{ color: c.ink, fontSize: 28, fontWeight: '800' }}>Create your account</Text>
+        <Text style={{ color: c.ink, fontSize: 28, fontWeight: '700' }}>Create your account</Text>
       </View>
       {done ? (
         <Text style={{ color: c.gain, fontSize: 16 }}>Check your inbox to confirm your email, then sign in.</Text>

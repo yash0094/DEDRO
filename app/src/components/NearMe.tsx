@@ -31,7 +31,7 @@ export function NearMe({ companies }: { companies: NearCompany[] }) {
 
   return (
     <View style={{ gap: 6 }}>
-      <Text style={{ color: c.ink, fontSize: 16, fontWeight: '800' }}>Businesses near me</Text>
+      <Text style={{ color: c.ink, fontSize: 16, fontWeight: '700' }}>Businesses near me</Text>
       {state === 'ready' ? (
         near.length ? (
           <StoryRow items={near.map(({ co, km }) => ({

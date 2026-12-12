@@ -36,12 +36,12 @@ export default function Invest() {
   return (
     <Screen header={<Header variant="inner" title="Invest & Earn" />} withNav={false}>
       <Card style={{ borderColor: c.amethyst }}>
-        <Text style={{ color: c.ink, fontWeight: '800' }}>DEDRO never takes payments.</Text>
+        <Text style={{ color: c.ink, fontWeight: '700' }}>DEDRO never takes payments.</Text>
         <Text style={{ color: c.muted, lineHeight: 20 }}>Send your details to {co?.name ?? 'the company'}. They contact you and handle the investment directly. Afterwards, record what you invested under Portfolio so DEDRO can track it.</Text>
       </Card>
       {co?.share_value_info ? <Card><Text style={{ color: c.muted, fontSize: 12 }}>Company's statement on share value and returns</Text><Text style={{ color: c.ink }}>{co.share_value_info}</Text></Card> : null}
       {sent ? (
-        <Card><Text style={{ color: c.gain, fontWeight: '700' }}>Sent. {co?.name} has been notified.</Text>
+        <Card><Text style={{ color: c.gain, fontWeight: '600' }}>Sent. {co?.name} has been notified.</Text>
           <Text style={{ color: c.muted }}>Company contact: {[co?.contact_email, co?.contact_phone].filter(Boolean).join(' · ') || 'shared once they respond'}</Text></Card>
       ) : (
         <>

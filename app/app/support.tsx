@@ -43,7 +43,7 @@ export default function Support() {
     <Screen header={<Header variant="inner" title="Support & feedback" />} withNav={false}>
       {sent ? (
         <Card>
-          <Text style={{ color: c.gain, fontWeight: '800' }}>Received. It is saved and the DEDRO team has been alerted.</Text>
+          <Text style={{ color: c.gain, fontWeight: '700' }}>Received. It is saved and the DEDRO team has been alerted.</Text>
           <Button title="Send another" kind="ghost" onPress={() => setSent(false)} />
         </Card>
       ) : (
@@ -58,7 +58,7 @@ export default function Support() {
       )}
       {mine.length ? (
         <Card>
-          <Text style={{ color: c.ink, fontWeight: '800' }}>Your recent messages</Text>
+          <Text style={{ color: c.ink, fontWeight: '700' }}>Your recent messages</Text>
           {mine.map((t) => (
             <View key={t.id} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 10 }}>
               <Text numberOfLines={1} style={{ color: c.muted, flex: 1 }}>{t.subject}</Text>
@@ -67,7 +67,7 @@ export default function Support() {
           ))}
         </Card>
       ) : null}
-      <Card><Text style={{ color: c.muted }}>Or email us</Text><Text selectable style={{ color: c.ink, fontWeight: '700' }}>{SUPPORT_EMAIL}</Text></Card>
+      <Card><Text style={{ color: c.muted }}>Or email us</Text><Text selectable style={{ color: c.ink, fontWeight: '600' }}>{SUPPORT_EMAIL}</Text></Card>
     </Screen>
   );
 }

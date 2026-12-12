@@ -43,10 +43,10 @@ export default function ProfileTab() {
     <Screen>
       {/* Top row: handle + menu */}
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Text style={{ color: c.ink, fontSize: 20, fontWeight: '800' }}>{p?.username ? p.username : (p?.full_name || 'Your profile')}</Text>
+        <Text style={{ color: c.ink, fontSize: 20, fontWeight: '700' }}>{p?.username ? p.username : (p?.full_name || 'Your profile')}</Text>
         <Pressable onPress={() => router.push('/menu')} accessibilityLabel="Settings and activity" hitSlop={10}
           style={{ paddingHorizontal: 8 }}>
-          <Text style={{ color: c.ink, fontSize: 26, fontWeight: '800', letterSpacing: 2 }}>⋯</Text>
+          <Text style={{ color: c.ink, fontSize: 26, fontWeight: '700', letterSpacing: 2 }}>⋯</Text>
         </Pressable>
       </View>
 
@@ -55,12 +55,12 @@ export default function ProfileTab() {
         {p?.avatar_path
           ? <Image source={{ uri: mediaUrl(p.avatar_path) }} style={{ width: avatar, height: avatar, borderRadius: avatar / 2, borderWidth: 2, borderColor: c.amethyst }} />
           : <View style={{ width: avatar, height: avatar, borderRadius: avatar / 2, backgroundColor: c.amethystDeep, borderWidth: 2, borderColor: c.amethyst, alignItems: 'center', justifyContent: 'center' }}>
-              <Text style={{ color: c.ink, fontSize: 32, fontWeight: '800' }}>{(p?.full_name || '?').slice(0, 1).toUpperCase()}</Text>
+              <Text style={{ color: c.ink, fontSize: 32, fontWeight: '700' }}>{(p?.full_name || '?').slice(0, 1).toUpperCase()}</Text>
             </View>}
         <View style={{ flex: 1, flexDirection: 'row', justifyContent: 'space-around' }}>
           {([['Posts', counts.posts], ['Connections', counts.connections], ['Following', counts.following]] as const).map(([l, n]) => (
             <View key={l} style={{ alignItems: 'center' }}>
-              <Text style={{ color: c.ink, fontSize: 18, fontWeight: '800' }}>{n}</Text>
+              <Text style={{ color: c.ink, fontSize: 18, fontWeight: '700' }}>{n}</Text>
               <Text style={{ color: c.muted, fontSize: 12 }}>{l}</Text>
             </View>
           ))}
@@ -69,7 +69,7 @@ export default function ProfileTab() {
 
       {/* Name, headline, bio */}
       <View style={{ gap: 3 }}>
-        <Text style={{ color: c.ink, fontSize: 16, fontWeight: '800' }}>{p?.full_name || 'Your name'}</Text>
+        <Text style={{ color: c.ink, fontSize: 16, fontWeight: '700' }}>{p?.full_name || 'Your name'}</Text>
         {p?.headline ? <Text style={{ color: c.amethystBright, fontWeight: '600' }}>{p.headline}</Text> : null}
         <Text style={{ color: c.ink, lineHeight: 20 }}>{p?.bio || 'Add a bio in Settings.'}</Text>
       </View>
@@ -78,11 +78,11 @@ export default function ProfileTab() {
       <View style={{ flexDirection: 'row', gap: 8 }}>
         <Pressable onPress={() => router.push('/edit-profile')}
           style={({ pressed }) => ({ flex: 1, padding: 10, borderRadius: 10, alignItems: 'center', backgroundColor: pressed ? c.line : c.surface2 })}>
-          <Text style={{ color: c.ink, fontWeight: '700' }}>Edit profile</Text>
+          <Text style={{ color: c.ink, fontWeight: '600' }}>Edit profile</Text>
         </Pressable>
         <Pressable onPress={() => router.push('/connections')}
           style={({ pressed }) => ({ flex: 1, padding: 10, borderRadius: 10, alignItems: 'center', backgroundColor: pressed ? c.line : c.surface2 })}>
-          <Text style={{ color: c.ink, fontWeight: '700' }}>Connections</Text>
+          <Text style={{ color: c.ink, fontWeight: '600' }}>Connections</Text>
         </Pressable>
       </View>
 
@@ -91,7 +91,7 @@ export default function ProfileTab() {
         {(['posts', 'following'] as const).map((t) => (
           <Pressable key={t} onPress={() => setTab(t)}
             style={{ flex: 1, alignItems: 'center', paddingVertical: 12, borderTopWidth: 2, marginTop: -1, borderTopColor: tab === t ? c.ink : 'transparent' }}>
-            <Text style={{ color: tab === t ? c.ink : c.muted, fontWeight: '800', fontSize: 13, letterSpacing: 1 }}>
+            <Text style={{ color: tab === t ? c.ink : c.muted, fontWeight: '700', fontSize: 13, letterSpacing: 1 }}>
               {t === 'posts' ? 'POSTS' : 'FOLLOWING'}
             </Text>
           </Pressable>

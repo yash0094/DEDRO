@@ -16,7 +16,7 @@ export function StoryRow({ items }: { items: StoryItem[] }) {
               <Image source={{ uri: mediaUrl(it.image_path) }} style={{ flex: 1, borderRadius: 30 }} />
             ) : (
               <View style={{ flex: 1, borderRadius: 30, backgroundColor: c.amethystDeep, alignItems: 'center', justifyContent: 'center' }}>
-                <Text style={{ color: c.ink, fontWeight: '800', fontSize: 20 }}>{it.name.slice(0, 1).toUpperCase()}</Text>
+                <Text style={{ color: c.ink, fontWeight: '700', fontSize: 20 }}>{it.name.slice(0, 1).toUpperCase()}</Text>
               </View>
             )}
             {it.verified ? (

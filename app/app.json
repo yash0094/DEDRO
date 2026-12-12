@@ -6,10 +6,10 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
-    "backgroundColor": "#0B0A10",
+    "backgroundColor": "#120E1F",
     "newArchEnabled": true,
     "splash": {
-      "backgroundColor": "#0B0A10"
+      "backgroundColor": "#120E1F"
     },
     "android": {
       "package": "com.dedro.app",
@@ -26,6 +26,13 @@
     },
     "plugins": [
       "expo-router",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "DEDRO uses the camera only to scan payment QR codes. Nothing is recorded or saved.",
+          "recordAudioAndroid": false
+        }
+      ],
       [
         "expo-location",
         {
@@ -46,8 +53,8 @@
       "bundler": "metro",
       "output": "single",
       "name": "DEDRO",
-      "themeColor": "#0B0A10",
-      "backgroundColor": "#0B0A10"
+      "themeColor": "#120E1F",
+      "backgroundColor": "#120E1F"
     }
   }
 }

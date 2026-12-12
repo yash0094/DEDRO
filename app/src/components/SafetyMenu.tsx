@@ -36,7 +36,7 @@ export function SafetyMenu({ type, id, authorId, onBlocked }: {
             ))}
           </View>
           <Pressable onPress={block} style={{ paddingVertical: 6 }}>
-            <Text style={{ color: c.loss, fontWeight: '700', fontSize: 13 }}>Block this person</Text>
+            <Text style={{ color: c.loss, fontWeight: '600', fontSize: 13 }}>Block this person</Text>
           </Pressable>
         </View>
       ) : null}

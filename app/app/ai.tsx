@@ -78,7 +78,7 @@ export default function AiMode() {
 function renderBold(text: string) {
   return text.replace(/^\* /gm, '• ').split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
     part.startsWith('**') && part.endsWith('**') && part.length > 4
-      ? <Text key={i} style={{ fontWeight: '700' }}>{part.slice(2, -2)}</Text>
+      ? <Text key={i} style={{ fontWeight: '600' }}>{part.slice(2, -2)}</Text>
       : part.replace(/\*([^*]+)\*/g, '$1'),
   );
 }

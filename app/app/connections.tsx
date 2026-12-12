@@ -55,7 +55,7 @@ export default function Connections() {
       <Field label="Find people" value={q} onChangeText={setQ} onSubmitEditing={search} returnKeyType="search" placeholder="Name or username" />
       {found.map((p) => (
         <Card key={p.id}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-          <View style={{ flex: 1 }}><Text style={{ color: c.ink, fontWeight: '700' }}>{p.full_name}</Text><Text style={{ color: c.muted }}>{p.headline}</Text></View>
+          <View style={{ flex: 1 }}><Text style={{ color: c.ink, fontWeight: '600' }}>{p.full_name}</Text><Text style={{ color: c.muted }}>{p.headline}</Text></View>
           <Button title="Connect" onPress={() => request(p.id)} />
         </View></Card>
       ))}
@@ -63,7 +63,7 @@ export default function Connections() {
       {incoming.length ? <Text style={st.h2}>Requests</Text> : null}
       {incoming.map((x) => (
         <Card key={x.id}>
-          <Text style={{ color: c.ink, fontWeight: '700' }}>{other(x)?.full_name ?? 'Someone'}</Text>
+          <Text style={{ color: c.ink, fontWeight: '600' }}>{other(x)?.full_name ?? 'Someone'}</Text>
           <View style={{ flexDirection: 'row', gap: 8 }}>
             <Button title="Accept" onPress={() => respond(x.id, 'accepted')} style={{ flex: 1 }} />
             <Button title="Decline" kind="ghost" onPress={() => respond(x.id, 'declined')} style={{ flex: 1 }} />
@@ -73,7 +73,7 @@ export default function Connections() {
       <Text style={st.h2}>Your connections</Text>
       {accepted.length === 0 ? <Empty title="No connections yet" body="Search for people above and send a request." /> : accepted.map((x) => (
         <Card key={x.id}><Pressable onPress={() => router.push(`/chat/${x.id}`)}>
-          <Text style={{ color: c.ink, fontWeight: '700' }}>{other(x)?.full_name ?? 'Member'}</Text>
+          <Text style={{ color: c.ink, fontWeight: '600' }}>{other(x)?.full_name ?? 'Member'}</Text>
           <Text style={{ color: c.amethystBright, fontSize: 12 }}>Open chat</Text>
         </Pressable></Card>
       ))}

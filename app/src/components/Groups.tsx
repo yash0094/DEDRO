@@ -60,7 +60,7 @@ export function Groups() {
   const others = (list ?? []).filter((x) => !mine.has(x.id));
   const row = (cm: Community, joined: boolean) => (
     <Card key={cm.id}>
-      <Text style={{ color: c.ink, fontSize: 17, fontWeight: '800' }}>{cm.name}</Text>
+      <Text style={{ color: c.ink, fontSize: 17, fontWeight: '700' }}>{cm.name}</Text>
       {cm.description ? <Text style={{ color: c.muted, lineHeight: 20 }}>{cm.description}</Text> : null}
       <Text style={{ color: c.muted }}>{cm.member_count} {cm.member_count === 1 ? 'member' : 'members'}</Text>
       <View style={{ flexDirection: 'row', gap: 10 }}>
@@ -74,7 +74,7 @@ export function Groups() {
     <View style={{ gap: 12 }}>
       {isGuest ? <GuestNotice what="create or join communities" /> : creating ? (
         <Card>
-          <Text style={{ color: c.ink, fontWeight: '800' }}>Create a community</Text>
+          <Text style={{ color: c.ink, fontWeight: '700' }}>Create a community</Text>
           <Field label="Name" value={name} onChangeText={setName} maxLength={40} placeholder="e.g. Bannerghatta Road Founders" />
           <Field label="What is it about?" value={desc} onChangeText={setDesc} multiline maxLength={300} hint={`${desc.length}/300`} />
           <View style={{ flexDirection: 'row', gap: 10 }}>
@@ -89,9 +89,9 @@ export function Groups() {
         <Empty title={q ? 'No community found' : 'No communities yet'} body={q ? 'Try another name, or create it.' : 'Create the first one for your college, city or interest.'} />
       ) : (
         <>
-          {mineList.length ? <Text style={{ color: c.muted, fontWeight: '700' }}>Your communities</Text> : null}
+          {mineList.length ? <Text style={{ color: c.muted, fontWeight: '600' }}>Your communities</Text> : null}
           {mineList.map((x) => row(x, true))}
-          {others.length ? <Text style={{ color: c.muted, fontWeight: '700' }}>{mineList.length ? 'Discover' : 'All communities'}</Text> : null}
+          {others.length ? <Text style={{ color: c.muted, fontWeight: '600' }}>{mineList.length ? 'Discover' : 'All communities'}</Text> : null}
           {others.map((x) => row(x, false))}
         </>
       )}

@@ -43,7 +43,7 @@ export default function EventInfo() {
   return (
     <Screen header={<Header variant="inner" />} withNav={false}>
       {e.cover_path ? <Image source={{ uri: mediaUrl(e.cover_path) }} style={{ width: '100%', aspectRatio: 16 / 9, borderRadius: 16 }} /> : null}
-      <Text style={{ color: c.ink, fontSize: 24, fontWeight: '800' }}>{e.title}</Text>
+      <Text style={{ color: c.ink, fontSize: 24, fontWeight: '700' }}>{e.title}</Text>
       <Text style={{ color: c.muted }}>Organised by {e.organizer_name}{e.category === 'dedro_special' ? ' · DEDRO Special' : ''}</Text>
       <Card>
         <Text style={{ color: c.amethystBright }}>{new Date(e.starts_at).toLocaleString('en-IN', { dateStyle: 'full', timeStyle: 'short' })}</Text>
