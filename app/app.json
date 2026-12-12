@@ -6,10 +6,10 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
-    "backgroundColor": "#120E1F",
+    "backgroundColor": "#150B2E",
     "newArchEnabled": true,
     "splash": {
-      "backgroundColor": "#120E1F"
+      "backgroundColor": "#150B2E"
     },
     "android": {
       "package": "com.dedro.app",
@@ -53,8 +53,8 @@
       "bundler": "metro",
       "output": "single",
       "name": "DEDRO",
-      "themeColor": "#120E1F",
-      "backgroundColor": "#120E1F"
+      "themeColor": "#150B2E",
+      "backgroundColor": "#150B2E"
     }
   }
 }

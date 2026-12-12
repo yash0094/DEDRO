@@ -6,11 +6,13 @@ import { errorText, supabase } from '../lib/supabase';
 import { c, t } from '../theme';
 import { GuestNotice } from './GuestNotice';
 import { IconAdd, IconBank, IconPeople, IconScan, IconSend } from './WalletIcons';
+import { GradientCard } from './Gradient';
 import { Button, Card, ErrorText, Field } from './ui';
 
 type Entry = { id: number; amount_paise: number; kind: string; note: string; created_at: string; is_demo: boolean };
 type Status = { balance: number; loaded: number; sent_beneficiary: number; sent_other: number; kyc: 'none' | 'verified'; frozen: boolean };
 type Ben = { beneficiary_id: string; profile: { username: string | null; full_name: string } | null };
+type Tab = 'activity' | 'people' | 'limits';
 type Mode = 'none' | 'add' | 'send' | 'confirm' | 'withdraw' | 'people';
 
 // Same limits the real wallet will have. The database enforces them; this is only for display.
@@ -39,11 +41,34 @@ const LABEL: Record<string, string> = { load: 'Money added', send: 'Sent', recei
 function Tile({ label, onPress, children }: { label: string; onPress: () => void; children: ReactNode }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={{ flex: 1, alignItems: 'center', gap: 8 }}>
-      <View style={{ width: 56, height: 56, borderRadius: 18, backgroundColor: c.surface2, borderWidth: 1, borderColor: c.line, alignItems: 'center', justifyContent: 'center' }}>{children}</View>
-      <Text style={{ ...t.caption1, color: c.ink, textAlign: 'center' }} numberOfLines={2}>{label}</Text>
+      <View style={{ width: 60, height: 60, borderRadius: 30, backgroundColor: c.amethyst, alignItems: 'center', justifyContent: 'center', shadowColor: c.amethyst, shadowOpacity: 0.5, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 6 }}>{children}</View>
+      <Text style={{ ...t.footnote, color: c.ink, fontWeight: '600', textAlign: 'center' }} numberOfLines={2}>{label}</Text>
     </Pressable>
   );
 }
+
+function Bar({ label, used, limit }: { label: string; used: number; limit: number }) {
+  const pct = Math.min(1, used / (limit * 100));
+  return (
+    <View style={{ gap: 6 }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+        <Text style={{ ...t.subhead, color: c.ink }}>{label}</Text>
+        <Text style={{ ...t.footnote, color: c.muted }}>{rupees(used)} of {rupees(limit * 100)}</Text>
+      </View>
+      <View style={{ height: 8, borderRadius: 4, backgroundColor: c.surface2, overflow: 'hidden' }}>
+        <View style={{ width: `${Math.max(2, pct * 100)}%`, height: 8, borderRadius: 4, backgroundColor: pct > 0.85 ? c.loss : c.amethystBright }} />
+      </View>
+    </View>
+  );
+}
+
+const dayLabel = (iso: string) => {
+  const d = new Date(iso), n = new Date();
+  const same = (a: Date, b: Date) => a.toDateString() === b.toDateString();
+  const y = new Date(n); y.setDate(n.getDate() - 1);
+  return same(d, n) ? 'Today' : same(d, y) ? 'Yesterday' : d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+};
+const ICON: Record<string, string> = { load: '+', send: '↗', receive: '↙', withdraw: '🏦' };
 
 /**
  * DEDRO Wallet (DEMO money, real rules). Lives inside the Portfolio tab.
@@ -58,6 +83,7 @@ export function WalletPanel({ payTo }: { payTo?: string }) {
   const [username, setUsername] = useState<string | null>(null);
   const [show, setShow] = useState(false);
   const [mode, setMode] = useState<Mode>('none');
+  const [tab, setTab] = useState<Tab>('activity');
   const [amount, setAmount] = useState('');
   const [to, setTo] = useState('');
   const [toName, setToName] = useState('');
@@ -122,27 +148,45 @@ export function WalletPanel({ payTo }: { payTo?: string }) {
   if (isGuest) return <GuestNotice what="use the wallet" />;
 
   const hero = (
-    <View style={{ backgroundColor: c.amethyst, borderRadius: 24, padding: 20, gap: 14 }}>
+    <GradientCard colors={['#B58CFF', '#7A45F0', '#2E1470']} style={{ padding: 22, gap: 18 }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Text style={{ ...t.headline, color: c.white }}>DEDRO Wallet</Text>
-        <View style={{ backgroundColor: '#FFFFFF33', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3 }}>
-          <Text style={{ ...t.caption1, color: c.white, fontWeight: '600' }}>DEMO MONEY</Text>
+        <Text style={{ ...t.headline, color: c.white, letterSpacing: 1.5 }}>DEDRO  WALLET</Text>
+        <View style={{ backgroundColor: '#FFFFFF2E', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 }}>
+          <Text style={{ ...t.caption1, color: c.white, fontWeight: '600', letterSpacing: 0.8 }}>DEMO MONEY</Text>
         </View>
       </View>
       <Pressable onPress={() => setShow((v) => !v)} accessibilityRole="button" accessibilityLabel={show ? 'Hide balance' : 'Show balance'}>
-        <Text style={{ ...t.footnote, color: '#FFFFFFCC' }}>Balance</Text>
-        <Text style={{ ...t.largeTitle, color: c.white }}>{show ? (st ? rupees(st.balance) : '…') : '₹ ••••••'}</Text>
-        <Text style={{ ...t.caption1, color: '#FFFFFFCC' }}>{show ? 'Tap to hide' : 'Tap to show balance'}</Text>
+        <Text style={{ ...t.footnote, color: '#FFFFFFD9' }}>Available balance</Text>
+        <Text style={{ fontSize: 42, lineHeight: 50, fontWeight: '700', letterSpacing: 0.4, color: c.white }}>{show ? (st ? rupees(st.balance) : '…') : '₹ ••••••'}</Text>
+        <Text style={{ ...t.caption1, color: '#FFFFFFB3' }}>{show ? 'Tap to hide' : 'Tap to show balance'}</Text>
       </Pressable>
       {kycDone ? (
-        <View style={{ gap: 2, borderTopWidth: 1, borderTopColor: '#FFFFFF33', paddingTop: 12 }}>
-          <Text style={{ ...t.subhead, color: c.white }}>{holder}</Text>
-          <Text style={{ ...t.footnote, color: '#FFFFFFCC' }}>DEDRO ID: {username ? `${username}@dedro` : '—'}</Text>
-          <Text style={{ ...t.footnote, color: '#FFFFFFCC' }}>Bank: Demo Bank ••••0000 (practice, not a real account)</Text>
+        <View style={{ backgroundColor: '#0000002E', borderRadius: 16, padding: 14, gap: 10 }}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+            <View style={{ flex: 1 }}>
+              <Text style={{ ...t.caption2, color: '#FFFFFFB3', letterSpacing: 1 }}>ACCOUNT HOLDER</Text>
+              <Text style={{ ...t.headline, color: c.white }} numberOfLines={1}>{(holder ?? '').toUpperCase()}</Text>
+            </View>
+            <View style={{ alignItems: 'flex-end' }}>
+              <Text style={{ ...t.caption2, color: '#FFFFFFB3', letterSpacing: 1 }}>KYC</Text>
+              <Text style={{ ...t.subhead, color: '#7CFFC0', fontWeight: '600' }}>✓ Verified</Text>
+            </View>
+          </View>
+          <View style={{ height: 1, backgroundColor: '#FFFFFF26' }} />
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+            <View style={{ flex: 1 }}>
+              <Text style={{ ...t.caption2, color: '#FFFFFFB3', letterSpacing: 1 }}>DEDRO ID</Text>
+              <Text style={{ ...t.subhead, color: c.white }}>{username ? `${username}@dedro` : '—'}</Text>
+            </View>
+            <View style={{ flex: 1, alignItems: 'flex-end' }}>
+              <Text style={{ ...t.caption2, color: '#FFFFFFB3', letterSpacing: 1 }}>LINKED BANK</Text>
+              <Text style={{ ...t.subhead, color: c.white }}>Demo Bank ••0000</Text>
+            </View>
+          </View>
         </View>
       ) : null}
       {st?.frozen ? <Text style={{ ...t.footnote, color: c.white, fontWeight: '600' }}>This wallet is frozen.</Text> : null}
-    </View>
+    </GradientCard>
   );
 
   if (st && !kycDone) {
@@ -164,38 +208,13 @@ export function WalletPanel({ payTo }: { payTo?: string }) {
     <View style={{ gap: 14 }}>
       {hero}
 
-      <Card>
-        <View style={{ flexDirection: 'row', gap: 8 }}>
-          <Tile label="Scan QR" onPress={() => router.push('/scan')}><IconScan color={c.amethystBright} /></Tile>
-          <Tile label="Send money" onPress={() => pick('send')}><IconSend color={c.amethystBright} /></Tile>
-          <Tile label="Add money" onPress={() => pick('add')}><IconAdd color={c.amethystBright} /></Tile>
-          <Tile label="To my bank" onPress={() => pick('withdraw')}><IconBank color={c.amethystBright} /></Tile>
-        </View>
-        <View style={{ flexDirection: 'row', gap: 8, marginTop: 6 }}>
-          <Tile label="Beneficiaries" onPress={() => pick('people')}><IconPeople color={c.amethystBright} /></Tile>
-          <Tile label="My QR" onPress={() => router.push('/scan?tab=mine')}><IconScan color={c.white} /></Tile>
-          <View style={{ flex: 1 }} /><View style={{ flex: 1 }} />
-        </View>
-      </Card>
-
-      {mode === 'people' ? (
-        <Card>
-          <Text style={{ ...t.headline, color: c.ink }}>Beneficiaries</Text>
-          <Text style={{ ...t.footnote, color: c.muted }}>Send up to ₹1,00,000 a month to saved people. Others: ₹10,000 a month.</Text>
-          {bens.length === 0 ? <Text style={{ ...t.subhead, color: c.muted }}>No one saved yet.</Text> : bens.map((b) => (
-            <View key={b.beneficiary_id} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 4 }}>
-              <Text style={{ ...t.subhead, color: c.ink, flex: 1 }}>{b.profile?.full_name || 'Member'}{b.profile?.username ? `  @${b.profile.username}` : ''}</Text>
-              <Pressable onPress={() => b.profile?.username && run(supabase.rpc('wallet_remove_beneficiary', { p_username: b.profile.username }), 'Removed.')}>
-                <Text style={{ ...t.subhead, color: c.loss, fontWeight: '600' }}>Remove</Text>
-              </Pressable>
-            </View>
-          ))}
-          <Field label="Add by username" value={to} onChangeText={setTo} autoCapitalize="none" placeholder="e.g. rahul_k" />
-          <ErrorText text={err} />
-          {ok ? <Text style={{ ...t.subhead, color: c.gain, fontWeight: '600' }}>{ok}</Text> : null}
-          <Button title="Save beneficiary" busy={busy} onPress={() => run(supabase.rpc('wallet_add_beneficiary', { p_username: to.trim().replace(/^@/, '') }), 'Saved.', () => setTo(''))} />
-        </Card>
-      ) : null}
+      <View style={{ flexDirection: 'row', gap: 4, paddingVertical: 6 }}>
+        <Tile label="Scan QR" onPress={() => router.push('/scan')}><IconScan color={c.white} /></Tile>
+        <Tile label="Send" onPress={() => pick('send')}><IconSend color={c.white} /></Tile>
+        <Tile label="Add money" onPress={() => pick('add')}><IconAdd color={c.white} /></Tile>
+        <Tile label="To bank" onPress={() => pick('withdraw')}><IconBank color={c.white} /></Tile>
+        <Tile label="My QR" onPress={() => router.push('/scan?tab=mine')}><IconScan color={c.white} size={22} /></Tile>
+      </View>
 
       {mode === 'add' || mode === 'withdraw' || mode === 'send' ? (
         <Card>
@@ -237,18 +256,66 @@ export function WalletPanel({ payTo }: { payTo?: string }) {
 
       {mode === 'none' && ok ? <Text style={{ ...t.subhead, color: c.gain, fontWeight: '600' }}>{ok}</Text> : null}
 
-      <Card>
-        <Text style={{ ...t.headline, color: c.ink }}>Recent activity</Text>
-        {entries.length === 0 ? <Text style={{ ...t.subhead, color: c.muted }}>No transactions yet.</Text> : entries.map((x) => (
-          <View key={x.id} style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 6 }}>
-            <View style={{ flex: 1 }}>
-              <Text style={{ ...t.subhead, color: c.ink }}>{LABEL[x.kind] ?? x.kind}{x.note && x.kind !== 'load' && x.kind !== 'withdraw' ? ` · ${x.note}` : ''}</Text>
-              <Text style={{ ...t.caption1, color: c.muted }}>{new Date(x.created_at).toLocaleString('en-IN')}{x.is_demo ? ' · demo' : ''}</Text>
-            </View>
-            <Text style={{ ...t.headline, color: x.amount_paise > 0 ? c.gain : c.ink }}>{x.amount_paise > 0 ? '+' : '−'}{rupees(x.amount_paise)}</Text>
-          </View>
+      <View style={{ flexDirection: 'row', backgroundColor: c.surface, borderRadius: 14, padding: 4, borderWidth: 1, borderColor: c.line }}>
+        {(['activity', 'people', 'limits'] as Tab[]).map((k) => (
+          <Pressable key={k} onPress={() => { setTab(k); setErr(null); setOk(null); }} style={{ flex: 1, paddingVertical: 9, borderRadius: 10, alignItems: 'center', backgroundColor: tab === k ? c.amethyst : 'transparent' }}>
+            <Text style={{ ...t.subhead, fontWeight: '600', color: tab === k ? c.white : c.muted }}>{k === 'activity' ? 'Activity' : k === 'people' ? 'People' : 'Limits'}</Text>
+          </Pressable>
         ))}
-      </Card>
+      </View>
+
+      {tab === 'limits' && st ? (
+        <Card>
+          <Bar label="Added this month" used={st.loaded} limit={LIMITS.load} />
+          <Bar label="Sent to saved people" used={st.sent_beneficiary} limit={LIMITS.sendBeneficiary} />
+          <Bar label="Sent to others" used={st.sent_other} limit={LIMITS.sendOther} />
+          <Bar label="Wallet balance" used={st.balance} limit={100000} />
+          <Text style={{ ...t.caption1, color: c.muted }}>Same limits as the real wallet. Resets on the 1st of each month (IST).</Text>
+        </Card>
+      ) : null}
+
+      {tab === 'people' ? (
+        <Card>
+          <Text style={{ ...t.footnote, color: c.muted }}>Saved people can receive up to ₹1,00,000 a month. Others: ₹10,000 a month.</Text>
+          {bens.length === 0 ? <Text style={{ ...t.subhead, color: c.muted }}>No one saved yet.</Text> : bens.map((b) => (
+            <View key={b.beneficiary_id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 6 }}>
+              <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: c.amethystDeep, alignItems: 'center', justifyContent: 'center' }}>
+                <Text style={{ ...t.headline, color: c.white }}>{(b.profile?.full_name || b.profile?.username || '?').charAt(0).toUpperCase()}</Text>
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={{ ...t.subhead, color: c.ink, fontWeight: '600' }}>{b.profile?.full_name || 'Member'}</Text>
+                <Text style={{ ...t.caption1, color: c.muted }}>{b.profile?.username ? `${b.profile.username}@dedro` : ''}</Text>
+              </View>
+              <Pressable onPress={() => { if (b.profile?.username) { setTo(b.profile.username); setMode('send'); } }}><Text style={{ ...t.subhead, color: c.amethystBright, fontWeight: '600' }}>Pay</Text></Pressable>
+              <Pressable onPress={() => b.profile?.username && run(supabase.rpc('wallet_remove_beneficiary', { p_username: b.profile.username }), 'Removed.')}><Text style={{ ...t.subhead, color: c.loss }}>Remove</Text></Pressable>
+            </View>
+          ))}
+          <Field label="Add by username" value={to} onChangeText={setTo} autoCapitalize="none" placeholder="e.g. rahul_k" />
+          <ErrorText text={err} />
+          {ok ? <Text style={{ ...t.subhead, color: c.gain, fontWeight: '600' }}>{ok}</Text> : null}
+          <Button title="Save beneficiary" busy={busy} onPress={() => run(supabase.rpc('wallet_add_beneficiary', { p_username: to.trim().replace(/^@/, '') }), 'Saved.', () => setTo(''))} />
+        </Card>
+      ) : null}
+
+      {tab === 'activity' ? (
+        <Card>
+          {entries.length === 0 ? <Text style={{ ...t.subhead, color: c.muted }}>No transactions yet. Add demo money to start.</Text> : entries.map((x, i) => (
+            <View key={x.id}>
+              {i === 0 || dayLabel(entries[i - 1].created_at) !== dayLabel(x.created_at) ? <Text style={{ ...t.caption1, color: c.muted, letterSpacing: 0.8, marginTop: i === 0 ? 0 : 10, marginBottom: 4 }}>{dayLabel(x.created_at).toUpperCase()}</Text> : null}
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8 }}>
+                <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: x.amount_paise > 0 ? '#16452F' : c.amethystDeep, alignItems: 'center', justifyContent: 'center' }}>
+                  <Text style={{ ...t.headline, color: x.amount_paise > 0 ? c.gain : c.white }}>{ICON[x.kind] ?? '•'}</Text>
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={{ ...t.subhead, color: c.ink, fontWeight: '600' }}>{LABEL[x.kind] ?? x.kind}</Text>
+                  <Text style={{ ...t.caption1, color: c.muted }} numberOfLines={1}>{x.note && x.kind !== 'load' && x.kind !== 'withdraw' ? `${x.note} · ` : ''}{new Date(x.created_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}{x.is_demo ? ' · demo' : ''}</Text>
+                </View>
+                <Text style={{ ...t.headline, color: x.amount_paise > 0 ? c.gain : c.ink }}>{x.amount_paise > 0 ? '+' : '−'}{rupees(x.amount_paise)}</Text>
+              </View>
+            </View>
+          ))}
+        </Card>
+      ) : null}
     </View>
   );
 }

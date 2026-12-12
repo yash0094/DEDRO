@@ -1,15 +1,15 @@
 // DEDRO brand: bright amethyst purple on black-violet, with crisp white. Text follows Apple's type scale.
 export const c = {
-  obsidian: '#120E1F',
-  surface: '#1D1730',
-  surface2: '#272040',
-  line: '#3A3158',
-  amethyst: '#7F52F5',
-  amethystBright: '#B794FF',
+  obsidian: '#150B2E',
+  surface: '#241747',
+  surface2: '#33225F',
+  line: '#4B3787',
+  amethyst: '#8B5CFF',
+  amethystBright: '#C4A6FF',
   amethystDeep: '#4C2A9A',
   white: '#FFFFFF',
   ink: '#FFFFFF',
-  muted: '#B8B0CC',
+  muted: '#C3BAE0',
   gain: '#4ADE9B',
   loss: '#FF7A8C',
 };
