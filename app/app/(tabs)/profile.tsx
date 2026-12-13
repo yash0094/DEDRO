@@ -1,6 +1,7 @@
 import { router, useFocusEffect, type Href } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Image, Pressable, Text, View } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 import { Empty, Screen } from '../../src/components/ui';
 import { useUserId } from '../../src/lib/auth';
 import { mediaUrl, supabase } from '../../src/lib/supabase';
@@ -44,10 +45,16 @@ export default function ProfileTab() {
       {/* Top row: handle + menu */}
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <Text style={{ color: c.ink, fontSize: 18.5, fontWeight: '700' }}>{p?.username ? p.username : (p?.full_name || 'Your profile')}</Text>
-        <Pressable onPress={() => router.push('/menu')} accessibilityLabel="Settings and activity" hitSlop={10}
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <Pressable onPress={() => router.push('/premium')} accessibilityLabel="Premium" accessibilityRole="button" hitSlop={10}
+            style={{ width: 34, height: 34, borderRadius: 17, borderWidth: 1.5, borderColor: c.amethystBright, backgroundColor: c.amethystDeep, alignItems: 'center', justifyContent: 'center' }}>
+            <Svg width={19} height={19} viewBox="0 0 24 24" fill={c.amethystBright}><Path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8z" /></Svg>
+          </Pressable>
+          <Pressable onPress={() => router.push('/menu')} accessibilityLabel="Settings and activity" hitSlop={10}
           style={{ paddingHorizontal: 8 }}>
           <Text style={{ color: c.ink, fontSize: 24, fontWeight: '700', letterSpacing: 2 }}>⋯</Text>
         </Pressable>
+        </View>
       </View>
 
       {/* Avatar + stats */}
