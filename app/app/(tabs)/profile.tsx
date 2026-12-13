@@ -1,7 +1,7 @@
 import { router, useFocusEffect, type Href } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Image, Pressable, Text, View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
+import { Image, Pressable, ScrollView, Share, Text, View } from 'react-native';
+import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { Empty, Screen } from '../../src/components/ui';
 import { useUserId } from '../../src/lib/auth';
 import { mediaUrl, supabase } from '../../src/lib/supabase';
@@ -40,67 +40,101 @@ export default function ProfileTab() {
   const tiles = tab === 'posts' ? posts : following;
   const avatar = 86;
 
+  const stat = (l: string, n: number) => (
+    <View key={l} style={{ alignItems: 'center' }}>
+      <Text style={{ color: c.ink, fontSize: 17, fontWeight: '700' }}>{n}</Text>
+      <Text style={{ color: c.ink, fontSize: 13 }}>{l}</Text>
+    </View>
+  );
+  const share = () => { Share.share({ message: 'Join me on DEDRO: https://dedro.onrender.com' }).catch(() => {}); };
+  const btn = (label: string, onPress: () => void) => (
+    <Pressable onPress={onPress} style={({ pressed }) => ({ flex: 1, paddingVertical: 9, borderRadius: 10, alignItems: 'center', backgroundColor: pressed ? c.line : c.surface2 })}>
+      <Text style={{ color: c.ink, fontWeight: '600', fontSize: 13.5 }}>{label}</Text>
+    </Pressable>
+  );
+
   return (
     <Screen>
-      {/* Top row: handle + menu */}
+      {/* Top row: + , username, premium crown, menu */}
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Text style={{ color: c.ink, fontSize: 18.5, fontWeight: '700' }}>{p?.username ? p.username : (p?.full_name || 'Your profile')}</Text>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-          <Pressable onPress={() => router.push('/premium')} accessibilityLabel="Premium" accessibilityRole="button" hitSlop={10}
-            style={{ width: 34, height: 34, borderRadius: 17, borderWidth: 1.5, borderColor: c.amethystBright, backgroundColor: c.amethystDeep, alignItems: 'center', justifyContent: 'center' }}>
-            <Svg width={19} height={19} viewBox="0 0 24 24" fill={c.amethystBright}><Path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8z" /></Svg>
-          </Pressable>
-          <Pressable onPress={() => router.push('/menu')} accessibilityLabel="Settings and activity" hitSlop={10}
-          style={{ paddingHorizontal: 8 }}>
-          <Text style={{ color: c.ink, fontSize: 24, fontWeight: '700', letterSpacing: 2 }}>⋯</Text>
+        <Pressable onPress={() => router.push('/company/mine')} accessibilityLabel="Create" hitSlop={10} style={{ width: 40, alignItems: 'flex-start' }}>
+          <Svg width={26} height={26} viewBox="0 0 24 24" fill="none" stroke={c.ink} strokeWidth={2} strokeLinecap="round"><Rect x={3.5} y={3.5} width={17} height={17} rx={4} /><Path d="M12 8v8M8 12h8" /></Svg>
         </Pressable>
+        <Text numberOfLines={1} style={{ color: c.ink, fontSize: 18.5, fontWeight: '700', flexShrink: 1 }}>{p?.username ? p.username : (p?.full_name || 'Your profile')}  ⌄</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minWidth: 40, justifyContent: 'flex-end' }}>
+          <Pressable onPress={() => router.push('/premium')} accessibilityLabel="Premium" accessibilityRole="button" hitSlop={10}
+            style={{ width: 30, height: 30, borderRadius: 15, borderWidth: 1.5, borderColor: c.amethystBright, backgroundColor: c.amethystDeep, alignItems: 'center', justifyContent: 'center' }}>
+            <Svg width={17} height={17} viewBox="0 0 24 24" fill={c.amethystBright}><Path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8z" /></Svg>
+          </Pressable>
+          <Pressable onPress={() => router.push('/menu')} accessibilityLabel="Settings and activity" hitSlop={10}>
+            <Svg width={26} height={26} viewBox="0 0 24 24" fill="none" stroke={c.ink} strokeWidth={2} strokeLinecap="round"><Path d="M4 6.5h16M4 12h16M4 17.5h16" /></Svg>
+          </Pressable>
         </View>
       </View>
 
-      {/* Avatar + stats */}
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 18 }}>
-        {p?.avatar_path
-          ? <Image source={{ uri: mediaUrl(p.avatar_path) }} style={{ width: avatar, height: avatar, borderRadius: avatar / 2, borderWidth: 2, borderColor: c.amethyst }} />
-          : <View style={{ width: avatar, height: avatar, borderRadius: avatar / 2, backgroundColor: c.amethystDeep, borderWidth: 2, borderColor: c.amethyst, alignItems: 'center', justifyContent: 'center' }}>
-              <Text style={{ color: c.ink, fontSize: 29.5, fontWeight: '700' }}>{(p?.full_name || '?').slice(0, 1).toUpperCase()}</Text>
-            </View>}
-        <View style={{ flex: 1, flexDirection: 'row', justifyContent: 'space-around' }}>
-          {([['Posts', counts.posts], ['Connections', counts.connections], ['Following', counts.following]] as const).map(([l, n]) => (
-            <View key={l} style={{ alignItems: 'center' }}>
-              <Text style={{ color: c.ink, fontSize: 16.5, fontWeight: '700' }}>{n}</Text>
-              <Text style={{ color: c.muted, fontSize: 11 }}>{l}</Text>
-            </View>
-          ))}
+      {/* Avatar (+ to change) and stats */}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 22 }}>
+        <Pressable onPress={() => router.push('/edit-profile')} accessibilityLabel="Change profile photo">
+          {p?.avatar_path
+            ? <Image source={{ uri: mediaUrl(p.avatar_path) }} style={{ width: avatar, height: avatar, borderRadius: avatar / 2, borderWidth: 2, borderColor: c.line }} />
+            : <View style={{ width: avatar, height: avatar, borderRadius: avatar / 2, backgroundColor: c.amethystDeep, borderWidth: 2, borderColor: c.line, alignItems: 'center', justifyContent: 'center' }}>
+                <Text style={{ color: c.ink, fontSize: 29.5, fontWeight: '700' }}>{(p?.full_name || '?').slice(0, 1).toUpperCase()}</Text>
+              </View>}
+          <View style={{ position: 'absolute', right: 0, bottom: 2, width: 24, height: 24, borderRadius: 12, backgroundColor: c.ink, borderWidth: 2, borderColor: c.obsidian, alignItems: 'center', justifyContent: 'center' }}>
+            <Text style={{ color: c.obsidian, fontSize: 16, fontWeight: '700', lineHeight: 18 }}>+</Text>
+          </View>
+        </Pressable>
+        <View style={{ flex: 1, flexDirection: 'row', justifyContent: 'space-between' }}>
+          {stat('posts', counts.posts)}{stat('connections', counts.connections)}{stat('following', counts.following)}
         </View>
       </View>
 
-      {/* Name, headline, bio */}
-      <View style={{ gap: 3 }}>
+      {/* Name, category line, bio */}
+      <View style={{ gap: 2 }}>
         <Text style={{ color: c.ink, fontSize: 14.5, fontWeight: '700' }}>{p?.full_name || 'Your name'}</Text>
-        {p?.headline ? <Text style={{ color: c.amethystBright, fontWeight: '600' }}>{p.headline}</Text> : null}
+        {p?.headline ? <Text style={{ color: c.muted }}>{p.headline}</Text> : null}
         <Text style={{ color: c.ink, lineHeight: 18.5 }}>{p?.bio || 'Add a bio in Settings.'}</Text>
       </View>
 
       {/* Action buttons */}
       <View style={{ flexDirection: 'row', gap: 8 }}>
-        <Pressable onPress={() => router.push('/edit-profile')}
-          style={({ pressed }) => ({ flex: 1, padding: 10, borderRadius: 10, alignItems: 'center', backgroundColor: pressed ? c.line : c.surface2 })}>
-          <Text style={{ color: c.ink, fontWeight: '600' }}>Edit profile</Text>
-        </Pressable>
-        <Pressable onPress={() => router.push('/connections')}
-          style={({ pressed }) => ({ flex: 1, padding: 10, borderRadius: 10, alignItems: 'center', backgroundColor: pressed ? c.line : c.surface2 })}>
-          <Text style={{ color: c.ink, fontWeight: '600' }}>Connections</Text>
-        </Pressable>
+        {btn('Edit profile', () => router.push('/edit-profile'))}
+        {btn('Share profile', share)}
+        {btn('Connections', () => router.push('/connections'))}
       </View>
 
-      {/* Tabs */}
+      {/* Highlights row: New + companies you follow */}
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 14, paddingVertical: 2 }}>
+        <Pressable onPress={() => router.push('/company/register')} style={{ width: 72, alignItems: 'center', gap: 6 }} accessibilityLabel="New company">
+          <View style={{ width: 68, height: 68, borderRadius: 34, borderWidth: 1.5, borderColor: c.ink, alignItems: 'center', justifyContent: 'center' }}>
+            <Text style={{ color: c.ink, fontSize: 30, lineHeight: 34 }}>+</Text>
+          </View>
+          <Text style={{ color: c.ink, fontSize: 11.5 }}>New</Text>
+        </Pressable>
+        {following.slice(0, 20).map((f) => (
+          <Pressable key={f.key} onPress={() => router.push(f.href)} style={{ width: 72, alignItems: 'center', gap: 6 }} accessibilityLabel={f.label}>
+            <View style={{ width: 68, height: 68, borderRadius: 34, padding: 3, borderWidth: 1.5, borderColor: c.line }}>
+              {f.path
+                ? <Image source={{ uri: mediaUrl(f.path) }} style={{ flex: 1, borderRadius: 30 }} />
+                : <View style={{ flex: 1, borderRadius: 30, backgroundColor: c.amethystDeep, alignItems: 'center', justifyContent: 'center' }}>
+                    <Text style={{ color: c.ink, fontWeight: '700', fontSize: 18.5 }}>{(f.label ?? '?').slice(0, 1).toUpperCase()}</Text>
+                  </View>}
+            </View>
+            <Text numberOfLines={1} style={{ color: c.ink, fontSize: 11.5 }}>{f.label}</Text>
+          </Pressable>
+        ))}
+      </ScrollView>
+
+      {/* Tabs: icons like Instagram */}
       <View style={{ flexDirection: 'row', borderTopWidth: 1, borderTopColor: c.line }}>
-        {(['posts', 'following'] as const).map((t) => (
-          <Pressable key={t} onPress={() => setTab(t)}
-            style={{ flex: 1, alignItems: 'center', paddingVertical: 12, borderTopWidth: 2, marginTop: -1, borderTopColor: tab === t ? c.ink : 'transparent' }}>
-            <Text style={{ color: tab === t ? c.ink : c.muted, fontWeight: '700', fontSize: 12, letterSpacing: 1 }}>
-              {t === 'posts' ? 'POSTS' : 'FOLLOWING'}
-            </Text>
+        {(['posts', 'following'] as const).map((k) => (
+          <Pressable key={k} onPress={() => setTab(k)} accessibilityLabel={k === 'posts' ? 'Posts' : 'Following'}
+            style={{ flex: 1, alignItems: 'center', paddingVertical: 12, borderTopWidth: 2, marginTop: -1, borderTopColor: tab === k ? c.ink : 'transparent' }}>
+            <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" stroke={tab === k ? c.ink : c.muted} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+              {k === 'posts'
+                ? <><Rect x={4} y={4} width={4.5} height={4.5} /><Rect x={9.75} y={4} width={4.5} height={4.5} /><Rect x={15.5} y={4} width={4.5} height={4.5} /><Rect x={4} y={9.75} width={4.5} height={4.5} /><Rect x={9.75} y={9.75} width={4.5} height={4.5} /><Rect x={15.5} y={9.75} width={4.5} height={4.5} /><Rect x={4} y={15.5} width={4.5} height={4.5} /><Rect x={9.75} y={15.5} width={4.5} height={4.5} /><Rect x={15.5} y={15.5} width={4.5} height={4.5} /></>
+                : <><Circle cx={9} cy={8} r={3.2} /><Path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5" /><Circle cx={17} cy={9} r={2.4} /><Path d="M17 13.8c2.4 0 4 1.6 4 4" /></>}
+            </Svg>
           </Pressable>
         ))}
       </View>
