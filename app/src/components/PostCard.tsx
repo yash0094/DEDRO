@@ -83,15 +83,10 @@ export function PostCard({ post, userId, following, onToggleFollow }: {
         ) : (
           <Image source={{ uri: mediaUrl(post.image_path) }} style={{ width: '100%', aspectRatio: 4 / 5, backgroundColor: c.surface2 }} resizeMode="cover" />
         )}
-        <View style={{ position: 'absolute', right: 10, bottom: 14, gap: 12 }}>
-          <Action label={following ? 'Following' : 'Follow'} glyph={following ? '✓' : '+'} on={following} onPress={() => onToggleFollow(company.id, !following)} />
-          <Action label="Details" glyph="i" onPress={() => router.push(`/company/${company.id}`)} />
-          <Action label="Invest" glyph="₹" onPress={() => router.push(`/invest/${company.id}`)} />
-        </View>
       </View>
 
       <View style={{ paddingHorizontal: s(3), paddingVertical: s(2.5), gap: 6 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 18 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <Pressable onPress={toggleLike} hitSlop={8} accessibilityLabel={liked ? 'Unlike' : 'Like'} style={st.act}>
             <Svg width={22} height={22} viewBox="0 0 24 24" fill={liked ? c.loss : 'none'} stroke={liked ? c.loss : c.ink} strokeWidth={2} strokeLinejoin="round"><Path d="M12 20.5s-7.5-4.6-7.5-10A4.3 4.3 0 0112 7.8a4.3 4.3 0 017.5 2.7c0 5.4-7.5 10-7.5 10z" /></Svg>
             <Text style={st.count}>{likes}</Text>
@@ -103,6 +98,10 @@ export function PostCard({ post, userId, following, onToggleFollow }: {
           <Pressable onPress={share} hitSlop={8} accessibilityLabel="Share" style={st.act}>
             <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={c.ink} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round"><Path d="M21 3L10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5 21 3z" /></Svg>
           </Pressable>
+          <View style={{ flex: 1 }} />
+          <Action label={following ? 'Following' : 'Follow'} glyph={following ? '✓' : '+'} on={following} onPress={() => onToggleFollow(company.id, !following)} />
+          <Action label="Details" glyph="i" onPress={() => router.push(`/company/${company.id}`)} />
+          <Action label="Invest" glyph="₹" onPress={() => router.push(`/invest/${company.id}`)} />
         </View>
         {post.caption && !post.image_path.startsWith('demo:') ? (
           <Text style={{ color: c.ink, lineHeight: 18.5 }} numberOfLines={more ? undefined : 1}>
@@ -129,11 +128,10 @@ export function PostCard({ post, userId, following, onToggleFollow }: {
 
 function Action({ label, glyph, onPress, on }: { label: string; glyph: string; onPress: () => void; on?: boolean }) {
   return (
-    <Pressable onPress={onPress} accessibilityLabel={label} style={{ alignItems: 'center', gap: 3 }}>
-      <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: on ? c.amethyst : 'rgba(11,10,16,0.72)', borderWidth: 1, borderColor: c.amethystBright, alignItems: 'center', justifyContent: 'center' }}>
-        <Text style={{ color: c.ink, fontSize: 15.5, fontWeight: '700' }}>{glyph}</Text>
+    <Pressable onPress={onPress} accessibilityLabel={label} accessibilityRole="button" hitSlop={4}>
+      <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: on ? c.amethyst : 'transparent', borderWidth: 1.5, borderColor: c.amethystBright, alignItems: 'center', justifyContent: 'center' }}>
+        <Text style={{ color: c.ink, fontSize: 14, fontWeight: '700' }}>{glyph}</Text>
       </View>
-      <Text style={{ color: c.ink, fontSize: 9.5, fontWeight: '600', textShadowColor: '#000', textShadowRadius: 4 }}>{label}</Text>
     </Pressable>
   );
 }
