@@ -46,6 +46,10 @@ export function Header({ variant = 'home', title, crown = false }: { variant?: '
       <Modal transparent visible={menu} animationType="fade" onRequestClose={() => setMenu(false)}>
         <Pressable style={st.scrim} onPress={() => setMenu(false)}>
           <View style={st.menu}>
+            <Pressable style={st.menuItem} onPress={() => { setMenu(false); router.push('/nearby'); }}>
+              <Text style={{ color: c.ink, fontWeight: '600' }}>📍  Businesses near me</Text>
+              <Text style={{ color: c.muted, fontSize: 11 }}>Verified businesses around you</Text>
+            </Pressable>
             <Pressable style={st.menuItem} onPress={() => { setMenu(false); router.push('/ai'); }}>
               <Text style={{ color: c.ink, fontWeight: '600' }}>✦  AI Mode</Text>
               <Text style={{ color: c.muted, fontSize: 11 }}>Ask about companies, startups and investing basics</Text>

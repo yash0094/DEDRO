@@ -15,7 +15,7 @@ Do this on a real phone with TWO accounts (A and B, both signed in with email) a
 ## 2. Home, search, near me
 - [ ] Feed loads, scroll hides the bottom bar, scroll up shows it
 - [ ] Demo posts show coloured tiles with "DEMO POST"
-- [ ] Near me asks for location once, shows nearby demo companies; "deny" shows a calm message
+- [ ] DEDRO ▾ → Businesses near me asks for location once, shows nearby demo companies; "deny" shows a calm message
 
 ## 3. Portfolio and Wallet
 - [ ] Wallet card shows ₹ •••••• until tapped
