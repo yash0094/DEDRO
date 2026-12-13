@@ -31,7 +31,7 @@ export type Job = {
 export type EventRow = {
   id: string; organizer_name: string; title: string; short_description: string; details: string;
   category: 'general' | 'dedro_special'; is_trending: boolean; starts_at: string; venue: string;
-  capacity: number | null; cover_path: string | null; created_by: string;
+  capacity: number | null; cover_path: string | null; created_by: string; ticket_price_rupees?: number;
 };
 
 export type Profile = {

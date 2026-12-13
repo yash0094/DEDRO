@@ -41,6 +41,7 @@ export default function SignUp() {
           <Field label="Password" value={password} onChangeText={setPassword} secureTextEntry hint="At least 8 characters" autoComplete="new-password" />
           <ErrorText text={err} />
           <Captcha onToken={setToken} resetKey={resetKey} />
+          <Text style={{ color: c.muted, fontSize: 13 }}>By creating an account you agree to the <Link href="/terms-of-use" style={{ color: c.amethystBright }}>Terms of use</Link> and <Link href="/privacy" style={{ color: c.amethystBright }}>Privacy policy</Link>.</Text>
           <Button title="Create account" onPress={signUp} busy={busy} disabled={!name || !email || !password || (captchaEnabled && !token)} />
         </>
       )}

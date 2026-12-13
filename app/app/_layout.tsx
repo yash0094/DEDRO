@@ -14,7 +14,9 @@ function Gate() {
   useEffect(() => {
     if (loading) return;
     const inAuth = segments[0] === '(auth)';
-    if (!session && !inAuth) router.replace('/sign-in');
+    // Privacy policy and terms must be readable without signing in (sign-up links and the Play Store listing use them).
+    const isPublic = segments[0] === 'privacy' || segments[0] === 'terms-of-use';
+    if (!session && !inAuth && !isPublic) router.replace('/sign-in');
     if (session && inAuth) router.replace('/');
   }, [session, loading, segments]);
 

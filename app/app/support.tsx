@@ -1,14 +1,13 @@
 import { useCallback, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
 import { Text, View } from 'react-native';
+import { SUPPORT_EMAIL } from '../src/lib/legal';
 import { Header } from '../src/components/Header';
 import { Button, Card, Chip, ErrorText, Field, Screen } from '../src/components/ui';
 import { useUserId } from '../src/lib/auth';
 import { errorText, supabase } from '../src/lib/supabase';
 import { c } from '../src/theme';
 
-// Replace with DEDRO's real support contact before launch.
-const SUPPORT_EMAIL = 'support@your-domain.example';
 
 type Ticket = { id: string; kind: string; subject: string; status: string; created_at: string };
 

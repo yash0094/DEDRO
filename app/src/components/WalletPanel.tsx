@@ -36,7 +36,7 @@ const MESSAGES: Record<string, string> = {
   too_many_beneficiaries: 'You can save up to 20 beneficiaries.',
 };
 const rupees = (p: number) => `₹${(Math.abs(p) / 100).toLocaleString('en-IN')}`;
-const LABEL: Record<string, string> = { load: 'Money added', send: 'Sent', receive: 'Received', withdraw: 'To your bank' };
+const LABEL: Record<string, string> = { load: 'Money added', send: 'Sent', receive: 'Received', withdraw: 'To your bank', hold: 'Held safely', release: 'Payment received', refund: 'Refund' };
 
 function Tile({ label, onPress, children }: { label: string; onPress: () => void; children: ReactNode }) {
   return (
@@ -68,7 +68,7 @@ const dayLabel = (iso: string) => {
   const y = new Date(n); y.setDate(n.getDate() - 1);
   return same(d, n) ? 'Today' : same(d, y) ? 'Yesterday' : d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 };
-const ICON: Record<string, string> = { load: '+', send: '↗', receive: '↙', withdraw: '🏦' };
+const ICON: Record<string, string> = { load: '+', send: '↗', receive: '↙', withdraw: '🏦', hold: '🔒', release: '↙', refund: '↩' };
 
 /**
  * DEDRO Wallet (DEMO money, real rules). Lives inside the Portfolio tab.

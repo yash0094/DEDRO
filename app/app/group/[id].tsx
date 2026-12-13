@@ -78,7 +78,7 @@ export default function GroupPage() {
           : <Button title="Leave community" kind="ghost" onPress={leave} busy={busy} />}
       </Card>
       <ErrorText text={err} />
-      <IdeasFeed communityId={id} canPostHere={role !== null} />
+      <IdeasFeed communityId={id} canPostHere={role !== null} canModerate={role === 'owner' || role === 'mod'} />
     </Screen>
   );
 }

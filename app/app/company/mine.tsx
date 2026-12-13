@@ -29,6 +29,7 @@ export default function MyCompanies() {
   return (
     <Screen header={<Header variant="inner" title="My companies" />} withNav={false}>
       <Button title="Register a company" onPress={() => router.push('/company/register')} />
+      {mine.length > 0 ? <Button title="Applicants and payments" kind="ghost" onPress={() => router.push('/applicants')} /> : null}
       {mine.length === 0 ? <Empty title="No companies yet" body="Register your company to post ads, list openings and receive investor interest." /> : mine.map((m) => (
         <Card key={m.id}>
           <Pressable onPress={() => router.push(`/company/${m.id}`)}>

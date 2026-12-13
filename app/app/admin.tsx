@@ -18,7 +18,7 @@ type CStatus = 'pending' | 'approved' | 'rejected';
 export default function Admin() {
   const uid = useUserId();
   const [allowed, setAllowed] = useState<boolean | null>(null);
-  const [tab, setTab] = useState<'companies' | 'requests' | 'reports' | 'support'>('companies');
+  const [tab, setTab] = useState<'companies' | 'requests' | 'reports' | 'support' | 'wallet' | 'health'>('companies');
 
   useEffect(() => {
     supabase.from('profiles').select('role').eq('id', uid).single().then(({ data }) => setAllowed(data?.role === 'admin'));
@@ -39,8 +39,10 @@ export default function Admin() {
         <Chip label="Special requests" active={tab === 'requests'} onPress={() => setTab('requests')} />
         <Chip label="Reports" active={tab === 'reports'} onPress={() => setTab('reports')} />
         <Chip label="Support" active={tab === 'support'} onPress={() => setTab('support')} />
+        <Chip label="Wallets" active={tab === 'wallet'} onPress={() => setTab('wallet')} />
+        <Chip label="Health" active={tab === 'health'} onPress={() => setTab('health')} />
       </View>
-      {tab === 'companies' ? <Companies /> : tab === 'requests' ? <Requests /> : tab === 'reports' ? <Reports /> : <Tickets />}
+      {tab === 'companies' ? <Companies /> : tab === 'requests' ? <Requests /> : tab === 'reports' ? <Reports /> : tab === 'wallet' ? <Wallets /> : tab === 'health' ? <Health /> : <Tickets />}
     </Screen>
   );
 }
@@ -240,6 +242,95 @@ function Requests() {
           </View>
         </Card>
       ))}
+    </>
+  );
+}
+
+
+type WalletInfo = { error?: string; user_id: string; full_name: string; username: string; kyc: string; kyc_name: string | null; frozen: boolean; balance: number; entries: number; held_as_payer: number };
+
+/** Find a person's wallet by username. Freeze stops all their money movement at once; unfreeze restores it. */
+function Wallets() {
+  const [q, setQ] = useState('');
+  const [w, setW] = useState<WalletInfo | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const rupees = (p: number) => `₹${(p / 100).toLocaleString('en-IN')}`;
+
+  async function find() {
+    setErr(null); setW(null); setBusy(true);
+    const { data, error } = await supabase.rpc('wallet_admin_lookup', { p_username: q.trim().replace(/^@/, '') });
+    setBusy(false);
+    if (error) return setErr(errorText(error));
+    const r = data as WalletInfo;
+    if (r.error) return setErr(r.error === 'user_not_found' ? 'No one has that username.' : 'Admins only.');
+    setW(r);
+  }
+  async function freeze(on: boolean) {
+    if (!w) return;
+    setBusy(true); setErr(null);
+    const { data, error } = await supabase.rpc('wallet_set_frozen', { p_user: w.user_id, p_frozen: on });
+    setBusy(false);
+    if (error) return setErr(errorText(error));
+    if (data !== 'ok') return setErr('Not allowed.');
+    find();
+  }
+  return (
+    <>
+      <Field label="Username" value={q} onChangeText={setQ} autoCapitalize="none" placeholder="e.g. rahul_k" />
+      <Button title="Find wallet" onPress={find} busy={busy} disabled={!q.trim()} />
+      <ErrorText text={err} />
+      {w ? (
+        <Card>
+          <Text style={{ color: c.ink, fontSize: 18, fontWeight: '700' }}>{w.full_name} (@{w.username})</Text>
+          <Text style={{ color: c.muted }}>KYC: <Text style={{ color: c.ink }}>{w.kyc === 'verified' ? `verified as ${w.kyc_name}` : 'not done'}</Text></Text>
+          <Text style={{ color: c.muted }}>Balance: <Text style={{ color: c.ink }}>{rupees(w.balance)}</Text> · money held in escrow as payer: <Text style={{ color: c.ink }}>{rupees(w.held_as_payer)}</Text></Text>
+          <Text style={{ color: c.muted }}>Transactions: <Text style={{ color: c.ink }}>{w.entries}</Text></Text>
+          <Text style={{ color: w.frozen ? c.loss : c.gain, fontWeight: '600' }}>{w.frozen ? 'FROZEN' : 'Active'}</Text>
+          <Button title={w.frozen ? 'Unfreeze wallet' : 'Freeze wallet'} kind={w.frozen ? 'primary' : 'danger'} onPress={() => freeze(!w.frozen)} busy={busy} />
+        </Card>
+      ) : null}
+    </>
+  );
+}
+
+type Usage = { error?: string; db_bytes: number; storage_bytes: number; users: number };
+const FREE_DB = 500 * 1024 * 1024;
+const FREE_STORAGE = 1024 * 1024 * 1024;
+
+/** Free-plan space check. Warns before the database (500 MB) or file storage (1 GB) fills up. */
+function Health() {
+  const [u, setU] = useState<Usage | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  useEffect(() => {
+    supabase.rpc('admin_usage').then(({ data, error }) => {
+      if (error) return setErr(errorText(error));
+      const r = data as Usage;
+      if (r.error) return setErr('Admins only.');
+      setU(r);
+    });
+  }, []);
+  if (err) return <ErrorText text={err} />;
+  if (!u) return <Loading />;
+  const mb = (b: number) => `${(b / 1048576).toFixed(1)} MB`;
+  const bar = (label: string, used: number, limit: number) => {
+    const pct = used / limit;
+    const col = pct >= 0.8 ? c.loss : pct >= 0.6 ? '#F2C14E' : c.gain;
+    return (
+      <Card>
+        <Text style={{ color: c.ink, fontWeight: '600' }}>{label}: {mb(used)} of {mb(limit)} ({Math.round(pct * 100)}%)</Text>
+        <View style={{ height: 8, borderRadius: 4, backgroundColor: c.surface2, overflow: 'hidden' }}>
+          <View style={{ width: `${Math.max(2, Math.min(100, pct * 100))}%`, height: 8, backgroundColor: col }} />
+        </View>
+        {pct >= 0.8 ? <Text style={{ color: c.loss, fontWeight: '600' }}>Almost full. Upgrade the plan or clean up before it fills.</Text> : <Text style={{ color: c.muted }}>Fine for now.</Text>}
+      </Card>
+    );
+  };
+  return (
+    <>
+      <Text style={{ color: c.muted }}>Registered accounts: <Text style={{ color: c.ink }}>{u.users}</Text></Text>
+      {bar('Database', Number(u.db_bytes), FREE_DB)}
+      {bar('File storage (photos)', Number(u.storage_bytes), FREE_STORAGE)}
     </>
   );
 }

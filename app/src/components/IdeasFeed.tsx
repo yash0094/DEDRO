@@ -14,7 +14,7 @@ const PAGE = 20;
 const SELECT = '*, author:profiles!author_id(id,full_name,username,avatar_path)';
 
 /** Explore Ideas: channels, a composer and a feed (Twitter-style posts in Discord-style channels). */
-export function IdeasFeed({ communityId, canPostHere = true }: { communityId?: string; canPostHere?: boolean } = {}) {
+export function IdeasFeed({ communityId, canPostHere = true, canModerate = false }: { communityId?: string; canPostHere?: boolean; canModerate?: boolean } = {}) {
   const uid = useUserId();
   const [sort, setSort] = useState<'new' | 'top'>('new');
   const [channel, setChannel] = useState<IdeaChannel | 'all'>('all');
@@ -93,7 +93,7 @@ export function IdeasFeed({ communityId, canPostHere = true }: { communityId?: s
       ) : (
         <View>
           {ideas.map((i) => (
-            <IdeaCard key={i.id} idea={i} mine={i.author_id === uid} liked={liked.has(i.id)} onLike={() => toggleLike(i)} onChanged={() => load(0)} />
+            <IdeaCard key={i.id} idea={i} mine={i.author_id === uid} liked={liked.has(i.id)} onLike={() => toggleLike(i)} onChanged={() => load(0)} canRemove={canModerate} />
           ))}
           {more ? <Button title="Load more" kind="ghost" onPress={() => load(ideas.length)} style={{ marginTop: 12 }} /> : null}
         </View>

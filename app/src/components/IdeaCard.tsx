@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { Image, Pressable, Text, View } from 'react-native';
 import type { Idea } from '../lib/types';
-import { mediaUrl } from '../lib/supabase';
+import { errorText, mediaUrl, supabase } from '../lib/supabase';
 import { c } from '../theme';
 import { SafetyMenu } from './SafetyMenu';
 
@@ -18,10 +19,19 @@ export function Avatar({ name, path, size = 38 }: { name: string; path: string |
       </View>;
 }
 
-export function IdeaCard({ idea, mine, liked, onLike, onChanged }: {
-  idea: Idea; mine: boolean; liked: boolean; onLike: () => void; onChanged: () => void;
+export function IdeaCard({ idea, mine, liked, onLike, onChanged, canRemove = false }: {
+  idea: Idea; mine: boolean; liked: boolean; onLike: () => void; onChanged: () => void; canRemove?: boolean;
 }) {
   const name = idea.author?.full_name || 'Member';
+  const [sure, setSure] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  // Authors can delete their own post. Community owners and moderators can remove anyone's post in their community (the database enforces this).
+  async function remove() {
+    setErr(null);
+    const { error } = await supabase.from('ideas').delete().eq('id', idea.id);
+    if (error) { setErr(errorText(error)); return; }
+    setSure(false); onChanged();
+  }
   return (
     <View style={{ flexDirection: 'row', gap: 12, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: c.line }}>
       <Avatar name={name} path={idea.author?.avatar_path ?? null} />
@@ -44,6 +54,18 @@ export function IdeaCard({ idea, mine, liked, onLike, onChanged }: {
           </Pressable>
         </View>
         {!mine ? <SafetyMenu type="idea" id={idea.id} authorId={idea.author_id} onBlocked={onChanged} /> : null}
+        {mine || canRemove ? (
+          sure ? (
+            <View style={{ flexDirection: 'row', gap: 16, alignItems: 'center' }}>
+              <Text style={{ color: c.muted }}>{mine ? 'Delete your post?' : 'Remove this post from the community?'}</Text>
+              <Pressable onPress={remove} hitSlop={8}><Text style={{ color: c.loss, fontWeight: '700' }}>Yes, {mine ? 'delete' : 'remove'}</Text></Pressable>
+              <Pressable onPress={() => setSure(false)} hitSlop={8}><Text style={{ color: c.muted }}>Cancel</Text></Pressable>
+            </View>
+          ) : (
+            <Pressable onPress={() => setSure(true)} hitSlop={8} accessibilityLabel={mine ? 'Delete my post' : 'Remove post'}><Text style={{ color: c.muted, fontSize: 13 }}>{mine ? 'Delete' : 'Remove (moderator)'}</Text></Pressable>
+          )
+        ) : null}
+        {err ? <Text style={{ color: c.loss }}>{err}</Text> : null}
       </View>
     </View>
   );

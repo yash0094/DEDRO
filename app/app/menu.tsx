@@ -25,6 +25,8 @@ export default function Menu() {
         { label: 'Premium', hint: 'See anything, pay to do anything', href: '/premium' },
         { label: 'Wallet', hint: 'In Portfolio. Practice money, real rules', href: '/portfolio' },
         { label: 'Work & Earn', hint: 'Day-to-day work, accounting, marketing', href: '/work' },
+        { label: 'My applications', hint: 'Your applications and payments for work', href: '/my-work' },
+        { label: 'Fundraising', hint: 'Back or start a campaign (demo money)', href: '/fundraise' },
         { label: 'Community', hint: 'Ideas, pitches and DEDRO Special', href: '/community' },
         { label: 'AI Mode', hint: 'Ask about companies and startups', href: '/ai' },
         { label: 'AI Poster', hint: 'Make a poster from a few words (Premium)', href: '/poster' },
@@ -38,6 +40,8 @@ export default function Menu() {
         { label: 'Edit profile and settings', href: '/edit-profile' },
         { label: 'Support & feedback', href: '/support' },
         { label: 'Community rules', href: '/terms' },
+        { label: 'Privacy policy', href: '/privacy' },
+        { label: 'Terms of use', href: '/terms-of-use' },
       ],
     },
     {

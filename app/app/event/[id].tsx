@@ -5,6 +5,7 @@ import { Header } from '../../src/components/Header';
 import { Button, Card, ErrorText, Loading, Screen } from '../../src/components/ui';
 import { useUserId } from '../../src/lib/auth';
 import { errorText, mediaUrl, supabase } from '../../src/lib/supabase';
+import { moneyMessage } from '../../src/lib/money';
 import type { EventRow } from '../../src/lib/types';
 import { c } from '../../src/theme';
 
@@ -16,6 +17,7 @@ export default function EventInfo() {
   const [count, setCount] = useState(0);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [ok, setOk] = useState<string | null>(null);
 
   useEffect(() => {
     (async () => {
@@ -29,16 +31,28 @@ export default function EventInfo() {
   }, [id, uid]);
 
   async function toggle() {
-    setBusy(true); setErr(null);
-    const { error } = booked
-      ? await supabase.from('event_bookings').delete().eq('event_id', id).eq('user_id', uid)
-      : await supabase.from('event_bookings').insert({ event_id: id, user_id: uid });
+    setBusy(true); setErr(null); setOk(null);
+    const { data, error } = await supabase.rpc(booked ? 'event_cancel_booking' : 'event_book', { p_event: id });
     setBusy(false);
     if (error) return setErr(errorText(error));
+    if (data !== 'ok') return setErr(moneyMessage(String(data)));
+    setOk(booked ? (price > 0 ? 'Slot cancelled. Your money was returned to your wallet.' : 'Slot cancelled.') : (price > 0 ? `Booked. ₹${price} is held safely until the event starts.` : 'Booked.'));
     setBooked(!booked); setCount((n) => n + (booked ? -1 : 1));
   }
 
+  async function collect() {
+    setBusy(true); setErr(null); setOk(null);
+    const { data, error } = await supabase.rpc('event_collect', { p_event: id });
+    setBusy(false);
+    if (error) return setErr(errorText(error));
+    if (data !== 'ok') return setErr(moneyMessage(String(data)));
+    setOk('Ticket money collected into your wallet.');
+  }
+
   if (!e) return <Screen header={<Header variant="inner" />}><Loading /></Screen>;
+  const price = e.ticket_price_rupees ?? 0;
+  const mine = e.created_by === uid;
+  const started = new Date(e.starts_at) <= new Date();
   const full = e.capacity != null && count >= e.capacity && !booked;
   return (
     <Screen header={<Header variant="inner" />} withNav={false}>
@@ -49,10 +63,16 @@ export default function EventInfo() {
         <Text style={{ color: c.amethystBright }}>{new Date(e.starts_at).toLocaleString('en-IN', { dateStyle: 'full', timeStyle: 'short' })}</Text>
         {e.venue ? <Text style={{ color: c.ink }}>{e.venue}</Text> : null}
         <Text style={{ color: c.muted }}>{count} booked{e.capacity ? ` of ${e.capacity}` : ''}</Text>
+        <Text style={{ color: c.ink, fontWeight: '600' }}>{price > 0 ? `Ticket ₹${price} (demo money)` : 'Free'}</Text>
       </Card>
       <Text style={{ color: c.ink, lineHeight: 22 }}>{e.details || e.short_description}</Text>
       <ErrorText text={err} />
-      <Button title={booked ? 'Cancel my slot' : full ? 'Event is full' : 'Book a slot'} kind={booked ? 'ghost' : 'primary'} onPress={toggle} busy={busy} disabled={full} />
+      {ok ? <Text style={{ color: c.gain, fontWeight: '600' }}>{ok}</Text> : null}
+      {mine ? (
+        price > 0 ? <Button title={started ? 'Collect ticket money' : 'Ticket money can be collected after the event starts'} onPress={collect} busy={busy} disabled={!started} /> : null
+      ) : (
+        <Button title={booked ? 'Cancel my slot' : full ? 'Event is full' : price > 0 ? `Book for ₹${price}` : 'Book a slot'} kind={booked ? 'ghost' : 'primary'} onPress={toggle} busy={busy} disabled={full || (started && !booked)} />
+      )}
     </Screen>
   );
 }
