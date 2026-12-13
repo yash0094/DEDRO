@@ -1,6 +1,6 @@
-import { useMemo, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, type ReactNode } from 'react';
 import {
-  ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput,
+  ActivityIndicator, Animated, Easing, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput,
   View, type TextInputProps, type ViewStyle,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -11,7 +11,13 @@ import { c, NAV_CLEARANCE, r, s } from '../theme';
 export function Screen({ children, withNav = true, header }: { children: ReactNode; withNav?: boolean; header?: ReactNode }) {
   const insets = useSafeAreaInsets();
   const navScroll = useMemo(() => makeNavScroll(), []);
+  // Slide-in: the page glides in from the right and fades up when it opens.
+  const enter = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.timing(enter, { toValue: 1, duration: 260, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+  }, [enter]);
   return (
+    <Animated.View style={{ flex: 1, backgroundColor: c.obsidian, opacity: enter, transform: [{ translateX: enter.interpolate({ inputRange: [0, 1], outputRange: [28, 0] }) }] }}>
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.obsidian }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <View style={{ paddingTop: insets.top, backgroundColor: c.obsidian }}>{header}</View>
       <ScrollView
@@ -22,6 +28,7 @@ export function Screen({ children, withNav = true, header }: { children: ReactNo
         {children}
       </ScrollView>
     </KeyboardAvoidingView>
+    </Animated.View>
   );
 }
 

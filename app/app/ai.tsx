@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Header } from '../src/components/Header';
+import { GeminiGlow } from '../src/components/GeminiGlow';
 import { Button, Card, ErrorText, Field, Screen } from '../src/components/ui';
 import { supabase } from '../src/lib/supabase';
 import { c } from '../src/theme';
@@ -45,7 +46,7 @@ export default function AiMode() {
   }
 
   return (
-    <Screen header={<Header variant="inner" title="AI Mode" />} withNav={false}>
+    <Screen header={<View><Header variant="inner" title="AI Mode" /><GeminiGlow height={3} /></View>} withNav={false}>
       {msgs.length === 0 ? (
         <Card>
           <Text style={{ color: c.muted, lineHeight: 18.5 }}>Ask about how startup investing works, what a term means, or how to use DEDRO. Answers are general information, not financial advice.</Text>
@@ -65,7 +66,7 @@ export default function AiMode() {
       ))}
       <ErrorText text={err} />
       <Field label="Your question" value={q} onChangeText={setQ} multiline maxLength={2000} />
-      {busy ? <Text style={{ color: c.muted }}>Thinking…</Text> : null}
+      {busy ? <View style={{ gap: 6 }}><Text style={{ color: c.muted }}>Thinking…</Text><GeminiGlow height={6} glow /></View> : null}
       <Button title="Ask" onPress={() => ask()} busy={busy} disabled={!q.trim()} />
       {msgs.length > 0 && !busy ? (
         <Pressable onPress={() => { setMsgs([]); setErr(null); }} accessibilityRole="button"><Text style={{ color: c.muted, textAlign: 'center', padding: 8 }}>Start a new chat</Text></Pressable>
