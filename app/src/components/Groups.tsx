@@ -60,8 +60,8 @@ export function Groups() {
   const others = (list ?? []).filter((x) => !mine.has(x.id));
   const row = (cm: Community, joined: boolean) => (
     <Card key={cm.id}>
-      <Text style={{ color: c.ink, fontSize: 17, fontWeight: '700' }}>{cm.name}</Text>
-      {cm.description ? <Text style={{ color: c.muted, lineHeight: 20 }}>{cm.description}</Text> : null}
+      <Text style={{ color: c.ink, fontSize: 15.5, fontWeight: '700' }}>{cm.name}</Text>
+      {cm.description ? <Text style={{ color: c.muted, lineHeight: 18.5 }}>{cm.description}</Text> : null}
       <Text style={{ color: c.muted }}>{cm.member_count} {cm.member_count === 1 ? 'member' : 'members'}</Text>
       <View style={{ flexDirection: 'row', gap: 10 }}>
         <Button title="Open" onPress={() => router.push(`/group/${cm.id}`)} style={{ flex: 1 }} />

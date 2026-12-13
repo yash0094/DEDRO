@@ -16,16 +16,16 @@ export function StoryRow({ items }: { items: StoryItem[] }) {
               <Image source={{ uri: mediaUrl(it.image_path) }} style={{ flex: 1, borderRadius: 30 }} />
             ) : (
               <View style={{ flex: 1, borderRadius: 30, backgroundColor: c.amethystDeep, alignItems: 'center', justifyContent: 'center' }}>
-                <Text style={{ color: c.ink, fontWeight: '700', fontSize: 20 }}>{it.name.slice(0, 1).toUpperCase()}</Text>
+                <Text style={{ color: c.ink, fontWeight: '700', fontSize: 18.5 }}>{it.name.slice(0, 1).toUpperCase()}</Text>
               </View>
             )}
             {it.verified ? (
               <View style={{ position: 'absolute', right: -2, bottom: -2, width: 20, height: 20, borderRadius: 10, backgroundColor: c.amethyst, borderWidth: 2, borderColor: c.obsidian, alignItems: 'center', justifyContent: 'center' }}>
-                <Text style={{ color: c.ink, fontSize: 10, fontWeight: '900' }}>✓</Text>
+                <Text style={{ color: c.ink, fontSize: 9, fontWeight: '900' }}>✓</Text>
               </View>
             ) : null}
           </View>
-          <Text numberOfLines={1} style={{ color: c.ink, fontSize: 12 }}>{it.name}</Text>
+          <Text numberOfLines={1} style={{ color: c.ink, fontSize: 11 }}>{it.name}</Text>
         </Pressable>
       ))}
     </ScrollView>

@@ -31,7 +31,7 @@ export function NearMe({ companies }: { companies: NearCompany[] }) {
 
   return (
     <View style={{ gap: 6 }}>
-      <Text style={{ color: c.ink, fontSize: 16, fontWeight: '700' }}>Businesses near me</Text>
+      <Text style={{ color: c.ink, fontSize: 14.5, fontWeight: '700' }}>Businesses near me</Text>
       {state === 'ready' ? (
         near.length ? (
           <StoryRow items={near.map(({ co, km }) => ({
@@ -39,11 +39,11 @@ export function NearMe({ companies }: { companies: NearCompany[] }) {
             onPress: () => router.push(`/company/${co.id}`),
           }))} />
         ) : (
-          <Text style={{ color: c.muted, lineHeight: 20 }}>No registered businesses within {RADIUS_KM} km yet.</Text>
+          <Text style={{ color: c.muted, lineHeight: 18.5 }}>No registered businesses within {RADIUS_KM} km yet.</Text>
         )
       ) : (
         <>
-          <Text style={{ color: c.muted, lineHeight: 20 }}>
+          <Text style={{ color: c.muted, lineHeight: 18.5 }}>
             {state === 'denied'
               ? 'Location is off or unavailable. Allow location in your browser or phone settings, then try again.'
               : 'Allow location once to see verified businesses around you. Your location is used on your device only and is not stored.'}

@@ -68,10 +68,10 @@ export default function IdeaThread() {
             <Avatar name={idea.author?.full_name ?? ''} path={idea.author?.avatar_path ?? null} size={44} />
             <View style={{ flex: 1, gap: 6 }}>
               <Text style={{ color: c.ink, fontWeight: '700' }}>{idea.author?.full_name || 'Member'} <Text style={{ color: c.muted, fontWeight: '400' }}>· {ago(idea.created_at)} · #{idea.channel}</Text></Text>
-              <Text style={{ color: c.ink, fontSize: 16, lineHeight: 24 }}>{idea.body}</Text>
+              <Text style={{ color: c.ink, fontSize: 14.5, lineHeight: 22 }}>{idea.body}</Text>
               <Text style={{ color: c.muted }}>♥ {idea.like_count}   💬 {idea.reply_count}</Text>
               {idea.author_id === uid
-                ? <Pressable onPress={() => remove('ideas', idea.id)}><Text style={{ color: c.loss, fontSize: 12 }}>Delete my idea</Text></Pressable>
+                ? <Pressable onPress={() => remove('ideas', idea.id)}><Text style={{ color: c.loss, fontSize: 11 }}>Delete my idea</Text></Pressable>
                 : <SafetyMenu type="idea" id={idea.id} authorId={idea.author_id} onBlocked={() => router.back()} />}
             </View>
           </View>
@@ -81,9 +81,9 @@ export default function IdeaThread() {
                 <Avatar name={r.author?.full_name ?? ''} path={r.author?.avatar_path ?? null} size={32} />
                 <View style={{ flex: 1, gap: 4 }}>
                   <Text style={{ color: c.ink, fontWeight: '600' }}>{r.author?.full_name || 'Member'} <Text style={{ color: c.muted, fontWeight: '400' }}>· {ago(r.created_at)}</Text></Text>
-                  <Text style={{ color: c.ink, lineHeight: 20 }}>{r.body}</Text>
+                  <Text style={{ color: c.ink, lineHeight: 18.5 }}>{r.body}</Text>
                   {r.author_id === uid
-                    ? <Pressable onPress={() => remove('idea_replies', r.id)}><Text style={{ color: c.loss, fontSize: 12 }}>Delete</Text></Pressable>
+                    ? <Pressable onPress={() => remove('idea_replies', r.id)}><Text style={{ color: c.loss, fontSize: 11 }}>Delete</Text></Pressable>
                     : <SafetyMenu type="reply" id={r.id} authorId={r.author_id} onBlocked={load} />}
                 </View>
               </View>

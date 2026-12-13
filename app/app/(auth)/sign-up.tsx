@@ -30,10 +30,10 @@ export default function SignUp() {
   return (
     <Screen withNav={false}>
       <View style={{ paddingTop: 60 }}>
-        <Text style={{ color: c.ink, fontSize: 28, fontWeight: '700' }}>Create your account</Text>
+        <Text style={{ color: c.ink, fontSize: 26, fontWeight: '700' }}>Create your account</Text>
       </View>
       {done ? (
-        <Text style={{ color: c.gain, fontSize: 16 }}>Check your inbox to confirm your email, then sign in.</Text>
+        <Text style={{ color: c.gain, fontSize: 14.5 }}>Check your inbox to confirm your email, then sign in.</Text>
       ) : (
         <>
           <Field label="Full name" value={name} onChangeText={setName} autoComplete="name" />
@@ -41,7 +41,7 @@ export default function SignUp() {
           <Field label="Password" value={password} onChangeText={setPassword} secureTextEntry hint="At least 8 characters" autoComplete="new-password" />
           <ErrorText text={err} />
           <Captcha onToken={setToken} resetKey={resetKey} />
-          <Text style={{ color: c.muted, fontSize: 13 }}>By creating an account you agree to the <Link href="/terms-of-use" style={{ color: c.amethystBright }}>Terms of use</Link> and <Link href="/privacy" style={{ color: c.amethystBright }}>Privacy policy</Link>.</Text>
+          <Text style={{ color: c.muted, fontSize: 12 }}>By creating an account you agree to the <Link href="/terms-of-use" style={{ color: c.amethystBright }}>Terms of use</Link> and <Link href="/privacy" style={{ color: c.amethystBright }}>Privacy policy</Link>.</Text>
           <Button title="Create account" onPress={signUp} busy={busy} disabled={!name || !email || !password || (captchaEnabled && !token)} />
         </>
       )}

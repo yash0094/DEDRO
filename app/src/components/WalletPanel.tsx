@@ -157,7 +157,7 @@ export function WalletPanel({ payTo }: { payTo?: string }) {
       </View>
       <Pressable onPress={() => setShow((v) => !v)} accessibilityRole="button" accessibilityLabel={show ? 'Hide balance' : 'Show balance'}>
         <Text style={{ ...t.footnote, color: '#FFFFFFD9' }}>Available balance</Text>
-        <Text style={{ fontSize: 42, lineHeight: 50, fontWeight: '700', letterSpacing: 0.4, color: c.white }}>{show ? (st ? rupees(st.balance) : '…') : '₹ ••••••'}</Text>
+        <Text style={{ fontSize: 38.5, lineHeight: 46, fontWeight: '700', letterSpacing: 0.4, color: c.white }}>{show ? (st ? rupees(st.balance) : '…') : '₹ ••••••'}</Text>
         <Text style={{ ...t.caption1, color: '#FFFFFFB3' }}>{show ? 'Tap to hide' : 'Tap to show balance'}</Text>
       </Pressable>
       {kycDone ? (

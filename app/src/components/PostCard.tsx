@@ -46,14 +46,14 @@ export function PostCard({ post, userId, following, onToggleFollow }: {
           : <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: c.amethystDeep }} />}
         <View style={{ flex: 1 }}>
           <Text style={{ color: c.ink, fontWeight: '600' }} numberOfLines={1}>{company.name}{company.verified ? '  ✓' : ''}</Text>
-          <Text style={{ color: c.amethystBright, fontSize: 12, fontWeight: '600' }}>{POST_LABELS[post.label]}</Text>
+          <Text style={{ color: c.amethystBright, fontSize: 11, fontWeight: '600' }}>{POST_LABELS[post.label]}</Text>
         </View>
       </Pressable>
 
       <View>
         {post.image_path.startsWith('demo:') ? (
           <View style={{ width: '100%', aspectRatio: 4 / 5, backgroundColor: DEMO_TILES[Number(post.image_path.slice(5)) % DEMO_TILES.length] ?? c.amethystDeep, justifyContent: 'center', padding: 28 }}>
-            <Text style={{ color: '#fff', fontSize: 24, fontWeight: '700', lineHeight: 32 }}>{post.caption}</Text>
+            <Text style={{ color: '#fff', fontSize: 22, fontWeight: '700', lineHeight: 29.5 }}>{post.caption}</Text>
             <Text style={{ color: '#ffffffaa', marginTop: 12, fontWeight: '600' }}>DEMO POST</Text>
           </View>
         ) : (
@@ -70,8 +70,8 @@ export function PostCard({ post, userId, following, onToggleFollow }: {
         <View style={{ flexDirection: 'row', gap: s(5) }}>
           <Pressable onPress={toggleLike} hitSlop={8}><Text style={{ color: liked ? c.amethystBright : c.ink, fontWeight: '600' }}>{liked ? '♥' : '♡'} {likes}</Text></Pressable>
         </View>
-        {post.caption ? <Text style={{ color: c.ink, lineHeight: 20 }} numberOfLines={4}>{post.caption}</Text> : null}
-        {err ? <Text style={{ color: c.loss, fontSize: 12 }}>{err}</Text> : null}
+        {post.caption ? <Text style={{ color: c.ink, lineHeight: 18.5 }} numberOfLines={4}>{post.caption}</Text> : null}
+        {err ? <Text style={{ color: c.loss, fontSize: 11 }}>{err}</Text> : null}
       </View>
     </View>
   );
@@ -81,9 +81,9 @@ function Action({ label, glyph, onPress, on }: { label: string; glyph: string; o
   return (
     <Pressable onPress={onPress} accessibilityLabel={label} style={{ alignItems: 'center', gap: 3 }}>
       <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: on ? c.amethyst : 'rgba(11,10,16,0.72)', borderWidth: 1, borderColor: c.amethystBright, alignItems: 'center', justifyContent: 'center' }}>
-        <Text style={{ color: c.ink, fontSize: 17, fontWeight: '700' }}>{glyph}</Text>
+        <Text style={{ color: c.ink, fontSize: 15.5, fontWeight: '700' }}>{glyph}</Text>
       </View>
-      <Text style={{ color: c.ink, fontSize: 10.5, fontWeight: '600', textShadowColor: '#000', textShadowRadius: 4 }}>{label}</Text>
+      <Text style={{ color: c.ink, fontSize: 9.5, fontWeight: '600', textShadowColor: '#000', textShadowRadius: 4 }}>{label}</Text>
     </Pressable>
   );
 }

@@ -33,7 +33,7 @@ export default function MyCompanies() {
       {mine.length === 0 ? <Empty title="No companies yet" body="Register your company to post ads, list openings and receive investor interest." /> : mine.map((m) => (
         <Card key={m.id}>
           <Pressable onPress={() => router.push(`/company/${m.id}`)}>
-            <Text style={{ color: c.ink, fontWeight: '700', fontSize: 16 }}>{m.name}{m.verified ? '  ✓' : ''}</Text>
+            <Text style={{ color: c.ink, fontWeight: '700', fontSize: 14.5 }}>{m.name}{m.verified ? '  ✓' : ''}</Text>
             <Text style={{ color: m.status === 'approved' ? c.gain : c.muted }}>Status: {m.status}</Text>
           </Pressable>
           <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -42,7 +42,7 @@ export default function MyCompanies() {
           </View>
         </Card>
       ))}
-      {leads.length ? <Text style={{ color: c.ink, fontWeight: '700', fontSize: 18 }}>Investor interest</Text> : null}
+      {leads.length ? <Text style={{ color: c.ink, fontWeight: '700', fontSize: 16.5 }}>Investor interest</Text> : null}
       {leads.map((l) => (
         <Card key={l.id}>
           <Text style={{ color: c.ink, fontWeight: '600' }}>{l.full_name}{l.intended_amount ? ` · ₹${Number(l.intended_amount).toLocaleString('en-IN')}` : ''}</Text>

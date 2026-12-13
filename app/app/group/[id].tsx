@@ -65,7 +65,7 @@ export default function GroupPage() {
   return (
     <Screen header={<Header variant="inner" title={cm.name} />} withNav={false}>
       <Card>
-        {cm.description ? <Text style={{ color: c.ink, lineHeight: 21 }}>{cm.description}</Text> : null}
+        {cm.description ? <Text style={{ color: c.ink, lineHeight: 19.5 }}>{cm.description}</Text> : null}
         <Text style={{ color: c.muted }}>{cm.member_count} {cm.member_count === 1 ? 'member' : 'members'}{role ? ` · You are ${role === 'owner' ? 'the owner' : role === 'mod' ? 'a moderator' : 'a member'}` : ''}</Text>
         {role === null ? <Button title={needsPremium(premium) ? '🔒 Join (Premium)' : 'Join this community'} onPress={join} busy={busy} />
           : role === 'owner' ? (sure

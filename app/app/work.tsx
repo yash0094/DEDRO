@@ -34,16 +34,16 @@ export default function Work() {
           action={<Button title="Post an opening for your company" kind="ghost" onPress={() => router.push('/company/job')} />} />
       ) : shown.map((j) => (
         <Card key={j.id} style={{ padding: 0, overflow: 'hidden' }}>
-          <Text style={{ color: c.ink, fontWeight: '700', fontSize: 17, padding: 14, paddingBottom: 0 }}>{j.company?.name}{j.company?.verified ? '  ✓' : ''}</Text>
+          <Text style={{ color: c.ink, fontWeight: '700', fontSize: 15.5, padding: 14, paddingBottom: 0 }}>{j.company?.name}{j.company?.verified ? '  ✓' : ''}</Text>
           {j.ad_image_path ? <Image source={{ uri: mediaUrl(j.ad_image_path) }} style={{ width: '100%', aspectRatio: 16 / 10, marginTop: 10 }} /> : null}
           <View style={{ padding: 14, gap: 8 }}>
-            <Text style={{ color: c.ink, fontSize: 16, fontWeight: '600' }}>{j.title}</Text>
+            <Text style={{ color: c.ink, fontSize: 14.5, fontWeight: '600' }}>{j.title}</Text>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
               {[MODE[j.work_mode], j.stipend && `Stipend ${j.stipend}`, j.working_hours, j.location].filter(Boolean).map((t) => (
-                <Text key={String(t)} style={{ color: c.amethystBright, borderColor: c.line, borderWidth: 1, borderRadius: r.pill, paddingHorizontal: 10, paddingVertical: 4, fontSize: 12 }}>{t}</Text>
+                <Text key={String(t)} style={{ color: c.amethystBright, borderColor: c.line, borderWidth: 1, borderRadius: r.pill, paddingHorizontal: 10, paddingVertical: 4, fontSize: 11 }}>{t}</Text>
               ))}
             </View>
-            <Text style={{ color: c.muted, lineHeight: 20 }} numberOfLines={4}>{j.description}</Text>
+            <Text style={{ color: c.muted, lineHeight: 18.5 }} numberOfLines={4}>{j.description}</Text>
             <Button title={needsPremium(premium) ? '🔒 Work (Premium)' : 'Work'} onPress={() => router.push(needsPremium(premium) ? '/premium' : `/apply/${j.id}`)} style={{ alignSelf: 'center', minWidth: 160 }} />
           </View>
         </Card>

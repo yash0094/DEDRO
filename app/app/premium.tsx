@@ -13,19 +13,19 @@ export default function Premium() {
   const list = (items: string[], mark: string, color: string) => items.map((t) => (
     <View key={t} style={{ flexDirection: 'row', gap: 10 }}>
       <Text style={{ color, fontWeight: '700' }}>{mark}</Text>
-      <Text style={{ color: c.ink, flex: 1, lineHeight: 20 }}>{t}</Text>
+      <Text style={{ color: c.ink, flex: 1, lineHeight: 18.5 }}>{t}</Text>
     </View>
   ));
   return (
     <Screen header={<Header variant="inner" title="DEDRO Premium" crown />} withNav={false}>
       {premium ? (
         <Card style={{ borderColor: c.amethystBright }}>
-          <Text style={{ color: c.gain, fontWeight: '700', fontSize: 16 }}>You are a Premium member</Text>
+          <Text style={{ color: c.gain, fontWeight: '700', fontSize: 14.5 }}>You are a Premium member</Text>
           <Text style={{ color: c.muted }}>Everything in DEDRO is unlocked for you.</Text>
         </Card>
       ) : null}
       <Card>
-        <Text style={{ color: c.ink, fontSize: 18, fontWeight: '700' }}>See anything. Pay to do anything.</Text>
+        <Text style={{ color: c.ink, fontSize: 16.5, fontWeight: '700' }}>See anything. Pay to do anything.</Text>
         <Text style={{ color: c.muted }}>Viewing is free for everyone. Premium unlocks taking part.</Text>
       </Card>
       <Card>

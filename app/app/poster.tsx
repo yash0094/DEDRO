@@ -46,7 +46,7 @@ export default function Poster() {
     <Screen header={<Header variant="inner" title="AI Poster" crown />} withNav={false}>
       <Card>
         <Text style={{ color: c.ink, fontWeight: '700' }}>Make a poster in seconds</Text>
-        <Text style={{ color: c.muted, lineHeight: 20 }}>Pick a style, type a few words, and DEDRO designs the poster. Premium members get 10 posters a month.</Text>
+        <Text style={{ color: c.muted, lineHeight: 18.5 }}>Pick a style, type a few words, and DEDRO designs the poster. Premium members get 10 posters a month.</Text>
       </Card>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {TEMPLATES.map((t) => <Chip key={t.id} label={t.label} active={template === t.id} onPress={() => setTemplate(t.id)} />)}

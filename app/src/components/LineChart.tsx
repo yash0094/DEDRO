@@ -38,7 +38,7 @@ export function LineChart({ points, height = 260 }: { points: Point[]; height?: 
           ))}
         </Svg>
       )}
-      <Text style={{ position: 'absolute', top: 0, left: 8, color: c.muted, fontSize: 11 }}>{inr(max)}</Text>
+      <Text style={{ position: 'absolute', top: 0, left: 8, color: c.muted, fontSize: 10 }}>{inr(max)}</Text>
     </View>
   );
 }

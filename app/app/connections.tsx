@@ -74,7 +74,7 @@ export default function Connections() {
       {accepted.length === 0 ? <Empty title="No connections yet" body="Search for people above and send a request." /> : accepted.map((x) => (
         <Card key={x.id}><Pressable onPress={() => router.push(`/chat/${x.id}`)}>
           <Text style={{ color: c.ink, fontWeight: '600' }}>{other(x)?.full_name ?? 'Member'}</Text>
-          <Text style={{ color: c.amethystBright, fontSize: 12 }}>Open chat</Text>
+          <Text style={{ color: c.amethystBright, fontSize: 11 }}>Open chat</Text>
         </Pressable></Card>
       ))}
     </Screen>

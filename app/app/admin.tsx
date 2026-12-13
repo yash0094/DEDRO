@@ -101,9 +101,9 @@ function CompanyReview({ co, onDone }: { co: Company; onDone: () => void }) {
   const line = (k: string, v: string | number | null | undefined) => (v ? <Text style={{ color: c.muted }}>{k}: <Text style={{ color: c.ink }}>{String(v)}</Text></Text> : null);
   return (
     <Card style={{ gap: 8 }}>
-      <Text style={{ color: c.ink, fontSize: 18, fontWeight: '700' }}>{co.name}</Text>
+      <Text style={{ color: c.ink, fontSize: 16.5, fontWeight: '700' }}>{co.name}</Text>
       {co.tagline ? <Text style={{ color: c.muted }}>{co.tagline}</Text> : null}
-      {co.description || co.short_description ? <Text style={{ color: c.ink, lineHeight: 20 }}>{co.description || co.short_description}</Text> : null}
+      {co.description || co.short_description ? <Text style={{ color: c.ink, lineHeight: 18.5 }}>{co.description || co.short_description}</Text> : null}
       {line('Location', co.location)}
       {line('Founded', co.established_year)}
       {line('Revenue', co.total_revenue)}
@@ -155,7 +155,7 @@ function Reports() {
       {rows.length === 0 ? <Empty title="No open reports" body="Nothing has been reported." /> : rows.map((r) => (
         <Card key={r.id} style={{ gap: 8 }}>
           <Text style={{ color: c.ink, fontWeight: '700' }}>{r.target_type.toUpperCase()} · {ago(r.created_at)}</Text>
-          <Text style={{ color: c.ink, lineHeight: 20 }}>{r.reason}</Text>
+          <Text style={{ color: c.ink, lineHeight: 18.5 }}>{r.reason}</Text>
           {r.target_type === 'company' || r.target_type === 'idea' ? <Button title="Open" kind="ghost" onPress={() => open(r)} /> : null}
           {r.target_type === 'idea' || r.target_type === 'reply' ? <Button title="Delete the content" kind="danger" onPress={() => removeContent(r)} /> : null}
           <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -191,7 +191,7 @@ function Tickets() {
         <Card key={t.id} style={{ gap: 8 }}>
           <Text style={{ color: c.muted }}>{t.kind} · {ago(t.created_at)}</Text>
           <Text style={{ color: c.ink, fontWeight: '700' }}>{t.subject}</Text>
-          <Text selectable style={{ color: c.ink, lineHeight: 20 }}>{t.message}</Text>
+          <Text selectable style={{ color: c.ink, lineHeight: 18.5 }}>{t.message}</Text>
           <View style={{ flexDirection: 'row', gap: 8 }}>
             <Button title="Answered" kind="ghost" style={{ flex: 1 }} onPress={() => setStatus(t.id, 'answered')} />
             <Button title="Close" kind="ghost" style={{ flex: 1 }} onPress={() => setStatus(t.id, 'closed')} />
@@ -230,7 +230,7 @@ function Requests() {
       {rows.length === 0 ? <Empty title="No open requests" body="DEDRO Special appointment requests appear here." /> : rows.map((p) => (
         <Card key={p.id} style={{ gap: 8 }}>
           <Text style={{ color: c.muted }}>{p.status} · {ago(p.created_at)}</Text>
-          <Text style={{ color: c.ink, fontSize: 18, fontWeight: '700' }}>{p.startup_name}</Text>
+          <Text style={{ color: c.ink, fontSize: 16.5, fontWeight: '700' }}>{p.startup_name}</Text>
           <Text style={{ color: c.muted }}>Problem: <Text style={{ color: c.ink }}>{p.problem}</Text></Text>
           <Text style={{ color: c.muted }}>Support needed: <Text style={{ color: c.ink }}>{p.solution}</Text></Text>
           <Text style={{ color: c.muted }}>{p.plan}</Text>
@@ -282,7 +282,7 @@ function Wallets() {
       <ErrorText text={err} />
       {w ? (
         <Card>
-          <Text style={{ color: c.ink, fontSize: 18, fontWeight: '700' }}>{w.full_name} (@{w.username})</Text>
+          <Text style={{ color: c.ink, fontSize: 16.5, fontWeight: '700' }}>{w.full_name} (@{w.username})</Text>
           <Text style={{ color: c.muted }}>KYC: <Text style={{ color: c.ink }}>{w.kyc === 'verified' ? `verified as ${w.kyc_name}` : 'not done'}</Text></Text>
           <Text style={{ color: c.muted }}>Balance: <Text style={{ color: c.ink }}>{rupees(w.balance)}</Text> · money held in escrow as payer: <Text style={{ color: c.ink }}>{rupees(w.held_as_payer)}</Text></Text>
           <Text style={{ color: c.muted }}>Transactions: <Text style={{ color: c.ink }}>{w.entries}</Text></Text>

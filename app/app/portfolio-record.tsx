@@ -47,7 +47,7 @@ export default function RecordInvestment() {
 
   return (
     <Screen header={<Header variant="inner" title={investment ? 'Value update' : 'Record an investment'} />} withNav={false}>
-      <Card><Text style={{ color: c.muted, lineHeight: 20 }}>
+      <Card><Text style={{ color: c.muted, lineHeight: 18.5 }}>
         {investment ? 'Enter what this holding is worth now (for example from the company\'s latest statement).'
           : 'Payments happen directly between you and the company. Record the details here so your portfolio shows them.'}
       </Text></Card>

@@ -37,7 +37,7 @@ export default function DeleteAccount() {
   return (
     <Screen header={<Header variant="inner" title="Delete account" />} withNav={false}>
       <Text style={{ color: c.ink, fontWeight: '600' }}>This permanently erases your account.</Text>
-      <Text style={{ color: c.muted, lineHeight: 20 }}>
+      <Text style={{ color: c.muted, lineHeight: 18.5 }}>
         Your profile, follows, portfolio records, applications, messages and company listings are deleted. This cannot be undone.
       </Text>
       <Field label='Type DELETE to confirm' value={word} onChangeText={setWord} autoCapitalize="characters" autoCorrect={false} />

@@ -12,7 +12,7 @@ export function LegalView({ title, sections }: { title: string; sections: Sectio
       {sections.map((s) => (
         <Card key={s.title}>
           <Text style={{ ...t.headline, color: c.ink }}>{s.title}</Text>
-          {s.body.map((b) => <Text key={b} style={{ ...t.subhead, color: c.ink, lineHeight: 21 }}>{b}</Text>)}
+          {s.body.map((b) => <Text key={b} style={{ ...t.subhead, color: c.ink, lineHeight: 19.5 }}>{b}</Text>)}
         </Card>
       ))}
     </Screen>

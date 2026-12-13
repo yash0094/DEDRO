@@ -33,7 +33,7 @@ export default function Apply() {
 
   return (
     <Screen header={<Header variant="inner" title="Apply" />} withNav={false}>
-      {job ? <Card><Text style={{ color: c.ink, fontWeight: '700', fontSize: 16 }}>{job.title}</Text>
+      {job ? <Card><Text style={{ color: c.ink, fontWeight: '700', fontSize: 14.5 }}>{job.title}</Text>
         <Text style={{ color: c.muted }}>{job.company?.name} · {job.work_mode}{job.stipend ? ` · ${job.stipend}` : ''}{job.working_hours ? ` · ${job.working_hours}` : ''}</Text></Card> : null}
       {done ? <Card><Text style={{ color: c.gain, fontWeight: '600' }}>Application sent. The company has been notified.</Text></Card> : (
         <>
@@ -42,7 +42,7 @@ export default function Apply() {
           <Field label="Phone" value={v.phone} onChangeText={(t) => setV({ ...v, phone: t })} keyboardType="phone-pad" />
           <Field label="Why are you a good fit?" value={v.cover_note} onChangeText={(t) => setV({ ...v, cover_note: t })} multiline />
           <Button title={resume ? `Resume: ${resume.name}` : 'Attach resume (PDF, ≤10 MB)'} kind="ghost" onPress={async () => { try { setResume(await pickAndUploadPdf(uid)); } catch (e) { setErr(errorText(e)); } }} />
-          <Text style={{ color: c.muted, fontSize: 12 }}>Your resume is private: only you and this company can open it.</Text>
+          <Text style={{ color: c.muted, fontSize: 11 }}>Your resume is private: only you and this company can open it.</Text>
           <ErrorText text={err} />
           <Button title="Submit application" onPress={submit} busy={busy} disabled={v.full_name.length < 2 || !v.email.includes('@')} />
         </>

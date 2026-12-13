@@ -34,7 +34,7 @@ export default function Terms() {
     <Screen header={<Header variant="inner" title="Community rules" />} withNav={false}>
       <Text style={{ color: c.muted }}>To post in Explore Ideas, please agree to these rules.</Text>
       <Card>
-        {RULES.map((r) => <Text key={r} style={{ color: c.ink, lineHeight: 21 }}>• {r}</Text>)}
+        {RULES.map((r) => <Text key={r} style={{ color: c.ink, lineHeight: 19.5 }}>• {r}</Text>)}
       </Card>
       <ErrorText text={err} />
       <Button title="I agree" onPress={accept} busy={busy} />

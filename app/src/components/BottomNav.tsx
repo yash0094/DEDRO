@@ -60,5 +60,5 @@ const st = StyleSheet.create({
   },
   item: { flex: 1, minHeight: 40, borderRadius: r.pill, alignItems: 'center', justifyContent: 'center', gap: 1, paddingHorizontal: 2 },
   itemOn: { backgroundColor: c.amethystDeep },
-  label: { fontSize: 9.5, color: c.muted, fontWeight: '600' },
+  label: { fontSize: 8.5, color: c.muted, fontWeight: '600' },
 });

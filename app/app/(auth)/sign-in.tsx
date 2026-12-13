@@ -52,8 +52,8 @@ export default function SignIn() {
   return (
     <Screen withNav={false}>
       <View style={{ paddingTop: 70, gap: 8 }}>
-        <Text style={{ color: c.ink, fontSize: 40, fontWeight: '900', letterSpacing: 6 }}>DEDRO</Text>
-        <Text style={{ color: c.muted, fontSize: 16 }}>Discover companies. Work, invest and grow.</Text>
+        <Text style={{ color: c.ink, fontSize: 37, fontWeight: '900', letterSpacing: 6 }}>DEDRO</Text>
+        <Text style={{ color: c.muted, fontSize: 14.5 }}>Discover companies. Work, invest and grow.</Text>
       </View>
 
       {mode === 'quick' ? (
@@ -64,7 +64,7 @@ export default function SignIn() {
           {Platform.OS === 'web' ? <Button title="Continue with Google" kind="ghost" onPress={google} busy={busy} /> : null}
           <Captcha onToken={setToken} resetKey={resetKey} />
           <Button title="Get started" onPress={quickStart} busy={busy} disabled={name.trim().length < 2 || needsCheck} />
-          <Text style={{ color: c.muted, fontSize: 12, textAlign: 'center' }}>No email or password needed. Your account stays on this device until you log out.</Text>
+          <Text style={{ color: c.muted, fontSize: 11, textAlign: 'center' }}>No email or password needed. Your account stays on this device until you log out.</Text>
           <Pressable onPress={() => { setMode('email'); setErr(null); }} style={{ padding: 12 }}>
             <Text style={{ color: c.amethystBright, textAlign: 'center' }}>Sign in with email instead</Text>
           </Pressable>

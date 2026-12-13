@@ -48,7 +48,7 @@ export function Header({ variant = 'home', title, crown = false }: { variant?: '
           <View style={st.menu}>
             <Pressable style={st.menuItem} onPress={() => { setMenu(false); router.push('/ai'); }}>
               <Text style={{ color: c.ink, fontWeight: '600' }}>✦  AI Mode</Text>
-              <Text style={{ color: c.muted, fontSize: 12 }}>Ask about companies, startups and investing basics</Text>
+              <Text style={{ color: c.muted, fontSize: 11 }}>Ask about companies, startups and investing basics</Text>
             </Pressable>
           </View>
         </Pressable>
@@ -62,9 +62,9 @@ const st = StyleSheet.create({
   innerBar: { minHeight: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: s(4), gap: s(3) },
   center: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center' },
   brandBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, padding: 8 },
-  caret: { color: c.amethystBright, fontSize: 14 },
+  caret: { color: c.amethystBright, fontSize: 13 },
   icon: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  title: { color: c.ink, fontSize: 24, fontWeight: '700', flex: 1 },
+  title: { color: c.ink, fontSize: 22, fontWeight: '700', flex: 1 },
   scrim: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', paddingTop: 100 },
   menu: { backgroundColor: c.surface2, borderRadius: r.md, borderWidth: 1, borderColor: c.line, width: 280, padding: 6 },
   menuItem: { padding: s(3), borderRadius: r.sm, gap: 2 },

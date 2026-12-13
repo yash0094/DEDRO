@@ -58,7 +58,7 @@ export default function Menu() {
     <Screen header={<Header variant="inner" title="Settings and activity" />} withNav={false}>
       {groups.map((g) => (
         <View key={g.title} style={{ gap: 6 }}>
-          <Text style={{ color: c.muted, fontSize: 13, fontWeight: '600', letterSpacing: 0.5, paddingHorizontal: 4 }}>{g.title.toUpperCase()}</Text>
+          <Text style={{ color: c.muted, fontSize: 12, fontWeight: '600', letterSpacing: 0.5, paddingHorizontal: 4 }}>{g.title.toUpperCase()}</Text>
           <View style={{ backgroundColor: c.surface, borderRadius: r.md, borderWidth: 1, borderColor: c.line, overflow: 'hidden' }}>
             {g.rows.map((row, i) => (
               <Pressable
@@ -70,10 +70,10 @@ export default function Menu() {
                 })}
               >
                 <View style={{ flex: 1, gap: 2 }}>
-                  <Text style={{ color: row.danger ? c.loss : c.ink, fontWeight: '600', fontSize: 16 }}>{row.label}</Text>
-                  {row.hint ? <Text style={{ color: c.muted, fontSize: 12 }}>{row.hint}</Text> : null}
+                  <Text style={{ color: row.danger ? c.loss : c.ink, fontWeight: '600', fontSize: 14.5 }}>{row.label}</Text>
+                  {row.hint ? <Text style={{ color: c.muted, fontSize: 11 }}>{row.hint}</Text> : null}
                 </View>
-                <Text style={{ color: c.muted, fontSize: 20 }}>›</Text>
+                <Text style={{ color: c.muted, fontSize: 18.5 }}>›</Text>
               </Pressable>
             ))}
           </View>

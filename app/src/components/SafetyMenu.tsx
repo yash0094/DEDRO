@@ -23,24 +23,24 @@ export function SafetyMenu({ type, id, authorId, onBlocked }: {
   return (
     <View style={{ gap: 6 }}>
       <Pressable onPress={() => setOpen((o) => !o)} hitSlop={8} accessibilityLabel="Report or block">
-        <Text style={{ color: c.muted, fontSize: 12 }}>{open ? 'Close' : 'Report / Block'}</Text>
+        <Text style={{ color: c.muted, fontSize: 11 }}>{open ? 'Close' : 'Report / Block'}</Text>
       </Pressable>
       {open ? (
         <View style={{ gap: 6, backgroundColor: c.surface2, borderRadius: 12, padding: 10 }}>
-          <Text style={{ color: c.muted, fontSize: 12 }}>Why are you reporting this?</Text>
+          <Text style={{ color: c.muted, fontSize: 11 }}>Why are you reporting this?</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
             {REPORT_REASONS.map((r) => (
               <Pressable key={r} onPress={() => report(r)} style={{ borderWidth: 1, borderColor: c.line, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 6 }}>
-                <Text style={{ color: c.ink, fontSize: 12 }}>{r}</Text>
+                <Text style={{ color: c.ink, fontSize: 11 }}>{r}</Text>
               </Pressable>
             ))}
           </View>
           <Pressable onPress={block} style={{ paddingVertical: 6 }}>
-            <Text style={{ color: c.loss, fontWeight: '600', fontSize: 13 }}>Block this person</Text>
+            <Text style={{ color: c.loss, fontWeight: '600', fontSize: 12 }}>Block this person</Text>
           </Pressable>
         </View>
       ) : null}
-      {note ? <Text style={{ color: c.amethystBright, fontSize: 12 }}>{note}</Text> : null}
+      {note ? <Text style={{ color: c.amethystBright, fontSize: 11 }}>{note}</Text> : null}
     </View>
   );
 }

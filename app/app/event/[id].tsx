@@ -57,7 +57,7 @@ export default function EventInfo() {
   return (
     <Screen header={<Header variant="inner" />} withNav={false}>
       {e.cover_path ? <Image source={{ uri: mediaUrl(e.cover_path) }} style={{ width: '100%', aspectRatio: 16 / 9, borderRadius: 16 }} /> : null}
-      <Text style={{ color: c.ink, fontSize: 24, fontWeight: '700' }}>{e.title}</Text>
+      <Text style={{ color: c.ink, fontSize: 22, fontWeight: '700' }}>{e.title}</Text>
       <Text style={{ color: c.muted }}>Organised by {e.organizer_name}{e.category === 'dedro_special' ? ' · DEDRO Special' : ''}</Text>
       <Card>
         <Text style={{ color: c.amethystBright }}>{new Date(e.starts_at).toLocaleString('en-IN', { dateStyle: 'full', timeStyle: 'short' })}</Text>
@@ -65,7 +65,7 @@ export default function EventInfo() {
         <Text style={{ color: c.muted }}>{count} booked{e.capacity ? ` of ${e.capacity}` : ''}</Text>
         <Text style={{ color: c.ink, fontWeight: '600' }}>{price > 0 ? `Ticket ₹${price} (demo money)` : 'Free'}</Text>
       </Card>
-      <Text style={{ color: c.ink, lineHeight: 22 }}>{e.details || e.short_description}</Text>
+      <Text style={{ color: c.ink, lineHeight: 20 }}>{e.details || e.short_description}</Text>
       <ErrorText text={err} />
       {ok ? <Text style={{ color: c.gain, fontWeight: '600' }}>{ok}</Text> : null}
       {mine ? (

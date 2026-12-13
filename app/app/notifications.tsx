@@ -66,7 +66,7 @@ export default function Inbox() {
             <Card key={n.id} style={!n.read_at ? { borderColor: c.amethyst } : undefined}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
                 <Text style={{ color: c.ink, fontWeight: '600', flex: 1 }}>{n.title}</Text>
-                <Text style={{ color: c.muted, fontSize: 12 }}>{short(n.created_at)}</Text>
+                <Text style={{ color: c.muted, fontSize: 11 }}>{short(n.created_at)}</Text>
               </View>
               {n.body ? <Text style={{ color: c.muted }}>{n.body}</Text> : null}
             </Card>
@@ -78,7 +78,7 @@ export default function Inbox() {
           <Card>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
               <Text style={{ color: c.ink, fontWeight: '600', flex: 1 }}>{ch.name}</Text>
-              {ch.at ? <Text style={{ color: c.muted, fontSize: 12 }}>{short(ch.at)}</Text> : null}
+              {ch.at ? <Text style={{ color: c.muted, fontSize: 11 }}>{short(ch.at)}</Text> : null}
             </View>
             <Text numberOfLines={1} style={{ color: c.muted }}>{ch.last ?? 'Say hello'}</Text>
           </Card>

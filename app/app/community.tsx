@@ -52,8 +52,8 @@ export default function Community() {
         <IdeasFeed />
       ) : filter === 'pitch' ? (
         <Card>
-          <Text style={{ color: c.ink, fontSize: 18, fontWeight: '700' }}>Book a DEDRO Special appointment</Text>
-          <Text style={{ color: c.muted, lineHeight: 20 }}>Share your idea, the problem it solves, your budget and the support you need. The DEDRO team reviews every request.</Text>
+          <Text style={{ color: c.ink, fontSize: 16.5, fontWeight: '700' }}>Book a DEDRO Special appointment</Text>
+          <Text style={{ color: c.muted, lineHeight: 18.5 }}>Share your idea, the problem it solves, your budget and the support you need. The DEDRO team reviews every request.</Text>
           <Button title="Request a DEDRO Special appointment" onPress={() => router.push('/pitch')} />
         </Card>
       ) : events === null ? <Loading /> : list.length === 0 ? (
@@ -61,13 +61,13 @@ export default function Community() {
       ) : list.map((e) => (
         <Card key={e.id} style={{ padding: 0, overflow: 'hidden' }}>
           <View style={{ padding: 14, gap: 2 }}>
-            <Text style={{ color: c.ink, fontSize: 17, fontWeight: '700' }}>{e.title}</Text>
+            <Text style={{ color: c.ink, fontSize: 15.5, fontWeight: '700' }}>{e.title}</Text>
             <Text style={{ color: c.muted }}>Organised by {e.organizer_name}</Text>
           </View>
           {e.cover_path ? <Image source={{ uri: mediaUrl(e.cover_path) }} style={{ width: '100%', aspectRatio: 16 / 9 }} /> : null}
           <View style={{ padding: 14, gap: 10 }}>
-            <Text style={{ color: c.amethystBright, fontSize: 13 }}>{new Date(e.starts_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}{e.venue ? ` · ${e.venue}` : ''}</Text>
-            <Text style={{ color: c.ink, lineHeight: 20 }}>{e.short_description}</Text>
+            <Text style={{ color: c.amethystBright, fontSize: 12 }}>{new Date(e.starts_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}{e.venue ? ` · ${e.venue}` : ''}</Text>
+            <Text style={{ color: c.ink, lineHeight: 18.5 }}>{e.short_description}</Text>
             <View style={{ flexDirection: 'row', gap: 10 }}>
               <Button title={needsPremium(premium) ? '🔒 Book a slot (Premium)' : 'Book a slot'} onPress={() => router.push(needsPremium(premium) ? '/premium' : `/event/${e.id}?book=1`)} style={{ flex: 1 }} />
               <Button title="Event info" kind="ghost" onPress={() => router.push(`/event/${e.id}`)} style={{ flex: 1 }} />

@@ -55,7 +55,7 @@ function RegisterCompanyInner() {
 
   return (
     <Screen header={<Header variant="inner" title="Register your company" />} withNav={false}>
-      <Text style={{ color: c.muted, lineHeight: 20 }}>Share accurate details: DEDRO shows them to users. A DEDRO admin reviews and approves every company before it goes public.</Text>
+      <Text style={{ color: c.muted, lineHeight: 18.5 }}>Share accurate details: DEDRO shows them to users. A DEDRO admin reviews and approves every company before it goes public.</Text>
       {logo ? <Image source={{ uri: mediaUrl(logo) }} style={{ width: 96, height: 96, borderRadius: 48 }} /> : null}
       <Button title={logo ? 'Change logo' : 'Upload logo'} kind="ghost" onPress={async () => { try { setLogo(await pickAndUploadImage(uid, [1, 1])); } catch (e) { setErr(errorText(e)); } }} />
       <Button
@@ -63,7 +63,7 @@ function RegisterCompanyInner() {
         kind="ghost"
         onPress={async () => { const p = await getCurrentCoords(); if (p) setSpot(p); else setErr('Could not read your location. Allow location access and try again.'); }}
       />
-      <Text style={{ color: c.muted, fontSize: 12 }}>Stand at your business when you tap this. It lets nearby students find you under "Businesses near me".</Text>
+      <Text style={{ color: c.muted, fontSize: 11 }}>Stand at your business when you tap this. It lets nearby students find you under "Businesses near me".</Text>
       {FIELDS.map(([k, label]) => (
         <Field key={k} label={label} value={v[k] ?? ''} onChangeText={(t) => setV({ ...v, [k]: t })} multiline={MULTI.has(k)}
           keyboardType={k === 'established_year' || k === 'total_revenue' ? 'numeric' : k === 'contact_email' ? 'email-address' : 'default'}

@@ -59,8 +59,8 @@ export function Card({ children, style }: { children: ReactNode; style?: ViewSty
 export function Empty({ title, body, action }: { title: string; body: string; action?: ReactNode }) {
   return (
     <Card style={{ alignItems: 'center', paddingVertical: s(8), gap: s(2) }}>
-      <Text style={{ color: c.ink, fontSize: 17, fontWeight: '700', textAlign: 'center' }}>{title}</Text>
-      <Text style={{ color: c.muted, textAlign: 'center', lineHeight: 20 }}>{body}</Text>
+      <Text style={{ color: c.ink, fontSize: 15.5, fontWeight: '700', textAlign: 'center' }}>{title}</Text>
+      <Text style={{ color: c.muted, textAlign: 'center', lineHeight: 18.5 }}>{body}</Text>
       {action}
     </Card>
   );
@@ -69,7 +69,7 @@ export function Empty({ title, body, action }: { title: string; body: string; ac
 export function Chip({ label, active, onPress }: { label: string; active?: boolean; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} style={[st.chip, active && { backgroundColor: c.amethyst, borderColor: c.amethyst }]}>
-      <Text style={{ color: active ? c.ink : c.muted, fontWeight: '600', fontSize: 15, letterSpacing: -0.24 }}>{label}</Text>
+      <Text style={{ color: active ? c.ink : c.muted, fontWeight: '600', fontSize: 14, letterSpacing: -0.24 }}>{label}</Text>
     </Pressable>
   );
 }
@@ -83,12 +83,12 @@ export function ErrorText({ text }: { text: string | null }) {
 }
 
 export const st = StyleSheet.create({
-  btn: { minHeight: 50, borderRadius: r.pill, borderWidth: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: s(5) },
-  btnText: { color: c.ink, fontWeight: '600', fontSize: 17, letterSpacing: -0.41 },
-  label: { color: c.muted, fontSize: 13, fontWeight: '600', letterSpacing: -0.08 },
-  hint: { color: c.muted, fontSize: 12 },
-  input: { minHeight: 48, borderRadius: r.sm, borderWidth: 1, borderColor: c.line, backgroundColor: c.surface, color: c.ink, paddingHorizontal: s(3), fontSize: 17, letterSpacing: -0.41 },
+  btn: { minHeight: 46, borderRadius: r.pill, borderWidth: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: s(5) },
+  btnText: { color: c.ink, fontWeight: '600', fontSize: 15.5, letterSpacing: -0.41 },
+  label: { color: c.muted, fontSize: 12, fontWeight: '600', letterSpacing: -0.08 },
+  hint: { color: c.muted, fontSize: 11 },
+  input: { minHeight: 44, borderRadius: r.sm, borderWidth: 1, borderColor: c.line, backgroundColor: c.surface, color: c.ink, paddingHorizontal: s(3), fontSize: 15.5, letterSpacing: -0.41 },
   card: { backgroundColor: c.surface, borderRadius: r.md, borderWidth: 1, borderColor: c.line, padding: s(4), gap: s(2) },
-  chip: { paddingHorizontal: s(4), minHeight: 36, justifyContent: 'center', borderRadius: r.pill, borderWidth: 1, borderColor: c.line },
-  h2: { color: c.ink, fontSize: 20, lineHeight: 25, fontWeight: '600', letterSpacing: 0.38 },
+  chip: { paddingHorizontal: s(4), minHeight: 33, justifyContent: 'center', borderRadius: r.pill, borderWidth: 1, borderColor: c.line },
+  h2: { color: c.ink, fontSize: 18.5, lineHeight: 23, fontWeight: '600', letterSpacing: 0.38 },
 });

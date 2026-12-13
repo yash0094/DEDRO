@@ -40,10 +40,10 @@ export function IdeaCard({ idea, mine, liked, onLike, onChanged, canRemove = fal
           <Text style={{ color: c.ink, fontWeight: '700' }}>{name}</Text>
           {idea.author?.username ? <Text style={{ color: c.muted }}>@{idea.author.username}</Text> : null}
           <Text style={{ color: c.muted }}>· {ago(idea.created_at)}</Text>
-          {idea.community_id ? null : <Text style={{ color: c.amethystBright, fontSize: 12 }}>#{idea.channel}</Text>}
+          {idea.community_id ? null : <Text style={{ color: c.amethystBright, fontSize: 11 }}>#{idea.channel}</Text>}
         </View>
         <Pressable onPress={() => router.push(`/idea/${idea.id}`)}>
-          <Text style={{ color: c.ink, lineHeight: 21 }}>{idea.body}</Text>
+          <Text style={{ color: c.ink, lineHeight: 19.5 }}>{idea.body}</Text>
         </Pressable>
         <View style={{ flexDirection: 'row', gap: 22, alignItems: 'center' }}>
           <Pressable onPress={() => router.push(`/idea/${idea.id}`)} hitSlop={8}>
@@ -62,7 +62,7 @@ export function IdeaCard({ idea, mine, liked, onLike, onChanged, canRemove = fal
               <Pressable onPress={() => setSure(false)} hitSlop={8}><Text style={{ color: c.muted }}>Cancel</Text></Pressable>
             </View>
           ) : (
-            <Pressable onPress={() => setSure(true)} hitSlop={8} accessibilityLabel={mine ? 'Delete my post' : 'Remove post'}><Text style={{ color: c.muted, fontSize: 13 }}>{mine ? 'Delete' : 'Remove (moderator)'}</Text></Pressable>
+            <Pressable onPress={() => setSure(true)} hitSlop={8} accessibilityLabel={mine ? 'Delete my post' : 'Remove post'}><Text style={{ color: c.muted, fontSize: 12 }}>{mine ? 'Delete' : 'Remove (moderator)'}</Text></Pressable>
           )
         ) : null}
         {err ? <Text style={{ color: c.loss }}>{err}</Text> : null}

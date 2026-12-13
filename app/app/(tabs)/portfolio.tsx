@@ -50,12 +50,12 @@ export default function Portfolio() {
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
           <Text style={st.h2} numberOfLines={1}>{focus ? rows.find((r) => r.company_id === focus)?.company?.name : 'All holdings'}</Text>
           <View style={{ alignItems: 'flex-end' }}>
-            <Text style={{ color: c.ink, fontSize: 20, fontWeight: '700' }}>{inr(totals.current)}</Text>
-            <Text style={{ color: totals.isProfit ? c.gain : c.loss, fontSize: 13 }}>{totals.amount >= 0 ? '+' : ''}{inr(totals.amount)} ({totals.pct}%)</Text>
+            <Text style={{ color: c.ink, fontSize: 18.5, fontWeight: '700' }}>{inr(totals.current)}</Text>
+            <Text style={{ color: totals.isProfit ? c.gain : c.loss, fontSize: 12 }}>{totals.amount >= 0 ? '+' : ''}{inr(totals.amount)} ({totals.pct}%)</Text>
           </View>
         </View>
         <LineChart points={series} />
-        <Text style={{ color: c.muted, fontSize: 12 }}>Money in ₹ by month, from investments you recorded. DEDRO does not process payments.</Text>
+        <Text style={{ color: c.muted, fontSize: 11 }}>Money in ₹ by month, from investments you recorded. DEDRO does not process payments.</Text>
         {focus ? <Button title="Show all holdings" kind="ghost" onPress={() => setFocus(null)} /> : null}
       </Card>
 
@@ -73,7 +73,7 @@ export default function Portfolio() {
         : companies.map((co) => (
           <Card key={co.id}><Pressable onPress={() => router.push(`/invest/${co.id}`)}>
             <Text style={{ color: c.ink, fontWeight: '600' }}>{co.name}</Text>
-            <Text style={{ color: c.muted, fontSize: 12 }}>Send your details — the company contacts you directly</Text>
+            <Text style={{ color: c.muted, fontSize: 11 }}>Send your details — the company contacts you directly</Text>
           </Pressable></Card>)))}
 
       {tab === 'invested' && (
@@ -84,7 +84,7 @@ export default function Portfolio() {
             : investedCompanies.map(([id, name]) => (
               <Card key={id}><Pressable onPress={() => setFocus(id)}>
                 <Text style={{ color: c.ink, fontWeight: '600' }}>{name}</Text>
-                <Text style={{ color: c.muted, fontSize: 12 }}>Tap to show this company on the graph</Text>
+                <Text style={{ color: c.muted, fontSize: 11 }}>Tap to show this company on the graph</Text>
               </Pressable></Card>))}
         </>
       )}

@@ -33,7 +33,7 @@ function PitchInner() {
     <Screen header={<Header variant="inner" title="DEDRO Special appointment" />} withNav={false}>
       {done ? <Card><Text style={{ color: c.gain, fontWeight: '600' }}>Request sent. The DEDRO team has been notified and will contact you to fix a slot.</Text></Card> : (
         <>
-          <Text style={{ color: c.muted, lineHeight: 20 }}>Book a DEDRO Special appointment to take your idea forward. The DEDRO team reviews every request.</Text>
+          <Text style={{ color: c.muted, lineHeight: 18.5 }}>Book a DEDRO Special appointment to take your idea forward. The DEDRO team reviews every request.</Text>
           <Field label="Your idea" value={v.startup_name} onChangeText={set('startup_name')} />
           <Field label="What problem does it solve?" value={v.problem} onChangeText={set('problem')} multiline />
           <Field label="Budget expected" value={v.budget} onChangeText={set('budget')} placeholder="e.g. ₹2,00,000" />

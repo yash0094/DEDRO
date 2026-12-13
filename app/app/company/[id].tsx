@@ -13,8 +13,8 @@ function Row({ label, value }: { label: string; value?: string | null }) {
   if (!value) return null;
   return (
     <View style={{ gap: 2 }}>
-      <Text style={{ color: c.muted, fontSize: 12, fontWeight: '600' }}>{label}</Text>
-      <Text style={{ color: c.ink, lineHeight: 21 }}>{value}</Text>
+      <Text style={{ color: c.muted, fontSize: 11, fontWeight: '600' }}>{label}</Text>
+      <Text style={{ color: c.ink, lineHeight: 19.5 }}>{value}</Text>
     </View>
   );
 }
@@ -54,9 +54,9 @@ export default function CompanyDetail() {
         {co.logo_path ? <Image source={{ uri: mediaUrl(co.logo_path) }} style={{ width: 72, height: 72, borderRadius: 36 }} />
           : <View style={{ width: 72, height: 72, borderRadius: 36, backgroundColor: c.amethystDeep }} />}
         <View style={{ flex: 1 }}>
-          <Text style={{ color: c.ink, fontSize: 22, fontWeight: '700' }}>{co.name}{co.verified ? '  ✓' : ''}</Text>
+          <Text style={{ color: c.ink, fontSize: 20, fontWeight: '700' }}>{co.name}{co.verified ? '  ✓' : ''}</Text>
           {co.tagline ? <Text style={{ color: c.amethystBright }}>{co.tagline}</Text> : null}
-          <Text style={{ color: c.muted, fontSize: 13 }}>{followers} follower{followers === 1 ? '' : 's'}{co.status !== 'approved' ? ` · ${co.status}` : ''}</Text>
+          <Text style={{ color: c.muted, fontSize: 12 }}>{followers} follower{followers === 1 ? '' : 's'}{co.status !== 'approved' ? ` · ${co.status}` : ''}</Text>
         </View>
       </View>
       <View style={{ flexDirection: 'row', gap: 10 }}>
@@ -85,8 +85,8 @@ export default function CompanyDetail() {
         <Row label="Phone" value={co.contact_phone} />
         <Row label="Website" value={co.website} />
       </Card>
-      {co.short_description ? <Text style={{ color: c.muted, lineHeight: 21 }}>{co.short_description}</Text> : null}
-      <Text style={{ color: c.muted, fontSize: 12 }}>Figures are provided by the company. DEDRO verifies identity, not financial performance. This is not investment advice.</Text>
+      {co.short_description ? <Text style={{ color: c.muted, lineHeight: 19.5 }}>{co.short_description}</Text> : null}
+      <Text style={{ color: c.muted, fontSize: 11 }}>Figures are provided by the company. DEDRO verifies identity, not financial performance. This is not investment advice.</Text>
     </Screen>
   );
 }

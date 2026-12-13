@@ -48,7 +48,7 @@ export default function AiMode() {
     <Screen header={<Header variant="inner" title="AI Mode" />} withNav={false}>
       {msgs.length === 0 ? (
         <Card>
-          <Text style={{ color: c.muted, lineHeight: 20 }}>Ask about how startup investing works, what a term means, or how to use DEDRO. Answers are general information, not financial advice.</Text>
+          <Text style={{ color: c.muted, lineHeight: 18.5 }}>Ask about how startup investing works, what a term means, or how to use DEDRO. Answers are general information, not financial advice.</Text>
           <View style={{ gap: 8, marginTop: 12 }}>
             {STARTERS.map((s) => (
               <Pressable key={s} onPress={() => ask(s)} accessibilityRole="button" style={{ backgroundColor: c.surface2, borderRadius: 12, padding: 10 }}>
@@ -60,7 +60,7 @@ export default function AiMode() {
       ) : null}
       {msgs.map((m, i) => (
         <View key={i} style={{ alignSelf: m.role === 'user' ? 'flex-end' : 'flex-start', maxWidth: '88%', backgroundColor: m.role === 'user' ? c.amethyst : c.surface2, borderRadius: 16, padding: 12 }}>
-          <Text style={{ color: c.ink, lineHeight: 21 }}>{m.role === 'assistant' ? renderBold(m.content) : m.content}</Text>
+          <Text style={{ color: c.ink, lineHeight: 19.5 }}>{m.role === 'assistant' ? renderBold(m.content) : m.content}</Text>
         </View>
       ))}
       <ErrorText text={err} />
