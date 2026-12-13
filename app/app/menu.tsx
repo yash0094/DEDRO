@@ -71,7 +71,6 @@ export default function Menu() {
               >
                 <View style={{ flex: 1, gap: 2 }}>
                   <Text style={{ color: row.danger ? c.loss : c.ink, fontWeight: '600', fontSize: 14.5 }}>{row.label}</Text>
-                  {row.hint ? <Text style={{ color: c.muted, fontSize: 11 }}>{row.hint}</Text> : null}
                 </View>
                 <Text style={{ color: c.muted, fontSize: 18.5 }}>›</Text>
               </Pressable>
