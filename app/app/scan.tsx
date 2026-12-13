@@ -32,7 +32,7 @@ export default function Scan() {
     const u = parsePayQr(text);
     if (!u) { setMsg('This is not a DEDRO payment QR.'); return; }
     done.current = true;
-    router.replace({ pathname: '/portfolio', params: { pay: u } });
+    router.replace({ pathname: '/wallet', params: { pay: u } });
   }
 
   const canScan = Platform.OS !== 'web';
@@ -76,7 +76,7 @@ export default function Scan() {
         <Card>
           <Text style={{ ...t.headline, color: c.ink }}>Scanning works in the Android app</Text>
           <Text style={{ ...t.subhead, color: c.muted }}>On the website, use Send money and type the username instead. You can still show your own QR from the My QR tab.</Text>
-          <Button title="Go to Send money" onPress={() => router.replace('/portfolio')} />
+          <Button title="Go to Send money" onPress={() => router.replace('/wallet')} />
         </Card>
       )}
       {msg ? <Text style={{ ...t.subhead, color: c.loss }}>{msg}</Text> : null}

@@ -1,8 +1,8 @@
-import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Header } from '../../src/components/Header';
-import { WalletPanel } from '../../src/components/WalletPanel';
+import { WalletMini } from '../../src/components/WalletMini';
 import { LineChart } from '../../src/components/LineChart';
 import { Button, Card, Empty, ErrorText, Screen, st } from '../../src/components/ui';
 import { useUserId } from '../../src/lib/auth';
@@ -15,7 +15,6 @@ type Tab = 'invest' | 'invested' | 'pl' | 'following';
 
 export default function Portfolio() {
   const uid = useUserId();
-  const { pay } = useLocalSearchParams<{ pay?: string }>();
   const [rows, setRows] = useState<Row[]>([]);
   const [companies, setCompanies] = useState<{ id: string; name: string }[]>([]);
   const [follows, setFollows] = useState<{ id: string; name: string }[]>([]);
@@ -45,7 +44,7 @@ export default function Portfolio() {
 
   return (
     <Screen header={<Header variant="inner" title="Portfolio" />}>
-      <WalletPanel payTo={typeof pay === 'string' ? pay : undefined} />
+      <WalletMini />
       <Card>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
           <Text style={st.h2} numberOfLines={1}>{focus ? rows.find((r) => r.company_id === focus)?.company?.name : 'All holdings'}</Text>

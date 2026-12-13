@@ -1,6 +1,14 @@
-import { Redirect } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
+import { Header } from '../src/components/Header';
+import { Screen } from '../src/components/ui';
+import { WalletPanel } from '../src/components/WalletPanel';
 
-/** The wallet now lives inside the Portfolio tab. Old links land there. */
+/** The full wallet (send, add money, QR, limits). Opened from the small wallet box on Portfolio. */
 export default function Wallet() {
-  return <Redirect href="/portfolio" />;
+  const { pay } = useLocalSearchParams<{ pay?: string }>();
+  return (
+    <Screen header={<Header variant="inner" title="Wallet" />} withNav={false}>
+      <WalletPanel payTo={typeof pay === 'string' ? pay : undefined} />
+    </Screen>
+  );
 }

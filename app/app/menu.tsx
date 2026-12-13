@@ -23,7 +23,7 @@ export default function Menu() {
       title: 'Your DEDRO',
       rows: [
         { label: 'Premium', hint: 'See anything, pay to do anything', href: '/premium' },
-        { label: 'Wallet', hint: 'In Portfolio. Practice money, real rules', href: '/portfolio' },
+        { label: 'Wallet', hint: 'In Portfolio. Practice money, real rules', href: '/wallet' },
         { label: 'Work & Earn', hint: 'Day-to-day work, accounting, marketing', href: '/work' },
         { label: 'My applications', hint: 'Your applications and payments for work', href: '/my-work' },
         { label: 'Fundraising', hint: 'Back or start a campaign (demo money)', href: '/fundraise' },
