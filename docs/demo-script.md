@@ -10,8 +10,6 @@ Setup: phone with the DEDRO app (or the website), 2 accounts logged in on 2 devi
 
 **2:45 Wallet:** Portfolio → the wallet card: balance, account holder, KYC verified. Tap Send, type a friend's username → the NAME appears for confirmation → Pay. Show Limits tab: "These are the real RBI-style limits, already enforced."
 
-**3:30 QR:** My QR on one phone, Scan QR on the other → Send opens already filled.
-
 **4:00 Events and fundraising:** Open a ₹200 event → Book → "held until the event starts". Fundraising → back a campaign ₹500 → "if the target is missed, everyone is refunded".
 
 **4:40 Safety:** Report a post (⋯ menu), then Admin → Wallets → freeze a wallet → the frozen user cannot pay. Say: "Guests can browse but never write. Every rule is enforced by the database, not just the screens."

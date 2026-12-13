@@ -1,11 +1,11 @@
-import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { useAuth } from '../lib/auth';
 import { errorText, supabase } from '../lib/supabase';
 import { c, t } from '../theme';
 import { GuestNotice } from './GuestNotice';
-import { IconAdd, IconBank, IconPeople, IconScan, IconSend } from './WalletIcons';
+import { IconPeople } from './WalletIcons';
 import { GradientCard } from './Gradient';
 import { Button, Card, ErrorText, Field } from './ui';
 
@@ -38,11 +38,11 @@ const MESSAGES: Record<string, string> = {
 const rupees = (p: number) => `₹${(Math.abs(p) / 100).toLocaleString('en-IN')}`;
 const LABEL: Record<string, string> = { load: 'Money added', send: 'Sent', receive: 'Received', withdraw: 'To your bank', hold: 'Held safely', release: 'Payment received', refund: 'Refund' };
 
-function Tile({ label, onPress, children }: { label: string; onPress: () => void; children: ReactNode }) {
+function Pill({ label, onPress, active }: { label: string; onPress: () => void; active?: boolean }) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={{ flex: 1, alignItems: 'center', gap: 8 }}>
-      <View style={{ width: 60, height: 60, borderRadius: 30, backgroundColor: c.amethyst, alignItems: 'center', justifyContent: 'center', shadowColor: c.amethyst, shadowOpacity: 0.5, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 6 }}>{children}</View>
-      <Text style={{ ...t.footnote, color: c.ink, fontWeight: '600', textAlign: 'center' }} numberOfLines={2}>{label}</Text>
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label}
+      style={{ flex: 1, minHeight: 38, borderRadius: 999, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: c.amethyst, backgroundColor: active ? c.amethyst : 'transparent' }}>
+      <Text style={{ ...t.footnote, color: c.ink, fontWeight: '600' }}>{label}</Text>
     </Pressable>
   );
 }
@@ -72,9 +72,9 @@ const ICON: Record<string, string> = { load: '+', send: '↗', receive: '↙', w
 
 /**
  * DEDRO Wallet (DEMO money, real rules). Lives inside the Portfolio tab.
- * Layout: purple balance card, quick actions (scan, send, add, to bank), this month's limits, recent activity.
+ * Layout: slim balance card, quick actions (add, send, to bank), this month's limits, recent activity.
  */
-export function WalletPanel({ payTo }: { payTo?: string }) {
+export function WalletPanel() {
   const { userId, isGuest } = useAuth();
   const [st, setSt] = useState<Status | null>(null);
   const [entries, setEntries] = useState<Entry[]>([]);
@@ -110,11 +110,6 @@ export function WalletPanel({ payTo }: { payTo?: string }) {
   }, [userId, isGuest]);
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
-  // A scanned QR sends us here with the person's username already filled in.
-  useEffect(() => {
-    if (payTo) { setTo(payTo); setMode('send'); setErr(null); setOk(null); }
-  }, [payTo]);
-
   const pick = (m: Mode) => { setMode((cur) => (cur === m ? 'none' : m)); setErr(null); setOk(null); };
   const n = Math.floor(Number(amount));
   const left = (limit: number, used: number) => rupees(Math.max(0, limit * 100 - used));
@@ -134,7 +129,7 @@ export function WalletPanel({ payTo }: { payTo?: string }) {
   async function review() {
     setErr(null); setOk(null);
     const u = to.trim().replace(/^@/, '').toLowerCase();
-    if (!u) { setErr('Enter a username or scan a QR.'); return; }
+    if (!u) { setErr('Enter a username.'); return; }
     if (!n || n < 1) { setErr('Enter an amount in rupees.'); return; }
     setBusy(true);
     const { data, error } = await supabase.from('profiles').select('full_name,username').eq('username', u).maybeSingle();
@@ -148,43 +143,18 @@ export function WalletPanel({ payTo }: { payTo?: string }) {
   if (isGuest) return <GuestNotice what="use the wallet" />;
 
   const hero = (
-    <GradientCard colors={['#6FA8FF', '#2070FF', '#0B2A78']} style={{ padding: 22, gap: 18 }}>
+    <GradientCard colors={['#6FA8FF', '#2070FF', '#0B2A78']} radius={16} style={{ paddingVertical: 14, paddingHorizontal: 18, gap: 10 }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Text style={{ ...t.headline, color: c.white, letterSpacing: 1.5 }}>DEDRO  WALLET</Text>
-        <View style={{ backgroundColor: '#FFFFFF2E', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 }}>
-          <Text style={{ ...t.caption1, color: c.white, fontWeight: '600', letterSpacing: 0.8 }}>DEMO MONEY</Text>
+        <Text style={{ ...t.subhead, color: c.white, fontWeight: '700', letterSpacing: 1.5 }}>DEDRO  WALLET</Text>
+        <View style={{ backgroundColor: '#FFFFFF2E', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3 }}>
+          <Text style={{ ...t.caption2, color: c.white, fontWeight: '600', letterSpacing: 0.8 }}>DEMO MONEY</Text>
         </View>
       </View>
-      <Pressable onPress={() => setShow((v) => !v)} accessibilityRole="button" accessibilityLabel={show ? 'Hide balance' : 'Show balance'}>
-        <Text style={{ ...t.footnote, color: '#FFFFFFD9' }}>Available balance</Text>
-        <Text style={{ fontSize: 38.5, lineHeight: 46, fontWeight: '700', letterSpacing: 0.4, color: c.white }}>{show ? (st ? rupees(st.balance) : '…') : '₹ ••••••'}</Text>
-        <Text style={{ ...t.caption1, color: '#FFFFFFB3' }}>{show ? 'Tap to hide' : 'Tap to show balance'}</Text>
+      <Pressable onPress={() => setShow((v) => !v)} accessibilityRole="button" accessibilityLabel={show ? 'Hide balance' : 'Show balance'}
+        style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ ...t.footnote, color: '#FFFFFFD9' }}>Available balance:</Text>
+        <Text style={{ fontSize: 22, lineHeight: 28, fontWeight: '700', color: c.white }}>{show ? (st ? rupees(st.balance) : '…') : '₹ ••••••'}</Text>
       </Pressable>
-      {kycDone ? (
-        <View style={{ backgroundColor: '#0000002E', borderRadius: 16, padding: 14, gap: 10 }}>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            <View style={{ flex: 1 }}>
-              <Text style={{ ...t.caption2, color: '#FFFFFFB3', letterSpacing: 1 }}>ACCOUNT HOLDER</Text>
-              <Text style={{ ...t.headline, color: c.white }} numberOfLines={1}>{(holder ?? '').toUpperCase()}</Text>
-            </View>
-            <View style={{ alignItems: 'flex-end' }}>
-              <Text style={{ ...t.caption2, color: '#FFFFFFB3', letterSpacing: 1 }}>KYC</Text>
-              <Text style={{ ...t.subhead, color: '#7CFFC0', fontWeight: '600' }}>✓ Verified</Text>
-            </View>
-          </View>
-          <View style={{ height: 1, backgroundColor: '#FFFFFF26' }} />
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            <View style={{ flex: 1 }}>
-              <Text style={{ ...t.caption2, color: '#FFFFFFB3', letterSpacing: 1 }}>DEDRO ID</Text>
-              <Text style={{ ...t.subhead, color: c.white }}>{username ? `${username}@dedro` : '—'}</Text>
-            </View>
-            <View style={{ flex: 1, alignItems: 'flex-end' }}>
-              <Text style={{ ...t.caption2, color: '#FFFFFFB3', letterSpacing: 1 }}>LINKED BANK</Text>
-              <Text style={{ ...t.subhead, color: c.white }}>Demo Bank ••0000</Text>
-            </View>
-          </View>
-        </View>
-      ) : null}
       {st?.frozen ? <Text style={{ ...t.footnote, color: c.white, fontWeight: '600' }}>This wallet is frozen.</Text> : null}
     </GradientCard>
   );
@@ -208,12 +178,10 @@ export function WalletPanel({ payTo }: { payTo?: string }) {
     <View style={{ gap: 14 }}>
       {hero}
 
-      <View style={{ flexDirection: 'row', gap: 4, paddingVertical: 6 }}>
-        <Tile label="Scan QR" onPress={() => router.push('/scan')}><IconScan color={c.white} /></Tile>
-        <Tile label="Send" onPress={() => pick('send')}><IconSend color={c.white} /></Tile>
-        <Tile label="Add money" onPress={() => pick('add')}><IconAdd color={c.white} /></Tile>
-        <Tile label="To bank" onPress={() => pick('withdraw')}><IconBank color={c.white} /></Tile>
-        <Tile label="My QR" onPress={() => router.push('/scan?tab=mine')}><IconScan color={c.white} size={22} /></Tile>
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        <Pill label="Add money" onPress={() => pick('add')} active={mode === 'add'} />
+        <Pill label="Send" onPress={() => pick('send')} active={mode === 'send'} />
+        <Pill label="To bank" onPress={() => pick('withdraw')} active={mode === 'withdraw'} />
       </View>
 
       {mode === 'add' || mode === 'withdraw' || mode === 'send' ? (

@@ -12,6 +12,6 @@ Do this on your laptop, in the `app` folder. One time setup, then one command pe
 5. When it finishes (about 15 to 30 minutes, free queue), open the link on your phone and install the .apk.
    Android asks to allow installs from this source. Allow it for the install.
 
-Check on the phone: icon, splash, sign in, location prompt (Home, near me), camera prompt (Portfolio, Scan QR).
+Check on the phone: icon, splash, sign in, location prompt (Home, near me).
 
 Play Store later: `eas build -p android --profile production` makes an .aab file. The package name `com.dedro.app` is permanent.

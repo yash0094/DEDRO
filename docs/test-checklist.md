@@ -29,8 +29,6 @@ Do this on a real phone with TWO accounts (A and B, both signed in with email) a
 - [ ] People tab: Pay prefills, Remove works
 - [ ] Limits tab: bars move after the steps above
 - [ ] To bank ₹100 → balance −100, row "To your bank"
-- [ ] My QR shows a code with your username; Scan QR (Android app) reads B's QR and opens Send prefilled
-- [ ] Website: Scan QR explains it works in the app
 
 ## 4. Events and tickets
 - [ ] A hosts a FREE event; B books and cancels

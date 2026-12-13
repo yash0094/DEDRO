@@ -27,4 +27,4 @@ All new money flows use ONE escrow mechanism: money leaves the payer's wallet in
 - Work through `docs/test-checklist.md` on the phone.
 
 ## Not checked by Claude (no database or phone here)
-All SQL in this phase, every new screen's look and behaviour, QR scanning, camera and location prompts, the Android build.
+All SQL in this phase, every new screen's look and behaviour, the location prompt, the Android build.

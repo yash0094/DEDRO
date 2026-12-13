@@ -2,7 +2,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Header } from '../../src/components/Header';
-import { WalletMini } from '../../src/components/WalletMini';
+import { WalletPanel } from '../../src/components/WalletPanel';
 import { LineChart } from '../../src/components/LineChart';
 import { Button, Card, Empty, ErrorText, Screen, st } from '../../src/components/ui';
 import { useUserId } from '../../src/lib/auth';
@@ -44,7 +44,7 @@ export default function Portfolio() {
 
   return (
     <Screen header={<Header variant="inner" title="Portfolio" />}>
-      <WalletMini />
+      <WalletPanel />
       <Card>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
           <Text style={st.h2} numberOfLines={1}>{focus ? rows.find((r) => r.company_id === focus)?.company?.name : 'All holdings'}</Text>

@@ -12,7 +12,6 @@ export const PRIVACY: Section[] = [
     'Profile and activity: username, photo, college or work details you add, posts, ideas, comments, messages, follows, applications, portfolio records.',
     'Wallet (demo): your full name for demo KYC and your practice transactions. DEDRO never asks for or stores bank account numbers, card numbers, Aadhaar, PAN or other ID numbers.',
     'Location: only when you tap "near me". It is used on the spot to sort nearby businesses and is not stored.',
-    'Camera: only on the Scan QR screen, to read a code. Nothing is recorded or saved.',
     'Support: messages you send us.',
   ] },
   { title: 'Why we use it', body: [

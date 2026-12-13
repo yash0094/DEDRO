@@ -30,13 +30,6 @@
     "plugins": [
       "expo-router",
       [
-        "expo-camera",
-        {
-          "cameraPermission": "DEDRO uses the camera only to scan payment QR codes. Nothing is recorded or saved.",
-          "recordAudioAndroid": false
-        }
-      ],
-      [
         "expo-location",
         {
           "locationWhenInUsePermission": "DEDRO uses your location only while the app is open, to show businesses and jobs near you. It is not stored."
