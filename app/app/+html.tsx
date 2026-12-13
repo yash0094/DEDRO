@@ -7,15 +7,15 @@ const FONT = `-apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display"
 
 export default function Root({ children }: PropsWithChildren) {
   return (
-    <html lang="en" style={{ backgroundColor: '#150B2E' }}>
+    <html lang="en" style={{ backgroundColor: '#0A1128' }}>
       <head>
         <meta charSet="utf-8" />
         <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
         <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover" />
-        <meta name="theme-color" content="#150B2E" />
+        <meta name="theme-color" content="#0A1128" />
         <ScrollViewStyleReset />
         <style dangerouslySetInnerHTML={{ __html: `
-          html, body, #root { background-color: #150B2E; }
+          html, body, #root { background-color: #0A1128; }
           body, input, textarea, button, select, div, span {
             font-family: ${FONT} !important;
             -webkit-font-smoothing: antialiased;

@@ -6,19 +6,19 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
-    "backgroundColor": "#150B2E",
+    "backgroundColor": "#0A1128",
     "newArchEnabled": true,
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#150B2E"
+      "backgroundColor": "#0A1128"
     },
     "android": {
       "package": "com.dedro.app",
       "versionCode": 1,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-foreground.png",
-        "backgroundColor": "#1c122c"
+        "backgroundColor": "#0A1128"
       },
       "softwareKeyboardLayoutMode": "pan",
       "permissions": []
@@ -56,8 +56,8 @@
       "bundler": "metro",
       "output": "single",
       "name": "DEDRO",
-      "themeColor": "#150B2E",
-      "backgroundColor": "#150B2E",
+      "themeColor": "#0A1128",
+      "backgroundColor": "#0A1128",
       "favicon": "./assets/favicon.png"
     },
     "icon": "./assets/icon.png"
