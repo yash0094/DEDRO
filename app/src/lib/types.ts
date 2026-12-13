@@ -37,6 +37,7 @@ export type EventRow = {
 export type Profile = {
   id: string; full_name: string; username: string | null; headline: string; bio: string;
   avatar_path: string | null; role: 'user' | 'admin'; is_premium: boolean;
+  social_links?: Partial<Record<'x' | 'instagram' | 'linkedin', string>> | null;
 };
 
 export const POST_LABELS: Record<Post['label'], string> = {

@@ -2,6 +2,7 @@
 
 ## Run in Supabase SQL editor (in this order; each is safe to run twice)
 1. `supabase/migrations/20261213000000_demo_money_features.sql`   ← NEW (tickets, fundraising, work pay, admin tools, guest block)
+1b. `supabase/migrations/20261213010000_social_links.sql`   ← NEW (social links on profiles)
 2. (already done) demo_wallet and seed_demo
 3. `supabase/tests/attack_tests.sql` (read the top comment; replace the two user ids; every line must say PASS)
 

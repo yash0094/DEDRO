@@ -1,11 +1,12 @@
 import { router, useFocusEffect, type Href } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Image, Pressable, ScrollView, Share, Text, View } from 'react-native';
+import { Image, Linking, Pressable, ScrollView, Share, Text, View } from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { Empty, Screen } from '../../src/components/ui';
 import { useUserId } from '../../src/lib/auth';
 import { mediaUrl, supabase } from '../../src/lib/supabase';
 import type { Profile } from '../../src/lib/types';
+import { PLATFORMS } from '../../src/lib/social';
 import { c } from '../../src/theme';
 
 type Tile = { key: string; path: string | null; label?: string; href: Href };
@@ -95,6 +96,19 @@ export default function ProfileTab() {
         {p?.headline ? <Text style={{ color: c.muted }}>{p.headline}</Text> : null}
         <Text style={{ color: c.ink, lineHeight: 18.5 }}>{p?.bio || 'Add a bio in Settings.'}</Text>
       </View>
+
+      {/* Social links: round icons, shown only for the ones you added */}
+      {PLATFORMS.some((pl) => p?.social_links?.[pl.key]) ? (
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          {PLATFORMS.filter((pl) => p?.social_links?.[pl.key]).map((pl) => (
+            <Pressable key={pl.key} accessibilityRole="link" accessibilityLabel={`Open ${pl.label}`}
+              onPress={() => { const u = p?.social_links?.[pl.key]; if (u && pl.pattern.test(u)) Linking.openURL(u).catch(() => {}); }}
+              style={({ pressed }) => ({ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? c.line : c.surface2, borderWidth: 1, borderColor: c.line })}>
+              <Text style={{ color: c.ink, fontWeight: '700', fontSize: pl.mark.length > 1 ? 13 : 16 }}>{pl.mark}</Text>
+            </Pressable>
+          ))}
+        </View>
+      ) : null}
 
       {/* Action buttons */}
       <View style={{ flexDirection: 'row', gap: 8 }}>
