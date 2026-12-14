@@ -1,5 +1,5 @@
 /** One place for legal details. Change these two lines when the company is registered and the email exists. */
-export const SUPPORT_EMAIL = 'support@your-domain.example';
+export const SUPPORT_EMAIL = 'mdq793@gmail.com';
 export const COMPANY_NAME = 'DEDRO (company registration in progress)';
 export const LEGAL_UPDATED = '13 December 2026';
 
