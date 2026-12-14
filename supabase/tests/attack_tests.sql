@@ -7,6 +7,7 @@
 begin;
 select set_config('t.a', '00000000-0000-0000-0000-00000000000a', true);   -- <-- REPLACE: user A id
 create table public.zz_test_results (n serial primary key, msg text);
+alter table public.zz_test_results disable row level security;
 grant all on public.zz_test_results to authenticated;
 grant usage on sequence public.zz_test_results_n_seq to authenticated;
 select set_config('t.b', '00000000-0000-0000-0000-00000000000b', true);   -- <-- REPLACE: user B id
