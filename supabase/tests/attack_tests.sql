@@ -31,10 +31,15 @@ do $$ declare n int; begin  -- 2
   if n = 0 then insert into public.zz_test_results(msg) values (format('PASS 2 user B cannot read user A ledger')); else insert into public.zz_test_results(msg) values (format('FAIL 2 B can read A ledger (%s rows)', n)); end if;
 end $$;
 
-do $$ begin  -- 3
+do $$ declare n int; begin  -- 3
   perform set_config('request.jwt.claims', json_build_object('sub', current_setting('t.a'), 'role', 'authenticated', 'is_anonymous', false)::text, true);
-  begin update public.wallet_entries set amount_paise = 1 where user_id = current_setting('t.a')::uuid; insert into public.zz_test_results(msg) values (format('FAIL 3 ledger entry edited'));
-  exception when others then insert into public.zz_test_results(msg) values (format('PASS 3 ledger entries cannot be edited')); end;
+  begin
+    update public.wallet_entries set amount_paise = 1 where user_id = current_setting('t.a')::uuid;
+    get diagnostics n = row_count;
+    if n = 0 then insert into public.zz_test_results(msg) values ('PASS 3 ledger entries cannot be edited (0 rows changed)');
+    else insert into public.zz_test_results(msg) values (format('FAIL 3 ledger entry edited (%s rows)', n)); end if;
+  exception when others then insert into public.zz_test_results(msg) values ('PASS 3 ledger entries cannot be edited');
+  end;
 end $$;
 
 do $$ declare r text; begin  -- 4
