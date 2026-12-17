@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { Platform } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from '../src/lib/auth';
+import { AnimatedSplash } from '../src/components/AnimatedSplash';
 import { Loading } from '../src/components/ui';
 import { c } from '../src/theme';
 
@@ -41,7 +42,7 @@ export default function Root() {
   return (
     <SafeAreaProvider style={{ backgroundColor: c.obsidian }}>
       <StatusBar style="light" />
-      <AuthProvider><Gate /></AuthProvider>
+      <AuthProvider><Gate /><AnimatedSplash /></AuthProvider>
     </SafeAreaProvider>
   );
 }
