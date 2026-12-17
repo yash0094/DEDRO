@@ -13,15 +13,16 @@ import { c } from '../src/theme';
 if (Platform.OS === 'web' && typeof document !== 'undefined' && !document.getElementById('dedro-font')) {
   const el = document.createElement('style');
   el.id = 'dedro-font';
-  el.textContent = `html, body, #root { background-color: ${c.obsidian}; }
-*, *::before, *::after, body, input, textarea, button, select, div, span, a { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important; -webkit-font-smoothing: antialiased; }`;
+  el.textContent = `@font-face { font-family: 'InterDedro'; src: url('/fonts/InterVariable.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; }
+html, body, #root { background-color: ${c.obsidian}; }
+*, *::before, *::after, body, input, textarea, button, select, div, span, a { font-family: 'InterDedro', -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important; -webkit-font-smoothing: antialiased; }`;
   document.head.appendChild(el);
 }
 
 // Second safety net (website only): give every Text and TextInput the sans-serif font directly,
 // so it no longer depends on the page's CSS being applied.
 if (Platform.OS === 'web') {
-  const FONT = '-apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
+  const FONT = '"InterDedro", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
   for (const Comp of [Text, TextInput] as any[]) {
     if (Comp.__dedroFont || typeof Comp.render !== 'function') continue;
     const orig = Comp.render;
