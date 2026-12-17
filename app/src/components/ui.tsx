@@ -33,10 +33,10 @@ export function Screen({ children, withNav = true, header }: { children: ReactNo
 }
 
 export function Button({ title, onPress, kind = 'primary', busy, disabled, style }: {
-  title: string; onPress: () => void; kind?: 'primary' | 'ghost' | 'danger'; busy?: boolean; disabled?: boolean; style?: ViewStyle;
+  title: string; onPress: () => void; kind?: 'primary' | 'ghost' | 'danger' | 'light'; busy?: boolean; disabled?: boolean; style?: ViewStyle;
 }) {
-  const bg = kind === 'primary' ? c.amethyst : 'transparent';
-  const border = kind === 'danger' ? c.loss : kind === 'ghost' ? c.line : c.amethyst;
+  const bg = kind === 'primary' ? c.amethyst : kind === 'light' ? '#FFFFFF' : 'transparent';
+  const border = kind === 'danger' ? c.loss : kind === 'ghost' ? c.line : kind === 'light' ? '#FFFFFF' : c.amethyst;
   return (
     <Pressable
       accessibilityRole="button"
@@ -44,7 +44,7 @@ export function Button({ title, onPress, kind = 'primary', busy, disabled, style
       disabled={disabled || busy}
       style={({ pressed }) => [st.btn, { backgroundColor: bg, borderColor: border, opacity: disabled ? 0.5 : pressed ? 0.8 : 1 }, style]}
     >
-      {busy ? <ActivityIndicator color={c.ink} /> : <Text style={[st.btnText, kind === 'danger' && { color: c.loss }]}>{title}</Text>}
+      {busy ? <ActivityIndicator color={kind === 'light' ? '#0A1128' : c.ink} /> : <Text style={[st.btnText, kind === 'danger' && { color: c.loss }, kind === 'light' && { color: '#0A1128' }]}>{title}</Text>}
     </Pressable>
   );
 }

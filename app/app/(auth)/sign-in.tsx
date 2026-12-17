@@ -51,13 +51,27 @@ export default function SignIn() {
   }
 
   const enter = useRef(new Animated.Value(0)).current;
+  const pulse = useRef(new Animated.Value(0)).current;
+  const shine = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.loop(Animated.sequence([
+      Animated.timing(pulse, { toValue: 1, duration: 2600, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+      Animated.timing(pulse, { toValue: 0, duration: 2600, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+    ])).start();
+    Animated.loop(Animated.sequence([
+      Animated.delay(1800),
+      Animated.timing(shine, { toValue: 1, duration: 1300, easing: Easing.inOut(Easing.cubic), useNativeDriver: true }),
+      Animated.timing(shine, { toValue: 0, duration: 0, useNativeDriver: true }),
+      Animated.delay(2600),
+    ])).start();
+  }, [pulse, shine]);
   useEffect(() => { Animated.timing(enter, { toValue: 1, duration: 700, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start(); }, [enter]);
 
   return (
     <Screen withNav={false}>
       <View style={{ alignItems: 'center', paddingTop: 36 }}>
         <View style={{ width: 260, height: 260, alignItems: 'center', justifyContent: 'center' }}>
-          <View style={{ position: 'absolute', width: 260, height: 260 }} pointerEvents="none">
+          <Animated.View style={{ position: 'absolute', width: 260, height: 260, opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }), transform: [{ scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.94, 1.06] }) }] }} pointerEvents="none">
             <Svg width="100%" height="100%" viewBox="0 0 100 100">
               <Defs>
                 <RadialGradient id="h" cx="50" cy="50" r="50" gradientUnits="userSpaceOnUse">
@@ -68,9 +82,13 @@ export default function SignIn() {
               </Defs>
               <Rect x="0" y="0" width="100" height="100" fill="url(#h)" />
             </Svg>
-          </View>
+          </Animated.View>
           <Animated.Image source={require('../../assets/logo-d.png')} resizeMode="contain"
             style={{ width: 120, height: 120, opacity: enter, transform: [{ scale: enter.interpolate({ inputRange: [0, 1], outputRange: [0.85, 1] }) }] }} />
+          <View pointerEvents="none" style={{ position: 'absolute', width: 120, height: 120, overflow: 'hidden' }}>
+            <Animated.View style={{ position: 'absolute', top: -30, width: 26, height: 180, backgroundColor: 'rgba(255,255,255,0.22)',
+              transform: [{ translateX: shine.interpolate({ inputRange: [0, 1], outputRange: [-60, 150] }) }, { rotate: '20deg' }] }} />
+          </View>
         </View>
         <Text style={{ color: c.ink, fontSize: 34, fontWeight: '700', letterSpacing: 0.4, marginTop: -30 }}>Welcome to DEDRO</Text>
         <Text style={{ color: c.muted, fontSize: 16, marginTop: 8, textAlign: 'center' }}>Discover companies. Work, invest and grow.</Text>
@@ -84,7 +102,7 @@ export default function SignIn() {
           <ErrorText text={err} />
           {Platform.OS === 'web' ? <Button title="Continue with Google" kind="ghost" onPress={google} busy={busy} /> : null}
           <Captcha onToken={setToken} resetKey={resetKey} />
-          <Button title="Get started" onPress={quickStart} busy={busy} disabled={name.trim().length < 2 || needsCheck} />
+          <Button kind="light" title="Get started" onPress={quickStart} busy={busy} disabled={name.trim().length < 2 || needsCheck} />
           <Text style={{ color: c.muted, fontSize: 12, textAlign: 'center' }}>No email or password needed. Your account stays on this device until you log out.</Text>
           <Pressable onPress={() => { setMode('email'); setErr(null); }} style={{ padding: 12 }}>
             <Text style={{ color: c.amethystBright, textAlign: 'center' }}>Sign in with email instead</Text>
