@@ -1,7 +1,7 @@
 import { Stack, router, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
-import { Platform } from 'react-native';
+import React, { useEffect } from 'react';
+import { Platform, Text, TextInput } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from '../src/lib/auth';
 import { AnimatedSplash } from '../src/components/AnimatedSplash';
@@ -16,6 +16,21 @@ if (Platform.OS === 'web' && typeof document !== 'undefined' && !document.getEle
   el.textContent = `html, body, #root { background-color: ${c.obsidian}; }
 *, *::before, *::after, body, input, textarea, button, select, div, span, a { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important; -webkit-font-smoothing: antialiased; }`;
   document.head.appendChild(el);
+}
+
+// Second safety net (website only): give every Text and TextInput the sans-serif font directly,
+// so it no longer depends on the page's CSS being applied.
+if (Platform.OS === 'web') {
+  const FONT = '-apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
+  for (const Comp of [Text, TextInput] as any[]) {
+    if (Comp.__dedroFont || typeof Comp.render !== 'function') continue;
+    const orig = Comp.render;
+    Comp.render = function (...args: any[]) {
+      const el = orig.apply(this, args);
+      return el ? React.cloneElement(el, { style: [{ fontFamily: FONT }, el.props.style] }) : el;
+    };
+    Comp.__dedroFont = true;
+  }
 }
 
 function Gate() {
