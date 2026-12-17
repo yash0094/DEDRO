@@ -1,3 +1,4 @@
+import { speakWelcome } from '../lib/voice';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Dimensions, Easing, Platform, StyleSheet, View } from 'react-native';
 import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
@@ -47,6 +48,7 @@ export function AnimatedSplash() {
 
   useEffect(() => {
     if (!visible || !minDone || loading) return;
+    speakWelcome();
     Animated.timing(out, { toValue: 0, duration: 380, easing: Easing.in(Easing.quad), useNativeDriver: Platform.OS !== 'web' })
       .start(() => { shownThisLaunch = true; setVisible(false); });
   }, [visible, minDone, loading, out]);
