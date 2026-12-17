@@ -1,16 +1,16 @@
 import { speakWelcome } from '../lib/voice';
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Dimensions, Easing, Platform, StyleSheet, View } from 'react-native';
+import { Animated, Dimensions, Easing, Platform, StyleSheet, Text, View } from 'react-native';
 import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { useAuth } from '../lib/auth';
 import { c } from '../theme';
 import { GeminiGlow } from './GeminiGlow';
 
 // The opening screen of the phone app: the metallic D fades in on navy with a soft blue glow,
-// "DEDRO" appears under it and the Gemini-style colour bar slides while the app signs in.
+// "DEDRO" is then written in left to right by a travelling light, like Apple's "hello", and the Gemini-style colour bar slides while the app signs in.
 // It covers the app for at least MIN_MS, and until the sign-in check has finished, then fades away.
 // Shown once per app launch, and only in the phone app (the website has its own loading screen).
-const MIN_MS = 1900;
+const MIN_MS = 3000;
 const MAX_MS = 6000;   // safety: never hold the user here longer than this
 const logo = require('../../assets/logo-d.png');
 let shownThisLaunch = false;
@@ -22,8 +22,10 @@ export function AnimatedSplash() {
   const dOpacity = useRef(new Animated.Value(0)).current;
   const dScale = useRef(new Animated.Value(0.88)).current;
   const halo = useRef(new Animated.Value(0)).current;
-  const word = useRef(new Animated.Value(0)).current;
   const bar = useRef(new Animated.Value(0)).current;
+  const reveal = useRef(new Animated.Value(0)).current;
+  const shine = useRef(new Animated.Value(0)).current;
+  const [wordW, setWordW] = useState(0);
   const out = useRef(new Animated.Value(1)).current;
 
   const { width, height } = Dimensions.get('window');
@@ -37,8 +39,9 @@ export function AnimatedSplash() {
       Animated.timing(dOpacity, { toValue: 1, duration: 650, easing: Easing.out(Easing.cubic), useNativeDriver: nd }),
       Animated.timing(dScale, { toValue: 1, duration: 800, easing: Easing.out(Easing.cubic), useNativeDriver: nd }),
       Animated.timing(halo, { toValue: 1, duration: 1100, easing: Easing.out(Easing.quad), useNativeDriver: nd }),
-      Animated.sequence([Animated.delay(450), Animated.timing(word, { toValue: 1, duration: 550, useNativeDriver: nd })]),
-      Animated.sequence([Animated.delay(700), Animated.timing(bar, { toValue: 1, duration: 500, useNativeDriver: nd })]),
+      Animated.sequence([Animated.delay(700), Animated.timing(reveal, { toValue: 1, duration: 1200, easing: Easing.inOut(Easing.cubic), useNativeDriver: false })]),
+      Animated.sequence([Animated.delay(1500), Animated.timing(shine, { toValue: 1, duration: 1100, easing: Easing.inOut(Easing.cubic), useNativeDriver: nd })]),
+      Animated.sequence([Animated.delay(1900), Animated.timing(bar, { toValue: 1, duration: 600, useNativeDriver: nd })]),
     ]).start();
     const t1 = setTimeout(() => setMinDone(true), MIN_MS);
     const t2 = setTimeout(() => { shownThisLaunch = true; setVisible(false); }, MAX_MS);
@@ -73,10 +76,21 @@ export function AnimatedSplash() {
         resizeMode="contain"
         style={{ width: logoSize, height: logoSize, opacity: dOpacity, transform: [{ scale: dScale }] }}
       />
-      <View style={[styles.under, { top: height / 2 + logoSize / 2 + 26 }]} pointerEvents="none">
-        <Animated.Text style={[styles.word, { opacity: word }]}>DEDRO</Animated.Text>
-        <Animated.View style={{ opacity: bar, marginTop: 14 }}>
-          <GeminiGlow height={3} glow style={{ width: 130 }} />
+      <View pointerEvents="none" style={{ position: 'absolute', width: logoSize, height: logoSize, overflow: 'hidden' }}>
+        <Animated.View style={{ position: 'absolute', top: -logoSize * 0.2, width: logoSize * 0.18, height: logoSize * 1.4, backgroundColor: 'rgba(255,255,255,0.20)',
+          transform: [{ translateX: shine.interpolate({ inputRange: [0, 1], outputRange: [-logoSize * 0.4, logoSize * 1.1] }) }, { rotate: '20deg' }] }} />
+      </View>
+      <View style={[styles.under, { top: height / 2 + logoSize / 2 + 18 }]} pointerEvents="none">
+        <Text onLayout={(e) => setWordW(e.nativeEvent.layout.width)} style={[styles.word, { position: 'absolute', opacity: 0 }]}>DEDRO</Text>
+        <View style={{ height: 40, width: wordW }}>
+          <Animated.View style={{ position: 'absolute', left: 0, top: 0, height: 40, overflow: 'hidden', width: reveal.interpolate({ inputRange: [0, 1], outputRange: [0, wordW] }) }}>
+            <Text numberOfLines={1} style={[styles.word, { width: wordW }]}>DEDRO</Text>
+          </Animated.View>
+          <Animated.View style={[styles.edge, { left: reveal.interpolate({ inputRange: [0, 1], outputRange: [0, wordW] }),
+            opacity: reveal.interpolate({ inputRange: [0, 0.05, 0.9, 1], outputRange: [0, 1, 1, 0] }) }]} />
+        </View>
+        <Animated.View style={{ opacity: bar, marginTop: 16 }}>
+          <GeminiGlow height={3} glow style={{ width: 120 }} />
         </Animated.View>
       </View>
     </Animated.View>
@@ -86,5 +100,6 @@ export function AnimatedSplash() {
 const styles = StyleSheet.create({
   root: { ...StyleSheet.absoluteFillObject, backgroundColor: c.obsidian, alignItems: 'center', justifyContent: 'center', zIndex: 999, elevation: 999 },
   under: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
-  word: { color: c.white, fontSize: 24, fontWeight: '700', letterSpacing: 9, paddingLeft: 9 },
+  word: { color: c.white, fontSize: 30, lineHeight: 40, fontWeight: '300', letterSpacing: 12, paddingLeft: 12 },
+  edge: { position: 'absolute', top: 5, width: 2, height: 30, borderRadius: 1, backgroundColor: c.amethystBright, shadowColor: c.amethystBright, shadowOpacity: 1, shadowRadius: 10, shadowOffset: { width: 0, height: 0 }, elevation: 6 },
 });
