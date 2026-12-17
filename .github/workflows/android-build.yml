@@ -1,0 +1,29 @@
+# Builds the DEDRO Android app (APK) on Expo's servers.
+# Starts only when someone presses "Run workflow" (keeps the free build quota safe).
+# Needs ONE secret in GitHub: EXPO_TOKEN (an Expo access token). Never put it in code.
+name: Android build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - name: Install app packages
+        working-directory: app
+        run: npm install
+      - name: Start Android build (APK)
+        working-directory: app
+        run: eas build -p android --profile preview --non-interactive --no-wait
