@@ -1,6 +1,7 @@
 import { Link } from 'expo-router';
-import { useState } from 'react';
-import { Platform, Pressable, Text, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Animated, Easing, Platform, Pressable, Text, View } from 'react-native';
+import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { Captcha, captchaEnabled } from '../../src/components/Captcha';
 import { Button, ErrorText, Field, Screen } from '../../src/components/ui';
 import { errorText, supabase } from '../../src/lib/supabase';
@@ -49,13 +50,33 @@ export default function SignIn() {
     if (error) setErr(errorText(error));
   }
 
+  const enter = useRef(new Animated.Value(0)).current;
+  useEffect(() => { Animated.timing(enter, { toValue: 1, duration: 700, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start(); }, [enter]);
+
   return (
     <Screen withNav={false}>
-      <View style={{ paddingTop: 70, gap: 8 }}>
-        <Text style={{ color: c.ink, fontSize: 37, fontWeight: '900', letterSpacing: 6 }}>DEDRO</Text>
-        <Text style={{ color: c.muted, fontSize: 14.5 }}>Discover companies. Work, invest and grow.</Text>
+      <View style={{ alignItems: 'center', paddingTop: 36 }}>
+        <View style={{ width: 260, height: 260, alignItems: 'center', justifyContent: 'center' }}>
+          <View style={{ position: 'absolute', width: 260, height: 260 }} pointerEvents="none">
+            <Svg width="100%" height="100%" viewBox="0 0 100 100">
+              <Defs>
+                <RadialGradient id="h" cx="50" cy="50" r="50" gradientUnits="userSpaceOnUse">
+                  <Stop offset="0" stopColor={c.amethyst} stopOpacity="0.45" />
+                  <Stop offset="0.55" stopColor={c.amethystDeep} stopOpacity="0.18" />
+                  <Stop offset="1" stopColor={c.obsidian} stopOpacity="0" />
+                </RadialGradient>
+              </Defs>
+              <Rect x="0" y="0" width="100" height="100" fill="url(#h)" />
+            </Svg>
+          </View>
+          <Animated.Image source={require('../../assets/logo-d.png')} resizeMode="contain"
+            style={{ width: 120, height: 120, opacity: enter, transform: [{ scale: enter.interpolate({ inputRange: [0, 1], outputRange: [0.85, 1] }) }] }} />
+        </View>
+        <Text style={{ color: c.ink, fontSize: 34, fontWeight: '700', letterSpacing: 0.4, marginTop: -30 }}>Welcome to DEDRO</Text>
+        <Text style={{ color: c.muted, fontSize: 16, marginTop: 8, textAlign: 'center' }}>Discover companies. Work, invest and grow.</Text>
       </View>
-
+      <Animated.View style={{ opacity: enter, transform: [{ translateY: enter.interpolate({ inputRange: [0, 1], outputRange: [24, 0] }) }], gap: 14, marginTop: 8,
+        backgroundColor: 'rgba(255,255,255,0.06)', borderColor: 'rgba(255,255,255,0.14)', borderWidth: 1, borderRadius: 28, padding: 18 }}>
       {mode === 'quick' ? (
         <>
           <Field label="Your name" value={name} onChangeText={setName} autoComplete="name" maxLength={80}
@@ -64,7 +85,7 @@ export default function SignIn() {
           {Platform.OS === 'web' ? <Button title="Continue with Google" kind="ghost" onPress={google} busy={busy} /> : null}
           <Captcha onToken={setToken} resetKey={resetKey} />
           <Button title="Get started" onPress={quickStart} busy={busy} disabled={name.trim().length < 2 || needsCheck} />
-          <Text style={{ color: c.muted, fontSize: 11, textAlign: 'center' }}>No email or password needed. Your account stays on this device until you log out.</Text>
+          <Text style={{ color: c.muted, fontSize: 12, textAlign: 'center' }}>No email or password needed. Your account stays on this device until you log out.</Text>
           <Pressable onPress={() => { setMode('email'); setErr(null); }} style={{ padding: 12 }}>
             <Text style={{ color: c.amethystBright, textAlign: 'center' }}>Sign in with email instead</Text>
           </Pressable>
@@ -82,6 +103,7 @@ export default function SignIn() {
           </Pressable>
         </>
       )}
+      </Animated.View>
     </Screen>
   );
 }

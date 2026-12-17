@@ -14,7 +14,7 @@ if (Platform.OS === 'web' && typeof document !== 'undefined' && !document.getEle
   const el = document.createElement('style');
   el.id = 'dedro-font';
   el.textContent = `html, body, #root { background-color: ${c.obsidian}; }
-body, input, textarea, button, select, div, span { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important; -webkit-font-smoothing: antialiased; }`;
+*, *::before, *::after, body, input, textarea, button, select, div, span, a { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important; -webkit-font-smoothing: antialiased; }`;
   document.head.appendChild(el);
 }
 

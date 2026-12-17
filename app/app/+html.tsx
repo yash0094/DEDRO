@@ -16,7 +16,7 @@ export default function Root({ children }: PropsWithChildren) {
         <ScrollViewStyleReset />
         <style dangerouslySetInnerHTML={{ __html: `
           html, body, #root { background-color: #0A1128; }
-          body, input, textarea, button, select, div, span {
+          *, body, input, textarea, button, select, div, span, a {
             font-family: ${FONT} !important;
             -webkit-font-smoothing: antialiased;
             -moz-osx-font-smoothing: grayscale;
