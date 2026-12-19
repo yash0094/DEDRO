@@ -2,6 +2,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { FlatList, RefreshControl, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { CommandCentre } from '../../src/components/CommandCentre';
 import { Header } from '../../src/components/Header';
 import { PostCard } from '../../src/components/PostCard';
 import { type NearCompany } from '../../src/components/NearMe';
@@ -105,6 +106,7 @@ export default function Home() {
         onEndReachedThreshold={0.5}
         ListHeaderComponent={
           <View style={{ gap: s(3), paddingBottom: s(1) }}>
+            <CommandCentre />
             <StoryRow items={stories.map((co) => ({ id: co.id, name: co.name, image_path: co.logo_path, verified: co.verified, onPress: () => router.push(`/company/${co.id}`) }))} />
             {following.size === 0 && !loading ? (
               <View style={{ backgroundColor: c.surface, borderRadius: 16, borderWidth: 1, borderColor: c.line, padding: 14, gap: 4 }}>

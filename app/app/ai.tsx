@@ -1,3 +1,4 @@
+import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Header } from '../src/components/Header';
@@ -17,7 +18,8 @@ type M = { role: 'user' | 'assistant'; content: string };
 /** AI Mode — talks to the ai-assistant Edge Function. The AI key never reaches the phone. */
 export default function AiMode() {
   const [msgs, setMsgs] = useState<M[]>([]);
-  const [q, setQ] = useState('');
+  const params = useLocalSearchParams<{ q?: string }>();
+  const [q, setQ] = useState(typeof params.q === 'string' ? params.q : '');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
