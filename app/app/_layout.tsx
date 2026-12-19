@@ -28,7 +28,10 @@ if (Platform.OS === 'web') {
     const orig = Comp.render;
     Comp.render = function (...args: any[]) {
       const el = orig.apply(this, args);
-      return el ? React.cloneElement(el, { style: [{ fontFamily: FONT }, el.props.style] }) : el;
+      // Nested text renders straight to a DOM <span>, which only accepts a style object. Leave those alone:
+      // the page-wide CSS rule above already gives them the font.
+      if (!el || typeof el.type === 'string') return el;
+      return React.cloneElement(el, { style: [{ fontFamily: FONT }, el.props.style] });
     };
     Comp.__dedroFont = true;
   }

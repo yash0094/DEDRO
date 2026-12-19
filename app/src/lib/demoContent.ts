@@ -56,9 +56,6 @@ export const DEMO: Record<string, DemoPage> = {
     { t: 'Pitching to investors', s: '5 lessons', v: '0%' } ] },
   certificates: { title: 'Certificates', intro: 'Demo certificates for finished courses.', rows: [
     { t: 'Reading a balance sheet', s: 'Completed · demo certificate', v: 'View' } ], foot: 'Demo certificates. Not accredited.' },
-  events: { title: 'Events', intro: 'Register, set reminders and export to your calendar.', rows: [
-    { t: 'Founders meetup', s: 'Bengaluru · 9 Jan, 6 pm', v: 'Register' }, { t: 'Investing 101 webinar', s: 'Online · 14 Jan, 7 pm', v: 'Register' },
-    { t: 'Startup pitch night', s: 'Bengaluru · 28 Jan', v: 'Registered', tone: 'gain' } ] },
   verification: { title: 'Verification', intro: 'Simulated identity, work and business checks.', rows: [
     { t: 'Identity check', s: 'Simulated · no documents collected', v: 'Demo' }, { t: 'Work check', s: 'Simulated', v: 'Demo' }, { t: 'Business check', s: 'Simulated', v: 'Demo' } ],
     foot: 'Nothing is really verified in this demo.' },

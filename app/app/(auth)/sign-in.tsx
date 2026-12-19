@@ -1,11 +1,11 @@
 import { Link } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Platform, Pressable, Text, View } from 'react-native';
-import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
+import { useState } from 'react';
+import { Platform, Pressable, Text, View } from 'react-native';
+import { LogoMark } from '../../src/components/Logo';
 import { Captcha, captchaEnabled } from '../../src/components/Captcha';
-import { Button, ErrorText, Field, Screen } from '../../src/components/ui';
+import { Badge, Button, Card, ErrorText, Field, Notice, Screen } from '../../src/components/ui';
 import { errorText, supabase } from '../../src/lib/supabase';
-import { c } from '../../src/theme';
+import { c, sp } from '../../src/theme';
 
 /**
  * Demo-friendly login.
@@ -50,59 +50,28 @@ export default function SignIn() {
     if (error) setErr(errorText(error));
   }
 
-  const enter = useRef(new Animated.Value(0)).current;
-  const pulse = useRef(new Animated.Value(0)).current;
-  const shine = useRef(new Animated.Value(0)).current;
-  useEffect(() => {
-    Animated.loop(Animated.sequence([
-      Animated.timing(pulse, { toValue: 1, duration: 2600, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
-      Animated.timing(pulse, { toValue: 0, duration: 2600, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
-    ])).start();
-    Animated.loop(Animated.sequence([
-      Animated.delay(1800),
-      Animated.timing(shine, { toValue: 1, duration: 1300, easing: Easing.inOut(Easing.cubic), useNativeDriver: true }),
-      Animated.timing(shine, { toValue: 0, duration: 0, useNativeDriver: true }),
-      Animated.delay(2600),
-    ])).start();
-  }, [pulse, shine]);
-  useEffect(() => { Animated.timing(enter, { toValue: 1, duration: 700, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start(); }, [enter]);
-
   return (
     <Screen withNav={false}>
-      <View style={{ alignItems: 'center', paddingTop: 36 }}>
-        <View style={{ width: 260, height: 260, alignItems: 'center', justifyContent: 'center' }}>
-          <Animated.View style={{ position: 'absolute', width: 260, height: 260, opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }), transform: [{ scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.94, 1.06] }) }] }} pointerEvents="none">
-            <Svg width="100%" height="100%" viewBox="0 0 100 100">
-              <Defs>
-                <RadialGradient id="h" cx="50" cy="50" r="50" gradientUnits="userSpaceOnUse">
-                  <Stop offset="0" stopColor={c.amethyst} stopOpacity="0.45" />
-                  <Stop offset="0.55" stopColor={c.amethystDeep} stopOpacity="0.18" />
-                  <Stop offset="1" stopColor={c.obsidian} stopOpacity="0" />
-                </RadialGradient>
-              </Defs>
-              <Rect x="0" y="0" width="100" height="100" fill="url(#h)" />
-            </Svg>
-          </Animated.View>
-          <Animated.Image source={require('../../assets/logo-d.png')} resizeMode="contain"
-            style={{ width: 120, height: 120, opacity: enter, transform: [{ scale: enter.interpolate({ inputRange: [0, 1], outputRange: [0.85, 1] }) }] }} />
-          <View pointerEvents="none" style={{ position: 'absolute', width: 120, height: 120, overflow: 'hidden' }}>
-            <Animated.View style={{ position: 'absolute', top: -30, width: 26, height: 180, backgroundColor: 'rgba(255,255,255,0.22)',
-              transform: [{ translateX: shine.interpolate({ inputRange: [0, 1], outputRange: [-60, 150] }) }, { rotate: '20deg' }] }} />
-          </View>
+      <View style={{ width: '100%', maxWidth: 440, alignSelf: 'center', gap: sp.lg, paddingTop: sp.xl }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          <LogoMark size={34} />
+          <Text style={{ color: c.ink, fontSize: 16, fontWeight: '800', letterSpacing: 5 }}>DEDRO</Text>
+          <View style={{ flex: 1 }} />
+          <Badge label="Demo environment" tone="caution" />
         </View>
-        <Text style={{ color: c.ink, fontSize: 34, fontWeight: '700', letterSpacing: 0.4, marginTop: -30 }}>Welcome to DEDRO</Text>
-        <Text style={{ color: c.muted, fontSize: 16, marginTop: 8, textAlign: 'center' }}>Discover companies. Work, invest and grow.</Text>
-      </View>
-      <Animated.View style={{ opacity: enter, transform: [{ translateY: enter.interpolate({ inputRange: [0, 1], outputRange: [24, 0] }) }], gap: 14, marginTop: 8,
-        backgroundColor: 'rgba(255,255,255,0.06)', borderColor: 'rgba(255,255,255,0.14)', borderWidth: 1, borderRadius: 28, padding: 18 }}>
+        <View style={{ gap: 6, marginTop: sp.lg }}>
+          <Text style={{ color: c.ink, fontSize: 30, fontWeight: '800', letterSpacing: -0.6 }}>{mode === 'quick' ? 'Welcome to DEDRO' : 'Sign in with email'}</Text>
+          <Text style={{ color: c.muted, fontSize: 15, lineHeight: 21 }}>Discover companies. Work, invest and grow.</Text>
+        </View>
+      <Card style={{ gap: 14, padding: sp.xl - 4 }}>
       {mode === 'quick' ? (
         <>
           <Field label="Your name" value={name} onChangeText={setName} autoComplete="name" maxLength={80}
             returnKeyType="go" onSubmitEditing={() => name.trim().length >= 2 && quickStart()} />
           <ErrorText text={err} />
-          {Platform.OS === 'web' ? <Button title="Continue with Google" kind="ghost" onPress={google} busy={busy} /> : null}
+          {Platform.OS === 'web' ? <Button title="Continue with Google" kind="secondary" onPress={google} busy={busy} /> : null}
           <Captcha onToken={setToken} resetKey={resetKey} />
-          <Button kind="light" title="Get started" onPress={quickStart} busy={busy} disabled={name.trim().length < 2 || needsCheck} />
+          <Button title="Get started" onPress={quickStart} busy={busy} disabled={name.trim().length < 2 || needsCheck} />
           <Text style={{ color: c.muted, fontSize: 12, textAlign: 'center' }}>No email or password needed. Your account stays on this device until you log out.</Text>
           <Pressable onPress={() => { setMode('email'); setErr(null); }} style={{ padding: 12 }}>
             <Text style={{ color: c.amethystBright, textAlign: 'center' }}>Sign in with email instead</Text>
@@ -121,7 +90,13 @@ export default function SignIn() {
           </Pressable>
         </>
       )}
-      </Animated.View>
+      </Card>
+        <Notice text="Demo product: companies are fictional and all money is simulated. Every account is protected by the same database security rules as a real one." />
+        <View style={{ flexDirection: 'row', justifyContent: 'center', gap: sp.lg }}>
+          <Link href="/privacy" style={{ color: c.faint, fontSize: 12.5 }}>Privacy</Link>
+          <Link href="/terms-of-use" style={{ color: c.faint, fontSize: 12.5 }}>Terms</Link>
+        </View>
+      </View>
     </Screen>
   );
 }

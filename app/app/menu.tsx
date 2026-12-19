@@ -1,6 +1,6 @@
 import { router, type Href } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Platform, Pressable, Switch, Text, View } from 'react-native';
+import { Pressable, Switch, Text, View } from 'react-native';
 import { isVoiceOn, setVoiceOn } from '../src/lib/voice';
 import { Header } from '../src/components/Header';
 import { Screen } from '../src/components/ui';
@@ -60,12 +60,11 @@ export default function Menu() {
 
   return (
     <Screen header={<Header variant="inner" title="Settings and activity" />} withNav={false}>
-      {Platform.OS !== 'web' ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', padding: 16, gap: 12, backgroundColor: c.surface, borderRadius: r.md, borderWidth: 1, borderColor: c.line }}>
-          <Text style={{ flex: 1, color: c.ink, fontWeight: '600', fontSize: 14.5 }}>Welcome voice</Text>
+          <Text style={{ flex: 1, color: c.ink, fontWeight: '600', fontSize: 14.5 }}>Intro sound</Text>
           <Switch value={voice} onValueChange={(v) => { setVoice(v); setVoiceOn(v); }} trackColor={{ true: c.amethyst, false: c.line }} />
         </View>
-      ) : null}
+
       {groups.map((g) => (
         <View key={g.title} style={{ gap: 6 }}>
           <Text style={{ color: c.muted, fontSize: 12, fontWeight: '600', letterSpacing: 0.5, paddingHorizontal: 4 }}>{g.title.toUpperCase()}</Text>

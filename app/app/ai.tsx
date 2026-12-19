@@ -48,7 +48,7 @@ export default function AiMode() {
   }
 
   return (
-    <Screen header={<View><Header variant="inner" title="AI Mode" /><GeminiGlow height={3} /></View>} withNav={false}>
+    <Screen header={<Header variant="inner" title="AI Mode" />} withNav={false}>
       {msgs.length === 0 ? (
         <Card>
           <Text style={{ color: c.muted, lineHeight: 18.5 }}>Ask about how startup investing works, what a term means, or how to use DEDRO. Answers are general information, not financial advice.</Text>

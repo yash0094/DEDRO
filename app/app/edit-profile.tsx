@@ -43,7 +43,7 @@ export default function EditProfile() {
   }
 
   return (
-    <Screen header={<Header variant="inner" title="Settings" />} withNav={false}>
+    <Screen header={<Header variant="inner" title="Edit profile" />} withNav={false}>
       {avatar ? <Image source={{ uri: mediaUrl(avatar) }} style={{ width: 96, height: 96, borderRadius: 48 }} /> : null}
       <Button title={avatar ? 'Change photo' : 'Add photo'} kind="ghost" onPress={async () => { try { const p = await pickAndUploadImage(uid, [1, 1]); if (p) setAvatar(p); } catch (e) { setErr(errorText(e)); } }} />
       <Field label="Full name" value={v.full_name} onChangeText={(t) => setV({ ...v, full_name: t })} maxLength={80} />

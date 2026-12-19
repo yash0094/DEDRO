@@ -74,7 +74,7 @@ export default function CompanyDetail() {
         <Text style={st.h2}>Facts</Text>
         <Row label="Established" value={co.established_year ? String(co.established_year) : null} />
         <Row label="Location" value={co.location} />
-        <Row label="Branches" value={co.branches.length ? co.branches.join(', ') : null} />
+        <Row label="Branches" value={co.branches?.length ? co.branches.join(', ') : null} />
         <Row label="Total revenue (as reported by the company)" value={co.total_revenue != null ? inr(Number(co.total_revenue)) : null} />
         <Row label="Last year's performance" value={co.last_year_performance} />
         <Row label="Share value and returns (company's own statement)" value={co.share_value_info} />

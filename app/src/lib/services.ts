@@ -8,7 +8,8 @@ const s = (slug: string) => `/s/${slug}` as Href;
 
 export const SERVICES: ServiceGroup[] = [
   { title: 'Personal', items: [
-    { label: 'Home', desc: 'Your command centre and feed', href: '/' },
+    { label: 'Home', desc: 'Your dashboard and feed', href: '/' },
+    { label: 'Discover', desc: 'All ten parts of DEDRO', href: '/discover' },
     { label: 'Portfolio', desc: 'Net worth, wallet and goals', href: '/portfolio' },
     { label: 'Profile', desc: 'Your public and private view', href: '/profile' },
     { label: 'Notifications', desc: 'Alerts, messages, requests', href: '/notifications' },
@@ -26,11 +27,13 @@ export const SERVICES: ServiceGroup[] = [
     { label: 'Goals', desc: 'Savings and investment targets', href: s('goals') },
   ] },
   { title: 'Business', items: [
-    { label: 'Businesses', desc: 'Company directory near you', href: '/nearby' },
+    { label: 'Businesses', desc: 'Approved company directory', href: '/discover/businesses' },
+    { label: 'Near me', desc: 'Businesses around you', href: '/nearby' },
     { label: 'Ventures', desc: 'Startups by funding stage', href: s('ventures') },
-    { label: 'Capital', desc: 'Companies raising money', href: '/fundraise' },
+    { label: 'Capital', desc: 'Open fundraising campaigns', href: '/discover/investors' },
     { label: 'Marketplace', desc: 'Products and services', href: s('marketplace') },
-    { label: 'Careers', desc: 'Jobs, apply, track', href: '/work' },
+    { label: 'Careers', desc: 'Open roles, apply, track', href: '/discover/careers' },
+    { label: 'Work and Earn', desc: 'Day-to-day paid work', href: '/work' },
     { label: 'Employer tools', desc: 'Post jobs, hire', href: '/company/job' },
     { label: 'Partnerships', desc: 'Requests and proposals', href: s('partnerships') },
     { label: 'Applications', desc: 'One tracker for everything', href: '/my-work' },
@@ -40,7 +43,7 @@ export const SERVICES: ServiceGroup[] = [
     { label: 'Discover', desc: 'Search everything', href: '/search' },
     { label: 'Network', desc: 'Connections and requests', href: '/connections' },
     { label: 'Communities', desc: 'Groups and discussions', href: '/community' },
-    { label: 'Messages', desc: 'Chats and requests', href: '/notifications' },
+    { label: 'Messages', desc: 'Chats with connections', href: '/notifications?tab=messages' },
   ] },
   { title: 'AI and tools', items: [
     { label: 'Assistant', desc: 'Chat with DEDRO AI', href: '/ai' },
@@ -51,7 +54,7 @@ export const SERVICES: ServiceGroup[] = [
   { title: 'Learning', items: [
     { label: 'Academy', desc: 'Courses and progress', href: s('academy') },
     { label: 'Certificates', desc: 'Demo certificates', href: s('certificates') },
-    { label: 'Events', desc: 'Register and set reminders', href: s('events') },
+    { label: 'Events', desc: 'Upcoming events, book a place', href: '/discover/events' },
     { label: 'Membership', desc: 'Plans and billing history', href: '/premium' },
     { label: 'Verification', desc: 'Identity, work and business', href: s('verification') },
   ] },
