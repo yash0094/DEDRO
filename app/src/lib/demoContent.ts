@@ -2,7 +2,10 @@
 export type DemoRow = { t: string; s?: string; v?: string; tone?: 'gain' | 'loss' };
 export type DemoPage = { title: string; intro: string; rows: DemoRow[]; foot?: string };
 
+import { DEMO_BUSINESS } from './demoBusiness';
+
 export const DEMO: Record<string, DemoPage> = {
+  ...DEMO_BUSINESS,
   saved: { title: 'Saved and activity', intro: 'Everything you bookmarked, plus history and searches.', rows: [
     { t: 'Recently viewed: Orbit Mobility', s: 'Yesterday' }, { t: 'Searched "seed investors"', s: 'Today' },
     { t: 'Saved companies', s: 'Orbit Mobility, Kaveri Foods', v: '2' }, { t: 'Saved posts', s: 'Bookmarked from the feed', v: '5' },

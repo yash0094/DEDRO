@@ -6,6 +6,7 @@ import { portfolioSeries, portfolioTotals, type InvestmentRecord } from '../lib/
 import { inrShort } from '../lib/format';
 import { supabase } from '../lib/supabase';
 import { c, r, sp } from '../theme';
+import { HomePrimary } from './HomePrimary';
 import { LineChart } from './LineChart';
 import { Ticker } from './Ticker';
 import { Badge, Button, Card, ListRow, Panel, SectionHeader, StatTile } from './ui';
@@ -74,6 +75,9 @@ export function HomeDashboard() {
 
   return (
     <View style={{ gap: sp.lg }}>
+      {/* Four primary options: always the first row */}
+      <HomePrimary />
+
       {/* Welcome and ask */}
       <Card style={{ gap: sp.md, backgroundColor: c.surface2, borderColor: c.line }}>
         <View style={{ gap: 4 }}>

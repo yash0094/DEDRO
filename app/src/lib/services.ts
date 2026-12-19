@@ -1,4 +1,5 @@
 import type { Href } from 'expo-router';
+import { HUBS } from './hubs';
 
 /**
  * The DEDRO menu: every screen in the app, in one of eight sections. Used by All services (phone),
@@ -19,42 +20,13 @@ export const SERVICES: ServiceGroup[] = [
     { label: 'Market insights', desc: 'Indices and movers', href: s('markets'), demo: true },
     { label: 'Opportunities', desc: 'Paid work from companies', href: '/work' },
   ] },
-  { title: 'Finance', items: [
-    { label: 'Portfolio', desc: 'Value, chart and allocation', href: '/portfolio' },
-    { label: 'Wallet', desc: 'Demo money: add, send, withdraw', href: '/portfolio?view=wallet' },
-    { label: 'Investments', desc: 'Holdings, profit and loss, record', href: '/portfolio?view=investments' },
-    { label: 'Holdings', desc: 'By category', href: s('holdings'), demo: true },
-    { label: 'Watchlist', desc: 'Price alerts', href: s('watchlist'), demo: true },
-    { label: 'Transactions', desc: 'Search and export', href: s('transactions'), demo: true },
-    { label: 'Analytics', desc: 'Performance and risk', href: s('analytics'), demo: true },
-    { label: 'Reports', desc: 'Statements', href: s('reports'), demo: true },
-    { label: 'Goals', desc: 'Targets and dates', href: s('goals'), demo: true },
-  ] },
-  { title: 'Business', items: [
-    { label: 'Businesses', desc: 'Directory and near me', href: '/discover/businesses' },
-    { label: 'Ventures', desc: 'Startups by stage', href: s('ventures'), demo: true },
-    { label: 'Investors', desc: 'Open campaigns', href: '/discover/investors' },
-    { label: 'Capital', desc: 'Back or start a campaign', href: '/fundraise' },
-    { label: 'Marketplace', desc: 'Products and services', href: s('marketplace'), demo: true },
-    { label: 'Careers', desc: 'Open roles', href: '/discover/careers' },
-    { label: 'Partnerships', desc: 'Requests and proposals', href: s('partnerships'), demo: true },
-    { label: 'Applications', desc: 'What you applied to', href: '/my-work' },
-    { label: 'My companies', desc: 'Register, post, hire, applicants', href: '/company/mine' },
-  ] },
-  { title: 'Network', items: [
-    { label: 'People', desc: 'Find people, requests, connections', href: '/connections' },
-    { label: 'Communities', desc: 'Groups, ideas, pitches', href: '/community' },
-    { label: 'Messages', desc: 'Chats', href: '/notifications?tab=messages' },
-    { label: 'Events', desc: 'Book or host', href: '/discover/events' },
-  ] },
-  { title: 'AI', items: [
-    { label: 'Assistant', desc: 'Ask anything, saved chats', href: '/ai' },
-    { label: 'Research', desc: 'Briefs on a topic', href: '/ai?ws=research' },
-    { label: 'Documents', desc: 'Paste text, get key points', href: '/ai?ws=documents' },
-    { label: 'Finance', desc: 'Ratios and valuation', href: '/ai?ws=finance' },
-    { label: 'Business', desc: 'Plans, pitches, pricing', href: '/ai?ws=business' },
-    { label: 'AI Studio', desc: 'Posters and creative tools', href: '/poster' },
-  ] },
+  ...HUBS.map((h) => ({
+    title: h.title,
+    items: [
+      { label: `${h.title} overview`, desc: h.blurb, href: `/hub/${h.id}` as Href },
+      ...h.groups.flatMap((g) => g.items).map((i) => ({ label: i.label, desc: i.desc, href: i.href, demo: i.status === 'demo' })),
+    ],
+  })),
   { title: 'Learning', items: [
     { label: 'Academy', desc: 'Start here', href: s('academy'), demo: true },
     { label: 'Courses', desc: 'All courses', href: s('courses'), demo: true },
