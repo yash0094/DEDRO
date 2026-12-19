@@ -40,3 +40,9 @@ To roll back: point `main` at that branch and Render redeploys it.
 ## Still to build
 Desktop sidebar, command palette (Ctrl+K), company/personal switch, skills on profile (needs a database column),
 PDF reports, full Studio/Research/Messages/Careers employer tools, real Ventures/Marketplace/Academy (need tables).
+
+## Website update (19 Dec 2026, later)
+- Public landing page `/welcome`: hero, illustrated preview (labelled), features, how it works, security, FAQ, footer.
+  Signed-out website visitors start here; the phone app still opens straight to sign-in. Signed-in users are sent to Home.
+- Desktop sidebar (website, 1024 px and wider): Home, Portfolio, Profile, Discover, Notifications, then each section folding open.
+  The bottom bar is hidden on desktop only.

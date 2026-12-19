@@ -1,10 +1,10 @@
 import type { JSX } from 'react';
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
-import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { navHidden, showNav } from '../lib/navbar';
-import { c, r } from '../theme';
+import { bp, c, r } from '../theme';
 
 const stroke = (on: boolean) => ({ stroke: on ? c.ink : c.faint, strokeWidth: 1.8, fill: 'none', strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const });
 
@@ -18,6 +18,8 @@ const LABELS: Record<string, string> = { portfolio: 'Portfolio', index: 'Home', 
 /** Floating bottom bar: Portfolio, Home (centre, opens first), Profile. Slides away on scroll down, back on scroll up. */
 export function BottomNav({ state, navigation }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  if (Platform.OS === 'web' && width >= bp.desktop) return null; // the desktop sidebar takes over
   return (
     <Animated.View pointerEvents="box-none"
       style={[st.wrap, { bottom: Math.max(insets.bottom, 8) + 4, transform: [{ translateY: navHidden.interpolate({ inputRange: [0, 1], outputRange: [0, 140] }) }] }]}>
