@@ -42,22 +42,110 @@ export default function Portfolio() {
   const totals = useMemo(() => portfolioTotals(shown), [shown]);
   const investedCompanies = [...new Map(rows.map((r) => [r.company_id, r.company?.name ?? 'Company'])).entries()];
 
+  const [view, setView] = useState<'overview' | 'wallet' | 'investments'>('overview');
+  const [hide, setHide] = useState(false);
+  const [range, setRange] = useState<'1M' | '3M' | '6M' | '1Y' | '2Y'>('1Y');
+  const months = { '1M': 1, '3M': 3, '6M': 6, '1Y': 12, '2Y': 24 }[range];
+  const ranged = series.slice(-Math.max(2, months + 1));
+  const money = (n: number) => (hide ? '₹ ••••••' : inr(n));
+  const alloc = investedCompanies.map(([id, name]) => {
+    const v = portfolioTotals(rows.filter((r) => r.company_id === id)).current;
+    return { id, name, v };
+  }).sort((x, y) => y.v - x.v);
+  const allocTotal = alloc.reduce((t, x) => t + x.v, 0) || 1;
+
   return (
-    <Screen header={<Header variant="inner" title="Portfolio" />}>
-      <WalletPanel />
-      <Card>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-          <Text style={st.h2} numberOfLines={1}>{focus ? rows.find((r) => r.company_id === focus)?.company?.name : 'All holdings'}</Text>
-          <View style={{ alignItems: 'flex-end' }}>
-            <Text style={{ color: c.ink, fontSize: 18.5, fontWeight: '700' }}>{inr(totals.current)}</Text>
-            <Text style={{ color: totals.isProfit ? c.gain : c.loss, fontSize: 12 }}>{totals.amount >= 0 ? '+' : ''}{inr(totals.amount)} ({totals.pct}%)</Text>
+    <Screen header={<Header variant="inner" title="" />}>
+      <View style={{ gap: 6 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          <Text style={{ color: c.ink, fontSize: 30, fontWeight: '700' }}>Portfolio</Text>
+          <View style={{ backgroundColor: c.active, borderRadius: 999, paddingHorizontal: 9, paddingVertical: 3 }}>
+            <Text style={{ color: c.muted, fontSize: 11, fontWeight: '700' }}>Simulated</Text>
           </View>
         </View>
-        <LineChart points={series} />
-        <Text style={{ color: c.muted, fontSize: 11 }}>Money in ₹ by month, from investments you recorded. DEDRO does not process payments.</Text>
-        {focus ? <Button title="Show all holdings" kind="ghost" onPress={() => setFocus(null)} /> : null}
-      </Card>
+        <Text style={{ color: c.muted, fontSize: 14, lineHeight: 20 }}>Your net worth, performance and allocation.</Text>
+        <View style={{ flexDirection: 'row', gap: 10, marginTop: 6 }}>
+          <Button title="Add funds" onPress={() => setView('wallet')} style={{ flex: 1, borderRadius: 12 }} />
+          <Button title="Transfer" kind="ghost" onPress={() => setView('wallet')} style={{ flex: 1, borderRadius: 12 }} />
+        </View>
+      </View>
 
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        {([['overview', 'Overview'], ['wallet', 'Wallet'], ['investments', 'Investments']] as ['overview' | 'wallet' | 'investments', string][]).map(([k, l]) => (
+          <Pressable key={k} onPress={() => setView(k)} style={{ borderRadius: 12, borderWidth: 1, borderColor: view === k ? c.amethyst : 'transparent', backgroundColor: view === k ? c.active : 'transparent', paddingHorizontal: 14, paddingVertical: 9 }}>
+            <Text style={{ color: view === k ? c.ink : c.faint, fontWeight: '700', fontSize: 13.5 }}>{l}</Text>
+          </Pressable>
+        ))}
+      </View>
+      <ErrorText text={err} />
+
+      {view === 'wallet' ? <WalletPanel /> : null}
+
+      {view === 'overview' ? (
+        <>
+          <Card>
+            <Pressable onPress={() => setHide((h) => !h)} style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }} accessibilityLabel="Hide or show balance">
+              <Text style={{ color: c.faint, fontSize: 13 }}>Total portfolio value</Text>
+              <Text style={{ color: c.faint, fontSize: 13 }}>{hide ? '🙈' : '👁'}</Text>
+            </Pressable>
+            <Text style={{ color: c.ink, fontSize: 34, fontWeight: '800' }}>{money(totals.current)}</Text>
+            <Text style={{ color: totals.isProfit ? c.gain : c.loss, fontSize: 13 }}>{hide ? '••••' : `${totals.amount >= 0 ? '↗ +' : '↘ '}${inr(totals.amount)} (${totals.pct}%) all time`}</Text>
+            <View style={{ flexDirection: 'row', gap: 6, justifyContent: 'center', marginTop: 6 }}>
+              {(['1M', '3M', '6M', '1Y', '2Y'] as const).map((k) => (
+                <Pressable key={k} onPress={() => setRange(k)} style={{ borderRadius: 10, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: range === k ? c.active : 'transparent' }}>
+                  <Text style={{ color: range === k ? c.ink : c.faint, fontWeight: '700', fontSize: 12.5 }}>{k}</Text>
+                </Pressable>
+              ))}
+            </View>
+            {hide ? null : <LineChart points={ranged} height={200} />}
+            <Text style={{ color: c.faint, fontSize: 11 }}>Built from investments you recorded. DEDRO does not process payments.</Text>
+          </Card>
+
+          <View style={{ flexDirection: 'row', gap: 10 }}>
+            <View style={{ flex: 1, backgroundColor: c.surface, borderRadius: 14, borderWidth: 1, borderColor: c.line, padding: 14, gap: 4 }}>
+              <Text style={{ color: c.faint, fontSize: 12 }}>Total invested</Text>
+              <Text style={{ color: c.ink, fontSize: 19, fontWeight: '800' }}>{money(totals.invested)}</Text>
+              <Text style={{ color: c.faint, fontSize: 11 }}>{rows.length} holding{rows.length === 1 ? '' : 's'}</Text>
+            </View>
+            <View style={{ flex: 1, backgroundColor: c.surface, borderRadius: 14, borderWidth: 1, borderColor: c.line, padding: 14, gap: 4 }}>
+              <Text style={{ color: c.faint, fontSize: 12 }}>Profit and loss</Text>
+              <Text style={{ color: totals.isProfit ? c.gain : c.loss, fontSize: 19, fontWeight: '800' }}>{hide ? '••••' : `${totals.amount >= 0 ? '+' : ''}${inr(totals.amount)}`}</Text>
+              <Text style={{ color: c.faint, fontSize: 11 }}>{totals.pct}% all time</Text>
+            </View>
+          </View>
+
+          <Card>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+              <Text style={st.h2}>Asset allocation</Text>
+              <Text style={{ color: c.faint, fontSize: 12 }}>{alloc.length} compan{alloc.length === 1 ? 'y' : 'ies'}</Text>
+            </View>
+            {alloc.length === 0 ? <Text style={{ color: c.muted }}>Nothing recorded yet. Record an investment under Investments.</Text> : alloc.map((a) => {
+              const pct = (a.v / allocTotal) * 100;
+              return (
+                <Pressable key={a.id} onPress={() => { setFocus(a.id); setView('investments'); }} style={{ gap: 5 }}>
+                  <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                    <Text style={{ color: c.ink, fontSize: 13.5, flex: 1 }} numberOfLines={1}>{a.name}</Text>
+                    <Text style={{ color: c.muted, fontSize: 13 }}>{hide ? '••••' : inr(a.v)}  {pct.toFixed(1)}%</Text>
+                  </View>
+                  <View style={{ height: 6, borderRadius: 3, backgroundColor: c.active }}><View style={{ height: 6, borderRadius: 3, width: `${Math.max(2, pct)}%`, backgroundColor: c.amethyst }} /></View>
+                </Pressable>
+              );
+            })}
+          </Card>
+
+          <Card>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+              <Text style={st.h2}>Goals</Text>
+              <Pressable onPress={() => router.push('/s/goals')}><Text style={{ color: c.amethystBright, fontWeight: '600' }}>All goals</Text></Pressable>
+            </View>
+            <Text style={{ color: c.faint, fontSize: 12 }}>Savings, investment and portfolio goals with a target and date.</Text>
+          </Card>
+          <Text style={{ color: c.faint, fontSize: 11.5 }}>Balances shown here come from your own records and the demo wallet. Nothing here is investment advice.</Text>
+        </>
+      ) : null}
+
+      {view === 'investments' ? (<>
+      {focus ? <Button title="Show all holdings" kind="ghost" onPress={() => setFocus(null)} /> : null}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
         {([['invest', 'Invest'], ['pl', 'Profit / Loss'], ['invested', 'Invested companies'], ['following', 'Following']] as [Tab, string][]).map(([k, l]) => (
           <Pressable key={k} onPress={() => setTab(k)} style={{ flexBasis: '47%', flexGrow: 1, minHeight: 56, borderRadius: 14, borderWidth: 1, borderColor: tab === k ? c.amethyst : c.line, backgroundColor: tab === k ? c.amethystDeep : c.surface, justifyContent: 'center', padding: 12 }}>
@@ -104,6 +192,7 @@ export default function Portfolio() {
       {tab === 'following' && (follows.length === 0
         ? <Empty title="Not following anyone" body="Tap Follow on a Home ad to track a company here." />
         : follows.map((f) => <Card key={f.id}><Pressable onPress={() => router.push(`/company/${f.id}`)}><Text style={{ color: c.ink, fontWeight: '600' }}>{f.name}</Text></Pressable></Card>))}
+      </>) : null}
     </Screen>
   );
 }
