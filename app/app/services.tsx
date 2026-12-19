@@ -1,45 +1,65 @@
-import { router } from 'expo-router';
+import { router, usePathname } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { Header } from '../src/components/Header';
-import { PageTitle, Screen } from '../src/components/ui';
+import { Badge, PageTitle, Screen } from '../src/components/ui';
 import { SERVICES } from '../src/lib/services';
-import { c, r } from '../src/theme';
+import { c, r, sp } from '../src/theme';
 
-/** All services: every DEDRO feature in one launcher, grouped in sections. */
+const SHORTCUTS: [string, string][] = [['Add funds', '/portfolio?view=wallet'], ['New post', '/company/post'], ['Ask AI', '/ai'], ['Alerts', '/notifications']];
+
+/** The DEDRO menu: eight sections that fold open, a search box over every item, and four shortcuts. */
 export default function Services() {
   const [q, setQ] = useState('');
+  const [open, setOpen] = useState<Record<string, boolean>>({ Home: true });
+  usePathname();
   const needle = q.trim().toLowerCase();
   const groups = SERVICES
-    .map((g) => ({ ...g, items: g.items.filter((i) => !needle || (i.label + ' ' + i.desc).toLowerCase().includes(needle)) }))
+    .map((g) => ({ ...g, items: g.items.filter((i) => !needle || `${i.label} ${i.desc} ${g.title}`.toLowerCase().includes(needle)) }))
     .filter((g) => g.items.length);
   return (
     <Screen header={<Header variant="inner" />} withNav={false}>
-      <PageTitle title="All services" subtitle="Every part of DEDRO in one place." />
-      <View style={{ flexDirection: 'row', gap: 8 }}>
-        {([['Add funds', '/portfolio'], ['New post', '/company/post'], ['Ask AI', '/ai'], ['Saved', '/s/saved']] as [string, string][]).map(([l, h]) => (
-          <Pressable key={l} onPress={() => router.push(h as never)} style={({ pressed }) => ({ flex: 1, minHeight: 52, borderRadius: r.sm + 2, borderWidth: 1, borderColor: c.line, backgroundColor: pressed ? c.elevated : c.surface2, alignItems: 'center', justifyContent: 'center' })}>
-            <Text style={{ color: c.ink, fontSize: 12, fontWeight: '700' }}>{l}</Text>
+      <PageTitle title="Menu" subtitle="Everything in DEDRO, in eight sections." />
+      <View style={{ flexDirection: 'row', gap: sp.sm }}>
+        {SHORTCUTS.map(([l, h]) => (
+          <Pressable key={l} onPress={() => router.push(h as never)} accessibilityRole="button"
+            style={({ pressed }) => ({ flex: 1, minHeight: 48, borderRadius: r.sm + 2, borderWidth: 1, borderColor: c.line, backgroundColor: pressed ? c.elevated : c.surface2, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 })}>
+            <Text style={{ color: c.ink, fontSize: 12, fontWeight: '700', textAlign: 'center' }} numberOfLines={1} adjustsFontSizeToFit>{l}</Text>
           </Pressable>
         ))}
       </View>
-      <TextInput value={q} onChangeText={setQ} placeholder="Search services" placeholderTextColor={c.faint}
+      <TextInput value={q} onChangeText={setQ} placeholder="Search the menu" placeholderTextColor={c.faint} accessibilityLabel="Search the menu"
         style={{ minHeight: 46, borderRadius: r.sm + 2, borderWidth: 1, borderColor: c.line, backgroundColor: c.input, color: c.ink, paddingHorizontal: 14, fontSize: 15 }} />
-      {groups.map((g) => (
-        <View key={g.title} style={{ gap: 8 }}>
-          <Text style={{ color: c.faint, fontSize: 12, fontWeight: '700', letterSpacing: 0.8 }}>{g.title.toUpperCase()}</Text>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-            {g.items.map((it) => (
-              <Pressable key={g.title + it.label} onPress={() => router.push(it.href)}
-                style={({ pressed }) => ({ flexBasis: 150, flexGrow: 1, minHeight: 76, padding: 14, gap: 4, borderRadius: r.md, borderWidth: 1, borderColor: c.lineSubtle,
-                  backgroundColor: pressed ? c.elevated : c.surface })}>
-                <Text style={{ color: c.ink, fontWeight: '700', fontSize: 14.5 }}>{it.label}</Text>
-                <Text style={{ color: c.faint, fontSize: 12, lineHeight: 16 }}>{it.desc}</Text>
+      {groups.length === 0 ? <Text style={{ color: c.faint }}>Nothing matches “{q.trim()}”.</Text> : null}
+      <View style={{ backgroundColor: c.surface, borderRadius: r.md, borderWidth: 1, borderColor: c.lineSubtle, overflow: 'hidden' }}>
+        {groups.map((g, gi) => {
+          const isOpen = !!needle || !!open[g.title];
+          return (
+            <View key={g.title} style={{ borderTopWidth: gi === 0 ? 0 : 1, borderTopColor: c.lineSubtle }}>
+              <Pressable onPress={() => setOpen((o) => ({ ...o, [g.title]: !o[g.title] }))} accessibilityRole="button" accessibilityState={{ expanded: isOpen }}
+                style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: sp.md, minHeight: 54, paddingHorizontal: sp.lg, backgroundColor: pressed ? c.elevated : 'transparent' })}>
+                <Text style={{ color: c.ink, fontWeight: '800', fontSize: 15, flex: 1 }}>{g.title}</Text>
+                <Text style={{ color: c.faint, fontSize: 12 }}>{g.items.length}</Text>
+                <Text style={{ color: c.faint, fontSize: 16, width: 14, textAlign: 'center' }}>{isOpen ? '−' : '+'}</Text>
               </Pressable>
-            ))}
-          </View>
-        </View>
-      ))}
+              {isOpen ? (
+                <View style={{ paddingHorizontal: sp.md, paddingBottom: sp.md, flexDirection: 'row', flexWrap: 'wrap', gap: sp.sm }}>
+                  {g.items.map((it) => (
+                    <Pressable key={g.title + it.label} onPress={() => router.push(it.href)} accessibilityRole="link"
+                      style={({ pressed }) => ({ flexBasis: 150, flexGrow: 1, minHeight: 64, padding: sp.md, gap: 3, borderRadius: r.sm + 2, borderWidth: 1, borderColor: c.lineSubtle, backgroundColor: pressed ? c.elevated : c.input })}>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                        <Text style={{ color: c.ink, fontWeight: '700', fontSize: 13.5, flexShrink: 1 }} numberOfLines={1}>{it.label}</Text>
+                        {it.demo ? <Badge label="Demo" /> : null}
+                      </View>
+                      <Text style={{ color: c.faint, fontSize: 11.5, lineHeight: 15 }} numberOfLines={2}>{it.desc}</Text>
+                    </Pressable>
+                  ))}
+                </View>
+              ) : null}
+            </View>
+          );
+        })}
+      </View>
     </Screen>
   );
 }

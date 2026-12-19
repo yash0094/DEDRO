@@ -7,6 +7,20 @@ export const DEMO: Record<string, DemoPage> = {
     { t: 'Saved companies', s: 'Orbit Mobility, Kaveri Foods', v: '2' }, { t: 'Saved posts', s: 'Bookmarked from the feed', v: '5' },
     { t: 'Saved jobs', s: 'Waiting for your application', v: '3' }, { t: 'Recently viewed', s: 'Last 7 days', v: '12' },
     { t: 'Search history', s: 'Clear or export any time', v: '8' } ] },
+  courses: { title: 'Courses', intro: 'Short courses on startup finance and careers.', rows: [
+    { t: 'Startup finance basics', s: '8 lessons · beginner', v: '62%' }, { t: 'Reading a balance sheet', s: '6 lessons · beginner', v: '100%', tone: 'gain' },
+    { t: 'Pitching to investors', s: '5 lessons · intermediate', v: '0%' }, { t: 'Valuation in plain words', s: '7 lessons · intermediate', v: '0%' },
+    { t: 'Your first job offer', s: '4 lessons · beginner', v: '25%' } ] },
+  paths: { title: 'Learning paths', intro: 'Courses in a sensible order for one goal.', rows: [
+    { t: 'First-time investor', s: 'Finance basics → Balance sheets → Valuation', v: '3 courses' },
+    { t: 'Founder', s: 'Finance basics → Pitching → Valuation', v: '3 courses' },
+    { t: 'Job seeker', s: 'Your first job offer → Reading a balance sheet', v: '2 courses' } ] },
+  progress: { title: 'Progress', intro: 'Lessons finished and time spent. Sample numbers.', rows: [
+    { t: 'Lessons finished this month', v: '11', tone: 'gain' }, { t: 'Time spent', s: 'This month', v: '3 h 20 m' },
+    { t: 'Current streak', v: '4 days' }, { t: 'Courses completed', v: '1' } ] },
+  activity: { title: 'Activity history', intro: 'Searches and pages you viewed. Clear or export any time.', rows: [
+    { t: 'Searched "seed investors"', s: 'Today' }, { t: 'Viewed Orbit Mobility', s: 'Yesterday' },
+    { t: 'Viewed Product analyst role', s: '2 days ago' }, { t: 'Searched "Bengaluru events"', s: 'Last week' } ] },
   holdings: { title: 'Holdings', intro: 'Allocation by category. Sample values.', rows: [
     { t: 'Startups', s: '38% of portfolio', v: '₹25.9 L', tone: 'gain' }, { t: 'Listed companies', s: '27%', v: '₹18.4 L', tone: 'gain' },
     { t: 'Funds', s: '20%', v: '₹13.6 L' }, { t: 'Cash (demo wallet)', s: '12%', v: '₹8.4 L' }, { t: 'Other', s: '3%', v: '₹2.0 L', tone: 'loss' } ],

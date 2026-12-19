@@ -1,5 +1,5 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Platform, Pressable, Share, Text, View } from 'react-native';
 import { Header } from '../../src/components/Header';
 import { WalletPanel } from '../../src/components/WalletPanel';
@@ -45,6 +45,8 @@ export default function Portfolio() {
 
   const params = useLocalSearchParams<{ view?: string }>();
   const [view, setView] = useState<'overview' | 'wallet' | 'investments'>(params.view === 'wallet' ? 'wallet' : params.view === 'investments' ? 'investments' : 'overview');
+  useEffect(() => { setView(params.view === 'wallet' ? 'wallet' : params.view === 'investments' ? 'investments' : 'overview'); }, [params.view]);
+  const pick = (v: 'overview' | 'wallet' | 'investments') => { setView(v); router.setParams({ view: v === 'overview' ? '' : v }); };
   const [hide, setHide] = useState(false);
   const [asTable, setAsTable] = useState(false);
   const [range, setRange] = useState<'1M' | '3M' | '6M' | '1Y' | '2Y'>('1Y');
@@ -80,11 +82,10 @@ export default function Portfolio() {
   return (
     <Screen header={<Header variant="inner" />}>
       <PageTitle title="Portfolio" badge="Simulated" subtitle="Your recorded investments, demo wallet and allocation.">
-        <Button title="Add funds" onPress={() => setView('wallet')} style={{ flex: 1, minWidth: 130 }} />
-        <Button title="Transfer" kind="secondary" onPress={() => setView('wallet')} style={{ flex: 1, minWidth: 130 }} />
+        <Button title="Add funds" onPress={() => pick('wallet')} style={{ flex: 1, minWidth: 130 }} />
+        <Button title="Transfer" kind="secondary" onPress={() => pick('wallet')} style={{ flex: 1, minWidth: 130 }} />
       </PageTitle>
 
-      <Segmented value={view} onChange={setView} options={[['overview', 'Overview'], ['wallet', 'Wallet'], ['investments', 'Investments']]} />
       <ErrorText text={err} />
 
       {view === 'wallet' ? <WalletPanel /> : null}
@@ -143,7 +144,7 @@ export default function Portfolio() {
             {alloc.length === 0 ? <Text style={{ color: c.muted }}>Nothing recorded yet. Record an investment under Investments.</Text> : alloc.map((a) => {
               const pct = (a.v / allocTotal) * 100;
               return (
-                <Pressable key={a.id} onPress={() => { setFocus(a.id); setView('investments'); }} style={{ gap: 6 }} accessibilityRole="button">
+                <Pressable key={a.id} onPress={() => { setFocus(a.id); pick('investments'); }} style={{ gap: 6 }} accessibilityRole="button">
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: sp.sm }}>
                     <Text style={{ color: c.ink, fontSize: 13.5, flex: 1 }} numberOfLines={1}>{a.name}</Text>
                     <Text style={[{ color: c.muted, fontSize: 13 }, num]}>{hide ? '••••' : inrShort(a.v)}   {pct.toFixed(1)}%</Text>
@@ -181,7 +182,7 @@ export default function Portfolio() {
               ? <Empty title="Nothing recorded yet" body="After you invest with a company directly, record the amount and payment reference here. Your totals stay at ₹0 until then." />
               : <Card style={{ gap: 0 }}>{investedCompanies.map(([id, name], i) => {
                 const t = portfolioTotals(rows.filter((x) => x.company_id === id));
-                return <ListRow key={id} first={i === 0} lead={name} title={name} subtitle={`Invested ${inrShort(t.invested)} · tap to chart`} value={hide ? '••••' : inrShort(t.current)} onPress={() => { setFocus(id); setView('overview'); }} />;
+                return <ListRow key={id} first={i === 0} lead={name} title={name} subtitle={`Invested ${inrShort(t.invested)} · tap to chart`} value={hide ? '••••' : inrShort(t.current)} onPress={() => { setFocus(id); pick('overview'); }} />;
               })}</Card>}
           </>
         )}

@@ -20,11 +20,11 @@ const day = (iso: string) => new Date(iso).toLocaleDateString('en-IN', { day: 'n
 
 /** One list screen for the live Discover categories: search, filter, sort, open the detail. Reads the database under its normal security rules. */
 export default function DiscoverList() {
-  const { cat } = useLocalSearchParams<{ cat: string }>();
+  const { cat, filter: f0 } = useLocalSearchParams<{ cat: string; filter?: string }>();
   const k = (Object.keys(CFG).includes(String(cat)) ? cat : 'businesses') as Cat;
   const cfg = CFG[k];
   const [q, setQ] = useState('');
-  const [filter, setFilter] = useState(cfg.filters[0][0]);
+  const [filter, setFilter] = useState(cfg.filters.some(([v]) => v === f0) ? String(f0) : cfg.filters[0][0]);
   const [sort, setSort] = useState(cfg.sorts[0][0]);
   const [rows, setRows] = useState<Row[] | null>(null);
   const [err, setErr] = useState<string | null>(null);

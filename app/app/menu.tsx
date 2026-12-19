@@ -21,24 +21,10 @@ export default function Menu() {
 
   const groups: { title: string; rows: Row[] }[] = [
     {
-      title: 'Your DEDRO',
-      rows: [
-        { label: 'Premium', hint: 'See anything, pay to do anything', href: '/premium' },
-        { label: 'Wallet', hint: 'In Portfolio. Practice money, real rules', href: '/portfolio' },
-        { label: 'Work & Earn', hint: 'Day-to-day work, accounting, marketing', href: '/work' },
-        { label: 'My applications', hint: 'Your applications and payments for work', href: '/my-work' },
-        { label: 'Fundraising', hint: 'Back or start a campaign (demo money)', href: '/fundraise' },
-        { label: 'Community', hint: 'Ideas, pitches and DEDRO Special', href: '/community' },
-        { label: 'AI Mode', hint: 'Ask about companies and startups', href: '/ai' },
-        { label: 'AI Poster', hint: 'Make a poster from a few words (Premium)', href: '/poster' },
-        { label: 'My companies', hint: 'Register, post ads and openings', href: '/company/mine' },
-        { label: 'Connections', hint: 'People and chats', href: '/connections' },
-      ],
-    },
-    {
       title: 'Settings',
       rows: [
-        { label: 'Edit profile and settings', href: '/edit-profile' },
+        { label: 'Account settings', hint: 'Name, username, photo, LinkedIn and X', href: '/edit-profile' },
+        { label: 'All of DEDRO', hint: 'The full menu, in eight sections', href: '/services' },
         { label: 'Support & feedback', href: '/support' },
         { label: 'Community rules', href: '/terms' },
         { label: 'Privacy policy', href: '/privacy' },
@@ -59,7 +45,7 @@ export default function Menu() {
   useEffect(() => { isVoiceOn().then(setVoice); }, []);
 
   return (
-    <Screen header={<Header variant="inner" title="Settings and activity" />} withNav={false}>
+    <Screen header={<Header variant="inner" title="Preferences and security" />} withNav={false}>
         <View style={{ flexDirection: 'row', alignItems: 'center', padding: 16, gap: 12, backgroundColor: c.surface, borderRadius: r.md, borderWidth: 1, borderColor: c.line }}>
           <Text style={{ flex: 1, color: c.ink, fontWeight: '600', fontSize: 14.5 }}>Intro sound</Text>
           <Switch value={voice} onValueChange={(v) => { setVoice(v); setVoiceOn(v); }} trackColor={{ true: c.amethyst, false: c.line }} />

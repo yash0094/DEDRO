@@ -1,5 +1,5 @@
-import { router, useFocusEffect, type Href } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { router, useFocusEffect, useLocalSearchParams, type Href } from 'expo-router';
+import { useEffect, useCallback, useState } from 'react';
 import { Image, Linking, Pressable, Share, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { Badge, Button, Card, Empty, ListRow, Notice, Screen, SectionHeader, Segmented, StatTile } from '../../src/components/ui';
@@ -16,7 +16,10 @@ export default function ProfileTab() {
   const uid = useUserId();
   const [p, setP] = useState<Profile | null>(null);
   const [counts, setCounts] = useState({ posts: 0, following: 0, connections: 0 });
-  const [tab, setTab] = useState<'overview' | 'posts' | 'activity' | 'achievements'>('overview');
+  const qp = useLocalSearchParams<{ tab?: string }>();
+  const startTab = (['posts', 'activity', 'achievements'] as const).find((t) => t === qp.tab) ?? 'overview';
+  const [tab, setTab] = useState<'overview' | 'posts' | 'activity' | 'achievements'>(startTab);
+  useEffect(() => { setTab(startTab); }, [startTab]);
   const [posts, setPosts] = useState<Tile[]>([]);
   const [following, setFollowing] = useState<Tile[]>([]);
   const [kyc, setKyc] = useState<boolean | null>(null);

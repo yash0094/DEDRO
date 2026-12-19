@@ -4,6 +4,7 @@ import Svg, { Circle, Path } from 'react-native-svg';
 import { c, MAX_W, sp } from '../theme';
 import { LogoMark } from './Logo';
 import { PremiumBadge } from './PremiumBadge';
+import { SectionTabs } from './SectionTabs';
 
 const ink = { fill: 'none', stroke: c.muted, strokeWidth: 1.8, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
 const Icon = {
@@ -47,6 +48,7 @@ export function Header({ variant = 'home', title, crown = false }: { variant?: '
           {crown ? <PremiumBadge /> : null}
         </View>
       ) : null}
+      {variant === 'inner' ? <SectionTabs /> : null}
     </View>
   );
 }

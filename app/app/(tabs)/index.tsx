@@ -1,5 +1,5 @@
-import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useMemo, useState } from 'react';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { FlatList, RefreshControl, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HomeDashboard } from '../../src/components/HomeDashboard';
@@ -37,7 +37,9 @@ export default function Home() {
   const [loading, setLoading] = useState(!hit);
   const [refreshing, setRefreshing] = useState(false);
   const [err, setErr] = useState<string | null>(null);
-  const [mode, setMode] = useState<'dashboard' | 'feed'>('dashboard');
+  const params = useLocalSearchParams<{ mode?: string }>();
+  const [mode, setMode] = useState<'dashboard' | 'feed'>(params.mode === 'feed' ? 'feed' : 'dashboard');
+  useEffect(() => { if (params.mode === 'feed' || params.mode === 'dashboard') setMode(params.mode); }, [params.mode]);
   const [filter, setFilter] = useState<'foryou' | 'following'>('foryou');
   const { width } = useWindowDimensions();
 

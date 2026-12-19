@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { useFocusEffect } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { Text, View } from 'react-native';
 import { SUPPORT_EMAIL } from '../src/lib/legal';
 import { Header } from '../src/components/Header';
@@ -14,7 +14,8 @@ type Ticket = { id: string; kind: string; subject: string; status: string; creat
 /** Quick support: one box and one button. Every message is saved in the database and alerts the admins. */
 export default function Support() {
   const uid = useUserId();
-  const [kind, setKind] = useState<'query' | 'feedback' | 'bug'>('query');
+  const params = useLocalSearchParams<{ kind?: string }>();
+  const [kind, setKind] = useState<'query' | 'feedback' | 'bug'>(params.kind === 'bug' || params.kind === 'feedback' ? params.kind : 'query');
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);

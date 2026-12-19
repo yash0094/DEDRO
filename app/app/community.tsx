@@ -1,5 +1,5 @@
-import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useEffect, useCallback, useState } from 'react';
 import { Image, ScrollView, Text, View } from 'react-native';
 import { Header } from '../src/components/Header';
 import { StoryRow } from '../src/components/StoryRow';
@@ -16,7 +16,9 @@ type Founder = { id: string; name: string; photo_path: string | null; company_id
 
 export default function Community() {
   const { premium } = usePremium();
-  const [filter, setFilter] = useState<Filter>('all');
+  const params = useLocalSearchParams<{ tab?: string }>();
+  const [filter, setFilter] = useState<Filter>((['groups', 'ideas', 'pitch', 'special'] as string[]).includes(String(params.tab)) ? (params.tab as Filter) : 'all');
+  useEffect(() => { if ((['all', 'groups', 'ideas', 'pitch', 'special'] as string[]).includes(String(params.tab))) setFilter(params.tab as Filter); }, [params.tab]);
   const [events, setEvents] = useState<EventRow[] | null>(null);
   const [founders, setFounders] = useState<Founder[]>([]);
   const [err, setErr] = useState<string | null>(null);
