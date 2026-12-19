@@ -29,6 +29,8 @@ Everything to do with money is simulated. No real payments are taken or sent.
 3. **Auth settings.** Supabase → Authentication → enable Email, Google and *Anonymous sign-ins* (for guests). Turnstile (bot check) stays on.
 4. **Edge Functions secrets** (Supabase dashboard, never in git): `GEMINI_API_KEY`, and `POSTER_ENABLED=true` if you want AI posters.
 
+4. **Starter content (optional).** Run `supabase/seed-ideas.sql` in the SQL Editor to add discussion ideas and two communities.
+
 ## Checks
 
 ```bash
