@@ -10,6 +10,11 @@ const SearchIcon = () => (
     <Circle cx={11} cy={11} r={7} /><Path d="M20 20l-3.5-3.5" strokeLinecap="round" />
   </Svg>
 );
+const GridIcon = () => (
+  <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={c.ink} strokeWidth={2} strokeLinejoin="round">
+    <Path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" />
+  </Svg>
+);
 const BellIcon = () => (
   <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" stroke={c.ink} strokeWidth={2} strokeLinejoin="round">
     <Path d="M6 16V11a6 6 0 1112 0v5l1.5 2h-15L6 16z" /><Path d="M10 20.5a2 2 0 004 0" strokeLinecap="round" />
@@ -40,7 +45,10 @@ export function Header({ variant = 'home', title, crown = false }: { variant?: '
           </Pressable>
         </View>
         <Pressable hitSlop={10} style={st.icon} onPress={() => router.push('/search')} accessibilityLabel="Search"><SearchIcon /></Pressable>
-        <Pressable hitSlop={10} style={st.icon} onPress={() => router.push('/notifications')} accessibilityLabel="Notifications and messages"><BellIcon /></Pressable>
+        <View style={{ flexDirection: 'row' }}>
+          <Pressable hitSlop={10} style={st.icon} onPress={() => router.push('/notifications')} accessibilityLabel="Notifications and messages"><BellIcon /></Pressable>
+          <Pressable hitSlop={10} style={st.icon} onPress={() => router.push('/services')} accessibilityLabel="All services"><GridIcon /></Pressable>
+        </View>
       </View>
 
       <Modal transparent visible={menu} animationType="fade" onRequestClose={() => setMenu(false)}>

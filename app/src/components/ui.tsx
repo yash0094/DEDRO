@@ -44,7 +44,7 @@ export function Button({ title, onPress, kind = 'primary', busy, disabled, style
       disabled={disabled || busy}
       style={({ pressed }) => [st.btn, { backgroundColor: bg, borderColor: border, opacity: disabled ? 0.5 : pressed ? 0.8 : 1 }, style]}
     >
-      {busy ? <ActivityIndicator color={kind === 'light' ? '#0A1128' : c.ink} /> : <Text style={[st.btnText, kind === 'danger' && { color: c.loss }, kind === 'light' && { color: '#0A1128' }]}>{title}</Text>}
+      {busy ? <ActivityIndicator color={kind === 'light' ? '#080C14' : c.ink} /> : <Text style={[st.btnText, kind === 'danger' && { color: c.loss }, kind === 'light' && { color: '#080C14' }]}>{title}</Text>}
     </Pressable>
   );
 }

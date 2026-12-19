@@ -1,17 +1,26 @@
-// DEDRO brand: Midnight Navy, Electric Blue and Cloud White. Text follows Apple's type scale.
+// DEDRO brand (from the DEDRO demo prototype): void black, midnight navy, deep slate, electric blue. Text follows Apple's type scale.
 export const c = {
-  obsidian: '#0A1128',
-  surface: '#111C3F',
-  surface2: '#1B2B58',
-  line: '#2B4180',
-  amethyst: '#2070FF',
-  amethystBright: '#7DB0FF',
-  amethystDeep: '#16419E',
-  white: '#F5F8FC',
-  ink: '#F5F8FC',
-  muted: '#A8B6D6',
-  gain: '#4ADE9B',
-  loss: '#FF7A8C',
+  obsidian: '#080C14',        // void black (page background)
+  midnight: '#0D1422',        // midnight navy (bars, header)
+  surface: '#131C2B',         // deep slate (cards)
+  surface2: '#182335',        // slate surface (raised cards)
+  elevated: '#1D2A3D',        // hover / elevated
+  active: '#243248',          // selected
+  input: '#0E1624',           // input wells
+  line: '#29384D',            // border
+  lineSubtle: '#1E2A3B',
+  lineStrong: '#3A4B63',
+  amethyst: '#3978D8',        // primary blue
+  amethystBright: '#78AEF5',  // secondary blue
+  amethystDeep: '#24508F',    // deep blue
+  ice: '#B9D9FF',
+  white: '#F4F7FC',
+  ink: '#F4F7FC',
+  muted: '#B5C0D0',           // secondary text
+  faint: '#75849A',           // muted text
+  gain: '#55C99A',
+  loss: '#E47C85',
+  caution: '#D6B86A',
 };
 
 export const r = { sm: 10, md: 16, lg: 22, pill: 999 };
