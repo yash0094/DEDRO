@@ -1,14 +1,15 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
-import { FlatList, RefreshControl, Text, View } from 'react-native';
+import { FlatList, Pressable, RefreshControl, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CommandCentre } from '../../src/components/CommandCentre';
+import { Ticker } from '../../src/components/Ticker';
 import { Header } from '../../src/components/Header';
 import { PostCard } from '../../src/components/PostCard';
 import { type NearCompany } from '../../src/components/NearMe';
 import { StoryRow } from '../../src/components/StoryRow';
 import { PostSkeleton } from '../../src/components/Skeleton';
-import { Button, Empty, ErrorText } from '../../src/components/ui';
+import { Button, Card, Empty, ErrorText } from '../../src/components/ui';
 import { useUserId } from '../../src/lib/auth';
 import { errorText, supabase } from '../../src/lib/supabase';
 import type { Post } from '../../src/lib/types';
@@ -37,6 +38,8 @@ export default function Home() {
   const [loading, setLoading] = useState(!hit);
   const [refreshing, setRefreshing] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [mode, setMode] = useState<'dashboard' | 'feed'>('dashboard');
+  const [filter, setFilter] = useState<'foryou' | 'following' | 'business'>('foryou');
 
   const load = useCallback(async (manual = false) => {
     if (manual) setRefreshing(true);
@@ -74,8 +77,9 @@ export default function Home() {
     if (!(cache && cache.uid === uid && Date.now() - cache.at < FRESH_MS)) load();
   }, [load, uid]));
 
-  const posts = ranked.slice(0, shown);
-  const more = shown < ranked.length;
+  const visible = filter === 'following' ? ranked.filter((p) => following.has(p.company_id)) : ranked;
+  const posts = mode === 'feed' ? visible.slice(0, shown) : [];
+  const more = mode === 'feed' && shown < visible.length;
   function loadMore() {
     if (more && !loading) setShown((n) => n + PAGE);
   }
@@ -106,8 +110,51 @@ export default function Home() {
         onEndReachedThreshold={0.5}
         ListHeaderComponent={
           <View style={{ gap: s(3), paddingBottom: s(1) }}>
-            <CommandCentre />
+            <View style={{ flexDirection: 'row', backgroundColor: c.input, borderRadius: 12, padding: 3, alignSelf: 'flex-start' }}>
+              {(['dashboard', 'feed'] as const).map((m) => (
+                <Pressable key={m} onPress={() => setMode(m)} style={{ paddingHorizontal: 16, paddingVertical: 8, borderRadius: 10, backgroundColor: mode === m ? c.active : 'transparent' }}>
+                  <Text style={{ color: mode === m ? c.ink : c.faint, fontWeight: '700', fontSize: 13 }}>{m === 'dashboard' ? 'Dashboard' : 'Feed'}</Text>
+                </Pressable>
+              ))}
+            </View>
+            {mode === 'dashboard' ? <CommandCentre /> : null}
+            <Ticker />
             <StoryRow items={stories.map((co) => ({ id: co.id, name: co.name, image_path: co.logo_path, verified: co.verified, onPress: () => router.push(`/company/${co.id}`) }))} />
+            {mode === 'dashboard' ? (
+              <>
+                <Card>
+                  <Text style={{ color: c.ink, fontSize: 17, fontWeight: '700' }}>Financial overview</Text>
+                  <Text style={{ color: c.faint, fontSize: 12.5 }}>Your simulated wallet and holdings, with Add, Transfer and Details.</Text>
+                  <View style={{ flexDirection: 'row', gap: 8 }}>
+                    <Button title="Add" onPress={() => router.push('/portfolio')} style={{ flex: 1, borderRadius: 12 }} />
+                    <Button title="Transfer" kind="ghost" onPress={() => router.push('/portfolio')} style={{ flex: 1, borderRadius: 12 }} />
+                    <Button title="Details" kind="ghost" onPress={() => router.push('/portfolio')} style={{ flex: 1, borderRadius: 12 }} />
+                  </View>
+                </Card>
+                <Card>
+                  <Text style={{ color: c.ink, fontSize: 17, fontWeight: '700' }}>Trending discussions</Text>
+                  {['#venturestudio', '#angelinvesting', '#founders', '#markets', '#privateequity'].map((h, i) => (
+                    <Pressable key={h} onPress={() => router.push('/community')} style={{ flexDirection: 'row', gap: 12, paddingVertical: 5 }}>
+                      <Text style={{ color: c.faint, width: 16 }}>{i + 1}</Text><Text style={{ color: c.ink, fontWeight: '600' }}>{h}</Text>
+                    </Pressable>
+                  ))}
+                  <Text style={{ color: c.faint, fontSize: 11.5 }}>Sample topics for the demo.</Text>
+                </Card>
+                <Card>
+                  <Text style={{ color: c.ink, fontSize: 17, fontWeight: '700' }}>Recommended opportunities</Text>
+                  <Pressable onPress={() => router.push('/work')}><Text style={{ color: c.amethystBright, fontWeight: '600' }}>Open Work and Earn →</Text></Pressable>
+                  <Pressable onPress={() => router.push('/s/events')}><Text style={{ color: c.amethystBright, fontWeight: '600' }}>Upcoming events →</Text></Pressable>
+                </Card>
+              </>
+            ) : (
+              <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+                {([['foryou', 'For You'], ['following', 'Following'], ['business', 'Business']] as ['foryou' | 'following' | 'business', string][]).map(([k, l]) => (
+                  <Pressable key={k} onPress={() => { setFilter(k); setShown(PAGE); }} style={{ borderRadius: 999, borderWidth: 1, borderColor: filter === k ? c.amethyst : c.line, backgroundColor: filter === k ? c.active : 'transparent', paddingHorizontal: 14, paddingVertical: 7 }}>
+                    <Text style={{ color: filter === k ? c.ink : c.muted, fontWeight: '600', fontSize: 13 }}>{l}</Text>
+                  </Pressable>
+                ))}
+              </View>
+            )}
             {following.size === 0 && !loading ? (
               <View style={{ backgroundColor: c.surface, borderRadius: 16, borderWidth: 1, borderColor: c.line, padding: 14, gap: 4 }}>
                 <Text style={{ color: c.ink, fontWeight: '700' }}>Welcome to DEDRO</Text>
@@ -117,7 +164,7 @@ export default function Home() {
             <ErrorText text={err} />
           </View>
         }
-        ListEmptyComponent={loading ? <View style={{ gap: s(4) }}><PostSkeleton /><PostSkeleton /></View> : (
+        ListEmptyComponent={mode === 'dashboard' ? null : loading ? <View style={{ gap: s(4) }}><PostSkeleton /><PostSkeleton /></View> : (
           <Empty
             title="No advertisements yet"
             body="When registered companies publish image ads, they appear here."
@@ -128,7 +175,7 @@ export default function Home() {
           />
         )}
         renderItem={({ item }) => <PostCard post={item} userId={uid} following={following.has(item.company_id)} onToggleFollow={toggleFollow} />}
-        ListFooterComponent={posts.length ? <Text style={{ color: c.muted, textAlign: 'center', padding: 12 }}>{more ? '' : "You're all caught up"}</Text> : null}
+        ListFooterComponent={mode === 'feed' && posts.length ? <Text style={{ color: c.muted, textAlign: 'center', padding: 12 }}>{more ? '' : "You're all caught up"}</Text> : null}
       />
     </View>
   );

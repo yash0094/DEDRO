@@ -20,14 +20,18 @@ export default function Inbox() {
   const [tab, setTab] = useState<'notifications' | 'messages'>(params.tab === 'messages' ? 'messages' : 'notifications');
   const [items, setItems] = useState<N[] | null>(null);
   const [chats, setChats] = useState<Chat[] | null>(null);
+  const [only, setOnly] = useState<'all' | 'unread'>('all');
+  const unread = (items ?? []).filter((n) => !n.read_at).length;
+  async function markAll() {
+    const now = new Date().toISOString();
+    setItems((cur) => (cur ?? []).map((n) => (n.read_at ? n : { ...n, read_at: now })));
+    await supabase.from('notifications').update({ read_at: now }).eq('recipient_id', uid).is('read_at', null);
+  }
 
   useEffect(() => {
     (async () => {
       const { data } = await supabase.from('notifications').select('id,title,body,created_at,read_at').eq('recipient_id', uid).order('created_at', { ascending: false }).limit(100);
       setItems(data ?? []);
-      if (data?.some((n) => !n.read_at)) {
-        await supabase.from('notifications').update({ read_at: new Date().toISOString() }).eq('recipient_id', uid).is('read_at', null);
-      }
     })();
   }, [uid]);
 
@@ -61,8 +65,18 @@ export default function Inbox() {
       </View>
 
       {tab === 'notifications' ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          <Text style={{ color: c.ink, fontSize: 26, fontWeight: '800' }}>Notifications</Text>
+          <Text style={{ color: c.faint, fontSize: 13 }}>{unread} unread</Text>
+          <Chip label="Mark all as read" onPress={markAll} />
+          <Chip label={`All ${(items ?? []).length}`} active={only === 'all'} onPress={() => setOnly('all')} />
+          <Chip label={`Unread ${unread}`} active={only === 'unread'} onPress={() => setOnly('unread')} />
+        </View>
+      ) : null}
+
+      {tab === 'notifications' ? (
         items === null ? <Loading /> : items.length === 0 ? <Empty title="You're all caught up" body="Follows, applications, bookings, investor interest and approvals show up here." /> :
-          items.map((n) => (
+          items.filter((n) => only === 'all' || !n.read_at).map((n) => (
             <Card key={n.id} style={!n.read_at ? { borderColor: c.amethyst } : undefined}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
                 <Text style={{ color: c.ink, fontWeight: '600', flex: 1 }}>{n.title}</Text>
