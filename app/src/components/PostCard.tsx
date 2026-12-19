@@ -1,148 +1,124 @@
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { Image, Pressable, Share, Text, TextInput, View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
-import { c, r, s } from '../theme';
+import { useState } from 'react';
+import { Image, Platform, Pressable, Share, Text, View } from 'react-native';
+import { useAuth } from '../lib/auth';
 import { errorText, mediaUrl, supabase } from '../lib/supabase';
-import { POST_LABELS, type Post } from '../lib/types';
+import { c, r, sp } from '../theme';
+import { ago, Avatar, Sheet } from './kit';
+import { Button, Field } from './ui';
 
-const DEMO_TILES = ['#24508F', '#1D6B66', '#8A6A2A', '#8F3E4A', '#3978D8'];
+export type FeedPost = {
+  id: string; author_id: string; company_id: string | null; topic: string; body: string; image_paths: string[]; created_at: string; quote_of: string | null;
+  author: { full_name: string; headline: string; avatar_path: string | null } | null;
+  company: { name: string; logo_path: string | null; verified: boolean } | null;
+  reactions: { user_id: string; kind: string }[]; comments: { count: number }[];
+};
+export const POST_SELECT = '*, author:profiles!posts_author_id_fkey(full_name,headline,avatar_path), company:companies(name,logo_path,verified), reactions(user_id,kind), comments(count)';
 
-/** One image advertisement. Right-side actions follow the sketch: Connect/Follow, More details, Invest & Earn. */
-export function PostCard({ post, userId, following, onToggleFollow }: {
-  post: Post; userId: string; following: boolean; onToggleFollow: (companyId: string, next: boolean) => Promise<void>;
-}) {
-  const [liked, setLiked] = useState(false);
-  const [likes, setLikes] = useState(0);
-  const [err, setErr] = useState<string | null>(null);
-  const [more, setMore] = useState(false);
-  const [open, setOpen] = useState(false);
-  const [cc, setCc] = useState(0);
-  const [comments, setComments] = useState<{ id: string; body: string }[]>([]);
-  const [draft, setDraft] = useState('');
-  const company = post.company;
+const KINDS: [string, string, string][] = [['like', '👍', 'Like'], ['insightful', '💡', 'Insightful'], ['celebrate', '🎉', 'Celebrate'], ['support', '🤝', 'Support']];
 
-  useEffect(() => {
-    let alive = true;
-    (async () => {
-      const [{ count }, mine] = await Promise.all([
-        supabase.from('post_likes').select('*', { count: 'exact', head: true }).eq('post_id', post.id),
-        supabase.from('post_likes').select('post_id').eq('post_id', post.id).eq('user_id', userId).maybeSingle(),
-      ]);
-      const cm = await supabase.from('post_comments').select('*', { count: 'exact', head: true }).eq('post_id', post.id);
-      if (alive) { setLikes(count ?? 0); setLiked(!!mine.data); setCc(cm.count ?? 0); }
-    })();
-    return () => { alive = false; };
-  }, [post.id, userId]);
-
-  async function toggleLike() {
-    const next = !liked;
-    setLiked(next); setLikes((n) => n + (next ? 1 : -1));
-    const q = next
-      ? supabase.from('post_likes').insert({ post_id: post.id, user_id: userId })
-      : supabase.from('post_likes').delete().eq('post_id', post.id).eq('user_id', userId);
-    const { error } = await q;
-    if (error) { setLiked(!next); setLikes((n) => n + (next ? -1 : 1)); setErr(errorText(error)); }
-  }
-
-  async function openComments() {
-    const next = !open; setOpen(next);
-    if (next) {
-      const { data } = await supabase.from('post_comments').select('id,body').eq('post_id', post.id).order('created_at', { ascending: false }).limit(5);
-      setComments(((data ?? []) as { id: string; body: string }[]).reverse());
-    }
-  }
-  async function sendComment() {
-    const body = draft.trim();
-    if (!body) return;
-    const { data, error } = await supabase.from('post_comments').insert({ post_id: post.id, user_id: userId, body }).select('id,body').single();
-    if (error) { setErr(errorText(error)); return; }
-    setErr(null); setDraft(''); setCc((n) => n + 1);
-    setComments((cs) => [...cs.slice(-4), data as { id: string; body: string }]);
-  }
-  const share = () => { Share.share({ message: `${company?.name ?? 'DEDRO'} on DEDRO: https://dedro.onrender.com` }).catch(() => {}); };
-
-  if (!company) return null;
+/** Highlights #hashtags and @mentions in a post. */
+function Body({ text }: { text: string }) {
+  const parts = text.split(/(#[\w]+|@[\w.]+)/g);
   return (
-    <View style={{ backgroundColor: c.surface, borderRadius: r.lg, overflow: 'hidden', borderWidth: 1, borderColor: c.line }}>
-      <Pressable onPress={() => router.push(`/company/${company.id}`)} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: s(3) }}>
-        {company.logo_path ? <Image source={{ uri: mediaUrl(company.logo_path) }} style={{ width: 34, height: 34, borderRadius: 17 }} />
-          : <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: c.amethystDeep }} />}
+    <Text style={{ color: c.ink, fontSize: 15, lineHeight: 22 }}>
+      {parts.map((p, i) => (/^[#@]/.test(p)
+        ? <Text key={i} style={{ color: c.amethystBright, fontWeight: '600' }} onPress={() => router.push({ pathname: '/search', params: { q: p.slice(1) } })}>{p}</Text>
+        : p))}
+    </Text>
+  );
+}
+
+export function PostCard({ post, bookmarked, onChanged, onHide }: { post: FeedPost; bookmarked: boolean; onChanged: () => void; onHide: (id: string) => void }) {
+  const { uid } = useAuth();
+  const mine = post.reactions.find((x) => x.user_id === uid)?.kind ?? null;
+  const [picker, setPicker] = useState(false);
+  const [menu, setMenu] = useState(false);
+  const [report, setReport] = useState('');
+  const [err, setErr] = useState<string | null>(null);
+  const name = post.company?.name ?? post.author?.full_name ?? 'Member';
+  const sub = post.company ? `Posted by ${post.author?.full_name ?? 'a member'}` : post.author?.headline ?? '';
+  const count = post.reactions.length;
+  const comments = post.comments?.[0]?.count ?? 0;
+
+  async function react(kind: string | null) {
+    setPicker(false);
+    const res = kind === null || kind === mine
+      ? await supabase.from('reactions').delete().eq('post_id', post.id).eq('user_id', uid)
+      : await supabase.from('reactions').upsert({ post_id: post.id, user_id: uid, kind });
+    if (res.error) setErr(errorText(res.error)); else onChanged();
+  }
+  async function toggleBookmark() {
+    const res = bookmarked ? await supabase.from('bookmarks').delete().eq('post_id', post.id).eq('user_id', uid) : await supabase.from('bookmarks').insert({ post_id: post.id });
+    if (res.error) setErr(errorText(res.error)); else onChanged();
+  }
+  async function hide() { setMenu(false); await supabase.from('hidden_posts').insert({ post_id: post.id }); onHide(post.id); }
+  async function remove() { setMenu(false); const res = await supabase.from('posts').delete().eq('id', post.id); if (res.error) setErr(errorText(res.error)); else onHide(post.id); }
+  async function sendReport() {
+    const res = await supabase.from('reports').insert({ target_type: 'post', target_id: post.id, reason: report.trim() });
+    if (res.error) setErr(errorText(res.error)); else { setMenu(false); setReport(''); }
+  }
+  const share = () => {
+    const msg = `${name} on DEDRO: ${post.body.slice(0, 140)}`;
+    if (Platform.OS === 'web' && typeof navigator !== 'undefined' && navigator.clipboard) navigator.clipboard.writeText(msg).catch(() => {});
+    else Share.share({ message: msg }).catch(() => {});
+  };
+
+  return (
+    <View style={{ backgroundColor: c.surface, borderRadius: r.md, borderWidth: 1, borderColor: c.lineSubtle, padding: sp.lg, gap: sp.md }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: sp.md }}>
+        <Pressable onPress={() => router.push(post.company_id ? `/company/${post.company_id}` : `/person/${post.author_id}`)}>
+          <Avatar name={name} path={post.company?.logo_path ?? post.author?.avatar_path} size={42} />
+        </Pressable>
         <View style={{ flex: 1 }}>
-          <Text style={{ color: c.ink, fontWeight: '600' }} numberOfLines={1}>{company.name}{company.verified ? '  ✓' : ''}</Text>
-          <Text style={{ color: c.amethystBright, fontSize: 11, fontWeight: '600' }}>{POST_LABELS[post.label]}</Text>
+          <Text style={{ color: c.ink, fontWeight: '700', fontSize: 14.5 }} numberOfLines={1}>{name}{post.company?.verified ? <Text style={{ color: c.amethystBright }}>  ✓</Text> : null}<Text style={{ color: c.faint, fontWeight: '500' }}>  · {ago(post.created_at)}</Text></Text>
+          {sub ? <Text style={{ color: c.faint, fontSize: 12.5 }} numberOfLines={1}>{sub}</Text> : null}
         </View>
-      </Pressable>
-
-      <View>
-        {post.image_path.startsWith('demo:') ? (
-          <View style={{ width: '100%', aspectRatio: 4 / 5, backgroundColor: DEMO_TILES[Number(post.image_path.slice(5)) % DEMO_TILES.length] ?? c.amethystDeep, justifyContent: 'center', padding: 28 }}>
-            <Text style={{ color: '#fff', fontSize: 22, fontWeight: '700', lineHeight: 29.5 }}>{post.caption}</Text>
-            <Text style={{ color: '#ffffffaa', marginTop: 12, fontWeight: '600' }}>DEMO POST</Text>
-          </View>
-        ) : (
-          <Image source={{ uri: mediaUrl(post.image_path) }} style={{ width: '100%', aspectRatio: 4 / 5, backgroundColor: c.surface2 }} resizeMode="cover" />
-        )}
+        <Pressable onPress={() => setMenu(true)} hitSlop={10} accessibilityLabel="Post options"><Text style={{ color: c.faint, fontSize: 18 }}>⋯</Text></Pressable>
       </View>
 
-      <View style={{ paddingHorizontal: s(3), paddingVertical: s(2.5), gap: 6 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <Pressable onPress={toggleLike} hitSlop={8} accessibilityLabel={liked ? 'Unlike' : 'Like'} style={st.act}>
-            <Svg width={22} height={22} viewBox="0 0 24 24" fill={liked ? c.loss : 'none'} stroke={liked ? c.loss : c.ink} strokeWidth={2} strokeLinejoin="round"><Path d="M12 20.5s-7.5-4.6-7.5-10A4.3 4.3 0 0112 7.8a4.3 4.3 0 017.5 2.7c0 5.4-7.5 10-7.5 10z" /></Svg>
-            <Text style={st.count}>{likes}</Text>
-          </Pressable>
-          <Pressable onPress={openComments} hitSlop={8} accessibilityLabel="Comments" style={st.act}>
-            <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={c.ink} strokeWidth={2} strokeLinejoin="round"><Path d="M20.5 11.5a8 8 0 01-11.6 7.1L4 20l1.5-4.6A8 8 0 1120.5 11.5z" /></Svg>
-            <Text style={st.count}>{cc}</Text>
-          </Pressable>
-          <Pressable onPress={share} hitSlop={8} accessibilityLabel="Share" style={st.act}>
-            <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={c.ink} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round"><Path d="M21 3L10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5 21 3z" /></Svg>
-          </Pressable>
-          <View style={{ flex: 1 }} />
-          <Action label={following ? 'Following' : 'Follow'} glyph={following ? '✓' : '+'} on={following} onPress={() => onToggleFollow(company.id, !following)} />
-          <Action label="Details" glyph="i" onPress={() => router.push(`/company/${company.id}`)} />
-          <Action label="Invest" glyph="₹" onPress={() => router.push(`/invest/${company.id}`)} />
+      <Pressable onPress={() => router.push(`/post/${post.id}`)}><Body text={post.body} /></Pressable>
+      {post.image_paths.length ? (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4 }}>
+          {post.image_paths.map((p) => <Image key={p} source={{ uri: mediaUrl(p) }} style={{ flexGrow: 1, flexBasis: post.image_paths.length === 1 ? '100%' : '48%', aspectRatio: post.image_paths.length === 1 ? 16 / 10 : 1, borderRadius: r.sm, backgroundColor: c.surface2 }} />)}
         </View>
-        {post.caption && !post.image_path.startsWith('demo:') ? (
-          <Text style={{ color: c.ink, lineHeight: 18.5 }} numberOfLines={more ? undefined : 1}>
-            <Text style={{ fontWeight: '700' }}>{company.name} </Text>{post.caption}
-            {!more && post.caption.length > 40 ? <Text onPress={() => setMore(true)} style={{ color: c.muted }}>  … more</Text> : null}
-          </Text>
-        ) : null}
-        <Text style={{ color: c.muted, fontSize: 11.5 }}>{ago(post.created_at)}</Text>
-        {open ? (
-          <View style={{ gap: 6, paddingTop: 4 }}>
-            {comments.map((cm) => <Text key={cm.id} style={{ color: c.ink, fontSize: 13 }}>{cm.body}</Text>)}
-            <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
-              <TextInput value={draft} onChangeText={setDraft} placeholder="Add a comment" placeholderTextColor={c.muted} maxLength={500}
-                style={{ flex: 1, minHeight: 36, borderRadius: 18, borderWidth: 1, borderColor: c.line, paddingHorizontal: 12, color: c.ink, fontSize: 13 }} />
-              <Pressable onPress={sendComment} hitSlop={8}><Text style={{ color: c.amethystBright, fontWeight: '700' }}>Post</Text></Pressable>
-            </View>
-          </View>
-        ) : null}
-        {err ? <Text style={{ color: c.loss, fontSize: 11 }}>{err}</Text> : null}
+      ) : null}
+
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+        <Text style={{ color: c.faint, fontSize: 12.5 }}>{count ? `${count} reaction${count === 1 ? '' : 's'}` : ''}</Text>
+        <Text onPress={() => router.push(`/post/${post.id}`)} style={{ color: c.faint, fontSize: 12.5 }}>{comments} comment{comments === 1 ? '' : 's'}</Text>
       </View>
+      {picker ? (
+        <View style={{ flexDirection: 'row', gap: 6, backgroundColor: c.input, borderRadius: r.md, padding: 6, alignSelf: 'flex-start', borderWidth: 1, borderColor: c.line }}>
+          {KINDS.map(([k, e, l]) => (
+            <Pressable key={k} onPress={() => react(k)} accessibilityLabel={l} style={{ paddingHorizontal: 10, paddingVertical: 6, borderRadius: r.sm, backgroundColor: mine === k ? c.active : 'transparent' }}>
+              <Text style={{ fontSize: 18 }}>{e}</Text>
+            </Pressable>
+          ))}
+        </View>
+      ) : null}
+      <View style={{ flexDirection: 'row', borderTopWidth: 1, borderTopColor: c.lineSubtle, paddingTop: sp.sm }}>
+        {[
+          [mine ? KINDS.find((k) => k[0] === mine)![1] + ' ' + KINDS.find((k) => k[0] === mine)![2] : 'React', () => (mine ? react(null) : setPicker((v) => !v)), () => setPicker(true)],
+          ['Comment', () => router.push(`/post/${post.id}`)],
+          ['Repost', () => router.push({ pathname: '/compose', params: { quote: post.id } })],
+          [bookmarked ? 'Saved' : 'Save', toggleBookmark],
+          ['Share', share],
+        ].map(([l, fn, long]) => (
+          <Pressable key={l as string} onPress={fn as () => void} onLongPress={long as (() => void) | undefined} accessibilityRole="button"
+            style={({ pressed }) => ({ flex: 1, alignItems: 'center', paddingVertical: 8, borderRadius: r.sm, backgroundColor: pressed ? c.elevated : 'transparent' })}>
+            <Text style={{ color: (l === 'Saved' || (mine && l !== 'Comment' && l !== 'Repost' && l !== 'Share' && l !== 'Save')) ? c.amethystBright : c.muted, fontSize: 12.5, fontWeight: '700' }} numberOfLines={1}>{l as string}</Text>
+          </Pressable>
+        ))}
+      </View>
+      {err ? <Text style={{ color: c.loss, fontSize: 12.5 }}>{err}</Text> : null}
+
+      <Sheet open={menu} onClose={() => setMenu(false)} title="Post options">
+        <Button title="Hide this post" kind="secondary" onPress={hide} />
+        {post.author_id === uid ? <Button title="Delete post" kind="danger" onPress={remove} /> : null}
+        <Field label="Report this post" value={report} onChangeText={setReport} placeholder="What is wrong with it?" maxLength={500} />
+        <Button title="Send report" kind="secondary" disabled={report.trim().length < 3} onPress={sendReport} />
+      </Sheet>
     </View>
   );
-}
-
-function Action({ label, glyph, onPress, on }: { label: string; glyph: string; onPress: () => void; on?: boolean }) {
-  return (
-    <Pressable onPress={onPress} accessibilityLabel={label} accessibilityRole="button" hitSlop={4}>
-      <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: on ? c.amethyst : 'transparent', borderWidth: 1.5, borderColor: c.amethystBright, alignItems: 'center', justifyContent: 'center' }}>
-        <Text style={{ color: c.ink, fontSize: 14, fontWeight: '700' }}>{glyph}</Text>
-      </View>
-    </Pressable>
-  );
-}
-
-const st = { act: { flexDirection: 'row' as const, alignItems: 'center' as const, gap: 6 }, count: { color: c.ink, fontSize: 13.5, fontWeight: '600' as const } };
-
-function ago(iso: string): string {
-  const m = Math.max(1, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
-  if (m < 60) return `${m} min ago`;
-  const h = Math.round(m / 60);
-  if (h < 24) return `${h} hour${h === 1 ? '' : 's'} ago`;
-  const d = Math.round(h / 24);
-  return d < 30 ? `${d} day${d === 1 ? '' : 's'} ago` : new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
 }

@@ -1,153 +1,292 @@
-import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { FlatList, RefreshControl, Text, View, useWindowDimensions } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { HomeDashboard } from '../../src/components/HomeDashboard';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect, useMemo, useState } from 'react';
+import { Image, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { Header } from '../../src/components/Header';
-import { PostCard } from '../../src/components/PostCard';
-import { type NearCompany } from '../../src/components/NearMe';
-import { StoryRow } from '../../src/components/StoryRow';
-import { PostSkeleton } from '../../src/components/Skeleton';
-import { Button, Chip, Empty, ErrorText, Segmented } from '../../src/components/ui';
-import { useUserId } from '../../src/lib/auth';
-import { errorText, supabase } from '../../src/lib/supabase';
-import type { Post } from '../../src/lib/types';
-import { makeNavScroll } from '../../src/lib/navbar';
-import { rankPosts } from '../../src/lib/rank';
-import { bp, c, MAX_W, NAV_CLEARANCE, s, sp } from '../../src/theme';
+import { ago, Avatar, Sheet } from '../../src/components/kit';
+import { LineChart } from '../../src/components/LineChart';
+import { PostCard, POST_SELECT, type FeedPost } from '../../src/components/PostCard';
+import { Ticker } from '../../src/components/Ticker';
+import { Badge, Button, Chip, Empty, ErrorText, Field, ListRow, Panel, Screen, Segmented, Shimmer, StatTile } from '../../src/components/ui';
+import { useAuth } from '../../src/lib/auth';
+import { series, totals, type Investment } from '../../src/lib/calc';
+import { inrShort } from '../../src/lib/format';
+import { history, quote } from '../../src/lib/market';
+import { errorText, mediaUrl, supabase } from '../../src/lib/supabase';
+import { rows, useLoad } from '../../src/lib/useLoad';
+import { pickImage } from '../../src/lib/upload';
+import { c, r, sp } from '../../src/theme';
 
-const PAGE = 10;
-const POOL = 60;
-const FRESH_MS = 60_000;
+const FILTERS: [string, string][] = [['all', 'For you'], ['following', 'Following'], ['business', 'Business'], ['finance', 'Finance'], ['opportunity', 'Opportunities'], ['network', 'Network']];
+const WIDGETS: [string, string][] = [['overview', 'Financial overview'], ['markets', 'Markets'], ['opportunities', 'Opportunities'], ['events', 'Events'], ['trending', 'Trending'], ['people', 'People you may know'], ['business', 'New businesses']];
+const CHIPS = ['Summarise my portfolio', 'Draft an investor update', 'Explain startup valuation', 'Find roles that fit me'];
+const WKEY = 'dedro.homeWidgets';
 
-// Remembers the last Home data while the app is open, so coming back to Home is instant and the
-// feed does not reshuffle every time you return from another screen.
-type HomeCache = { uid: string; at: number; companies: NearCompany[]; ranked: Post[]; following: Set<string> };
-let cache: HomeCache | null = null;
+type Story = { id: string; user_id: string; caption: string; image_path: string | null; created_at: string; author: { full_name: string; avatar_path: string | null } | null };
+type Dash = {
+  wallet: number | null; inv: Investment[]; unread: number; requests: number; messages: number; inProgress: number;
+  jobs: { id: string; title: string; work_mode: string; company: { name: string } | null }[];
+  events: { id: string; title: string; starts_at: string; venue: string }[];
+  companies: { id: string; name: string; tagline: string; verified: boolean; logo_path: string | null }[];
+  people: { id: string; full_name: string; headline: string; avatar_path: string | null }[];
+  tags: [string, number][];
+};
+
+function greeting() { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; }
 
 export default function Home() {
-  const uid = useUserId();
-  const insets = useSafeAreaInsets();
-  const navScroll = useMemo(() => makeNavScroll(), []);
-  const hit = cache && cache.uid === uid ? cache : null;
-  const [companies, setCompanies] = useState<NearCompany[]>(hit?.companies ?? []);
-  const [ranked, setRanked] = useState<Post[]>(hit?.ranked ?? []);
-  const [shown, setShown] = useState(PAGE);
-  const [following, setFollowing] = useState<Set<string>>(hit?.following ?? new Set());
-  const [loading, setLoading] = useState(!hit);
-  const [refreshing, setRefreshing] = useState(false);
+  const { uid, profile } = useAuth();
+  const params = useLocalSearchParams<{ tab?: string }>();
+  const [tab, setTab] = useState<'dashboard' | 'feed'>(params.tab === 'feed' ? 'feed' : 'dashboard');
+  useEffect(() => { if (params.tab === 'feed' || params.tab === 'dashboard') setTab(params.tab); }, [params.tab]);
+  const [filter, setFilter] = useState('all');
+  const [hidden, setHidden] = useState<string[]>([]);
+  const [order, setOrder] = useState<string[]>(WIDGETS.map((w) => w[0]));
+  const [off, setOff] = useState<string[]>([]);
+  const [custom, setCustom] = useState(false);
+  const [ask, setAsk] = useState('');
+  const [story, setStory] = useState<Story | null>(null);
+  const [newStory, setNewStory] = useState(false);
+  const [caption, setCaption] = useState('');
+  const [storyImg, setStoryImg] = useState<string | null>(null);
+  const [seen, setSeen] = useState<string[]>([]);
   const [err, setErr] = useState<string | null>(null);
-  const params = useLocalSearchParams<{ mode?: string }>();
-  const [mode, setMode] = useState<'dashboard' | 'feed'>(params.mode === 'feed' ? 'feed' : 'dashboard');
-  useEffect(() => { if (params.mode === 'feed' || params.mode === 'dashboard') setMode(params.mode); }, [params.mode]);
-  const [filter, setFilter] = useState<'foryou' | 'following'>('foryou');
-  const { width } = useWindowDimensions();
 
-  const load = useCallback(async (manual = false) => {
-    if (manual) setRefreshing(true);
-    else if (!(cache && cache.uid === uid)) setLoading(true);
-    setErr(null);
-    const base = () => supabase.from('companies');
-    // lat/lng are optional columns: if they are not added yet, fall back to the plain list.
-    const withPlace = await base().select('id,name,logo_path,verified,lat,lng').eq('status', 'approved').order('created_at', { ascending: false }).limit(60);
-    const cs = withPlace.error
-      ? await base().select('id,name,logo_path,verified').eq('status', 'approved').order('created_at', { ascending: false }).limit(60)
-      : withPlace;
-    const [ps, fs] = await Promise.all([
-      supabase.from('posts').select('*, company:companies(id,name,logo_path,verified,short_description)').order('created_at', { ascending: false }).limit(POOL),
-      supabase.from('follows').select('company_id').eq('user_id', uid),
+  useEffect(() => { AsyncStorage.getItem(WKEY).then((v) => { if (v) { const j = JSON.parse(v); setOrder(j.order ?? order); setOff(j.off ?? []); } }).catch(() => {}); AsyncStorage.getItem('dedro.seenStories').then((v) => v && setSeen(JSON.parse(v))).catch(() => {}); }, []);
+  const saveWidgets = (o: string[], f: string[]) => { setOrder(o); setOff(f); AsyncStorage.setItem(WKEY, JSON.stringify({ order: o, off: f })).catch(() => {}); };
+
+  const dash = useLoad<Dash>(async () => {
+    const [w, inv, un, rq, ms, ap, jobs, evs, cos, posts, ppl, cons] = await Promise.all([
+      supabase.rpc('wallet_status'),
+      supabase.from('investments').select('*, valuations(valued_on,value)').eq('user_id', uid),
+      supabase.from('notifications').select('id', { count: 'exact', head: true }).eq('user_id', uid).is('read_at', null),
+      supabase.from('connections').select('id', { count: 'exact', head: true }).eq('addressee_id', uid).eq('status', 'pending'),
+      supabase.from('messages').select('id', { count: 'exact', head: true }).eq('recipient_id', uid).is('read_at', null),
+      supabase.from('applications').select('id', { count: 'exact', head: true }).eq('applicant_id', uid).not('status', 'in', '(hired,rejected)'),
+      supabase.from('jobs').select('id,title,work_mode,company:companies(name)').eq('is_open', true).order('created_at', { ascending: false }).limit(3),
+      supabase.from('events').select('id,title,starts_at,venue').gte('starts_at', new Date().toISOString()).order('starts_at').limit(3),
+      supabase.from('companies').select('id,name,tagline,verified,logo_path').eq('status', 'approved').order('created_at', { ascending: false }).limit(4),
+      supabase.from('posts').select('body').order('created_at', { ascending: false }).limit(200),
+      supabase.from('profiles').select('id,full_name,headline,avatar_path').neq('id', uid).neq('full_name', '').order('created_at', { ascending: false }).limit(12),
+      supabase.from('connections').select('requester_id,addressee_id'),
     ]);
-    const lk = await supabase.from('post_likes').select('post_id').eq('user_id', uid);
-    const e = cs.error || ps.error || fs.error;
-    if (e) { setErr(errorText(e)); setLoading(false); setRefreshing(false); return; }
-    const cos = (cs.data as unknown as NearCompany[]) ?? [];
-    setCompanies(cos);
-    const pool = (ps.data as Post[]) ?? [];
-    const follow = new Set((fs.data ?? []).map((f) => f.company_id as string));
-    const likedIds = new Set((lk.data ?? []).map((l) => l.post_id as string));
-    const likedCompanies = new Set(pool.filter((p) => likedIds.has(p.id)).map((p) => p.company_id));
-    const order = rankPosts(pool, { following: follow, likedCompanies });
-    setRanked(order);
-    setShown(PAGE);
-    setFollowing(follow);
-    cache = { uid, at: Date.now(), companies: cos, ranked: order, following: follow };
-    setLoading(false); setRefreshing(false);
+    const wal = w.data as { open?: boolean; balance?: number } | null;
+    const tagCount = new Map<string, number>();
+    for (const p of rows(posts)) for (const t of (p.body as string).match(/#[\w]+/g) ?? []) tagCount.set(t.toLowerCase(), (tagCount.get(t.toLowerCase()) ?? 0) + 1);
+    const linked = new Set(rows(cons).flatMap((x) => [x.requester_id, x.addressee_id]));
+    return {
+      wallet: wal?.open ? (wal.balance ?? 0) / 100 : null,
+      inv: rows(inv).map((x) => ({ ...x, amount: Number(x.amount), valuations: (x.valuations ?? []).map((v: { valued_on: string; value: number }) => ({ ...v, value: Number(v.value) })) })) as Investment[],
+      unread: un.count ?? 0, requests: rq.count ?? 0, messages: ms.count ?? 0, inProgress: ap.count ?? 0,
+      jobs: rows(jobs) as unknown as Dash['jobs'], events: rows(evs) as Dash['events'], companies: rows(cos) as Dash['companies'],
+      people: (rows(ppl) as Dash['people']).filter((p) => !linked.has(p.id)).slice(0, 4),
+      tags: [...tagCount.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5),
+    };
   }, [uid]);
 
-  // Reload when the screen opens, but only if the last load is older than a minute.
-  useFocusEffect(useCallback(() => {
-    if (!(cache && cache.uid === uid && Date.now() - cache.at < FRESH_MS)) load();
-  }, [load, uid]));
+  const feed = useLoad(async () => {
+    const [ps, fo, bm, hp, st] = await Promise.all([
+      supabase.from('posts').select(POST_SELECT).order('created_at', { ascending: false }).limit(60),
+      supabase.from('follows').select('company_id').eq('user_id', uid),
+      supabase.from('bookmarks').select('post_id').eq('user_id', uid),
+      supabase.from('hidden_posts').select('post_id').eq('user_id', uid),
+      supabase.from('stories').select('*, author:profiles(full_name,avatar_path)').order('created_at', { ascending: false }).limit(40),
+    ]);
+    return {
+      posts: rows(ps) as unknown as FeedPost[], follows: new Set(rows(fo).map((x) => x.company_id as string)),
+      bookmarks: new Set(rows(bm).map((x) => x.post_id as string)), hidden: new Set(rows(hp).map((x) => x.post_id as string)),
+      stories: rows(st) as unknown as Story[],
+    };
+  }, [uid]);
 
-  const visible = filter === 'following' ? ranked.filter((p) => following.has(p.company_id)) : ranked;
-  const posts = mode === 'feed' ? visible.slice(0, shown) : [];
-  const more = mode === 'feed' && shown < visible.length;
-  function loadMore() {
-    if (more && !loading) setShown((n) => n + PAGE);
-  }
+  const d = dash.data;
+  const t = totals(d?.inv ?? []);
+  const cash = d?.wallet ?? 0;
+  const net = t.current + cash;
+  const spark = series(d?.inv ?? []).slice(-12);
+  const attention = d ? [
+    d.messages ? `${d.messages} unread message${d.messages === 1 ? '' : 's'}` : '',
+    d.requests ? `${d.requests} connection request${d.requests === 1 ? '' : 's'}` : '',
+    d.inProgress ? `${d.inProgress} application${d.inProgress === 1 ? '' : 's'} in progress` : '',
+  ].filter(Boolean) : [];
 
-  async function toggleFollow(companyId: string, next: boolean) {
-    const q = next
-      ? supabase.from('follows').insert({ user_id: uid, company_id: companyId })
-      : supabase.from('follows').delete().eq('user_id', uid).eq('company_id', companyId);
-    const { error } = await q;
+  const posts = useMemo(() => {
+    const f = feed.data; if (!f) return null;
+    return f.posts.filter((p) => !f.hidden.has(p.id) && !hidden.includes(p.id)).filter((p) =>
+      filter === 'all' ? true : filter === 'following' ? !!p.company_id && f.follows.has(p.company_id) : p.topic === filter);
+  }, [feed.data, filter, hidden]);
+
+  // Stories: one per author, unseen first, then newest.
+  const storyList = useMemo(() => {
+    const byAuthor = new Map<string, Story>();
+    for (const s of feed.data?.stories ?? []) if (!byAuthor.has(s.user_id)) byAuthor.set(s.user_id, s);
+    return [...byAuthor.values()].filter((s) => s.user_id !== uid).sort((a, b) => Number(seen.includes(a.id)) - Number(seen.includes(b.id)));
+  }, [feed.data, seen, uid]);
+  const myStory = feed.data?.stories.find((s) => s.user_id === uid) ?? null;
+  const openStory = (s: Story) => { setStory(s); const n = [...new Set([...seen, s.id])].slice(-200); setSeen(n); AsyncStorage.setItem('dedro.seenStories', JSON.stringify(n)).catch(() => {}); };
+  async function postStory() {
+    const { error } = await supabase.from('stories').insert({ caption: caption.trim(), image_path: storyImg });
     if (error) return setErr(errorText(error));
-    setFollowing((prev) => { const n = new Set(prev); next ? n.add(companyId) : n.delete(companyId); if (cache) cache.following = n; return n; });
+    setNewStory(false); setCaption(''); setStoryImg(null); feed.reload();
   }
 
-  // Stories = companies you follow. Until you follow someone, show the newest companies so the row is never empty.
-  const followed = companies.filter((co) => following.has(co.id));
-  const stories = followed.length ? followed : companies.slice(0, 12);
+  const widget = (k: string) => {
+    if (!d) return null;
+    switch (k) {
+      case 'overview': return (
+        <Panel id="w.overview" key={k} title="Financial overview" caption="Holdings you recorded plus your demo wallet" action="Portfolio" onAction={() => router.push('/portfolio')}>
+          <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: sp.md }}>
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text style={{ color: c.faint, fontSize: 12 }}>Total value</Text>
+              <Text style={{ color: c.ink, fontSize: 26, fontWeight: '800', letterSpacing: -0.5, fontVariant: ['tabular-nums'] }}>{inrShort(net)}</Text>
+              <Text style={{ color: t.up ? c.gain : c.loss, fontSize: 12.5 }}>{t.invested ? `${t.up ? '↗ +' : '↘ −'}${inrShort(Math.abs(t.gain))} (${t.pct}%) on holdings` : 'No holdings recorded yet'}</Text>
+            </View>
+            <View style={{ width: 150 }}>{spark.length > 1 ? <LineChart points={spark} height={60} compact /> : null}</View>
+          </View>
+          <View style={{ flexDirection: 'row', gap: sp.sm, marginTop: sp.md }}>
+            <StatTile label="Cash" value={d.wallet === null ? 'Not open' : inrShort(cash)} style={{ minWidth: 0 }} />
+            <StatTile label="Invested" value={inrShort(t.invested)} style={{ minWidth: 0 }} />
+            <StatTile label="Returns" value={`${t.up ? '+' : '−'}${inrShort(Math.abs(t.gain))}`} tone={t.up ? 'gain' : 'loss'} style={{ minWidth: 0 }} />
+          </View>
+          <View style={{ flexDirection: 'row', gap: sp.sm, marginTop: sp.md }}>
+            <Button title="Add" size="sm" onPress={() => router.push('/portfolio?view=wallet&do=add')} style={{ flex: 1 }} />
+            <Button title="Transfer" size="sm" kind="secondary" onPress={() => router.push('/portfolio?view=wallet&do=send')} style={{ flex: 1 }} />
+            <Button title="Details" size="sm" kind="secondary" onPress={() => router.push('/analytics')} style={{ flex: 1 }} />
+          </View>
+        </Panel>);
+      case 'markets': return (
+        <Panel id="w.markets" key={k} title="Markets" caption="Simulated, not live" action="Open" onAction={() => router.push('/markets')}>
+          {['DL50', 'DCLX', 'DVI', 'DGTX'].map((s, i) => {
+            const q = quote(s); const h = history(s, 30).map((p, j) => ({ month: String(j), value: p.v }));
+            return <ListRow key={s} first={i === 0} title={s} subtitle={q.price.toLocaleString('en-IN')} onPress={() => router.push({ pathname: '/markets', params: { s } })}
+              right={<View style={{ flexDirection: 'row', alignItems: 'center', gap: sp.md }}><View style={{ width: 70 }}><LineChart points={h} height={28} compact /></View><Text style={{ color: q.change >= 0 ? c.gain : c.loss, fontWeight: '700', width: 60, textAlign: 'right' }}>{q.change >= 0 ? '+' : ''}{q.pct.toFixed(2)}%</Text></View>} />;
+          })}
+        </Panel>);
+      case 'opportunities': return (
+        <Panel id="w.opps" key={k} title="Opportunities" caption="Open roles" action="All" onAction={() => router.push('/opportunities')}>
+          {d.jobs.length === 0 ? <Text style={{ color: c.faint }}>No open roles yet.</Text> : d.jobs.map((j, i) => (
+            <ListRow key={j.id} first={i === 0} lead={j.company?.name ?? 'J'} title={j.title} subtitle={`${j.company?.name ?? ''} · ${j.work_mode}`} onPress={() => router.push(`/job/${j.id}`)} />))}
+        </Panel>);
+      case 'events': return (
+        <Panel id="w.events" key={k} title="Events" caption="Coming up" action="All" onAction={() => router.push('/events')}>
+          {d.events.length === 0 ? <Text style={{ color: c.faint }}>No upcoming events. Host one from Events.</Text> : d.events.map((e, i) => (
+            <ListRow key={e.id} first={i === 0} lead={String(new Date(e.starts_at).getDate())} title={e.title} subtitle={`${new Date(e.starts_at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}${e.venue ? ' · ' + e.venue : ''}`} onPress={() => router.push(`/event/${e.id}`)} />))}
+        </Panel>);
+      case 'trending': return (
+        <Panel id="w.trending" key={k} title="Trending" caption="Most used hashtags in posts">
+          {d.tags.length === 0 ? <Text style={{ color: c.faint }}>No hashtags yet. Add #tags to your posts.</Text> : d.tags.map(([tag, n], i) => (
+            <ListRow key={tag} first={i === 0} title={tag} value={`${n} post${n === 1 ? '' : 's'}`} onPress={() => router.push({ pathname: '/search', params: { q: tag.slice(1) } })} />))}
+        </Panel>);
+      case 'people': return (
+        <Panel id="w.people" key={k} title="People you may know" action="Network" onAction={() => router.push('/network')}>
+          {d.people.length === 0 ? <Text style={{ color: c.faint }}>No suggestions right now.</Text> : d.people.map((p, i) => (
+            <ListRow key={p.id} first={i === 0} lead={p.full_name} title={p.full_name} subtitle={p.headline || undefined} onPress={() => router.push(`/person/${p.id}`)} />))}
+        </Panel>);
+      case 'business': return (
+        <Panel id="w.business" key={k} title="New businesses" caption="Recently approved" action="Directory" onAction={() => router.push('/businesses')}>
+          {d.companies.length === 0 ? <Text style={{ color: c.faint }}>No approved companies yet.</Text> : d.companies.map((co, i) => (
+            <ListRow key={co.id} first={i === 0} lead={co.name} title={co.name} subtitle={co.tagline || undefined} right={co.verified ? <Badge label="Verified" tone="blue" /> : undefined} onPress={() => router.push(`/company/${co.id}`)} />))}
+        </Panel>);
+    }
+    return null;
+  };
 
   return (
-    <View style={{ flex: 1, backgroundColor: c.obsidian }}>
-      <View style={{ paddingTop: insets.top, backgroundColor: c.midnight }}>
-      <Header variant="home" />
+    <Screen header={<Header />}>
+      {/* Command centre */}
+      <View style={{ backgroundColor: c.surface2, borderRadius: r.md, borderWidth: 1, borderColor: c.line, padding: sp.lg, gap: sp.md }}>
+        <View style={{ gap: 4 }}>
+          <Text style={{ color: c.faint, fontSize: 12.5, fontWeight: '600' }}>{new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</Text>
+          <Text accessibilityRole="header" style={{ color: c.ink, fontSize: 26, fontWeight: '800', letterSpacing: -0.5 }}>{greeting()}{profile?.full_name ? `, ${profile.full_name.split(' ')[0]}` : ''}</Text>
+          {d === null ? <Shimmer width={220} /> : (
+            <Text style={{ color: c.muted, fontSize: 13.5, lineHeight: 19 }}>
+              {attention.length ? <>You have {attention.map((a, i) => <Text key={a}>{i ? (i === attention.length - 1 ? ' and ' : ', ') : ''}<Text style={{ color: c.ink, textDecorationLine: 'underline' }} onPress={() => router.push(a.includes('message') ? '/messages' : a.includes('request') ? '/network' : '/applications')}>{a}</Text></Text>)}.</> : 'You are all caught up.'}
+            </Text>
+          )}
+        </View>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: sp.sm, borderRadius: r.sm + 2, borderWidth: 1, borderColor: c.line, backgroundColor: c.input, paddingLeft: sp.md }}>
+          <Text style={{ color: c.amethystBright, fontSize: 15 }}>✦</Text>
+          <TextInput value={ask} onChangeText={setAsk} onSubmitEditing={() => router.push({ pathname: '/ai', params: { q: ask.trim() } })} returnKeyType="send"
+            placeholder="Ask, search or act across DEDRO" placeholderTextColor={c.faint} accessibilityLabel="Ask DEDRO AI" style={{ flex: 1, minHeight: 46, color: c.ink, fontSize: 14.5 }} />
+        </View>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: sp.sm }}>
+          {CHIPS.map((x) => (
+            <Pressable key={x} onPress={() => router.push({ pathname: '/ai', params: { q: x } })} style={{ borderRadius: r.sm, borderWidth: 1, borderColor: c.line, paddingHorizontal: 11, paddingVertical: 7 }}>
+              <Text style={{ color: c.muted, fontSize: 12.5, fontWeight: '600' }}>{x}  →</Text>
+            </Pressable>
+          ))}
+        </ScrollView>
       </View>
-      <FlatList
-        data={posts}
-        keyExtractor={(p) => p.id}
-        contentContainerStyle={{ paddingHorizontal: width >= bp.tablet ? sp.xl : sp.lg, paddingBottom: NAV_CLEARANCE + insets.bottom, gap: sp.lg, width: '100%', maxWidth: MAX_W, alignSelf: 'center' }}
-        {...navScroll}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load(true)} tintColor={c.amethystBright} />}
-        onEndReached={loadMore}
-        onEndReachedThreshold={0.5}
-        ListHeaderComponent={
-          <View style={{ gap: sp.lg, paddingBottom: s(1), paddingTop: sp.lg }}>
-            <Segmented value={mode} onChange={setMode} options={[['dashboard', 'Dashboard'], ['feed', 'Feed']]} />
-            {mode === 'dashboard' ? <HomeDashboard /> : (
-              <>
-                <StoryRow items={stories.map((co) => ({ id: co.id, name: co.name, image_path: co.logo_path, verified: co.verified, onPress: () => router.push(`/company/${co.id}`) }))} />
-                <View style={{ flexDirection: 'row', gap: sp.sm, alignItems: 'center' }}>
-                  <Chip label="For You" active={filter === 'foryou'} onPress={() => { setFilter('foryou'); setShown(PAGE); }} />
-                  <Chip label={`Following ${following.size}`} active={filter === 'following'} onPress={() => { setFilter('following'); setShown(PAGE); }} />
-                  <View style={{ flex: 1 }} />
-                  <Text style={{ color: c.faint, fontSize: 12 }}>{visible.length} posts</Text>
-                </View>
-                {following.size === 0 && !loading ? (
-                  <View style={{ backgroundColor: c.surface, borderRadius: 12, borderWidth: 1, borderColor: c.lineSubtle, padding: 14, gap: 4 }}>
-                    <Text style={{ color: c.ink, fontWeight: '700' }}>Make this feed yours</Text>
-                    <Text style={{ color: c.muted, lineHeight: 19 }}>Follow companies from their posts and they appear in Following and in the stories row.</Text>
-                  </View>
-                ) : null}
-              </>
-            )}
-            <ErrorText text={err} />
+
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: sp.md }}>
+        <StatTile label="Net worth" loading={!d} count={net} format={inrShort} value="" sub={t.invested ? `${t.up ? '↗ +' : '↘ −'}${inrShort(Math.abs(t.gain))} (${t.pct}%)` : 'Holdings + wallet'} tone={t.invested ? (t.up ? 'gain' : 'loss') : undefined} onPress={() => router.push('/portfolio')} />
+        <StatTile label="Cash available" loading={!d} count={d?.wallet ?? undefined} format={inrShort} value={d?.wallet === null ? 'Open wallet' : ''} sub="Demo wallet" onPress={() => router.push('/portfolio?view=wallet')} />
+        <StatTile label="Inbox" loading={!d} count={d ? d.unread : undefined} format={(n) => String(Math.round(n))} value="" sub={`unread${d?.requests ? `, ${d.requests} requests` : ''}`} onPress={() => router.push('/notifications')} />
+        <StatTile label="In progress" loading={!d} count={d ? d.inProgress : undefined} format={(n) => String(Math.round(n))} value="" sub="applications" onPress={() => router.push('/applications')} />
+      </View>
+
+      <Ticker />
+
+      {/* Stories */}
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: sp.lg, paddingVertical: 2 }}>
+        <Pressable onPress={() => (myStory ? openStory(myStory) : setNewStory(true))} style={{ width: 66, alignItems: 'center', gap: 6 }} accessibilityLabel="Your story">
+          <View style={{ padding: 2, borderRadius: 22, borderWidth: 2, borderColor: myStory ? c.amethyst : c.line }}><Avatar name={profile?.full_name ?? 'Me'} path={profile?.avatar_path} size={56} /></View>
+          <Text style={{ color: c.muted, fontSize: 11.5 }} numberOfLines={1}>{myStory ? 'Your story' : '+ Add story'}</Text>
+        </Pressable>
+        {storyList.map((s) => (
+          <Pressable key={s.id} onPress={() => openStory(s)} style={{ width: 66, alignItems: 'center', gap: 6 }} accessibilityLabel={`Story by ${s.author?.full_name}`}>
+            <View style={{ padding: 2, borderRadius: 22, borderWidth: 2, borderColor: seen.includes(s.id) ? c.line : c.amethystBright }}><Avatar name={s.author?.full_name ?? '?'} path={s.author?.avatar_path} size={56} /></View>
+            <Text style={{ color: c.muted, fontSize: 11.5 }} numberOfLines={1}>{s.author?.full_name?.split(' ')[0] ?? 'Member'}</Text>
+          </Pressable>
+        ))}
+      </ScrollView>
+
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: sp.md }}>
+        <Segmented value={tab} onChange={(v) => { setTab(v); router.setParams({ tab: v === 'feed' ? 'feed' : '' }); }} options={[['dashboard', 'Dashboard'], ['feed', 'Feed']]} />
+        <View style={{ flex: 1 }} />
+        {tab === 'dashboard' ? <Text onPress={() => setCustom(true)} style={{ color: c.amethystBright, fontWeight: '600', fontSize: 13 }}>Customise</Text>
+          : <Text onPress={() => router.push('/compose')} style={{ color: c.amethystBright, fontWeight: '700', fontSize: 13 }}>+ New post</Text>}
+      </View>
+      <ErrorText text={err || dash.err || feed.err} />
+
+      {tab === 'dashboard' ? order.filter((k) => !off.includes(k)).map(widget) : (
+        <>
+          <Pressable onPress={() => router.push('/compose')} style={{ flexDirection: 'row', alignItems: 'center', gap: sp.md, backgroundColor: c.surface, borderRadius: r.md, borderWidth: 1, borderColor: c.lineSubtle, padding: sp.md }}>
+            <Avatar name={profile?.full_name ?? 'Me'} path={profile?.avatar_path} size={36} />
+            <Text style={{ color: c.faint, flex: 1 }}>Share an update, result or opportunity…</Text>
+          </Pressable>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: sp.sm }}>
+            {FILTERS.map(([k, l]) => <Chip key={k} label={l} active={filter === k} onPress={() => setFilter(k)} />)}
+          </ScrollView>
+          {posts === null ? <><Shimmer width="100%" height={160} radius={12} /><Shimmer width="100%" height={160} radius={12} /></>
+            : posts.length === 0 ? <Empty title="Nothing here yet" body={filter === 'following' ? 'Follow companies to see their posts here.' : 'Be the first to post.'} action={<Button title="Write a post" size="sm" onPress={() => router.push('/compose')} />} />
+            : posts.map((p) => <PostCard key={p.id} post={p} bookmarked={!!feed.data?.bookmarks.has(p.id)} onChanged={feed.reload} onHide={(id) => setHidden((h) => [...h, id])} />)}
+        </>
+      )}
+
+      <Sheet open={custom} onClose={() => setCustom(false)} title="Customise Home" subtitle="Reorder or hide dashboard widgets. Saved on this device.">
+        {order.map((k, i) => (
+          <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: sp.sm, paddingVertical: 6 }}>
+            <Text style={{ color: off.includes(k) ? c.faint : c.ink, flex: 1, fontWeight: '600' }}>{WIDGETS.find((w) => w[0] === k)?.[1]}</Text>
+            <Text onPress={() => i > 0 && saveWidgets(order.map((x, j) => (j === i - 1 ? k : j === i ? order[i - 1] : x)), off)} style={{ color: i > 0 ? c.muted : c.line, fontSize: 16, padding: 6 }} accessibilityLabel="Move up">↑</Text>
+            <Text onPress={() => i < order.length - 1 && saveWidgets(order.map((x, j) => (j === i + 1 ? k : j === i ? order[i + 1] : x)), off)} style={{ color: i < order.length - 1 ? c.muted : c.line, fontSize: 16, padding: 6 }} accessibilityLabel="Move down">↓</Text>
+            <Text onPress={() => saveWidgets(order, off.includes(k) ? off.filter((x) => x !== k) : [...off, k])} style={{ color: c.amethystBright, fontWeight: '700', width: 46, textAlign: 'right' }}>{off.includes(k) ? 'Show' : 'Hide'}</Text>
           </View>
-        }
-        ListEmptyComponent={mode === 'dashboard' ? null : loading ? <View style={{ gap: s(4) }}><PostSkeleton /><PostSkeleton /></View> : (
-          <Empty
-            title="No advertisements yet"
-            body="When registered companies publish image ads, they appear here."
-            action={<View style={{ gap: 8, alignSelf: 'stretch' }}>
-              <Button title="Register your company" onPress={() => router.push('/company/register')} />
-              <Button title="Post an ad" kind="ghost" onPress={() => router.push('/company/post')} />
-            </View>}
-          />
-        )}
-        renderItem={({ item }) => <PostCard post={item} userId={uid} following={following.has(item.company_id)} onToggleFollow={toggleFollow} />}
-        ListFooterComponent={mode === 'feed' && posts.length ? <Text style={{ color: c.muted, textAlign: 'center', padding: 12 }}>{more ? '' : "You're all caught up"}</Text> : null}
-      />
-    </View>
+        ))}
+      </Sheet>
+
+      <Sheet open={!!story} onClose={() => setStory(null)} title={story?.author?.full_name ?? 'Story'} subtitle={story ? ago(story.created_at) : ''}>
+        {story?.image_path ? <Image source={{ uri: mediaUrl(story.image_path) }} style={{ width: '100%', aspectRatio: 4 / 5, borderRadius: r.md, backgroundColor: c.surface2 }} /> : null}
+        {story?.caption ? <Text style={{ color: c.ink, fontSize: 16, lineHeight: 23 }}>{story.caption}</Text> : null}
+        {story?.user_id === uid ? <Button title="Delete story" kind="danger" onPress={async () => { await supabase.from('stories').delete().eq('id', story.id); setStory(null); feed.reload(); }} /> : null}
+        {story?.user_id === uid ? <Button title="Post a new story" kind="secondary" onPress={() => { setStory(null); setNewStory(true); }} /> : null}
+      </Sheet>
+      <Sheet open={newStory} onClose={() => setNewStory(false)} title="Your story" subtitle="Visible for 24 hours">
+        <Field label="Caption" value={caption} onChangeText={setCaption} maxLength={200} multiline />
+        {storyImg ? <Image source={{ uri: mediaUrl(storyImg) }} style={{ width: '100%', aspectRatio: 4 / 5, borderRadius: r.md }} /> : null}
+        <Button title={storyImg ? 'Change photo' : 'Add a photo'} kind="secondary" onPress={async () => { try { const p = await pickImage(uid, [4, 5]); if (p) setStoryImg(p); } catch (e) { setErr(errorText(e)); } }} />
+        <Button title="Post story" disabled={!caption.trim() && !storyImg} onPress={postStory} />
+      </Sheet>
+    </Screen>
   );
 }

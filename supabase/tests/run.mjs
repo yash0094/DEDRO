@@ -1,0 +1,165 @@
+// DEDRO database tests. Runs the real schema.sql in PGlite (Postgres compiled to WebAssembly)
+// with a small stand-in for Supabase's auth and storage, then tries to break every rule.
+// Run: cd supabase/tests && npm i @electric-sql/pglite && node run.mjs
+import { PGlite } from '@electric-sql/pglite';
+import { readFileSync } from 'node:fs';
+
+const db = new PGlite();
+const SUPABASE_STUB = `
+create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
+create schema auth; create schema storage;
+create table auth.users (id uuid primary key, email text, raw_user_meta_data jsonb default '{}');
+create function auth.jwt() returns jsonb language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb $$;
+create function auth.uid() returns uuid language sql stable as $$ select nullif(auth.jwt() ->> 'sub', '')::uuid $$;
+create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
+create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text, name text);
+alter table storage.objects enable row level security;
+create function storage.foldername(name text) returns text[] language sql immutable as $$ select (string_to_array(name, '/'))[1:array_length(string_to_array(name, '/'), 1) - 1] $$;
+grant usage on schema auth, storage, public to anon, authenticated;
+grant execute on all functions in schema auth to anon, authenticated;
+grant all on storage.objects to authenticated;
+alter default privileges in schema public grant all on tables to anon, authenticated;
+alter default privileges in schema public grant all on sequences to anon, authenticated;
+alter default privileges in schema public grant execute on functions to anon, authenticated;
+-- an old table and function, to prove the reset removes them
+create table public.old_stuff (id int); create function public.old_fn() returns int language sql as $$ select 1 $$;
+`;
+await db.exec(SUPABASE_STUB);
+await db.exec(readFileSync(new URL('../schema.sql', import.meta.url), 'utf8'));
+
+const U = { a: '00000000-0000-0000-0000-00000000000a', b: '00000000-0000-0000-0000-00000000000b', c: '00000000-0000-0000-0000-00000000000c', g: '00000000-0000-0000-0000-0000000000ee', admin: '00000000-0000-0000-0000-0000000000ad' };
+for (const [k, id] of Object.entries(U)) await db.query(`insert into auth.users (id, email, raw_user_meta_data) values ($1, $2, $3)`, [id, `${k}@x.test`, { full_name: `User ${k.toUpperCase()}` }]);
+await db.exec(`update public.profiles set username = 'user_a' where id = '${U.a}'; update public.profiles set username = 'user_b' where id = '${U.b}';
+               update public.profiles set role = 'admin' where id = '${U.admin}';`);
+
+let pass = 0, fail = 0;
+const as = async (who, fn) => {
+  const claims = who === 'anon' ? { role: 'anon' } : { sub: U[who], role: 'authenticated', is_anonymous: who === 'g' };
+  await db.exec(`reset role; select set_config('request.jwt.claims', '${JSON.stringify(claims)}', false); set role ${who === 'anon' ? 'anon' : 'authenticated'};`);
+  try { return await fn(); } finally { await db.exec(`reset role; select set_config('request.jwt.claims', '', false);`); }
+};
+const q = async (sql, params) => (await db.query(sql, params)).rows;
+const ok = (name, cond) => { if (cond) { pass++; } else { fail++; console.log('FAIL', name); } };
+const blocked = async (name, fn) => { try { await fn(); fail++; console.log('FAIL (allowed)', name); } catch { pass++; } };
+const val = async (sql) => Object.values((await db.query(sql)).rows[0])[0];
+
+// Reset
+ok('reset removed old table', (await q(`select 1 from pg_tables where schemaname='public' and tablename='old_stuff'`)).length === 0);
+ok('reset removed old function', (await q(`select 1 from pg_proc where proname='old_fn'`)).length === 0);
+ok('profiles created for existing logins', (await val(`select count(*) from public.profiles`)) == 5);
+ok('RLS on every table', (await val(`select count(*) from pg_tables where schemaname='public' and not rowsecurity`)) == 0);
+
+// Profiles
+await blocked('user makes themself admin', () => as('a', () => q(`update public.profiles set role='admin' where id=auth.uid()`)));
+await blocked('user sets own plan directly', () => as('a', () => q(`update public.profiles set plan='pro' where id=auth.uid()`)));
+ok('user cannot edit someone else', (await as('a', () => q(`update public.profiles set bio='hacked' where id='${U.b}' returning id`))).length === 0);
+ok('anon cannot read profiles', await as('anon', async () => { try { return (await q(`select * from public.profiles`)).length === 0; } catch { return true; } }));
+ok('set_plan works and is logged', (await as('a', () => val(`select public.set_plan('pro')`))) === 'ok' && (await val(`select plan from public.profiles where id='${U.a}'`)) === 'pro');
+ok('guest cannot set plan', (await as('g', () => val(`select public.set_plan('pro')`))) === 'sign_in_required');
+
+// Companies
+const coA = await as('a', () => val(`insert into public.companies (name, status, verified) values ('Alpha Ltd', 'approved', true) returning id`));
+ok('new company forced to pending and unverified', (await val(`select status || '/' || verified from public.companies where id='${coA}'`)) === 'pending/false');
+await blocked('owner approves own company', () => as('a', () => q(`update public.companies set status='approved' where id='${coA}'`)));
+ok('other users cannot see a pending company', (await as('b', () => q(`select id from public.companies where id='${coA}'`))).length === 0);
+await as('admin', () => q(`update public.companies set status='approved', verified=true where id='${coA}'`));
+ok('admin approval notifies the owner', (await val(`select count(*) from public.notifications where user_id='${U.a}' and kind='business'`)) == 1);
+ok('anon can read approved companies', (await as('anon', () => q(`select id from public.companies`))).length === 1);
+await blocked('guest registers a company', () => as('g', () => q(`insert into public.companies (name) values ('Guest Co')`)));
+const coB = await as('b', () => val(`insert into public.companies (name) values ('Beta Ltd') returning id`));
+await as('admin', () => q(`update public.companies set status='approved' where id='${coB}'`));
+
+// Posts
+await blocked('post as someone else', () => as('b', () => q(`insert into public.posts (author_id, body) values ('${U.a}', 'fake')`)));
+await blocked('post as a company you do not own', () => as('b', () => q(`insert into public.posts (body, company_id) values ('fake', '${coA}')`)));
+const postA = await as('a', () => val(`insert into public.posts (body, company_id) values ('Hello from Alpha', '${coA}') returning id`));
+ok('others cannot delete your post', (await as('b', () => q(`delete from public.posts where id='${postA}' returning id`))).length === 0);
+await as('b', () => q(`insert into public.reactions (post_id, kind) values ('${postA}', 'insightful')`));
+await blocked('react for someone else', () => as('b', () => q(`insert into public.reactions (post_id, user_id, kind) values ('${postA}', '${U.c}', 'like')`)));
+ok('bookmarks are private', await (async () => { await as('b', () => q(`insert into public.bookmarks (post_id) values ('${postA}')`)); return (await as('a', () => q(`select * from public.bookmarks`))).length === 0; })());
+
+// Careers: six stages
+const job = await as('a', () => val(`insert into public.jobs (company_id, title, description, work_mode) values ('${coA}', 'Analyst', 'Analyse things for us', 'hybrid') returning id`));
+await blocked('post a job for a company you do not own', () => as('b', () => q(`insert into public.jobs (company_id, title, description, work_mode) values ('${coA}', 'Fake', 'Fake job here', 'remote')`)));
+const app = await as('b', () => val(`insert into public.applications (job_id, note, status) values ('${job}', 'Hire me', 'hired') returning id`));
+ok('new application forced to applied', (await val(`select status from public.applications where id='${app}'`)) === 'applied');
+ok('company owner notified of application', (await val(`select count(*) from public.notifications where user_id='${U.a}' and kind='careers'`)) == 1);
+ok('applicant cannot move own stage', await (async () => { try { await as('b', () => q(`update public.applications set status='offer' where id='${app}'`)); } catch {} return (await val(`select status from public.applications where id='${app}'`)) === 'applied'; })());
+ok('third person cannot see the application', (await as('c', () => q(`select id from public.applications`))).length === 0);
+await as('a', () => q(`update public.applications set status='interview' where id='${app}'`));
+ok('owner moves stage and applicant is told', (await val(`select status from public.applications where id='${app}'`)) === 'interview' && (await val(`select count(*) from public.notifications where user_id='${U.b}' and kind='careers'`)) == 1);
+await blocked('guest applies', () => as('g', () => q(`insert into public.applications (job_id) values ('${job}')`)));
+
+// Network and messages
+await blocked('message a stranger', () => as('a', () => q(`insert into public.messages (recipient_id, body) values ('${U.b}', 'hi')`)));
+const conn = await as('a', () => val(`insert into public.connections (addressee_id, status) values ('${U.b}', 'accepted') returning id`));
+ok('connection starts pending', (await val(`select status from public.connections where id='${conn}'`)) === 'pending');
+ok('requester cannot accept own request', await (async () => { try { await as('a', () => q(`update public.connections set status='accepted' where id='${conn}'`)); } catch {} return (await val(`select status from public.connections where id='${conn}'`)) === 'pending'; })());
+await as('b', () => q(`update public.connections set status='accepted' where id='${conn}'`));
+await as('a', () => q(`insert into public.messages (recipient_id, body) values ('${U.b}', 'hi b')`));
+ok('third person cannot read messages', (await as('c', () => q(`select * from public.messages`))).length === 0);
+await blocked('duplicate connection pair', () => as('b', () => q(`insert into public.connections (addressee_id) values ('${U.a}')`)));
+await blocked('user calls notify directly', () => as('a', () => q(`select public.notify('${U.b}', 'account', 'spam', '', '')`)));
+ok('notifications are private', (await as('c', () => q(`select * from public.notifications`))).length === 0);
+
+// Wallet (simulated money)
+await blocked('write wallet table directly', () => as('a', () => q(`insert into public.wallets (user_id, holder_name, balance_paise) values (auth.uid(), 'A', 99999999)`)));
+ok('guest cannot open a wallet', (await as('g', () => val(`select public.wallet_open('Guest')`))) === 'sign_in_required');
+await as('a', () => q(`select public.wallet_open('User A')`)); await as('b', () => q(`select public.wallet_open('User B')`));
+await blocked('change balance directly', async () => { const r = await as('a', () => q(`update public.wallets set balance_paise = 99999999 where user_id = auth.uid() returning 1`)); if (!r.length) throw new Error('blocked'); });
+ok('add over single limit refused', (await as('a', () => val(`select public.wallet_add(100001)`))) === 'bad_amount');
+ok('negative add refused', (await as('a', () => val(`select public.wallet_add(-5)`))) === 'bad_amount');
+ok('add 50,000 ok', (await as('a', () => val(`select public.wallet_add(50000)`))) === 'ok');
+ok('send to yourself refused', (await as('a', () => val(`select public.wallet_send('user_a', 10, '')`))) === 'not_yourself');
+ok('send more than balance refused', (await as('a', () => val(`select public.wallet_send('user_b', 60000, '')`))) === 'not_enough');
+ok('send 12,500 ok', (await as('a', () => val(`select public.wallet_send('user_b', 12500, 'rent')`))) === 'ok');
+ok('balances exact after send', (await val(`select string_agg(balance_paise::text, ',' order by holder_name) from public.wallets`)) === '3750000,1250000');
+ok('ledger matches balances', (await val(`select bool_and(w.balance_paise = (select coalesce(sum(amount_paise),0) from public.wallet_entries e where e.user_id = w.user_id)) from public.wallets w`)) === true);
+ok('other people cannot read your wallet', (await as('c', () => q(`select * from public.wallets`))).length === 0 && (await as('b', () => q(`select * from public.wallet_entries where user_id='${U.a}'`))).length === 0);
+ok('withdraw more than balance refused', (await as('b', () => val(`select public.wallet_withdraw(20000)`))) === 'not_enough');
+ok('monthly add limit enforced', await as('a', async () => { for (let i = 0; i < 9; i++) await q(`select public.wallet_add(50000)`); return (await val(`select public.wallet_add(100000)`)) === 'month_limit'; }));
+ok('receiver told about money', (await val(`select count(*) from public.notifications where user_id='${U.b}' and kind='finance'`)) == 1);
+
+// Personal finance records
+await as('a', () => q(`insert into public.investments (name, amount, invested_on) values ('Alpha seed', 100000, '2026-01-01')`));
+ok('investments are private', (await as('b', () => q(`select * from public.investments`))).length === 0);
+await blocked('add valuation to someone else', () => as('b', async () => { const id = await val(`select gen_random_uuid()`); await q(`insert into public.valuations (investment_id, valued_on, value) values ((select id from public.investments limit 1), '2026-06-01', 1)`); }));
+await blocked('bad watchlist symbol', () => as('a', () => q(`insert into public.watchlist (symbol) values ('drop table')`)));
+
+// Capital, marketplace, partnerships
+const camp = await as('a', () => val(`insert into public.campaigns (company_id, title, target_rupees, closes_on) values ('${coA}', 'Seed round', 5000000, '2027-03-01') returning id`));
+await as('b', () => q(`insert into public.campaign_interests (campaign_id, amount_rupees) values ('${camp}', 250000)`));
+ok('other investors cannot see who pledged', (await as('c', () => q(`select * from public.campaign_interests`))).length === 0);
+ok('company sees interest; progress adds up', (await as('a', () => q(`select * from public.campaign_interests`))).length === 1 && (await as('c', () => val(`select interested from public.campaign_progress('${camp}')`))) == 250000);
+const listing = await as('a', () => val(`insert into public.listings (company_id, title) values ('${coA}', 'Bookkeeping') returning id`));
+const enq = await as('b', () => val(`insert into public.enquiries (listing_id, message, reply) values ('${listing}', 'Price?', 'self reply') returning id`));
+ok('enquiry reply cannot be faked by asker', (await val(`select reply from public.enquiries where id='${enq}'`)) === '');
+ok('asker cannot write the reply', (await as('b', () => q(`update public.enquiries set reply='x' where id='${enq}' returning id`))).length === 0);
+const part = await as('a', () => val(`insert into public.partnerships (from_company, to_company, title) values ('${coA}', '${coB}', 'Co-marketing') returning id`));
+await blocked('sender accepts own partnership', () => as('a', () => q(`update public.partnerships set status='accepted' where id='${part}'`)));
+await as('b', () => q(`update public.partnerships set status='accepted' where id='${part}'`));
+ok('receiver accepts partnership', (await val(`select status from public.partnerships where id='${part}'`)) === 'accepted');
+
+// Events and communities
+const ev = await as('a', () => val(`insert into public.events (title, starts_at, capacity) values ('Meetup', now() + interval '2 days', 1) returning id`));
+await as('b', () => q(`insert into public.registrations (event_id) values ('${ev}')`));
+await blocked('register for a full event', () => as('c', () => q(`insert into public.registrations (event_id) values ('${ev}')`)));
+const com = await as('a', () => val(`insert into public.communities (name) values ('Founders Circle') returning id`));
+await blocked('post in a community without joining', () => as('b', () => q(`insert into public.threads (community_id, body) values ('${com}', 'hi')`)));
+
+// Learning, support, AI
+await as('a', () => q(`insert into public.course_progress (course_id, done_lessons) values ('pitching', 99)`));
+ok('course progress capped and completed', (await val(`select done_lessons || '/' || (completed_at is not null) from public.course_progress`)) === '5/true');
+ok('ai quota stops at 20', await as('c', async () => { let n = 0; for (let i = 0; i < 25; i++) if (await val(`select public.use_ai_quota()`)) n++; return n === 20; }));
+ok('guest gets no posters', (await as('g', () => val(`select public.use_poster_quota()`))) === 'sign_in_required');
+const t = await as('b', () => val(`insert into public.support_tickets (kind, message, status) values ('problem', 'Something broke', 'closed') returning id`));
+ok('ticket forced open', (await val(`select status from public.support_tickets where id='${t}'`)) === 'open');
+ok('other people cannot read tickets', (await as('c', () => q(`select * from public.support_tickets`))).length === 0);
+
+// Storage
+await blocked('upload into another person folder', () => as('b', () => q(`insert into storage.objects (bucket_id, name) values ('public-media', '${U.a}/x.png')`)));
+await as('b', () => q(`insert into storage.objects (bucket_id, name) values ('public-media', '${U.b}/me.png')`));
+ok('upload into own folder works', (await val(`select count(*) from storage.objects`)) == 1);
+
+console.log(`\n${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);

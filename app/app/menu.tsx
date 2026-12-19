@@ -1,70 +1,65 @@
-import { router, type Href } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { router, usePathname } from 'expo-router';
+import { useState } from 'react';
+import { Pressable, Text, TextInput, View } from 'react-native';
 import { Header } from '../src/components/Header';
-import { Screen } from '../src/components/ui';
-import { useUserId } from '../src/lib/auth';
-import { supabase } from '../src/lib/supabase';
-import { c, r } from '../src/theme';
+import { PageTitle, Screen } from '../src/components/ui';
+import { NAV as SERVICES } from '../src/lib/nav';
+import { c, r, sp } from '../src/theme';
 
-type Row = { label: string; hint?: string; href: Href; danger?: boolean };
+const SHORTCUTS: [string, string][] = [['Add funds', '/portfolio?view=wallet&do=add'], ['New post', '/compose'], ['Ask AI', '/ai'], ['Saved', '/saved']];
 
-/** The three-dots page: a full "Settings and activity" page, like Instagram. */
-export default function Menu() {
-  const uid = useUserId();
-  const [admin, setAdmin] = useState(false);
-
-  useEffect(() => {
-    supabase.from('profiles').select('role').eq('id', uid).single().then(({ data }) => setAdmin(data?.role === 'admin'));
-  }, [uid]);
-
-  const groups: { title: string; rows: Row[] }[] = [
-    {
-      title: 'Settings',
-      rows: [
-        { label: 'Account settings', hint: 'Name, username, photo, LinkedIn and X', href: '/edit-profile' },
-        { label: 'Appearance', hint: 'Motion and intro sound', href: '/appearance' },
-        { label: 'Support & feedback', href: '/support' },
-        { label: 'Community rules', href: '/terms' },
-        { label: 'Privacy policy', href: '/privacy' },
-        { label: 'Terms of use', href: '/terms-of-use' },
-      ],
-    },
-    {
-      title: 'Account',
-      rows: [
-        ...(admin ? [{ label: 'Admin', hint: 'Companies, requests, reports, support', href: '/admin' as Href }] : []),
-        { label: 'Log out', href: '/logout', danger: true },
-        { label: 'Delete account', href: '/delete-account', danger: true },
-      ],
-    },
-  ];
-
+/** The DEDRO menu: eight sections that fold open, a search box over every item, and four shortcuts. */
+export default function Services() {
+  const [q, setQ] = useState('');
+  const [open, setOpen] = useState<Record<string, boolean>>({ Home: true });
+  usePathname();
+  const needle = q.trim().toLowerCase();
+  const groups = SERVICES
+    .map((g) => ({ ...g, items: g.items.filter((i) => !needle || `${i.label} ${i.desc} ${g.title}`.toLowerCase().includes(needle)) }))
+    .filter((g) => g.items.length);
   return (
-    <Screen header={<Header variant="inner" title="Security and account" />} withNav={false}>
-
-      {groups.map((g) => (
-        <View key={g.title} style={{ gap: 6 }}>
-          <Text style={{ color: c.muted, fontSize: 12, fontWeight: '600', letterSpacing: 0.5, paddingHorizontal: 4 }}>{g.title.toUpperCase()}</Text>
-          <View style={{ backgroundColor: c.surface, borderRadius: r.md, borderWidth: 1, borderColor: c.line, overflow: 'hidden' }}>
-            {g.rows.map((row, i) => (
-              <Pressable
-                key={row.label}
-                onPress={() => router.push(row.href)}
-                style={({ pressed }) => ({
-                  flexDirection: 'row', alignItems: 'center', padding: 16, gap: 12,
-                  borderTopWidth: i === 0 ? 0 : 1, borderTopColor: c.line, backgroundColor: pressed ? c.surface2 : 'transparent',
-                })}
-              >
-                <View style={{ flex: 1, gap: 2 }}>
-                  <Text style={{ color: row.danger ? c.loss : c.ink, fontWeight: '600', fontSize: 14.5 }}>{row.label}</Text>
-                </View>
-                <Text style={{ color: c.muted, fontSize: 18.5 }}>›</Text>
+    <Screen header={<Header variant="inner" />} withNav={false}>
+      <PageTitle title="Menu" subtitle="Everything in DEDRO, in eight sections." />
+      <View style={{ flexDirection: 'row', gap: sp.sm }}>
+        {SHORTCUTS.map(([l, h]) => (
+          <Pressable key={l} onPress={() => router.push(h as never)} accessibilityRole="button"
+            style={({ pressed }) => ({ flex: 1, minHeight: 48, borderRadius: r.sm + 2, borderWidth: 1, borderColor: c.line, backgroundColor: pressed ? c.elevated : c.surface2, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 })}>
+            <Text style={{ color: c.ink, fontSize: 12, fontWeight: '700', textAlign: 'center' }} numberOfLines={1} adjustsFontSizeToFit>{l}</Text>
+          </Pressable>
+        ))}
+      </View>
+      <TextInput value={q} onChangeText={setQ} placeholder="Search the menu" placeholderTextColor={c.faint} accessibilityLabel="Search the menu"
+        style={{ minHeight: 46, borderRadius: r.sm + 2, borderWidth: 1, borderColor: c.line, backgroundColor: c.input, color: c.ink, paddingHorizontal: 14, fontSize: 15 }} />
+      {groups.length === 0 ? <Text style={{ color: c.faint }}>Nothing matches “{q.trim()}”.</Text> : null}
+      <View style={{ backgroundColor: c.surface, borderRadius: r.md, borderWidth: 1, borderColor: c.lineSubtle, overflow: 'hidden' }}>
+        {groups.map((g, gi) => {
+          const isOpen = !!needle || !!open[g.title];
+          return (
+            <View key={g.title} style={{ borderTopWidth: gi === 0 ? 0 : 1, borderTopColor: c.lineSubtle }}>
+              <Pressable onPress={() => setOpen((o) => ({ ...o, [g.title]: !o[g.title] }))} accessibilityRole="button" accessibilityState={{ expanded: isOpen }}
+                style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: sp.md, minHeight: 54, paddingHorizontal: sp.lg, backgroundColor: pressed ? c.elevated : 'transparent' })}>
+                <Text style={{ color: c.ink, fontWeight: '800', fontSize: 15, flex: 1 }}>{g.title}</Text>
+                <Text style={{ color: c.faint, fontSize: 12 }}>{g.items.length}</Text>
+                <Text style={{ color: c.faint, fontSize: 16, width: 14, textAlign: 'center' }}>{isOpen ? '−' : '+'}</Text>
               </Pressable>
-            ))}
-          </View>
-        </View>
-      ))}
+              {isOpen ? (
+                <View style={{ paddingHorizontal: sp.md, paddingBottom: sp.md, flexDirection: 'row', flexWrap: 'wrap', gap: sp.sm }}>
+                  {g.items.map((it) => (
+                    <Pressable key={g.title + it.label} onPress={() => router.push(it.href)} accessibilityRole="link"
+                      style={({ pressed }) => ({ flexBasis: 150, flexGrow: 1, minHeight: 64, padding: sp.md, gap: 3, borderRadius: r.sm + 2, borderWidth: 1, borderColor: c.lineSubtle, backgroundColor: pressed ? c.elevated : c.input })}>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                        <Text style={{ color: c.ink, fontWeight: '700', fontSize: 13.5, flexShrink: 1 }} numberOfLines={1}>{it.label}</Text>
+                        
+                      </View>
+                      <Text style={{ color: c.faint, fontSize: 11.5, lineHeight: 15 }} numberOfLines={2}>{it.desc}</Text>
+                    </Pressable>
+                  ))}
+                </View>
+              ) : null}
+            </View>
+          );
+        })}
+      </View>
     </Screen>
   );
 }

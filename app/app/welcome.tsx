@@ -4,7 +4,7 @@ import { Linking, Pressable, ScrollView, Text, View, useWindowDimensions } from 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LogoMark } from '../src/components/Logo';
 import { Badge, Button } from '../src/components/ui';
-import { SUPPORT_EMAIL } from '../src/lib/legal';
+const SUPPORT_EMAIL = 'mdq793@gmail.com';
 import { bp, c, MAX_W, num, r, sp } from '../src/theme';
 
 /*
@@ -12,12 +12,12 @@ import { bp, c, MAX_W, num, r, sp } from '../src/theme';
  * Everything on it is static marketing text. The preview card is an illustration with fictional numbers, and says so.
  */
 const FEATURES: [string, string, string][] = [
-  ['Discover', 'Businesses, ventures, careers and events in one place', 'Search approved companies, filter open roles by remote or onsite, and book places at events.'],
-  ['Portfolio', 'Track what you invest, see how it grows', 'Record investments you make directly with companies. DEDRO charts the value, profit and allocation for you.'],
-  ['Demo wallet', 'Practise money moves safely', 'Add, send and withdraw simulated money with the same limits and checks a real wallet would have. No real money moves.'],
-  ['Work and Earn', 'Paid tasks from registered companies', 'Apply to day-to-day work and openings, and track every application from one screen.'],
-  ['Community', 'Groups, ideas and pitches', 'Join communities, share ideas, and pitch your startup to the DEDRO team.'],
-  ['DEDRO AI', 'Answers in plain language', 'Ask how startup investing works, what a term means, or how to use DEDRO. General information, not advice.'],
+  ['Finance', 'Portfolio, wallet and analytics', 'Record investments, track allocation and returns, and practise with a demo wallet that follows real wallet limits.'],
+  ['Business', 'Companies, ventures and capital', 'Browse approved companies, follow startups by stage, and register interest in fundraising campaigns.'],
+  ['Careers', 'Roles with a clear pipeline', 'Apply in a tap and follow every application through six stages. Companies hire from the same screen.'],
+  ['Network', 'People, messages and communities', 'Connect with people, chat with your connections, join communities and book events.'],
+  ['AI', 'An assistant with workspaces', 'Research briefs, document summaries, finance and business help, with your chats saved on your device.'],
+  ['Learning', 'Short courses that stick', 'Startup finance, valuation and pitching in plain words, with progress and certificates.'],
 ];
 const STEPS: [string, string][] = [
   ['Create your account', 'Start with just your name, or use email or Google. A security check keeps bots out.'],
@@ -35,6 +35,7 @@ const FAQ: [string, string][] = [
   ['Are the companies real?', 'Companies are registered by their owners and approved by DEDRO admins before they appear. Some sample pages use fictional data and are labelled "Demo".'],
   ['Does DEDRO give investment advice?', 'No. DEDRO helps you discover companies and track what you record. Nothing on DEDRO is financial advice.'],
   ['Is there a phone app?', 'Yes, an Android app is in testing. The website and the app share the same account.'],
+  ['Are market prices live?', 'No. Markets, the ticker and watchlist prices are simulated and labelled so.'],
   ['What does it cost?', 'Viewing is free. Premium plans are planned, and nothing is charged today.'],
 ];
 
@@ -204,7 +205,7 @@ export default function Welcome() {
           </View>
           <View style={{ flexDirection: 'row', gap: sp.xl, flexWrap: 'wrap' }}>
             <Text onPress={() => router.push('/privacy')} style={{ color: c.faint, fontSize: 13 }}>Privacy</Text>
-            <Text onPress={() => router.push('/terms-of-use')} style={{ color: c.faint, fontSize: 13 }}>Terms</Text>
+            <Text onPress={() => router.push('/terms')} style={{ color: c.faint, fontSize: 13 }}>Terms</Text>
             <Text onPress={() => Linking.openURL(`mailto:${SUPPORT_EMAIL}`).catch(() => {})} style={{ color: c.faint, fontSize: 13 }}>Contact</Text>
           </View>
         </View>

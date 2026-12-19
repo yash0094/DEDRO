@@ -1,0 +1,94 @@
+import { Link } from 'expo-router';
+import { useState } from 'react';
+import { Platform, Pressable, Text, View } from 'react-native';
+import { Captcha, captchaEnabled } from '../src/components/Captcha';
+import { LogoMark } from '../src/components/Logo';
+import { Badge, Button, Card, ErrorText, Field, Notice, Screen, Segmented } from '../src/components/ui';
+import { errorText, supabase } from '../src/lib/supabase';
+import { c, sp } from '../src/theme';
+
+/**
+ * Sign in. Three ways in:
+ *  - Guest: just a name (Supabase anonymous sign-in, a real session under every database rule; can look but not move money).
+ *  - Email and password (sign in or create an account).
+ *  - Google (website).
+ * Every attempt passes a Cloudflare check; each token works once, so it resets after every try.
+ */
+export default function SignIn() {
+  const [mode, setMode] = useState<'guest' | 'signin' | 'signup'>('signin');
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const [info, setInfo] = useState<string | null>(null);
+  const [token, setToken] = useState<string | null>(null);
+  const [resetKey, setResetKey] = useState(0);
+  const needsCheck = captchaEnabled && !token;
+  const next = () => { setToken(null); setResetKey((k) => k + 1); };
+
+  async function go() {
+    setBusy(true); setErr(null); setInfo(null);
+    const captchaToken = token ?? undefined;
+    let error: unknown = null;
+    if (mode === 'guest') {
+      ({ error } = await supabase.auth.signInAnonymously({ options: { data: { full_name: name.trim() }, captchaToken } }));
+    } else if (mode === 'signin') {
+      ({ error } = await supabase.auth.signInWithPassword({ email: email.trim(), password, options: { captchaToken } }));
+    } else {
+      const res = await supabase.auth.signUp({ email: email.trim(), password, options: { captchaToken, data: { full_name: name.trim() },
+        emailRedirectTo: Platform.OS === 'web' && typeof window !== 'undefined' ? window.location.origin : undefined } });
+      error = res.error;
+      if (!error && !res.data.session) setInfo('Check your email and tap the link to finish creating your account.');
+    }
+    setBusy(false); next();
+    if (error) setErr(errorText(error));
+  }
+
+  async function google() {
+    setBusy(true); setErr(null);
+    const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: typeof window !== 'undefined' ? window.location.origin : undefined } });
+    if (error) { setBusy(false); setErr(/not enabled/.test(error.message) ? 'Google sign-in is not switched on yet.' : errorText(error)); }
+  }
+
+  const valid = mode === 'guest' ? name.trim().length >= 2 : /\S+@\S+\.\S+/.test(email.trim()) && password.length >= (mode === 'signup' ? 8 : 1) && (mode === 'signin' || name.trim().length >= 2);
+  return (
+    <Screen withNav={false}>
+      <View style={{ width: '100%', maxWidth: 440, alignSelf: 'center', gap: sp.lg, paddingTop: sp.xl }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          <LogoMark size={34} />
+          <Text style={{ color: c.ink, fontSize: 16, fontWeight: '800', letterSpacing: 5 }}>DEDRO</Text>
+          <View style={{ flex: 1 }} />
+          <Badge label="Demo environment" tone="caution" />
+        </View>
+        <View style={{ gap: 6, marginTop: sp.md }}>
+          <Text accessibilityRole="header" style={{ color: c.ink, fontSize: 30, fontWeight: '800', letterSpacing: -0.6 }}>{mode === 'signup' ? 'Create your account' : 'Welcome to DEDRO'}</Text>
+          <Text style={{ color: c.muted, fontSize: 15, lineHeight: 21 }}>Discover companies. Work, invest and grow.</Text>
+        </View>
+        <Segmented value={mode} onChange={(m) => { setMode(m); setErr(null); setInfo(null); }} options={[['signin', 'Sign in'], ['signup', 'Create account'], ['guest', 'Guest']]} />
+        <Card style={{ gap: 14, padding: sp.xl - 4 }}>
+          {mode !== 'signin' ? <Field label="Your name" value={name} onChangeText={setName} autoComplete="name" maxLength={80} /> : null}
+          {mode !== 'guest' ? (
+            <>
+              <Field label="Email" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoComplete="email" />
+              <Field label="Password" value={password} onChangeText={setPassword} secureTextEntry autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
+                hint={mode === 'signup' ? 'At least 8 characters.' : undefined} onSubmitEditing={() => valid && !needsCheck && go()} />
+            </>
+          ) : <Text style={{ color: c.faint, fontSize: 13, lineHeight: 19 }}>Guests can look around. To use the demo wallet, apply for roles or register a company, create an account.</Text>}
+          <ErrorText text={err} />
+          {info ? <Notice text={info} /> : null}
+          <Captcha onToken={setToken} resetKey={resetKey} />
+          <Button title={mode === 'signin' ? 'Sign in' : mode === 'signup' ? 'Create account' : 'Continue as guest'} onPress={go} busy={busy} disabled={!valid || needsCheck} />
+          {Platform.OS === 'web' && mode !== 'guest' ? <Button title="Continue with Google" kind="secondary" onPress={google} busy={busy} /> : null}
+        </Card>
+        <Notice text="Demo product: some companies and all money are simulated. Every account is protected by the same database security rules." />
+        <View style={{ flexDirection: 'row', justifyContent: 'center', gap: sp.lg }}>
+          {Platform.OS === 'web' ? <Link href="/welcome" style={{ color: c.faint, fontSize: 12.5 }}>About DEDRO</Link> : null}
+          <Link href="/privacy" style={{ color: c.faint, fontSize: 12.5 }}>Privacy</Link>
+          <Link href="/terms" style={{ color: c.faint, fontSize: 12.5 }}>Terms</Link>
+        </View>
+        <Pressable onPress={() => {}} />
+      </View>
+    </Screen>
+  );
+}

@@ -1,7 +1,7 @@
 import { router, useGlobalSearchParams, usePathname } from 'expo-router';
 import { useRef } from 'react';
 import { Pressable, ScrollView, Text } from 'react-native';
-import { findCurrent } from '../lib/services';
+import { findCurrent } from '../lib/nav';
 import { c, MAX_W, r, sp } from '../theme';
 
 /** Under the app bar: the other pages of the section you are in, so you can move sideways without the menu. */

@@ -1,66 +1,52 @@
-# DEDRO
+# DEDRO v2
 
-A mobile app that connects people with registered companies and startups — browse their image ads, apply for internships, follow and contact them about investing, track what you invested, join events, and pitch your own startup.
+Company discovery, finance and network app. Rewritten from scratch in December 2026.
 
-**Brand:** Royal Amethyst `#7B4FD0` on Obsidian Black `#0B0A10`.
-**DEDRO never handles payments.** Users contact companies directly, then record what they invested so their portfolio can show it.
+- **Web:** https://dedro.onrender.com (Render static site, deploys on every push to `main`)
+- **Android:** Expo / EAS (`com.dedro.app`)
+- **Backend:** Supabase (Postgres + row-level security, Auth, Storage, Edge Functions)
 
-## Stack
-
-| Part | Tech |
-|---|---|
-| Mobile app (Android first, iOS ready) | Expo SDK 54 · React Native · TypeScript · Expo Router |
-| Login, database, files, realtime chat | Supabase (Postgres + Row Level Security + Storage) |
-| AI Mode, daily news summaries | Supabase Edge Functions (Deno) → Google Gemini API |
-| Builds & Play Store upload | EAS Build / EAS Submit |
-
-## Screens
-
-**Header (Home):** search icon top-left · `DEDRO ▾` centred (opens AI Mode) · notification bell top-right.
-**Floating bottom bar (one Profile entry only):** Home · Work & Earn · Portfolio · Community · Profile.
-
-| Screen | What it does |
-|---|---|
-| Home | Company stories (verified tick only when an admin verified them), one feed of image ads labelled Sponsored / Business Update / Venture / Announcement. Each ad: Follow, More details, Invest & Earn |
-| Company details | Contact info, problem solved, future ventures, location + branches, established year, revenue, last year's performance, short description |
-| Invest & Earn | IPO-style enquiry form → company and admins are notified. No payment |
-| Work & Earn 👑 | Internship/job cards: company name, ad image, description, **Work** button → application (remote/onsite, stipend, hours, resume PDF) |
-| Portfolio | Stock-style line chart (₹ by month); Invest · Profit/Loss · Invested companies (tap to switch the chart) · Following. Everything is ₹0 until the user records an investment |
-| Community 👑 | Founder stories, filters All · Trending · Pitch a startup · DEDRO Special, event cards with Book a slot + Event info |
-| Profile | Instagram-style bio + counts; News (in-app summaries), Calculators, Connections + chat, My companies, Support & feedback, Settings, Log out with a reason |
-
-👑 = premium crown. It is a badge only — every feature is free for everyone for now.
+Everything to do with money is simulated. No real payments are taken or sent.
 
 ## Folders
 
-```
-app/                 Expo app
-  app/               screens (Expo Router: each file is a route)
-  src/components/    Header, BottomNav, PostCard, StoryRow, LineChart, PremiumBadge, ui
-  src/lib/           supabase client, auth, uploads, calc (+ tests), types
-supabase/
-  migrations/        the whole database: tables, security rules, notification triggers, storage buckets
-  functions/         ai-assistant, news-ingest
-  tests/             pgTAP test + local security checks
-scripts/verify-db.sh run the security checks against a local Postgres
-DEPLOYMENT.md        step-by-step: Supabase → phone → Play Store
-SECURITY.md          what is protected, and what still needs work
-```
+| Folder | What it is |
+|---|---|
+| `app/` | The Expo app (Expo Router, TypeScript). Same code for web and Android. |
+| `app/app/` | One file per screen (58 screens). |
+| `app/src/lib/` | Logic: auth, Supabase client, market simulation, finance maths, navigation. Has unit tests. |
+| `app/src/components/` | Shared UI (design system in `ui.tsx`). |
+| `supabase/schema.sql` | The whole database: tables, security rules, wallet functions, storage rules. |
+| `supabase/tests/run.mjs` | 68 attack tests that run the real schema in PGlite. |
+| `supabase/functions/` | `ai-assistant` and `ai-poster` (Gemini, key kept on the server). |
 
-## Quick start
+## Setup (one time)
+
+1. **Database.** Supabase → SQL Editor → paste all of `supabase/schema.sql` → Run.
+   ⚠️ It **resets** the database: every old table and its data is deleted.
+2. **Make yourself admin.** Sign in to the app once, then run in the SQL Editor:
+   `update public.profiles set role = 'admin' where id = (select id from auth.users where email = 'YOUR_EMAIL');`
+3. **Auth settings.** Supabase → Authentication → enable Email, Google and *Anonymous sign-ins* (for guests). Turnstile (bot check) stays on.
+4. **Edge Functions secrets** (Supabase dashboard, never in git): `GEMINI_API_KEY`, and `POSTER_ENABLED=true` if you want AI posters.
+
+## Checks
 
 ```bash
-cd app && npm install && npx expo install --fix
-cp .env.example .env      # add your Supabase URL + anon key
-npm test                  # money maths + portfolio graph
-npm run typecheck
-npx expo start            # scan with Expo Go
+cd app && npx tsc --noEmit -p . && npm test          # types + 14 unit tests
+cd supabase/tests && npm i @electric-sql/pglite && node run.mjs   # 68 database attack tests
+bash scripts/scan-secrets.sh                          # no secrets in git
 ```
 
-Full instructions: **[DEPLOYMENT.md](DEPLOYMENT.md)**.
+## Android build
 
-## Not in this version (by choice)
+```bash
+git pull --no-rebase --no-edit
+cd app && eas build -p android --profile preview
+```
 
-- Videos in the feed — images only for now. The `posts` table can gain a `media_type` column later.
-- In-app payments — never; by design.
-- In-app admin panel — admins use the Supabase dashboard for now.
+## Security rules (do not break)
+
+- Only the anon / publishable key is ever in the app. Never the service_role key, DB password, Gemini key or Turnstile secret.
+- Every table has row-level security. Wallet balances change only through database functions (`wallet_add`, `wallet_send`, `wallet_withdraw`) with limits.
+- New companies start as *pending* and only an admin can approve or verify them.
+- Messages only between connected people. Notifications are written only by the database.

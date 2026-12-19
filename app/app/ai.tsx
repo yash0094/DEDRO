@@ -1,129 +1,140 @@
 import { useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Platform, Pressable, Text, TextInput, View } from 'react-native';
 import { Header } from '../src/components/Header';
-import { GeminiGlow } from '../src/components/GeminiGlow';
-import { Badge, Button, Card, ErrorText, Field, ListRow, Notice, Screen, SectionHeader } from '../src/components/ui';
-import { supabase } from '../src/lib/supabase';
-import { useUserId } from '../src/lib/auth';
+import { Sheet } from '../src/components/kit';
+import { Badge, Button, Card, ErrorText, Field, ListRow, Notice, PageTitle, Screen, SectionHeader } from '../src/components/ui';
 import { deleteChat, listChats, saveChat, type SavedChat } from '../src/lib/aiChats';
-import { c } from '../src/theme';
+import { useAuth } from '../src/lib/auth';
+import { download } from '../src/lib/download';
+import { supabase } from '../src/lib/supabase';
+import { c, r, sp } from '../src/theme';
 
-/** Workspaces: the same DEDRO AI, with a short context line and starter questions for each job. */
-type Ws = 'general' | 'research' | 'documents' | 'business' | 'finance';
+/** Workspaces: the same DEDRO AI with a short context line and starter questions for each job. */
+type Ws = 'general' | 'research' | 'documents' | 'finance' | 'business';
 const WS: Record<Ws, { label: string; intro: string; context: string; starters: string[] }> = {
-  general: { label: 'Assistant', intro: 'Ask about how startup investing works, what a term means, or how to use DEDRO.', context: '',
-    starters: ['What is equity, in simple words?', 'How do I spot a fake startup or scam?', 'How do I earn from Work & Earn on DEDRO?'] },
-  research: { label: 'Research', intro: 'Get a short brief on a topic: what it is, key players, risks, and questions to ask next.', context: 'Workspace: research. Reply as a short structured brief with headings.',
-    starters: ['Brief me on EV charging startups in India', 'What drives food-tech funding right now?', 'Explain the seed to Series A journey'] },
-  documents: { label: 'Documents', intro: 'Paste text from a document (a term sheet, pitch, report) and ask for a summary or the key points.', context: 'Workspace: document analysis. The user will paste text; summarise it and list key points and red flags.',
-    starters: ['Summarise this text in five bullet points:', 'What are the red flags in this term sheet clause:', 'Explain this paragraph in simple words:'] },
-  business: { label: 'Business', intro: 'Plans, pitches, pricing and go-to-market, written as checklists you can act on.', context: 'Workspace: business tools. Give practical, step-by-step output.',
+  general: { label: 'Assistant', intro: 'Ask about startups, investing terms, careers, or how to use DEDRO.', context: '',
+    starters: ['What is equity, in simple words?', 'How do I spot a fake startup or scam?', 'Summarise what a term sheet is'] },
+  research: { label: 'Research', intro: 'Get a short brief: what it is, key players, risks, and questions to ask next.', context: 'Workspace: research. Reply as a short structured brief with headings and, where you can, name sources.',
+    starters: ['Brief me on EV charging startups in India', 'What drives fintech funding right now?', 'Explain the seed to Series A journey'] },
+  documents: { label: 'Documents', intro: 'Paste text from a document, or attach a text file, and ask for a summary or the key points.', context: 'Workspace: document analysis. The user pastes text; summarise it, list key points and red flags.',
+    starters: ['Summarise this in five bullet points:', 'What are the red flags in this clause:', 'Explain this paragraph in simple words:'] },
+  finance: { label: 'Finance', intro: 'Ratios, valuation and returns, explained with worked examples.', context: 'Workspace: financial analysis. Show the formula and a worked example in rupees.',
+    starters: ['How do I calculate CAGR? Show an example', 'Compare DCF and comparables valuation', 'What is a healthy runway for a startup?'] },
+  business: { label: 'Business', intro: 'Plans, pitches, pricing and go-to-market, as checklists you can act on.', context: 'Workspace: business tools. Give practical, step-by-step output.',
     starters: ['Outline a one-page business plan for a café', 'Write a 60-second pitch for a delivery app', 'How should a new SaaS price its first plan?'] },
-  finance: { label: 'Finance', intro: 'Ratios, valuation methods and returns, explained with worked examples.', context: 'Workspace: financial analysis. Show the formula and a worked example.',
-    starters: ['How do I calculate CAGR? Show an example', 'Compare DCF and comparables valuation', 'What is a good gross margin for a startup?'] },
+};
+type M = { role: 'user' | 'assistant'; content: string };
+const WHY: Record<string, string> = {
+  sign_in_required: 'The AI needs an account. Guests can create one from Security.', not_configured: 'The AI is not switched on yet on the server.',
+  key_problem: 'The server AI key was rejected.', quota: 'The free AI limit is used up for now. Try again in a few minutes.',
+  daily_limit: "You've used today's 20 AI questions. Try again tomorrow.", unavailable: 'The AI is not answering right now. Try again shortly.',
 };
 
-type M = { role: 'user' | 'assistant'; content: string };
+function bold(text: string) {
+  return text.replace(/^\* /gm, '• ').split(/(\*\*[^*]+\*\*)/g).map((p, i) => (p.startsWith('**') && p.endsWith('**') && p.length > 4 ? <Text key={i} style={{ fontWeight: '800', color: c.ink }}>{p.slice(2, -2)}</Text> : p.replace(/\*([^*]+)\*/g, '$1')));
+}
 
-/** AI Mode — talks to the ai-assistant Edge Function. The AI key never reaches the phone. */
-export default function AiMode() {
-  const uid = useUserId();
-  const [msgs, setMsgs] = useState<M[]>([]);
-  const [chatId, setChatId] = useState(() => String(Date.now()));
-  const [history, setHistory] = useState<SavedChat[]>([]);
-  useEffect(() => { listChats(uid).then(setHistory); }, [uid]);
+export default function Ai() {
+  const { uid } = useAuth();
   const params = useLocalSearchParams<{ q?: string; ws?: string }>();
   const wsKey = (Object.keys(WS) as Ws[]).find((k) => k === params.ws) ?? 'general';
   const [ws, setWs] = useState<Ws>(wsKey);
-  useEffect(() => { setWs(wsKey); setMsgs([]); setChatId(String(Date.now())); }, [wsKey]);
-  const W = WS[ws];
+  const [msgs, setMsgs] = useState<M[]>([]);
   const [q, setQ] = useState(typeof params.q === 'string' ? params.q : '');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [chatId, setChatId] = useState(() => String(Date.now()));
+  const [history, setHistory] = useState<SavedChat[]>([]);
+  const [showHistory, setShowHistory] = useState(false);
+  const [find, setFind] = useState('');
+  const [rename, setRename] = useState<SavedChat | null>(null);
+  const [newName, setNewName] = useState('');
+  const turn = useRef(0);
+  const W = WS[ws];
+  useEffect(() => { listChats(uid).then(setHistory); }, [uid]);
+  useEffect(() => { setWs(wsKey); setMsgs([]); setChatId(String(Date.now())); }, [wsKey]);
+  useEffect(() => { if (typeof params.q === 'string' && params.q.trim()) setQ(params.q); }, [params.q]);
 
-  async function ask(text?: string) {
+  async function ask(text?: string, base: M[] = msgs) {
     const asked = (text ?? q).trim();
     if (!asked || busy) return;
-    const next: M[] = [...msgs, { role: 'user', content: asked }];
+    const next: M[] = [...base, { role: 'user', content: asked }];
     setMsgs(next); setQ(''); setBusy(true); setErr(null);
-    // The workspace context is added to the first question only; the server and its limits are unchanged.
+    const my = ++turn.current;
     const sent = W.context ? next.map((m, i) => (i === 0 ? { ...m, content: `${W.context}\n\n${m.content}` } : m)) : next;
     const { data, error } = await supabase.functions.invoke('ai-assistant', { body: { messages: sent } });
+    if (my !== turn.current) return; // stopped
     setBusy(false);
-    if (error) { setMsgs(msgs); setQ(asked); setErr('AI Mode could not be reached. Check that the ai-assistant function is deployed in Supabase.'); return; }
-    if (data?.error) {
-      const why: Record<string, string> = {
-        sign_in_required: 'AI Mode needs a full account. Log out and use Continue with Google or email.',
-        not_configured: 'AI Mode is not switched on yet (the Gemini key is missing on the server).',
-        key_problem: 'The Gemini key was rejected. Please check the key and that it is for the Gemini API.',
-        quota: 'The free Gemini limit is used up for now. Please try again in a few minutes.',
-        daily_limit: "You've used today's 20 AI questions. Try again tomorrow.",
-        unavailable: 'Gemini is not answering right now. Please try again shortly.',
-      };
-      setMsgs(msgs); setQ(asked);
-      setErr(`${why[data.error] ?? 'Something went wrong.'}${data.detail && data.error !== 'daily_limit' ? `\n(${data.detail})` : ''}`);
-      return;
-    }
+    if (error || data?.error) { setMsgs(base); setQ(asked); setErr(error ? 'The AI could not be reached.' : WHY[data.error] ?? 'Something went wrong.'); return; }
     const done: M[] = [...next, { role: 'assistant', content: String(data?.text ?? '') }];
     setMsgs(done);
-    await saveChat(uid, { id: chatId, title: done[0].content.slice(0, 80), ws, msgs: done, at: Date.now() });
+    const prev = history.find((h) => h.id === chatId);
+    await saveChat(uid, { id: chatId, title: prev?.title ?? done[0].content.slice(0, 70), ws, msgs: done, at: Date.now() });
     listChats(uid).then(setHistory);
   }
+  const stop = () => { turn.current++; setBusy(false); setMsgs((m) => (m.length && m[m.length - 1].role === 'user' ? m.slice(0, -1) : m)); };
+  const regenerate = () => { const lastUser = [...msgs].reverse().find((m) => m.role === 'user'); if (!lastUser) return; const i = msgs.lastIndexOf(lastUser); ask(lastUser.content, msgs.slice(0, i)); };
+  const newChat = () => { setMsgs([]); setErr(null); setChatId(String(Date.now())); };
+  function attach() {
+    if (Platform.OS !== 'web' || typeof document === 'undefined') return;
+    const input = document.createElement('input'); input.type = 'file'; input.accept = '.txt,.md,.csv,text/plain';
+    input.onchange = async () => { const f = input.files?.[0]; if (!f) return; if (f.size > 60000) return setErr('Text files up to 60 KB.'); setQ(`${q ? q + '\n\n' : ''}${(await f.text()).slice(0, 3500)}`); };
+    input.click();
+  }
+  const exportChat = (h: SavedChat) => download(`dedro-ai-${h.id}.txt`, h.msgs.map((m) => `${m.role === 'user' ? 'You' : 'DEDRO AI'}: ${m.content}`).join('\n\n'));
+  const shownHistory = history.filter((h) => !find.trim() || h.title.toLowerCase().includes(find.trim().toLowerCase()));
 
   return (
     <Screen header={<Header variant="inner" />} withNav={false}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-        <Text style={{ color: c.ink, fontSize: 28, fontWeight: '800', letterSpacing: -0.5 }}>DEDRO AI</Text>
-        <Badge label="Live AI · Gemini" tone="blue" />
-        {ws !== 'general' ? <Badge label={W.label} /> : null}
-      </View>
+      <PageTitle title="DEDRO AI" badge={`Live AI · ${W.label}`}>
+        <Button title="New chat" size="sm" kind="secondary" onPress={newChat} />
+        <Button title={`History ${history.length}`} size="sm" kind="secondary" onPress={() => setShowHistory(true)} />
+      </PageTitle>
       {msgs.length === 0 ? (
         <Card>
           <Text style={{ color: c.muted, lineHeight: 20 }}>{W.intro}</Text>
-          <View style={{ gap: 8 }}>
-            {W.starters.map((st) => (
-              <Pressable key={st} onPress={() => (st.endsWith(':') ? setQ(st + ' ') : ask(st))} accessibilityRole="button"
-                style={({ pressed }) => ({ backgroundColor: pressed ? c.elevated : c.input, borderRadius: 10, borderWidth: 1, borderColor: c.lineSubtle, padding: 12, flexDirection: 'row', justifyContent: 'space-between', gap: 8 })}>
-                <Text style={{ color: c.ink, flex: 1 }}>{st}</Text><Text style={{ color: c.faint }}>→</Text>
-              </Pressable>
-            ))}
-          </View>
-        </Card>
-      ) : null}
-      {msgs.length === 0 && history.length ? (
-        <Card style={{ gap: 0 }}>
-          <SectionHeader title="Saved conversations" caption="Kept on this device only" />
-          <View style={{ height: 8 }} />
-          {history.slice(0, 8).map((h, i) => (
-            <ListRow key={h.id} first={i === 0} title={h.title} subtitle={`${WS[(h.ws as Ws)]?.label ?? 'Assistant'} · ${new Date(h.at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })} · ${h.msgs.length / 2 | 0} replies`}
-              onPress={() => { setMsgs(h.msgs); setChatId(h.id); setWs((Object.keys(WS) as Ws[]).includes(h.ws as Ws) ? (h.ws as Ws) : 'general'); setErr(null); }}
-              right={<Text onPress={async () => { await deleteChat(uid, h.id); listChats(uid).then(setHistory); }} accessibilityRole="button" accessibilityLabel={`Delete ${h.title}`} style={{ color: c.faint, fontSize: 15, paddingLeft: 10 }}>✕</Text>} />
+          {W.starters.map((st) => (
+            <Pressable key={st} onPress={() => (st.endsWith(':') ? setQ(st + ' ') : ask(st))} accessibilityRole="button"
+              style={({ pressed }) => ({ backgroundColor: pressed ? c.elevated : c.input, borderRadius: r.sm + 2, borderWidth: 1, borderColor: c.lineSubtle, padding: 12, flexDirection: 'row', gap: 8 })}>
+              <Text style={{ color: c.ink, flex: 1 }}>{st}</Text><Text style={{ color: c.faint }}>→</Text>
+            </Pressable>
           ))}
         </Card>
       ) : null}
       {msgs.map((m, i) => (
-        <View key={i} style={{ alignSelf: m.role === 'user' ? 'flex-end' : 'flex-start', maxWidth: '88%', backgroundColor: m.role === 'user' ? c.amethystDeep : c.surface, borderWidth: 1, borderColor: m.role === 'user' ? c.amethyst : c.lineSubtle, borderRadius: 14, padding: 14 }}>
-          <Text style={{ color: c.ink, lineHeight: 19.5 }}>{m.role === 'assistant' ? renderBold(m.content) : m.content}</Text>
+        <View key={i} style={{ alignSelf: m.role === 'user' ? 'flex-end' : 'flex-start', maxWidth: '90%', backgroundColor: m.role === 'user' ? c.amethystDeep : c.surface, borderWidth: 1, borderColor: m.role === 'user' ? c.amethyst : c.lineSubtle, borderRadius: r.md, padding: 14 }}>
+          <Text style={{ color: m.role === 'user' ? c.ink : c.muted, lineHeight: 21 }} selectable>{m.role === 'assistant' ? bold(m.content) : m.content}</Text>
         </View>
       ))}
+      {busy ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: sp.md }}><Text style={{ color: c.faint }}>Thinking…</Text><Button title="Stop" size="sm" kind="secondary" onPress={stop} /></View> : null}
+      {!busy && msgs.length > 1 ? <View style={{ flexDirection: 'row', gap: sp.sm }}><Button title="Regenerate" size="sm" kind="secondary" onPress={regenerate} /><Button title="Copy chat" size="sm" kind="secondary" onPress={() => exportChat({ id: chatId, title: '', ws, msgs, at: 0 })} /></View> : null}
       <ErrorText text={err} />
-      <Field label={ws === 'documents' ? 'Paste text and your question' : 'Your question'} value={q} onChangeText={setQ} multiline maxLength={2000} />
-      {busy ? <View style={{ gap: 6 }}><Text style={{ color: c.muted }}>Thinking…</Text><GeminiGlow height={6} glow /></View> : null}
-      <Button title="Ask" onPress={() => ask()} busy={busy} disabled={!q.trim()} />
-      <Notice text="Answers are general information, not financial advice. 20 questions a day per account." />
-      {msgs.length > 0 && !busy ? (
-        <Pressable onPress={() => { setMsgs([]); setErr(null); setChatId(String(Date.now())); }} accessibilityRole="button"><Text style={{ color: c.muted, textAlign: 'center', padding: 8 }}>Start a new chat</Text></Pressable>
-      ) : null}
-    </Screen>
-  );
-}
+      <Field label={ws === 'documents' ? 'Paste text and your question' : 'Your question'} value={q} onChangeText={setQ} multiline maxLength={4000} />
+      <View style={{ flexDirection: 'row', gap: sp.sm }}>
+        <Button title="Ask" onPress={() => ask()} busy={busy} disabled={!q.trim()} style={{ flex: 1 }} />
+        {Platform.OS === 'web' ? <Button title="Attach text file" kind="secondary" onPress={attach} /> : null}
+      </View>
+      <Notice text="Answers are general information from Gemini, not financial advice. 20 questions a day. Chats are saved on this device only." />
 
-// Turns **bold** markers into real bold text and "* " bullets into "• ".
-function renderBold(text: string) {
-  return text.replace(/^\* /gm, '• ').split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
-    part.startsWith('**') && part.endsWith('**') && part.length > 4
-      ? <Text key={i} style={{ fontWeight: '600' }}>{part.slice(2, -2)}</Text>
-      : part.replace(/\*([^*]+)\*/g, '$1'),
+      <Sheet open={showHistory} onClose={() => setShowHistory(false)} title="Saved conversations" subtitle="On this device only">
+        <TextInput value={find} onChangeText={setFind} placeholder="Search chats" placeholderTextColor={c.faint} style={{ minHeight: 44, borderRadius: r.sm + 2, borderWidth: 1, borderColor: c.line, backgroundColor: c.input, color: c.ink, paddingHorizontal: 12 }} />
+        {shownHistory.length === 0 ? <Text style={{ color: c.faint }}>No saved chats.</Text> : shownHistory.map((h, i) => (
+          <ListRow key={h.id} first={i === 0} title={h.title} subtitle={`${WS[h.ws as Ws]?.label ?? 'Assistant'} · ${new Date(h.at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}`}
+            onPress={() => { setMsgs(h.msgs); setChatId(h.id); setWs((Object.keys(WS) as Ws[]).includes(h.ws as Ws) ? (h.ws as Ws) : 'general'); setShowHistory(false); }}
+            right={<View style={{ flexDirection: 'row', gap: 10 }}>
+              <Text onPress={() => { setRename(h); setNewName(h.title); }} style={{ color: c.amethystBright, fontSize: 12.5 }}>Rename</Text>
+              <Text onPress={() => exportChat(h)} style={{ color: c.amethystBright, fontSize: 12.5 }}>Export</Text>
+              <Text onPress={async () => { await deleteChat(uid, h.id); listChats(uid).then(setHistory); }} style={{ color: c.loss, fontSize: 12.5 }}>Delete</Text>
+            </View>} />
+        ))}
+      </Sheet>
+      <Sheet open={!!rename} onClose={() => setRename(null)} title="Rename chat">
+        <Field label="Name" value={newName} onChangeText={setNewName} maxLength={70} />
+        <Button title="Save" disabled={!newName.trim()} onPress={async () => { await saveChat(uid, { ...rename!, title: newName.trim() }); setRename(null); listChats(uid).then(setHistory); }} />
+      </Sheet>
+      <SectionHeader title="" />
+      <Badge label="Gemini via a DEDRO server function; your key never reaches the app" />
+    </Screen>
   );
 }

@@ -1,78 +1,55 @@
 import { useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { Image, Text } from 'react-native';
+import { useState } from 'react';
+import { Switch, Text, View } from 'react-native';
 import { Header } from '../../src/components/Header';
-import { Button, Card, ErrorText, Loading, Screen } from '../../src/components/ui';
-import { useUserId } from '../../src/lib/auth';
-import { errorText, mediaUrl, supabase } from '../../src/lib/supabase';
-import { moneyMessage } from '../../src/lib/money';
-import type { EventRow } from '../../src/lib/types';
-import { c } from '../../src/theme';
+import { Button, Card, Empty, ErrorText, Notice, PageTitle, Screen, SectionHeader, Shimmer, StatTile } from '../../src/components/ui';
+import { useAuth } from '../../src/lib/auth';
+import { download } from '../../src/lib/download';
+import { ics } from '../../src/lib/ics';
+import { errorText, supabase } from '../../src/lib/supabase';
+import { useLoad } from '../../src/lib/useLoad';
+import { c, sp } from '../../src/theme';
 
-export default function EventInfo() {
-  const { id } = useLocalSearchParams<{ id: string; book?: string }>();
-  const uid = useUserId();
-  const [e, setE] = useState<EventRow | null>(null);
-  const [booked, setBooked] = useState(false);
-  const [count, setCount] = useState(0);
-  const [busy, setBusy] = useState(false);
+export default function EventPage() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const { uid } = useAuth();
   const [err, setErr] = useState<string | null>(null);
-  const [ok, setOk] = useState<string | null>(null);
-
-  useEffect(() => {
-    (async () => {
-      const [ev, mine, n] = await Promise.all([
-        supabase.from('events').select('*').eq('id', id).single(),
-        supabase.from('event_bookings').select('id').eq('event_id', id).eq('user_id', uid).maybeSingle(),
-        supabase.rpc('event_booking_count', { eid: id }),
-      ]);
-      setE(ev.data as EventRow); setBooked(!!mine.data); setCount(Number(n.data ?? 0));
-    })();
+  const d = useLoad(async () => {
+    const [e, me, seats] = await Promise.all([
+      supabase.from('events').select('*').eq('id', id).maybeSingle(),
+      supabase.from('registrations').select('remind').eq('event_id', id).eq('user_id', uid).maybeSingle(),
+      supabase.rpc('event_seats', { p: id }),
+    ]);
+    if (e.error) throw e.error;
+    return { e: e.data, me: me.data as { remind: boolean } | null, seats: Number(seats.data ?? 0) };
   }, [id, uid]);
-
-  async function toggle() {
-    setBusy(true); setErr(null); setOk(null);
-    const { data, error } = await supabase.rpc(booked ? 'event_cancel_booking' : 'event_book', { p_event: id });
-    setBusy(false);
-    if (error) return setErr(errorText(error));
-    if (data !== 'ok') return setErr(moneyMessage(String(data)));
-    setOk(booked ? (price > 0 ? 'Slot cancelled. Your money was returned to your wallet.' : 'Slot cancelled.') : (price > 0 ? `Booked. ₹${price} is held safely until the event starts.` : 'Booked.'));
-    setBooked(!booked); setCount((n) => n + (booked ? -1 : 1));
-  }
-
-  async function collect() {
-    setBusy(true); setErr(null); setOk(null);
-    const { data, error } = await supabase.rpc('event_collect', { p_event: id });
-    setBusy(false);
-    if (error) return setErr(errorText(error));
-    if (data !== 'ok') return setErr(moneyMessage(String(data)));
-    setOk('Ticket money collected into your wallet.');
-  }
-
-  if (!e) return <Screen header={<Header variant="inner" />}><Loading /></Screen>;
-  const price = e.ticket_price_rupees ?? 0;
-  const mine = e.created_by === uid;
-  const started = new Date(e.starts_at) <= new Date();
-  const full = e.capacity != null && count >= e.capacity && !booked;
+  if (!d.data) return <Screen header={<Header variant="inner" />} withNav={false}><ErrorText text={d.err} /><Shimmer width="100%" height={200} radius={12} /></Screen>;
+  const { e, me, seats } = d.data;
+  if (!e) return <Screen header={<Header variant="inner" />} withNav={false}><Empty title="Event not found" body="It may have been removed." /></Screen>;
+  const full = e.capacity && seats >= e.capacity;
+  const act = async (p: PromiseLike<{ error: unknown }>) => { const { error } = await p; if (error) setErr(errorText(error)); else d.reload(); };
   return (
     <Screen header={<Header variant="inner" />} withNav={false}>
-      {e.cover_path ? <Image source={{ uri: mediaUrl(e.cover_path) }} style={{ width: '100%', aspectRatio: 16 / 9, borderRadius: 16 }} /> : null}
-      <Text style={{ color: c.ink, fontSize: 22, fontWeight: '700' }}>{e.title}</Text>
-      <Text style={{ color: c.muted }}>Organised by {e.organizer_name}{e.category === 'dedro_special' ? ' · DEDRO Special' : ''}</Text>
-      <Card>
-        <Text style={{ color: c.amethystBright }}>{new Date(e.starts_at).toLocaleString('en-IN', { dateStyle: 'full', timeStyle: 'short' })}</Text>
-        {e.venue ? <Text style={{ color: c.ink }}>{e.venue}</Text> : null}
-        <Text style={{ color: c.muted }}>{count} booked{e.capacity ? ` of ${e.capacity}` : ''}</Text>
-        <Text style={{ color: c.ink, fontWeight: '600' }}>{price > 0 ? `Ticket ₹${price} (demo money)` : 'Free'}</Text>
-      </Card>
-      <Text style={{ color: c.ink, lineHeight: 20 }}>{e.details || e.short_description}</Text>
+      <PageTitle title={e.title} subtitle={new Date(e.starts_at).toLocaleString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' })} />
+      <View style={{ flexDirection: 'row', gap: sp.sm }}>
+        <StatTile label="Where" value={e.online ? 'Online' : e.venue || 'TBA'} style={{ minWidth: 0 }} />
+        <StatTile label="Booked" value={e.capacity ? `${seats} / ${e.capacity}` : String(seats)} style={{ minWidth: 0 }} />
+      </View>
+      <Card><SectionHeader title="About" /><Text style={{ color: c.muted, lineHeight: 21 }}>{e.description || 'No details yet.'}</Text></Card>
       <ErrorText text={err} />
-      {ok ? <Text style={{ color: c.gain, fontWeight: '600' }}>{ok}</Text> : null}
-      {mine ? (
-        price > 0 ? <Button title={started ? 'Collect ticket money' : 'Ticket money can be collected after the event starts'} onPress={collect} busy={busy} disabled={!started} /> : null
-      ) : (
-        <Button title={booked ? 'Cancel my slot' : full ? 'Event is full' : price > 0 ? `Book for ₹${price}` : 'Book a slot'} kind={booked ? 'ghost' : 'primary'} onPress={toggle} busy={busy} disabled={full || (started && !booked)} />
-      )}
+      {me ? (
+        <Card style={{ gap: sp.sm }}>
+          <SectionHeader title="You are booked" />
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <Text style={{ color: c.ink, flex: 1 }}>Remind me before it starts</Text>
+            <Switch value={me.remind} onValueChange={(v) => act(supabase.from('registrations').update({ remind: v }).eq('event_id', id).eq('user_id', uid))} trackColor={{ true: c.amethyst, false: c.line }} />
+          </View>
+          <Button title="Add to my calendar" kind="secondary" onPress={() => download(`${e.title}.ics`, ics([e]), 'text/calendar')} />
+          <Button title="Cancel booking" kind="danger" onPress={() => act(supabase.from('registrations').delete().eq('event_id', id).eq('user_id', uid))} />
+        </Card>
+      ) : <Button title={full ? 'Full' : 'Book a place'} disabled={!!full} onPress={() => act(supabase.from('registrations').insert({ event_id: id }))} />}
+      {e.created_by === uid ? <Button title="Delete event" kind="danger" onPress={() => act(supabase.from('events').delete().eq('id', id))} /> : null}
+      <Notice text="Booking is free in the demo. Reminders are saved with your booking." />
     </Screen>
   );
 }

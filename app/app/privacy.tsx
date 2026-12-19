@@ -1,6 +1,16 @@
+import { router } from 'expo-router';
+import { Header } from '../src/components/Header';
 import { LegalView } from '../src/components/LegalView';
+import { Button, Screen } from '../src/components/ui';
+import { useAuth } from '../src/lib/auth';
 import { PRIVACY } from '../src/lib/legal';
 
-export default function Privacy() {
-  return <LegalView title="Privacy policy" sections={PRIVACY} />;
+export default function Page() {
+  const { session } = useAuth();
+  return (
+    <Screen header={session ? <Header variant="inner" /> : undefined} withNav={false}>
+      <LegalView title="Privacy policy" sections={PRIVACY} />
+      {!session ? <Button title="Back" kind="secondary" onPress={() => router.replace('/welcome')} /> : null}
+    </Screen>
+  );
 }

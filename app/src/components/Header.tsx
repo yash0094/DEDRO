@@ -1,9 +1,12 @@
 import { router } from 'expo-router';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useAuth } from '../lib/auth';
+import { supabase } from '../lib/supabase';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { c, MAX_W, sp } from '../theme';
 import { LogoMark } from './Logo';
-import { PremiumBadge } from './PremiumBadge';
 import { SectionTabs } from './SectionTabs';
 
 const ink = { fill: 'none', stroke: c.muted, strokeWidth: 1.8, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
@@ -27,6 +30,13 @@ function IconBtn({ label, onPress, children }: { label: string; onPress: () => v
  * No back arrow: the phone's back gesture or the browser back button does that.
  */
 export function Header({ variant = 'home', title, crown = false }: { variant?: 'home' | 'inner'; title?: string; crown?: boolean }) {
+  const { uid } = useAuth();
+  const [unread, setUnread] = useState(0);
+  useFocusEffect(useCallback(() => {
+    if (!uid) return;
+    supabase.from('notifications').select('id', { count: 'exact', head: true }).eq('user_id', uid).is('read_at', null)
+      .then(({ count }) => setUnread(count ?? 0));
+  }, [uid]));
   return (
     <View style={{ borderBottomWidth: 1, borderBottomColor: c.lineSubtle }}>
       <View style={st.bar}>
@@ -38,14 +48,16 @@ export function Header({ variant = 'home', title, crown = false }: { variant?: '
         <View style={{ flexDirection: 'row', gap: 2 }}>
           <IconBtn label="Search" onPress={() => router.push('/search')}>{Icon.search}</IconBtn>
           <IconBtn label="Ask DEDRO AI" onPress={() => router.push('/ai')}>{Icon.ai}</IconBtn>
-          <IconBtn label="Notifications and messages" onPress={() => router.push('/notifications')}>{Icon.bell}</IconBtn>
-          <IconBtn label="All services" onPress={() => router.push('/services')}>{Icon.grid}</IconBtn>
+          <IconBtn label={`Notifications, ${unread} unread`} onPress={() => router.push('/notifications')}>
+            {Icon.bell}
+            {unread ? <View style={st.badge}><Text style={{ color: '#fff', fontSize: 9, fontWeight: '800' }}>{unread > 9 ? '9+' : unread}</Text></View> : null}
+          </IconBtn>
+          <IconBtn label="All services" onPress={() => router.push('/menu')}>{Icon.grid}</IconBtn>
         </View>
       </View>
       {variant === 'inner' && title ? (
         <View style={st.titleRow}>
           <Text numberOfLines={1} style={st.title}>{title}</Text>
-          {crown ? <PremiumBadge /> : null}
         </View>
       ) : null}
       {variant === 'inner' ? <SectionTabs /> : null}
@@ -58,6 +70,7 @@ const st = StyleSheet.create({
   brand: { color: c.ink, fontSize: 15, fontWeight: '800', letterSpacing: 4.5 },
   demo: { borderWidth: 1, borderColor: c.line, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 1 },
   icon: { width: 38, height: 38, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  badge: { position: 'absolute', top: 3, right: 2, minWidth: 16, height: 16, borderRadius: 8, paddingHorizontal: 3, backgroundColor: c.amethyst, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: c.midnight },
   titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: sp.md, paddingHorizontal: sp.lg, paddingBottom: sp.md, width: '100%', maxWidth: MAX_W + 64, alignSelf: 'center' },
   title: { color: c.ink, fontSize: 22, fontWeight: '800', letterSpacing: -0.3, flex: 1 },
 });

@@ -1,7 +1,7 @@
 import { router, useGlobalSearchParams, usePathname } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import { findCurrent, SERVICES } from '../lib/services';
+import { findCurrent, NAV as SERVICES } from '../lib/nav';
 import { c, r, sp } from '../theme';
 
 const MAIN: [string, string][] = [['Home', '/'], ['Portfolio', '/portfolio'], ['Profile', '/profile']];

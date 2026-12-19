@@ -3,56 +3,26 @@
     "name": "DEDRO",
     "slug": "dedro",
     "scheme": "dedro",
-    "version": "1.0.0",
+    "version": "2.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "backgroundColor": "#080C14",
     "newArchEnabled": true,
-    "splash": {
-      "image": "./assets/splash-icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#080C14"
-    },
+    "icon": "./assets/icon.png",
+    "splash": { "image": "./assets/splash-icon.png", "resizeMode": "contain", "backgroundColor": "#080C14" },
     "android": {
       "package": "com.dedro.app",
-      "versionCode": 1,
-      "adaptiveIcon": {
-        "foregroundImage": "./assets/adaptive-foreground.png",
-        "backgroundColor": "#1C122C"
-      },
+      "versionCode": 2,
+      "adaptiveIcon": { "foregroundImage": "./assets/adaptive-foreground.png", "backgroundColor": "#080C14" },
       "softwareKeyboardLayoutMode": "pan",
       "permissions": []
     },
-    "ios": {
-      "bundleIdentifier": "com.dedro.app",
-      "supportsTablet": false
-    },
+    "ios": { "bundleIdentifier": "com.dedro.app", "supportsTablet": false },
     "plugins": [
       "expo-router",
-      [
-        "expo-location",
-        {
-          "locationWhenInUsePermission": "DEDRO uses your location only while the app is open, to show businesses and jobs near you. It is not stored."
-        }
-      ],
-      [
-        "expo-image-picker",
-        {
-          "photosPermission": "DEDRO needs photo access so you can upload logos and ad images."
-        }
-      ]
+      ["expo-image-picker", { "photosPermission": "DEDRO needs photo access so you can add a profile photo, logos and post images." }]
     ],
-    "experiments": {
-      "typedRoutes": false
-    },
-    "web": {
-      "bundler": "metro",
-      "output": "single",
-      "name": "DEDRO",
-      "themeColor": "#080C14",
-      "backgroundColor": "#080C14",
-      "favicon": "./assets/favicon.png"
-    },
-    "icon": "./assets/icon.png"
+    "experiments": { "typedRoutes": false },
+    "web": { "bundler": "metro", "output": "single", "name": "DEDRO", "themeColor": "#080C14", "backgroundColor": "#080C14", "favicon": "./assets/favicon.png" }
   }
 }

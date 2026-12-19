@@ -1,83 +1,70 @@
-// Pure money maths used by the Calculators and Portfolio screens.
-// No React, no network — unit-tested in calc.test.ts.
-
-const round2 = (n: number) => Math.round(n * 100) / 100;
-
-export function simpleInterest(principal: number, ratePct: number, years: number) {
-  const interest = round2((principal * ratePct * years) / 100);
-  return { interest, total: round2(principal + interest) };
-}
-
-export function compoundInterest(principal: number, ratePct: number, years: number, timesPerYear = 1) {
-  const total = round2(principal * (1 + ratePct / 100 / timesPerYear) ** (timesPerYear * years));
-  return { interest: round2(total - principal), total };
-}
-
-export function profitLoss(cost: number, revenue: number) {
-  const amount = round2(revenue - cost);
-  const pct = cost === 0 ? 0 : round2((amount / cost) * 100);
-  return { amount, pct, isProfit: amount >= 0 };
-}
-
-export function margins(turnover: number, costOfGoods: number, expenses: number) {
-  const gross = round2(turnover - costOfGoods);
-  const net = round2(gross - expenses);
-  const pct = (v: number) => (turnover === 0 ? 0 : round2((v / turnover) * 100));
-  return { gross, net, grossPct: pct(gross), netPct: pct(net) };
-}
-
-export function cagr(start: number, end: number, years: number) {
-  if (start <= 0 || years <= 0) return 0;
-  return round2(((end / start) ** (1 / years) - 1) * 100);
-}
-
-// ---------------------------------------------------------------------------
-// Portfolio series: total value per month, from what the user recorded.
-// ---------------------------------------------------------------------------
-export type InvestmentRecord = {
-  id: string;
-  company_id: string;
-  amount_invested: number;
-  invested_on: string; // YYYY-MM-DD
-  valuations: { valued_on: string; value: number }[];
+/** Money maths for Portfolio, Holdings and Analytics. Pure functions, unit-tested in calc.test.ts. */
+export type Point = { month: string; value: number }; // month = YYYY-MM
+export type Investment = {
+  id: string; name: string; category: string; sector: string; stage: string; risk: string; notes: string;
+  amount: number; invested_on: string; company_id: string | null; valuations: { valued_on: string; value: number }[];
 };
 
-export type Point = { month: string; value: number }; // month = YYYY-MM
+export const inr = (n: number) => '₹' + n.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+const r2 = (n: number) => Math.round(n * 100) / 100;
+const mk = (d: string) => d.slice(0, 7);
+const nextMonth = (m: string) => { const [y, mo] = m.split('-').map(Number); return mo === 12 ? `${y + 1}-01` : `${y}-${String(mo + 1).padStart(2, '0')}`; };
 
-const monthKey = (d: string) => d.slice(0, 7);
-
-function nextMonth(m: string) {
-  const [y, mo] = m.split('-').map(Number);
-  return mo === 12 ? `${y + 1}-01` : `${y}-${String(mo + 1).padStart(2, '0')}`;
+/** Value at the end of a month: the latest valuation on or before it, else the amount invested. */
+export function valueAt(inv: Investment, month: string): number {
+  if (mk(inv.invested_on) > month) return 0;
+  const past = inv.valuations.filter((v) => mk(v.valued_on) <= month).sort((a, b) => a.valued_on.localeCompare(b.valued_on));
+  return past.length ? past[past.length - 1].value : inv.amount;
+}
+export function currentValue(inv: Investment): number {
+  const v = [...inv.valuations].sort((a, b) => a.valued_on.localeCompare(b.valued_on));
+  return v.length ? v[v.length - 1].value : inv.amount;
 }
 
-/** Value of one investment at the end of `month` (latest valuation on or before it). */
-function valueAt(inv: InvestmentRecord, month: string): number {
-  if (monthKey(inv.invested_on) > month) return 0;
-  const past = inv.valuations
-    .filter((v) => monthKey(v.valued_on) <= month)
-    .sort((a, b) => a.valued_on.localeCompare(b.valued_on));
-  return past.length ? past[past.length - 1].value : inv.amount_invested;
-}
-
-export function portfolioSeries(investments: InvestmentRecord[], today = new Date().toISOString().slice(0, 10)): Point[] {
-  if (!investments.length) return [];
-  let month = investments.map((i) => monthKey(i.invested_on)).sort()[0];
-  const end = monthKey(today);
-  const out: Point[] = [];
-  while (month <= end && out.length < 240) {
-    out.push({ month, value: round2(investments.reduce((sum, inv) => sum + valueAt(inv, month), 0)) });
-    month = nextMonth(month);
-  }
+/** Month-by-month total value from the first investment to today. */
+export function series(list: Investment[], today = new Date().toISOString().slice(0, 10)): Point[] {
+  if (!list.length) return [];
+  let m = list.map((i) => mk(i.invested_on)).sort()[0];
+  const end = mk(today), out: Point[] = [];
+  while (m <= end && out.length < 600) { out.push({ month: m, value: r2(list.reduce((s, i) => s + valueAt(i, m), 0)) }); m = nextMonth(m); }
   return out;
 }
 
-export function portfolioTotals(investments: InvestmentRecord[], today?: string) {
-  const invested = round2(investments.reduce((s, i) => s + i.amount_invested, 0));
-  const series = portfolioSeries(investments, today);
-  const current = series.length ? series[series.length - 1].value : 0;
-  return { invested, current, ...profitLoss(invested, current) };
+export function totals(list: Investment[]) {
+  const invested = r2(list.reduce((s, i) => s + i.amount, 0));
+  const current = r2(list.reduce((s, i) => s + currentValue(i), 0));
+  const gain = r2(current - invested);
+  return { invested, current, gain, pct: invested ? r2((gain / invested) * 100) : 0, up: gain >= 0 };
 }
 
-export const inr = (n: number) =>
-  '₹' + n.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+/** Share of total value per group (category, sector, stage). Sorted biggest first. */
+export function split(list: Investment[], key: 'category' | 'sector' | 'stage') {
+  const sum = list.reduce((s, i) => s + currentValue(i), 0) || 1;
+  const m = new Map<string, number>();
+  for (const i of list) m.set(i[key] || 'Other', (m.get(i[key] || 'Other') ?? 0) + currentValue(i));
+  return [...m.entries()].map(([name, value]) => ({ name, value: r2(value), pct: r2((value / sum) * 100) })).sort((a, b) => b.value - a.value);
+}
+
+/** Largest fall from a peak, in percent (0 when values only go up). */
+export function maxDrawdown(points: number[]): number {
+  let peak = -Infinity, worst = 0;
+  for (const v of points) { peak = Math.max(peak, v); if (peak > 0) worst = Math.min(worst, (v - peak) / peak); }
+  return r2(worst * 100);
+}
+/** Standard deviation of month-to-month returns, in percent. */
+export function volatility(points: number[]): number {
+  const rets: number[] = [];
+  for (let i = 1; i < points.length; i++) if (points[i - 1] > 0) rets.push(points[i] / points[i - 1] - 1);
+  if (rets.length < 2) return 0;
+  const mean = rets.reduce((s, x) => s + x, 0) / rets.length;
+  return r2(Math.sqrt(rets.reduce((s, x) => s + (x - mean) ** 2, 0) / (rets.length - 1)) * 100);
+}
+/** Compound annual growth rate in percent. */
+export function cagr(start: number, end: number, years: number): number {
+  if (start <= 0 || years <= 0) return 0;
+  return r2((Math.pow(end / start, 1 / years) - 1) * 100);
+}
+
+export function csv(rows: (string | number)[][]): string {
+  return rows.map((row) => row.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+}

@@ -1,20 +1,16 @@
 import { Text } from 'react-native';
-import { type Section, LEGAL_UPDATED } from '../lib/legal';
-import { c, t } from '../theme';
-import { Header } from './Header';
-import { Card, Screen } from './ui';
+import type { Section } from '../lib/legal';
+import { UPDATED } from '../lib/legal';
+import { c } from '../theme';
+import { Card, PageTitle, SectionHeader } from './ui';
 
-/** Plain, readable legal page. */
 export function LegalView({ title, sections }: { title: string; sections: Section[] }) {
   return (
-    <Screen header={<Header variant="inner" title={title} />} withNav={false}>
-      <Text style={{ ...t.footnote, color: c.muted }}>Last updated {LEGAL_UPDATED}. This is a draft for the demo; a lawyer will review it before the public launch.</Text>
+    <>
+      <PageTitle title={title} subtitle={`Last updated ${UPDATED}. Draft for the demo; to be reviewed by a lawyer before public launch.`} />
       {sections.map((s) => (
-        <Card key={s.title}>
-          <Text style={{ ...t.headline, color: c.ink }}>{s.title}</Text>
-          {s.body.map((b) => <Text key={b} style={{ ...t.subhead, color: c.ink, lineHeight: 19.5 }}>{b}</Text>)}
-        </Card>
+        <Card key={s.title}><SectionHeader title={s.title} />{s.body.map((b) => <Text key={b.slice(0, 30)} style={{ color: c.muted, lineHeight: 21 }}>{b}</Text>)}</Card>
       ))}
-    </Screen>
+    </>
   );
 }

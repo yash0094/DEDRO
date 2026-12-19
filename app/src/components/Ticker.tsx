@@ -1,39 +1,45 @@
-import { useEffect, useRef } from 'react';
-import { Animated, Easing, Text, View } from 'react-native';
-import { c } from '../theme';
+import { useEffect, useRef, useState } from 'react';
+import { Animated, Easing, Pressable, Text, View } from 'react-native';
+import { router } from 'expo-router';
+import { ASSETS, quote } from '../lib/market';
+import { motion } from '../lib/prefs';
+import { c, num } from '../theme';
 
-const ITEMS: [string, string, number][] = [
-  ['DL50', '24,843.5', 0.51], ['DMC', '9,120.4', -0.18], ['DCLX', '741.7', 0.99], ['DVI', '1,282.1', 0.23], ['DGTX', '8,914.7', -0.24], ['NSTR', '412.9', 1.03],
-];
-
-/** Scrolling strip of simulated index prices. Not live data. */
+/** Scrolling strip of simulated prices that update every few seconds. Not live market data. */
 export function Ticker() {
+  const [now, setNow] = useState(Date.now());
   const x = useRef(new Animated.Value(0)).current;
+  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 3000); return () => clearInterval(t); }, []);
   useEffect(() => {
-    const loop = Animated.loop(Animated.timing(x, { toValue: -520, duration: 22000, easing: Easing.linear, useNativeDriver: true }));
+    if (motion.reduced) return;
+    const loop = Animated.loop(Animated.timing(x, { toValue: -900, duration: 36000, easing: Easing.linear, useNativeDriver: true }));
     loop.start();
     return () => loop.stop();
   }, [x]);
   const row = (k: string) => (
-    <View key={k} style={{ flexDirection: 'row', gap: 18, paddingRight: 18 }}>
-      {ITEMS.map(([n, v, ch]) => (
-        <View key={n} style={{ flexDirection: 'row', gap: 6 }}>
-          <Text style={{ color: c.faint, fontSize: 12, fontWeight: '700' }}>{n}</Text>
-          <Text style={{ color: c.ink, fontSize: 12 }}>{v}</Text>
-          <Text style={{ color: ch >= 0 ? c.gain : c.loss, fontSize: 12 }}>{ch >= 0 ? '+' : ''}{ch.toFixed(2)}%</Text>
-        </View>
-      ))}
+    <View key={k} style={{ flexDirection: 'row', gap: 20, paddingRight: 20 }}>
+      {ASSETS.slice(0, 10).map((a) => {
+        const q = quote(a.symbol, now);
+        return (
+          <View key={a.symbol} style={{ flexDirection: 'row', gap: 6 }}>
+            <Text style={{ color: c.faint, fontSize: 12, fontWeight: '700' }}>{a.symbol}</Text>
+            <Text style={[{ color: c.ink, fontSize: 12 }, num]}>{q.price.toLocaleString('en-IN', { maximumFractionDigits: 1 })}</Text>
+            <Text style={[{ color: q.change >= 0 ? c.gain : c.loss, fontSize: 12 }, num]}>{q.change >= 0 ? '+' : ''}{q.pct.toFixed(2)}%</Text>
+          </View>
+        );
+      })}
     </View>
   );
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: c.surface, borderRadius: 12, borderWidth: 1, borderColor: c.lineSubtle, paddingHorizontal: 12, paddingVertical: 9, overflow: 'hidden' }}>
+    <Pressable onPress={() => router.push('/markets')} accessibilityRole="button" accessibilityLabel="Simulated markets"
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: c.surface, borderRadius: 12, borderWidth: 1, borderColor: c.lineSubtle, paddingHorizontal: 12, paddingVertical: 9, overflow: 'hidden' }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-        <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: c.gain }} />
+        <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: c.caution }} />
         <Text style={{ color: c.faint, fontSize: 11.5 }}>Simulated</Text>
       </View>
       <View style={{ flex: 1, overflow: 'hidden' }}>
-        <Animated.View style={{ flexDirection: 'row', transform: [{ translateX: x }], width: 3000 }}>{row('a')}{row('b')}{row('c')}</Animated.View>
+        <Animated.View style={{ flexDirection: 'row', transform: [{ translateX: x }], width: 4000 }}>{row('a')}{row('b')}{row('c')}</Animated.View>
       </View>
-    </View>
+    </Pressable>
   );
 }
