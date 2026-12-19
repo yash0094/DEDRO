@@ -27,13 +27,13 @@ const CODES: Record<string, string> = {
   user_not_found: 'No one has that username.', not_yourself: 'You cannot send money to yourself.',
   job_closed: 'This role is no longer open.', not_connected: 'You can only message your connections.',
   event_full: 'This event is full.', event_over: 'This event has already started.',
-  bad_plan: 'Unknown plan.', 'not allowed': 'You are not allowed to do that.',
+  bad_plan: 'Unknown plan.', rate_limited: 'You are doing that too fast. Please wait a while and try again.', 'not allowed': 'You are not allowed to do that.',
 };
 export function errorText(e: unknown): string {
   const raw = typeof e === 'string' ? e : e && typeof e === 'object' && 'message' in e ? String((e as { message: string }).message) : '';
   if (CODES[raw]) return CODES[raw];
   if (/duplicate key/.test(raw)) return 'You have already done that.';
-  if (/row-level security|permission denied/.test(raw)) return 'You are not allowed to do that.';
+  if (/row-level security|permission denied/.test(raw)) return 'You are not allowed to do that. If you are a guest, sign in with email or Google first.';
   if (/violates check constraint/.test(raw)) return 'Please check what you typed: something is too long, empty or in the wrong format.';
   return raw || 'Something went wrong. Please try again.';
 }

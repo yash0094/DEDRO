@@ -18,12 +18,17 @@ export default function Person() {
   const d = useLoad(async () => {
     const base = await loadProfile(String(id));
     const con = await supabase.from('connections').select('*').or(`and(requester_id.eq.${uid},addressee_id.eq.${id}),and(requester_id.eq.${id},addressee_id.eq.${uid})`).maybeSingle();
-    return { ...base, con: con.data as { id: string; status: string; requester_id: string } | null };
+    const blk = await supabase.from('blocks').select('blocked_id').eq('blocked_id', String(id)).maybeSingle();
+    return { ...base, con: con.data as { id: string; status: string; requester_id: string } | null, blocked: !!blk.data };
   }, [id, uid]);
   if (id === uid) { router.replace('/profile'); return null; }
   const con = d.data?.con;
   async function connect() {
     const { error } = await supabase.from('connections').insert({ addressee_id: id });
+    if (error) setErr(errorText(error)); else d.reload();
+  }
+  async function toggleBlock() {
+    const { error } = d.data?.blocked ? await supabase.from('blocks').delete().eq('blocked_id', String(id)) : await supabase.from('blocks').insert({ blocked_id: String(id) });
     if (error) setErr(errorText(error)); else d.reload();
   }
   async function accept() { const { error } = await supabase.from('connections').update({ status: 'accepted' }).eq('id', con!.id); if (error) setErr(errorText(error)); else d.reload(); }
@@ -33,6 +38,7 @@ export default function Person() {
         : con.status === 'accepted' ? <Button title="Message" size="sm" onPress={() => router.push(`/messages/${id}`)} style={{ flex: 1 }} />
         : con.status === 'pending' && con.requester_id !== uid ? <Button title="Accept request" size="sm" onPress={accept} style={{ flex: 1 }} />
         : <Button title={con.status === 'pending' ? 'Request sent' : 'Not connected'} size="sm" kind="secondary" disabled onPress={() => {}} style={{ flex: 1 }} />}
+      <Button title={d.data?.blocked ? 'Unblock' : 'Block'} size="sm" kind="secondary" onPress={toggleBlock} />
     </View>
   );
   return (

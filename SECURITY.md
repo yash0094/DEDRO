@@ -1,0 +1,35 @@
+# DEDRO v2 security
+
+Everything is enforced by the database (row-level security + triggers), not only by the app. 82 attack tests run the real `supabase/schema.sql` (`cd supabase/tests && node run.mjs`).
+
+## The old 14-attack checklist, status in v2
+| # | Attack | v2 defence | Tested |
+|---|---|---|---|
+| 1 | Guess /admin | Admin screen exists but shows "Admins only" to everyone else; admin power is `profiles.role`, locked by a guard trigger | yes |
+| 2 | Change an ID in the URL | RLS on every table | yes |
+| 3 | Secret key in the browser | Only the public anon key ships; scan-secrets.sh checks git | yes |
+| 4 | Edit the price | No real payments. Plan changes only via `set_plan`; wallet only via limited functions | yes |
+| 5 | Order -1 items | Amount checks and limits in wallet functions; CHECK constraints | yes |
+| 6 | Fake a payment | Wallet tables have no write policies; money moves only through `wallet_*` functions | yes |
+| 7 | Redeem 100 times | Unique constraints (reactions, follows, applications, registrations); AI 20/day; posters 10/month | yes |
+| 8 | Make yourself admin at sign-up | Role never read from sign-up data; guard trigger blocks role/plan/verified changes | yes |
+| 9 | Guess the login code | Supabase rate limits + Cloudflare Turnstile on sign-in | needs live check |
+| 10 | Prompt-inject the AI | AI has no tools or data access; guests cannot use posters | partly |
+| 11 | Script in a username | Text rendered as text; usernames restricted | yes |
+| 12 | Upload a non-photo | Bucket allows jpeg/png/webp up to 5 MB, only in your own folder | yes |
+| 13 | .env in Git | .env ignored; secret scan | yes |
+| 14 | Query the DB directly | RLS everywhere; anon can read only approved companies | yes |
+
+## Added in v2
+- Guests (anonymous sign-in) can look around but cannot post, comment, react, message, connect, register companies or use the wallet.
+- Rate limits (database): 20 posts/hour, 60 comments/hour, 100 messages/hour, 30 connection requests/day, 20 reports/day.
+- Block: hides a person's posts, comments and messages from you; they cannot message or connect with you.
+- Reports and an admin console; companies stay pending until an admin approves; notifications written only by the database; account deletion (`delete_my_account`).
+
+## Known limits
+1. Private resume/pitch-deck storage from v1 is not in v2 (applications are text only for now).
+2. Uploaded files are not removed from Storage when an account is deleted.
+3. No terms-acceptance gate yet (terms page exists).
+4. Images are not re-encoded server side; only type and size are checked.
+5. Google sign-in, Turnstile and live Supabase were not testable from the build workspace.
+6. Legal review needed before a public launch.

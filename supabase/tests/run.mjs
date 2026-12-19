@@ -156,6 +156,25 @@ const t = await as('b', () => val(`insert into public.support_tickets (kind, mes
 ok('ticket forced open', (await val(`select status from public.support_tickets where id='${t}'`)) === 'open');
 ok('other people cannot read tickets', (await as('c', () => q(`select * from public.support_tickets`))).length === 0);
 
+
+// Safety: guests, rate limits, blocking
+await blocked('guest posts', () => as('g', () => q(`insert into public.posts (body) values ('hello')`)));
+await blocked('guest comments', () => as('g', () => q(`insert into public.comments (post_id, body) values ((select id from public.posts limit 1), 'hi')`)));
+await blocked('guest sends a connection request', () => as('g', () => q(`insert into public.connections (addressee_id) values ('${U.a}')`)));
+ok('guest can still read posts', await as('g', async () => { try { await q(`select * from public.posts`); return true; } catch { return false; } }));
+ok('21st post in an hour is stopped', await as('c', async () => { let n = 0; for (let i = 0; i < 25; i++) { try { await q(`insert into public.posts (body) values ('spam ${i}')`); n++; } catch (e) { if (!/rate_limited/.test(String(e.message))) return false; } } return n === 20; }));
+ok('admin is not rate limited', await as('admin', async () => { for (let i = 0; i < 25; i++) await q(`insert into public.posts (body) values ('admin ${i}')`); return true; }));
+const bp = await as('b', () => val(`insert into public.posts (body) values ('from B') returning id`));
+ok('A sees B post before blocking', (await as('a', () => q(`select id from public.posts where id='${bp}'`))).length === 1);
+await as('a', () => q(`insert into public.blocks (blocked_id) values ('${U.b}')`));
+ok('A no longer sees B post after blocking', (await as('a', () => q(`select id from public.posts where id='${bp}'`))).length === 0);
+ok('C still sees B post', (await as('c', () => q(`select id from public.posts where id='${bp}'`))).length === 1);
+await blocked('B sends A a connection request across a block', () => as('b', () => q(`insert into public.connections (addressee_id) values ('${U.a}')`)));
+await blocked('B messages A across a block', () => as('b', () => q(`insert into public.messages (recipient_id, body) values ('${U.a}', 'hey')`)));
+ok('others cannot see A blocks', (await as('c', () => q(`select * from public.blocks`))).length === 0);
+await blocked('block yourself', () => as('a', () => q(`insert into public.blocks (blocked_id) values ('${U.a}')`)));
+ok('A can unblock', (await as('a', () => q(`delete from public.blocks where blocked_id='${U.b}' returning blocked_id`))).length === 1);
+
 // Storage
 await blocked('upload into another person folder', () => as('b', () => q(`insert into storage.objects (bucket_id, name) values ('public-media', '${U.a}/x.png')`)));
 await as('b', () => q(`insert into storage.objects (bucket_id, name) values ('public-media', '${U.b}/me.png')`));

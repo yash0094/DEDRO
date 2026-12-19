@@ -1018,6 +1018,65 @@ revoke all on function public.delete_my_account() from public, anon;
 grant execute on function public.delete_my_account() to authenticated;
 
 -- -----------------------------------------------------------------------------
+-- PART 6b. SAFETY: guests, rate limits, blocking
+-- -----------------------------------------------------------------------------
+
+-- Guests can look around but not post, comment, react, message or connect.
+create policy "no guest posts"     on public.posts        as restrictive for insert to authenticated with check (not public.is_guest());
+create policy "no guest comments"  on public.comments     as restrictive for insert to authenticated with check (not public.is_guest());
+create policy "no guest reactions" on public.reactions    as restrictive for insert to authenticated with check (not public.is_guest());
+create policy "no guest stories"   on public.stories      as restrictive for insert to authenticated with check (not public.is_guest());
+create policy "no guest messages"  on public.messages     as restrictive for insert to authenticated with check (not public.is_guest());
+create policy "no guest requests"  on public.connections  as restrictive for insert to authenticated with check (not public.is_guest());
+create policy "no guest threads"   on public.threads      as restrictive for insert to authenticated with check (not public.is_guest());
+
+-- Rate limits: stops scripts and spam. Admins and the server are exempt.
+create function public.rate_limit() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare n int;
+begin
+  if public.is_trusted() then return new; end if;
+  execute format('select count(*) from public.%I where %I = $1 and created_at > now() - $2::interval', tg_table_name, tg_argv[0])
+    into n using auth.uid(), tg_argv[2];
+  if n >= tg_argv[1]::int then raise exception 'rate_limited'; end if;
+  return new;
+end $$;
+revoke all on function public.rate_limit() from public, anon;
+create trigger posts_rate       before insert on public.posts       for each row execute function public.rate_limit('author_id',    '20',  '1 hour');
+create trigger comments_rate    before insert on public.comments    for each row execute function public.rate_limit('user_id',      '60',  '1 hour');
+create trigger messages_rate    before insert on public.messages    for each row execute function public.rate_limit('sender_id',    '100', '1 hour');
+create trigger connections_rate before insert on public.connections for each row execute function public.rate_limit('requester_id', '30',  '1 day');
+create trigger reports_rate     before insert on public.reports     for each row execute function public.rate_limit('reporter_id',  '20',  '1 day');
+create trigger threads_rate     before insert on public.threads     for each row execute function public.rate_limit('author_id',    '40',  '1 hour');
+
+-- Blocking: you stop seeing them, and they cannot message you or send you a request.
+create table public.blocks (
+  blocker_id uuid not null references public.profiles(id) on delete cascade default auth.uid(),
+  blocked_id uuid not null references public.profiles(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (blocker_id, blocked_id),
+  check (blocker_id <> blocked_id)
+);
+alter table public.blocks enable row level security;
+create policy "see your blocks"   on public.blocks for select to authenticated using (blocker_id = auth.uid());
+create policy "block someone"     on public.blocks for insert to authenticated with check (blocker_id = auth.uid() and not public.is_guest());
+create policy "unblock someone"   on public.blocks for delete to authenticated using (blocker_id = auth.uid());
+
+create function public.i_blocked(p uuid) returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.blocks where blocker_id = auth.uid() and blocked_id = p) $$;
+create function public.either_blocked(p uuid) returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.blocks
+                 where (blocker_id = auth.uid() and blocked_id = p) or (blocker_id = p and blocked_id = auth.uid())) $$;
+revoke all on function public.i_blocked(uuid), public.either_blocked(uuid) from public, anon;
+grant execute on function public.i_blocked(uuid), public.either_blocked(uuid) to authenticated;
+
+create policy "hide blocked posts"    on public.posts    as restrictive for select to authenticated using (not public.i_blocked(author_id));
+create policy "hide blocked comments" on public.comments as restrictive for select to authenticated using (not public.i_blocked(user_id));
+create policy "hide blocked messages" on public.messages as restrictive for select to authenticated using (not public.i_blocked(sender_id));
+create policy "no messages across a block" on public.messages    as restrictive for insert to authenticated with check (not public.either_blocked(recipient_id));
+create policy "no requests across a block" on public.connections as restrictive for insert to authenticated with check (not public.either_blocked(addressee_id));
+
+-- -----------------------------------------------------------------------------
 -- PART 7. GRANTS AND STORAGE
 -- -----------------------------------------------------------------------------
 -- Helper functions used inside policies must not be callable to learn things about other people.

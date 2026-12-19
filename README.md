@@ -17,7 +17,7 @@ Everything to do with money is simulated. No real payments are taken or sent.
 | `app/src/lib/` | Logic: auth, Supabase client, market simulation, finance maths, navigation. Has unit tests. |
 | `app/src/components/` | Shared UI (design system in `ui.tsx`). |
 | `supabase/schema.sql` | The whole database: tables, security rules, wallet functions, storage rules. |
-| `supabase/tests/run.mjs` | 68 attack tests that run the real schema in PGlite. |
+| `supabase/tests/run.mjs` | 82 attack tests that run the real schema in PGlite. |
 | `supabase/functions/` | `ai-assistant` and `ai-poster` (Gemini, key kept on the server). |
 
 ## Setup (one time)
