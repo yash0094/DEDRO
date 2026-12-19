@@ -1,26 +1,38 @@
 import { Stack, router, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
-import { Platform, View, useWindowDimensions } from 'react-native';
+import { cloneElement, useEffect } from 'react';
+import { Platform, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AnimatedSplash } from '../src/components/AnimatedSplash';
 import { Sidebar } from '../src/components/Sidebar';
 import { Loading } from '../src/components/ui';
 import { AuthProvider, useAuth } from '../src/lib/auth';
 import { loadPrefs } from '../src/lib/prefs';
-import { bp, c } from '../src/theme';
+import { bp, c, FONT } from '../src/theme';
 
-// Website: Manrope everywhere, a soft blue light at the top of the page, hover styles for focus rings.
+// Website: Times New Roman everywhere, soft violet and pink light at the top of the page, focus rings.
 if (Platform.OS === 'web' && typeof document !== 'undefined' && !document.getElementById('dedro-css')) {
   const el = document.createElement('style');
   el.id = 'dedro-css';
-  el.textContent = `@font-face { font-family: 'Manrope'; src: url('/fonts/Manrope.ttf') format('truetype'); font-weight: 200 800; font-display: swap; }
-html, body, #root { background-color: ${c.obsidian}; background-image: radial-gradient(110% 55% at 50% -12%, rgba(57,120,216,0.18), rgba(8,12,20,0) 62%); background-attachment: fixed; }
-*, input, textarea, button { font-family: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important; -webkit-font-smoothing: antialiased; }
+  el.textContent = `html, body, #root { background-color: ${c.obsidian}; background-image: radial-gradient(90% 50% at 15% -10%, rgba(139,92,246,0.28), rgba(9,7,20,0) 60%), radial-gradient(70% 45% at 100% 0%, rgba(244,114,182,0.14), rgba(9,7,20,0) 60%); background-attachment: fixed; }
+*, input, textarea, button { font-family: ${FONT} !important; -webkit-font-smoothing: antialiased; }
 :focus-visible { outline: 2px solid ${c.amethystBright}; outline-offset: 2px; border-radius: 8px; }
-::selection { background: rgba(57,120,216,0.35); }`;
+::selection { background: rgba(139,92,246,0.45); }`;
   document.head.appendChild(el);
 }
+// Phones: give every Text and TextInput the serif font. (The website does it with the CSS above.)
+if (Platform.OS !== 'web') try {
+  const family = Platform.OS === 'ios' ? 'Times New Roman' : 'serif';
+  for (const Comp of [Text, TextInput] as any[]) {
+    const orig = Comp.render;
+    if (typeof orig !== 'function' || Comp.__dedroFont) continue;
+    Comp.__dedroFont = true;
+    Comp.render = function (...args: any[]) {
+      const el = orig.apply(this, args);
+      return el && el.props ? cloneElement(el, { style: [{ fontFamily: family }, el.props.style] }) : el;
+    };
+  }
+} catch { /* if the patch is not possible, phones keep the default font */ }
 loadPrefs();
 
 const PUBLIC = ['welcome', 'privacy', 'terms'];

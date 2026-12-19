@@ -9,17 +9,18 @@
     "backgroundColor": "#080C14",
     "newArchEnabled": true,
     "icon": "./assets/icon.png",
-    "splash": { "image": "./assets/splash-icon.png", "resizeMode": "contain", "backgroundColor": "#080C14" },
+    "splash": { "image": "./assets/splash-icon.png", "resizeMode": "contain", "backgroundColor": "#1D102A" },
     "android": {
       "package": "com.dedro.app",
       "versionCode": 2,
-      "adaptiveIcon": { "foregroundImage": "./assets/adaptive-foreground.png", "backgroundColor": "#080C14" },
+      "adaptiveIcon": { "foregroundImage": "./assets/adaptive-foreground.png", "backgroundColor": "#1D102A" },
       "softwareKeyboardLayoutMode": "pan",
       "permissions": []
     },
     "ios": { "bundleIdentifier": "com.dedro.app", "supportsTablet": false },
     "plugins": [
       "expo-router",
+      ["expo-location", { "locationWhenInUsePermission": "DEDRO uses your location only while the app is open, to show businesses near you. It is not stored." }],
       ["expo-image-picker", { "photosPermission": "DEDRO needs photo access so you can add a profile photo, logos and post images." }]
     ],
     "experiments": { "typedRoutes": false },

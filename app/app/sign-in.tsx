@@ -67,6 +67,13 @@ export default function SignIn() {
         </View>
         <Segmented value={mode} onChange={(m) => { setMode(m); setErr(null); setInfo(null); }} options={[['signin', 'Sign in'], ['signup', 'Create account'], ['guest', 'Guest']]} />
         <Card style={{ gap: 14, padding: sp.xl - 4 }}>
+          {mode !== 'guest' ? (
+            <>
+              <Button title="Continue with Google" kind="secondary" onPress={google} busy={busy} disabled={Platform.OS !== 'web'} />
+              {Platform.OS !== 'web' ? <Text style={{ color: c.faint, fontSize: 12.5, textAlign: 'center' }}>Google sign-in works on the website. In the app, use email.</Text> : null}
+              <Text style={{ color: c.faint, fontSize: 12.5, textAlign: 'center' }}>or use your email</Text>
+            </>
+          ) : null}
           {mode !== 'signin' ? <Field label="Your name" value={name} onChangeText={setName} autoComplete="name" maxLength={80} /> : null}
           {mode !== 'guest' ? (
             <>
@@ -79,7 +86,6 @@ export default function SignIn() {
           {info ? <Notice text={info} /> : null}
           <Captcha onToken={setToken} resetKey={resetKey} />
           <Button title={mode === 'signin' ? 'Sign in' : mode === 'signup' ? 'Create account' : 'Continue as guest'} onPress={go} busy={busy} disabled={!valid || needsCheck} />
-          {Platform.OS === 'web' && mode !== 'guest' ? <Button title="Continue with Google" kind="secondary" onPress={google} busy={busy} /> : null}
         </Card>
         <Notice text="Demo product: some companies and all money are simulated. Every account is protected by the same database security rules." />
         <View style={{ flexDirection: 'row', justifyContent: 'center', gap: sp.lg }}>

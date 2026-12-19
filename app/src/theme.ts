@@ -1,26 +1,31 @@
-// DEDRO brand (from the DEDRO demo prototype): void black, midnight navy, deep slate, electric blue. Text follows Apple's type scale.
+// DEDRO brand: deep violet-black surfaces with a violet accent and bright highlight colours (green, blue, gold, pink).
+// Every text uses Times New Roman (see FONT below).
 export const c = {
-  obsidian: '#080C14',        // void black (page background)
-  midnight: '#0D1422',        // midnight navy (bars, header)
-  surface: '#131C2B',         // deep slate (cards)
-  surface2: '#182335',        // slate surface (raised cards)
-  elevated: '#1D2A3D',        // hover / elevated
-  active: '#243248',          // selected
-  input: '#0E1624',           // input wells
-  line: '#29384D',            // border
-  lineSubtle: '#1E2A3B',
-  lineStrong: '#3A4B63',
-  amethyst: '#3978D8',        // primary blue
-  amethystBright: '#78AEF5',  // secondary blue
-  amethystDeep: '#24508F',    // deep blue
-  ice: '#B9D9FF',
-  white: '#F4F7FC',
-  ink: '#F4F7FC',
-  muted: '#B5C0D0',           // secondary text
-  faint: '#75849A',           // muted text
-  gain: '#55C99A',
-  loss: '#E47C85',
-  caution: '#D6B86A',
+  obsidian: '#090714',        // deep violet black (page background)
+  midnight: '#0F0B1F',        // night violet (bars, header)
+  surface: '#16112B',         // card violet
+  surface2: '#1C1636',        // raised card
+  elevated: '#241C45',        // hover / elevated
+  active: '#2E2358',          // selected
+  input: '#110C22',           // input wells
+  line: '#33295C',            // border
+  lineSubtle: '#261E47',
+  lineStrong: '#4A3C80',
+  amethyst: '#8B5CF6',        // primary violet
+  amethystBright: '#B79CFF',  // light violet
+  amethystDeep: '#5B34C4',    // deep violet
+  ice: '#E4DAFF',
+  white: '#F7F5FF',
+  ink: '#F7F5FF',
+  muted: '#C0B9DB',           // secondary text
+  faint: '#8C84AD',           // muted text
+  gain: '#2DD4A0',
+  loss: '#F0707E',
+  caution: '#F5B83D',
+  blue: '#4F8CFF',
+  teal: '#22D3EE',
+  pink: '#F472B6',
+  gold: '#F5B83D',
 };
 
 /** Corner radii. Financial-terminal feel: small, consistent corners. Pills only for tags and chips. */
@@ -62,3 +67,8 @@ export const type = {
 
 // Space every scroll view leaves for the floating bottom bar.
 export const NAV_CLEARANCE = 84;
+
+/** The app font: Times New Roman on the website; the serif font of the phone on Android (it has no Times New Roman). */
+export const FONT = "'Times New Roman', Times, serif";
+/** Colours for tiles and charts, so each number has its own tint. */
+export const accents = [c.amethystBright, c.gain, c.blue, c.gold, c.pink, c.teal];

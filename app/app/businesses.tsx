@@ -5,6 +5,8 @@ import { Header } from '../src/components/Header';
 import { Badge, Button, Card, Chip, Empty, ErrorText, ListRow, PageTitle, Screen, Shimmer } from '../src/components/ui';
 import { useAuth } from '../src/lib/auth';
 import { errorText, supabase } from '../src/lib/supabase';
+import { whereAmI } from '../src/lib/locate';
+import { kmToCity } from '../src/lib/places';
 import { rows, useLoad } from '../src/lib/useLoad';
 import { c, r, sp } from '../src/theme';
 
@@ -18,6 +20,16 @@ export default function Businesses() {
   const [city, setCity] = useState('All');
   const [verified, setVerified] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [me, setMe] = useState<[number, number] | null>(null);
+  const [locating, setLocating] = useState(false);
+  async function nearMe() {
+    if (me) { setMe(null); return; }
+    setLocating(true);
+    const w = await whereAmI();
+    setLocating(false);
+    if (typeof w === 'string') setErr(w === 'denied' ? 'Location is switched off. Allow it in your browser or phone settings, or pick a city below.' : 'Could not find your location. Pick a city below instead.');
+    else { setErr(null); setMe(w); setCity('All'); }
+  }
   const d = useLoad(async () => {
     const [cos, fo] = await Promise.all([
       supabase.from('companies').select('id,name,tagline,industry,city,verified,logo_path').eq('status', 'approved').order('name').limit(300),
@@ -28,8 +40,10 @@ export default function Businesses() {
   const cos = d.data?.cos ?? [];
   const industries = ['All', ...new Set(cos.map((x) => x.industry).filter(Boolean))];
   const cities = ['All', ...new Set(cos.map((x) => x.city).filter(Boolean))];
+  const away = (x: Co) => (me ? kmToCity(me, x.city) : null);
   const shown = cos.filter((x) => (industry === 'All' || x.industry === industry) && (city === 'All' || x.city === city) && (!verified || x.verified)
-    && (!q.trim() || `${x.name} ${x.tagline}`.toLowerCase().includes(q.trim().toLowerCase())));
+    && (!q.trim() || `${x.name} ${x.tagline}`.toLowerCase().includes(q.trim().toLowerCase())))
+    .sort((a, b) => (me ? (away(a) ?? 1e9) - (away(b) ?? 1e9) : 0));
   async function follow(id: string, on: boolean) {
     const res = on ? await supabase.from('follows').delete().eq('company_id', id).eq('user_id', uid) : await supabase.from('follows').insert({ company_id: id });
     if (res.error) setErr(errorText(res.error)); else d.reload();
@@ -42,6 +56,7 @@ export default function Businesses() {
       <TextInput value={q} onChangeText={setQ} placeholder="Search companies" placeholderTextColor={c.faint} accessibilityLabel="Search companies"
         style={{ minHeight: 46, borderRadius: r.sm + 2, borderWidth: 1, borderColor: c.line, backgroundColor: c.input, color: c.ink, paddingHorizontal: 14, fontSize: 15 }} />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: sp.sm }}>
+        <Chip label={locating ? 'Finding you…' : me ? 'Near me ✓' : 'Near me'} active={!!me} onPress={nearMe} />
         <Chip label="Verified only" active={verified} onPress={() => setVerified(!verified)} />
         {industries.map((x) => <Chip key={x} label={x === 'All' ? 'All industries' : x} active={industry === x} onPress={() => setIndustry(x)} />)}
       </View>
@@ -51,7 +66,7 @@ export default function Businesses() {
         <Card style={{ gap: 0, paddingVertical: sp.sm }}>
           {shown.map((x, i) => {
             const on = d.data!.follows.has(x.id);
-            return <ListRow key={x.id} first={i === 0} lead={x.name} title={x.name} subtitle={[x.industry, x.city, x.tagline].filter(Boolean).join(' · ')} onPress={() => router.push(`/company/${x.id}`)}
+            return <ListRow key={x.id} first={i === 0} lead={x.name} title={x.name} subtitle={[x.industry, x.city, away(x) !== null ? (away(x) === 0 ? 'in your city' : `${away(x)} km away`) : '', x.tagline].filter(Boolean).join(' · ')} onPress={() => router.push(`/company/${x.id}`)}
               right={<View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}>{x.verified ? <Badge label="Verified" tone="blue" /> : null}<Button title={on ? 'Following' : 'Follow'} size="sm" kind={on ? 'secondary' : 'primary'} onPress={() => follow(x.id, on)} /></View>} />;
           })}
         </Card>

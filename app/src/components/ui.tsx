@@ -6,7 +6,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { makeNavScroll } from '../lib/navbar';
 import { motion } from '../lib/prefs';
-import { bp, c, MAX_W, NAV_CLEARANCE, num, r, s, sp } from '../theme';
+import { accents, bp, c, MAX_W, NAV_CLEARANCE, num, r, s, sp } from '../theme';
 
 /*
  * DEDRO design system. Every screen builds from these pieces so the whole app looks the same:
@@ -73,9 +73,9 @@ export function Button({ title, onPress, kind = 'primary', busy, disabled, style
   title: string; onPress: () => void; kind?: Kind; busy?: boolean; disabled?: boolean; style?: ViewStyle; size?: 'sm' | 'md';
 }) {
   const k = kind === 'ghost' ? 'secondary' : kind;
-  const bg = k === 'primary' ? c.amethyst : k === 'light' ? '#FFFFFF' : k === 'danger' ? 'rgba(228,124,133,0.08)' : c.surface2;
-  const border = k === 'primary' ? c.amethyst : k === 'light' ? '#FFFFFF' : k === 'danger' ? 'rgba(228,124,133,0.45)' : c.line;
-  const fg = k === 'light' ? '#080C14' : k === 'danger' ? c.loss : c.ink;
+  const bg = k === 'primary' ? c.amethyst : k === 'light' ? '#FFFFFF' : k === 'danger' ? 'rgba(240,112,126,0.10)' : c.surface2;
+  const border = k === 'primary' ? c.amethyst : k === 'light' ? '#FFFFFF' : k === 'danger' ? 'rgba(240,112,126,0.5)' : c.line;
+  const fg = k === 'light' ? '#090714' : k === 'danger' ? c.loss : c.ink;
   return (
     <Pressable
       accessibilityRole="button"
@@ -107,23 +107,28 @@ export function Card({ children, style }: { children: ReactNode; style?: ViewSty
 }
 
 /** Small labelled number: label, big value, optional change line in green or red. */
-export function StatTile({ label, value, sub, tone, onPress, style, loading, count, format }: {
-  label: string; value: string; sub?: string; tone?: 'gain' | 'loss'; onPress?: () => void; style?: ViewStyle;
+export function StatTile({ label, value, sub, tone, onPress, style, loading, count, format, accent }: {
+  accent?: string; label: string; value: string; sub?: string; tone?: 'gain' | 'loss'; onPress?: () => void; style?: ViewStyle;
   loading?: boolean; count?: number; format?: (n: number) => string;
 }) {
-  const valueStyle = [{ color: c.ink, fontSize: 20, fontWeight: '800' as const, letterSpacing: -0.3 }, num as TextStyle];
+  // each tile gets its own colour (from its label), so a row of tiles is not one flat blue
+  const tint = accent ?? accents[[...label].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7) % accents.length];
+  const valueStyle = [{ color: c.ink, fontSize: 22, fontWeight: '800' as const, letterSpacing: -0.3 }, num as TextStyle];
   const body = (
     <>
-      <Text style={{ color: c.faint, fontSize: 12, fontWeight: '600' }} numberOfLines={1}>{label}</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>
+        <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: tint }} />
+        <Text style={{ color: c.muted, fontSize: 13, fontWeight: '600' }} numberOfLines={1}>{label}</Text>
+      </View>
       {loading ? <Shimmer width={90} height={22} /> : count !== undefined && format
         ? <CountUp to={count} format={format} style={valueStyle} />
         : <Text style={valueStyle} numberOfLines={1} adjustsFontSizeToFit>{value}</Text>}
       {sub ? <Text style={[{ color: tone === 'gain' ? c.gain : tone === 'loss' ? c.loss : c.faint, fontSize: 11.5 }, num as TextStyle]} numberOfLines={1}>{sub}</Text> : null}
     </>
   );
-  const base: ViewStyle = { flex: 1, minWidth: 140, backgroundColor: c.surface, borderRadius: r.md, borderWidth: 1, borderColor: c.lineSubtle, padding: sp.md + 2, gap: 4 };
+  const base: ViewStyle = { flex: 1, minWidth: 140, backgroundColor: tint + '1F', borderRadius: r.md, borderWidth: 1, borderColor: tint + '55', padding: sp.md + 2, gap: 4 };
   return onPress
-    ? <Pressable onPress={onPress} accessibilityRole="button" style={(s0) => [base, ((s0 as { hovered?: boolean }).hovered || s0.pressed) && { backgroundColor: c.elevated, borderColor: c.line }, style]}>{body}</Pressable>
+    ? <Pressable onPress={onPress} accessibilityRole="button" style={(s0) => [base, ((s0 as { hovered?: boolean }).hovered || s0.pressed) && { borderColor: tint }, style]}>{body}</Pressable>
     : <View style={[base, style]}>{body}</View>;
 }
 
