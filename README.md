@@ -33,7 +33,7 @@ Everything to do with money is simulated. No real payments are taken or sent.
 
 ```bash
 cd app && npx tsc --noEmit -p . && npm test          # types + 14 unit tests
-cd supabase/tests && npm i @electric-sql/pglite && node run.mjs   # 68 database attack tests
+cd supabase/tests && npm i @electric-sql/pglite && node run.mjs   # 82 database attack tests
 bash scripts/scan-secrets.sh                          # no secrets in git
 ```
 
