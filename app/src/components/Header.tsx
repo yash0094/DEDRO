@@ -1,86 +1,61 @@
 import { router } from 'expo-router';
-import { Image } from 'react-native';
-import { useState } from 'react';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
-import { c, r, s, type } from '../theme';
+import { c, MAX_W, sp } from '../theme';
+import { LogoMark } from './Logo';
 import { PremiumBadge } from './PremiumBadge';
 
-const SearchIcon = () => (
-  <Svg width={21} height={21} viewBox="0 0 24 24" fill="none" stroke={c.ink} strokeWidth={2}>
-    <Circle cx={11} cy={11} r={7} /><Path d="M20 20l-3.5-3.5" strokeLinecap="round" />
-  </Svg>
-);
-const GridIcon = () => (
-  <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={c.ink} strokeWidth={2} strokeLinejoin="round">
-    <Path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" />
-  </Svg>
-);
-const BellIcon = () => (
-  <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" stroke={c.ink} strokeWidth={2} strokeLinejoin="round">
-    <Path d="M6 16V11a6 6 0 1112 0v5l1.5 2h-15L6 16z" /><Path d="M10 20.5a2 2 0 004 0" strokeLinecap="round" />
-  </Svg>
-);
+const ink = { fill: 'none', stroke: c.muted, strokeWidth: 1.8, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
+const Icon = {
+  search: <Svg width={20} height={20} viewBox="0 0 24 24"><Circle cx={11} cy={11} r={6.5} {...ink} /><Path d="M20 20l-4-4" {...ink} /></Svg>,
+  ai: <Svg width={20} height={20} viewBox="0 0 24 24"><Path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" {...ink} stroke={c.amethystBright} /><Path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z" {...ink} stroke={c.amethystBright} /></Svg>,
+  bell: <Svg width={20} height={20} viewBox="0 0 24 24"><Path d="M6 16v-5a6 6 0 1112 0v5l1.5 2h-15z" {...ink} /><Path d="M10 20.5a2 2 0 004 0" {...ink} /></Svg>,
+  grid: <Svg width={20} height={20} viewBox="0 0 24 24"><Path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" {...ink} /></Svg>,
+};
+
+function IconBtn({ label, onPress, children }: { label: string; onPress: () => void; children: React.ReactNode }) {
+  return (
+    <Pressable onPress={onPress} accessibilityLabel={label} accessibilityRole="button" hitSlop={4}
+      style={({ pressed }) => [st.icon, pressed && { backgroundColor: c.elevated }]}>{children}</Pressable>
+  );
+}
 
 /**
- * Home header:   [search]      DEDRO ▾      [bell]      (the DEDRO name appears only here)
- * Inner pages:   page title on the left, premium crown on the right (crown only on Work & Earn and Community,
- *                and only for premium users). No back arrow: use the phone's back gesture or button.
+ * App bar shown on every screen: DEDRO mark, then Search, Ask AI, Notifications and All services.
+ * Inner pages add a title row underneath (premium crown only on Work & Earn and Community, for premium users).
+ * No back arrow: the phone's back gesture or the browser back button does that.
  */
 export function Header({ variant = 'home', title, crown = false }: { variant?: 'home' | 'inner'; title?: string; crown?: boolean }) {
-  const [menu, setMenu] = useState(false);
-  if (variant === 'inner') {
-    return (
-      <View style={st.innerBar}>
-        <Text numberOfLines={1} style={st.title}>{title ?? ''}</Text>
-        {crown ? <PremiumBadge /> : null}
-      </View>
-    );
-  }
   return (
-    <View>
-      <View style={[st.bar, { backgroundColor: c.midnight, borderBottomWidth: 1, borderBottomColor: c.lineSubtle }]}>
-        <Pressable onPress={() => setMenu(true)} style={{ flexDirection: 'row', alignItems: 'center', gap: 9 }} accessibilityLabel="DEDRO menu">
-          <View style={{ width: 30, height: 30, borderRadius: 9, borderWidth: 1.5, borderColor: c.amethyst, backgroundColor: c.surface, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-            <Image source={require('../../assets/logo-d.png')} style={{ width: 22, height: 22 }} resizeMode="contain" />
-          </View>
-          <Text style={type.brand}>DEDRO</Text>
+    <View style={{ borderBottomWidth: 1, borderBottomColor: c.lineSubtle }}>
+      <View style={st.bar}>
+        <Pressable onPress={() => router.navigate('/')} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }} accessibilityLabel="DEDRO home" accessibilityRole="button">
+          <LogoMark size={28} />
+          <Text style={st.brand}>DEDRO</Text>
+          <View style={st.demo}><Text style={{ color: c.faint, fontSize: 10.5, fontWeight: '700' }}>Demo</Text></View>
         </Pressable>
-        <View style={{ flexDirection: 'row' }}>
-          <Pressable hitSlop={8} style={st.icon} onPress={() => router.push('/search')} accessibilityLabel="Search"><SearchIcon /></Pressable>
-          <Pressable hitSlop={8} style={st.icon} onPress={() => router.push('/ai')} accessibilityLabel="Ask AI"><Text style={{ color: c.amethystBright, fontSize: 20 }}>✦</Text></Pressable>
-          <Pressable hitSlop={8} style={st.icon} onPress={() => router.push('/notifications')} accessibilityLabel="Notifications and messages"><BellIcon /></Pressable>
-          <Pressable hitSlop={8} style={st.icon} onPress={() => router.push('/services')} accessibilityLabel="All services"><GridIcon /></Pressable>
+        <View style={{ flexDirection: 'row', gap: 2 }}>
+          <IconBtn label="Search" onPress={() => router.push('/search')}>{Icon.search}</IconBtn>
+          <IconBtn label="Ask DEDRO AI" onPress={() => router.push('/ai')}>{Icon.ai}</IconBtn>
+          <IconBtn label="Notifications and messages" onPress={() => router.push('/notifications')}>{Icon.bell}</IconBtn>
+          <IconBtn label="All services" onPress={() => router.push('/services')}>{Icon.grid}</IconBtn>
         </View>
       </View>
-
-      <Modal transparent visible={menu} animationType="fade" onRequestClose={() => setMenu(false)}>
-        <Pressable style={st.scrim} onPress={() => setMenu(false)}>
-          <View style={st.menu}>
-            <Pressable style={st.menuItem} onPress={() => { setMenu(false); router.push('/nearby'); }}>
-              <Text style={{ color: c.ink, fontWeight: '600' }}>📍  Businesses near me</Text>
-              <Text style={{ color: c.muted, fontSize: 11 }}>Verified businesses around you</Text>
-            </Pressable>
-            <Pressable style={st.menuItem} onPress={() => { setMenu(false); router.push('/ai'); }}>
-              <Text style={{ color: c.ink, fontWeight: '600' }}>✦  AI Mode</Text>
-              <Text style={{ color: c.muted, fontSize: 11 }}>Ask about companies, startups and investing basics</Text>
-            </Pressable>
-          </View>
-        </Pressable>
-      </Modal>
+      {variant === 'inner' && title ? (
+        <View style={st.titleRow}>
+          <Text numberOfLines={1} style={st.title}>{title}</Text>
+          {crown ? <PremiumBadge /> : null}
+        </View>
+      ) : null}
     </View>
   );
 }
 
 const st = StyleSheet.create({
-  bar: { height: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: s(4) },
-  innerBar: { minHeight: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: s(4), gap: s(3) },
-  center: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center' },
-  brandBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, padding: 8 },
-  caret: { color: c.amethystBright, fontSize: 13 },
-  icon: { width: 38, height: 44, alignItems: 'center', justifyContent: 'center' },
-  title: { color: c.ink, fontSize: 22, fontWeight: '700', flex: 1 },
-  scrim: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', paddingTop: 100 },
-  menu: { backgroundColor: c.surface2, borderRadius: r.md, borderWidth: 1, borderColor: c.line, width: 280, padding: 6 },
-  menuItem: { padding: s(3), borderRadius: r.sm, gap: 2 },
+  bar: { height: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: sp.lg - 2, width: '100%', maxWidth: MAX_W + 64, alignSelf: 'center' },
+  brand: { color: c.ink, fontSize: 15, fontWeight: '800', letterSpacing: 4.5 },
+  demo: { borderWidth: 1, borderColor: c.line, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 1 },
+  icon: { width: 38, height: 38, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: sp.md, paddingHorizontal: sp.lg, paddingBottom: sp.md, width: '100%', maxWidth: MAX_W + 64, alignSelf: 'center' },
+  title: { color: c.ink, fontSize: 22, fontWeight: '800', letterSpacing: -0.3, flex: 1 },
 });

@@ -23,7 +23,15 @@ export const c = {
   caution: '#D6B86A',
 };
 
-export const r = { sm: 10, md: 14, lg: 20, pill: 999 };
+/** Corner radii. Financial-terminal feel: small, consistent corners. Pills only for tags and chips. */
+export const r = { xs: 6, sm: 8, md: 12, lg: 16, pill: 999 };
+/** Spacing scale in px (4-point grid). */
+export const sp = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 };
+/** Numbers line up in columns (prices, balances, tables). */
+export const num = { fontVariant: ['tabular-nums' as const] };
+/** Screen widths: phone below 600, tablet 600 to 1024, desktop above. Content never grows wider than MAX_W. */
+export const bp = { tablet: 600, desktop: 1024 };
+export const MAX_W = 1120;
 export const s = (n: number) => n * 3.7;
 
 /**
@@ -46,7 +54,7 @@ export const t = {
 };
 
 export const type = {
-  brand: { fontSize: 18.5, fontWeight: '700' as const, letterSpacing: 3, color: c.ink },
+  brand: { fontSize: 15, fontWeight: '800' as const, letterSpacing: 4.5, color: c.ink },
   title: { ...t.title2, color: c.ink },
   body: { ...t.subhead, color: c.ink },
   small: { ...t.footnote, color: c.muted },

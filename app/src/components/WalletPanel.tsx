@@ -6,7 +6,6 @@ import { errorText, supabase } from '../lib/supabase';
 import { c, t } from '../theme';
 import { GuestNotice } from './GuestNotice';
 import { IconPeople } from './WalletIcons';
-import { GradientCard } from './Gradient';
 import { Button, Card, ErrorText, Field } from './ui';
 
 type Entry = { id: number; amount_paise: number; kind: string; note: string; created_at: string; is_demo: boolean };
@@ -41,7 +40,7 @@ const LABEL: Record<string, string> = { load: 'Money added', send: 'Sent', recei
 function Pill({ label, onPress, active }: { label: string; onPress: () => void; active?: boolean }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label}
-      style={{ flex: 1, minHeight: 38, borderRadius: 999, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: c.amethyst, backgroundColor: active ? c.amethyst : 'transparent' }}>
+      style={{ flex: 1, minHeight: 42, borderRadius: 10, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: active ? c.amethyst : c.line, backgroundColor: active ? c.amethyst : c.surface2 }}>
       <Text style={{ ...t.footnote, color: c.ink, fontWeight: '600' }}>{label}</Text>
     </Pressable>
   );
@@ -143,20 +142,19 @@ export function WalletPanel() {
   if (isGuest) return <GuestNotice what="use the wallet" />;
 
   const hero = (
-    <GradientCard colors={['#78AEF5', '#3978D8', '#24508F']} radius={16} style={{ paddingVertical: 14, paddingHorizontal: 18, gap: 10 }}>
+    <View style={{ backgroundColor: c.surface2, borderRadius: 12, borderWidth: 1, borderColor: c.line, borderTopColor: c.amethyst, borderTopWidth: 2, paddingVertical: 16, paddingHorizontal: 18, gap: 10 }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Text style={{ ...t.subhead, color: c.white, fontWeight: '700', letterSpacing: 1.5 }}>DEDRO  WALLET</Text>
-        <View style={{ backgroundColor: '#FFFFFF2E', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3 }}>
-          <Text style={{ ...t.caption2, color: c.white, fontWeight: '600', letterSpacing: 0.8 }}>DEMO MONEY</Text>
+        <Text style={{ ...t.footnote, color: c.muted, fontWeight: '800', letterSpacing: 2 }}>DEDRO WALLET</Text>
+        <View style={{ borderWidth: 1, borderColor: c.line, borderRadius: 6, paddingHorizontal: 7, paddingVertical: 2 }}>
+          <Text style={{ ...t.caption2, color: c.caution, fontWeight: '700', letterSpacing: 0.6 }}>DEMO MONEY</Text>
         </View>
       </View>
-      <Pressable onPress={() => setShow((v) => !v)} accessibilityRole="button" accessibilityLabel={show ? 'Hide balance' : 'Show balance'}
-        style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Text style={{ ...t.footnote, color: '#FFFFFFD9' }}>Available balance:</Text>
-        <Text style={{ fontSize: 22, lineHeight: 28, fontWeight: '700', color: c.white }}>{show ? (st ? rupees(st.balance) : '…') : '₹ ••••••'}</Text>
+      <Pressable onPress={() => setShow((v) => !v)} accessibilityRole="button" accessibilityLabel={show ? 'Hide balance' : 'Show balance'} style={{ gap: 2 }}>
+        <Text style={{ ...t.footnote, color: c.faint }}>Available balance · tap to {show ? 'hide' : 'show'}</Text>
+        <Text style={{ fontSize: 28, lineHeight: 34, fontWeight: '800', color: c.ink, letterSpacing: -0.6, fontVariant: ['tabular-nums'] }}>{show ? (st ? rupees(st.balance) : '…') : '₹ ••••••'}</Text>
       </Pressable>
-      {st?.frozen ? <Text style={{ ...t.footnote, color: c.white, fontWeight: '600' }}>This wallet is frozen.</Text> : null}
-    </GradientCard>
+      {st?.frozen ? <Text style={{ ...t.footnote, color: c.loss, fontWeight: '600' }}>This wallet is frozen.</Text> : null}
+    </View>
   );
 
   if (st && !kycDone) {
@@ -224,10 +222,10 @@ export function WalletPanel() {
 
       {mode === 'none' && ok ? <Text style={{ ...t.subhead, color: c.gain, fontWeight: '600' }}>{ok}</Text> : null}
 
-      <View style={{ flexDirection: 'row', backgroundColor: c.surface, borderRadius: 14, padding: 4, borderWidth: 1, borderColor: c.line }}>
+      <View style={{ flexDirection: 'row', backgroundColor: c.input, borderRadius: 12, padding: 3, borderWidth: 1, borderColor: c.lineSubtle }}>
         {(['activity', 'people', 'limits'] as Tab[]).map((k) => (
-          <Pressable key={k} onPress={() => { setTab(k); setErr(null); setOk(null); }} style={{ flex: 1, paddingVertical: 9, borderRadius: 10, alignItems: 'center', backgroundColor: tab === k ? c.amethyst : 'transparent' }}>
-            <Text style={{ ...t.subhead, fontWeight: '600', color: tab === k ? c.white : c.muted }}>{k === 'activity' ? 'Activity' : k === 'people' ? 'People' : 'Limits'}</Text>
+          <Pressable key={k} onPress={() => { setTab(k); setErr(null); setOk(null); }} style={{ flex: 1, paddingVertical: 8, borderRadius: 8, alignItems: 'center', backgroundColor: tab === k ? c.active : 'transparent' }}>
+            <Text style={{ ...t.subhead, color: tab === k ? c.ink : c.faint, fontWeight: '700' }}>{k === 'activity' ? 'Activity' : k === 'people' ? 'People' : 'Limits'}</Text>
           </Pressable>
         ))}
       </View>
@@ -247,7 +245,7 @@ export function WalletPanel() {
           <Text style={{ ...t.footnote, color: c.muted }}>Saved people can receive up to ₹1,00,000 a month. Others: ₹10,000 a month.</Text>
           {bens.length === 0 ? <Text style={{ ...t.subhead, color: c.muted }}>No one saved yet.</Text> : bens.map((b) => (
             <View key={b.beneficiary_id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 6 }}>
-              <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: c.amethystDeep, alignItems: 'center', justifyContent: 'center' }}>
+              <View style={{ width: 40, height: 40, borderRadius: 10, backgroundColor: c.active, alignItems: 'center', justifyContent: 'center' }}>
                 <Text style={{ ...t.headline, color: c.white }}>{(b.profile?.full_name || b.profile?.username || '?').charAt(0).toUpperCase()}</Text>
               </View>
               <View style={{ flex: 1 }}>
@@ -271,7 +269,7 @@ export function WalletPanel() {
             <View key={x.id}>
               {i === 0 || dayLabel(entries[i - 1].created_at) !== dayLabel(x.created_at) ? <Text style={{ ...t.caption1, color: c.muted, letterSpacing: 0.8, marginTop: i === 0 ? 0 : 10, marginBottom: 4 }}>{dayLabel(x.created_at).toUpperCase()}</Text> : null}
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8 }}>
-                <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: x.amount_paise > 0 ? '#16452F' : c.amethystDeep, alignItems: 'center', justifyContent: 'center' }}>
+                <View style={{ width: 40, height: 40, borderRadius: 10, backgroundColor: x.amount_paise > 0 ? 'rgba(85,201,154,0.14)' : c.active, alignItems: 'center', justifyContent: 'center' }}>
                   <Text style={{ ...t.headline, color: x.amount_paise > 0 ? c.gain : c.white }}>{ICON[x.kind] ?? '•'}</Text>
                 </View>
                 <View style={{ flex: 1 }}>
