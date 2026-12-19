@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { Image } from 'react-native';
 import { useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
@@ -6,7 +7,7 @@ import { c, r, s, type } from '../theme';
 import { PremiumBadge } from './PremiumBadge';
 
 const SearchIcon = () => (
-  <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" stroke={c.ink} strokeWidth={2}>
+  <Svg width={21} height={21} viewBox="0 0 24 24" fill="none" stroke={c.ink} strokeWidth={2}>
     <Circle cx={11} cy={11} r={7} /><Path d="M20 20l-3.5-3.5" strokeLinecap="round" />
   </Svg>
 );
@@ -38,16 +39,18 @@ export function Header({ variant = 'home', title, crown = false }: { variant?: '
   }
   return (
     <View>
-      <View style={st.bar}>
-        <View style={st.center} pointerEvents="box-none">
-          <Pressable onPress={() => setMenu(true)} style={st.brandBtn} accessibilityLabel="DEDRO menu">
-            <Text style={type.brand}>DEDRO</Text><Text style={st.caret}>▾</Text>
-          </Pressable>
-        </View>
-        <Pressable hitSlop={10} style={st.icon} onPress={() => router.push('/search')} accessibilityLabel="Search"><SearchIcon /></Pressable>
+      <View style={[st.bar, { backgroundColor: c.midnight, borderBottomWidth: 1, borderBottomColor: c.lineSubtle }]}>
+        <Pressable onPress={() => setMenu(true)} style={{ flexDirection: 'row', alignItems: 'center', gap: 9 }} accessibilityLabel="DEDRO menu">
+          <View style={{ width: 30, height: 30, borderRadius: 9, borderWidth: 1.5, borderColor: c.amethyst, backgroundColor: c.surface, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+            <Image source={require('../../assets/logo-d.png')} style={{ width: 22, height: 22 }} resizeMode="contain" />
+          </View>
+          <Text style={type.brand}>DEDRO</Text>
+        </Pressable>
         <View style={{ flexDirection: 'row' }}>
-          <Pressable hitSlop={10} style={st.icon} onPress={() => router.push('/notifications')} accessibilityLabel="Notifications and messages"><BellIcon /></Pressable>
-          <Pressable hitSlop={10} style={st.icon} onPress={() => router.push('/services')} accessibilityLabel="All services"><GridIcon /></Pressable>
+          <Pressable hitSlop={8} style={st.icon} onPress={() => router.push('/search')} accessibilityLabel="Search"><SearchIcon /></Pressable>
+          <Pressable hitSlop={8} style={st.icon} onPress={() => router.push('/ai')} accessibilityLabel="Ask AI"><Text style={{ color: c.amethystBright, fontSize: 20 }}>✦</Text></Pressable>
+          <Pressable hitSlop={8} style={st.icon} onPress={() => router.push('/notifications')} accessibilityLabel="Notifications and messages"><BellIcon /></Pressable>
+          <Pressable hitSlop={8} style={st.icon} onPress={() => router.push('/services')} accessibilityLabel="All services"><GridIcon /></Pressable>
         </View>
       </View>
 
@@ -75,7 +78,7 @@ const st = StyleSheet.create({
   center: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center' },
   brandBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, padding: 8 },
   caret: { color: c.amethystBright, fontSize: 13 },
-  icon: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  icon: { width: 38, height: 44, alignItems: 'center', justifyContent: 'center' },
   title: { color: c.ink, fontSize: 22, fontWeight: '700', flex: 1 },
   scrim: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', paddingTop: 100 },
   menu: { backgroundColor: c.surface2, borderRadius: r.md, borderWidth: 1, borderColor: c.line, width: 280, padding: 6 },

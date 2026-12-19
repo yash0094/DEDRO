@@ -6,7 +6,7 @@ import { c, r, s } from '../theme';
 import { errorText, mediaUrl, supabase } from '../lib/supabase';
 import { POST_LABELS, type Post } from '../lib/types';
 
-const DEMO_TILES = ['#16419e', '#0f766e', '#b45309', '#be123c', '#1d4ed8'];
+const DEMO_TILES = ['#24508F', '#1D6B66', '#8A6A2A', '#8F3E4A', '#3978D8'];
 
 /** One image advertisement. Right-side actions follow the sketch: Connect/Follow, More details, Invest & Earn. */
 export function PostCard({ post, userId, following, onToggleFollow }: {

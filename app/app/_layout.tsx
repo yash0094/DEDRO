@@ -14,7 +14,7 @@ if (Platform.OS === 'web' && typeof document !== 'undefined' && !document.getEle
   const el = document.createElement('style');
   el.id = 'dedro-font';
   el.textContent = `@font-face { font-family: 'ManropeDedro'; src: url('/fonts/Manrope.ttf') format('truetype'); font-weight: 100 900; font-style: normal; font-display: swap; }
-html, body, #root { background-color: ${c.obsidian}; }
+html, body, #root { background-color: ${c.obsidian}; background-image: radial-gradient(120% 60% at 50% -10%, rgba(57,120,216,0.22), rgba(8,12,20,0) 60%); background-attachment: fixed; }
 *, *::before, *::after, body, input, textarea, button, select, div, span, a { font-family: 'ManropeDedro', -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important; -webkit-font-smoothing: antialiased; }`;
   document.head.appendChild(el);
 }

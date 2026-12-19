@@ -23,7 +23,7 @@ export const c = {
   caution: '#D6B86A',
 };
 
-export const r = { sm: 10, md: 16, lg: 22, pill: 999 };
+export const r = { sm: 10, md: 14, lg: 20, pill: 999 };
 export const s = (n: number) => n * 3.7;
 
 /**

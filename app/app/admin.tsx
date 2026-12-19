@@ -315,7 +315,7 @@ function Health() {
   const mb = (b: number) => `${(b / 1048576).toFixed(1)} MB`;
   const bar = (label: string, used: number, limit: number) => {
     const pct = used / limit;
-    const col = pct >= 0.8 ? c.loss : pct >= 0.6 ? '#F2C14E' : c.gain;
+    const col = pct >= 0.8 ? c.loss : pct >= 0.6 ? c.caution : c.gain;
     return (
       <Card>
         <Text style={{ color: c.ink, fontWeight: '600' }}>{label}: {mb(used)} of {mb(limit)} ({Math.round(pct * 100)}%)</Text>

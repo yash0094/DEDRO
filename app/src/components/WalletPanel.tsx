@@ -143,7 +143,7 @@ export function WalletPanel() {
   if (isGuest) return <GuestNotice what="use the wallet" />;
 
   const hero = (
-    <GradientCard colors={['#6FA8FF', '#2070FF', '#0B2A78']} radius={16} style={{ paddingVertical: 14, paddingHorizontal: 18, gap: 10 }}>
+    <GradientCard colors={['#78AEF5', '#3978D8', '#24508F']} radius={16} style={{ paddingVertical: 14, paddingHorizontal: 18, gap: 10 }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
         <Text style={{ ...t.subhead, color: c.white, fontWeight: '700', letterSpacing: 1.5 }}>DEDRO  WALLET</Text>
         <View style={{ backgroundColor: '#FFFFFF2E', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3 }}>
