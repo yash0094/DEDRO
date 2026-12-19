@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useAuth } from '../lib/auth';
+import { motion } from '../lib/prefs';
 import { isVoiceOn, playIntroSound, setVoiceOn } from '../lib/voice';
 import { c, r } from '../theme';
 import { LogoMark } from './Logo';
@@ -39,6 +40,7 @@ export function AnimatedSplash() {
 
   useEffect(() => {
     if (!visible) return;
+    if (motion.reduced) { [mark, line, ...letters].forEach((v) => v.setValue(1)); setReady(true); return; }
     Animated.sequence([
       Animated.timing(mark, { toValue: 1, duration: 700, easing: Easing.out(Easing.cubic), useNativeDriver: nd }),
       Animated.stagger(90, letters.map((v) => Animated.timing(v, { toValue: 1, duration: 320, easing: Easing.out(Easing.quad), useNativeDriver: nd }))),

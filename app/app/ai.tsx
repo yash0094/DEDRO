@@ -3,8 +3,10 @@ import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Header } from '../src/components/Header';
 import { GeminiGlow } from '../src/components/GeminiGlow';
-import { Badge, Button, Card, ErrorText, Field, Notice, Screen } from '../src/components/ui';
+import { Badge, Button, Card, ErrorText, Field, ListRow, Notice, Screen, SectionHeader } from '../src/components/ui';
 import { supabase } from '../src/lib/supabase';
+import { useUserId } from '../src/lib/auth';
+import { deleteChat, listChats, saveChat, type SavedChat } from '../src/lib/aiChats';
 import { c } from '../src/theme';
 
 /** Workspaces: the same DEDRO AI, with a short context line and starter questions for each job. */
@@ -26,11 +28,15 @@ type M = { role: 'user' | 'assistant'; content: string };
 
 /** AI Mode — talks to the ai-assistant Edge Function. The AI key never reaches the phone. */
 export default function AiMode() {
+  const uid = useUserId();
   const [msgs, setMsgs] = useState<M[]>([]);
+  const [chatId, setChatId] = useState(() => String(Date.now()));
+  const [history, setHistory] = useState<SavedChat[]>([]);
+  useEffect(() => { listChats(uid).then(setHistory); }, [uid]);
   const params = useLocalSearchParams<{ q?: string; ws?: string }>();
   const wsKey = (Object.keys(WS) as Ws[]).find((k) => k === params.ws) ?? 'general';
   const [ws, setWs] = useState<Ws>(wsKey);
-  useEffect(() => { setWs(wsKey); setMsgs([]); }, [wsKey]);
+  useEffect(() => { setWs(wsKey); setMsgs([]); setChatId(String(Date.now())); }, [wsKey]);
   const W = WS[ws];
   const [q, setQ] = useState(typeof params.q === 'string' ? params.q : '');
   const [busy, setBusy] = useState(false);
@@ -59,7 +65,10 @@ export default function AiMode() {
       setErr(`${why[data.error] ?? 'Something went wrong.'}${data.detail && data.error !== 'daily_limit' ? `\n(${data.detail})` : ''}`);
       return;
     }
-    setMsgs([...next, { role: 'assistant', content: String(data?.text ?? '') }]);
+    const done: M[] = [...next, { role: 'assistant', content: String(data?.text ?? '') }];
+    setMsgs(done);
+    await saveChat(uid, { id: chatId, title: done[0].content.slice(0, 80), ws, msgs: done, at: Date.now() });
+    listChats(uid).then(setHistory);
   }
 
   return (
@@ -82,6 +91,17 @@ export default function AiMode() {
           </View>
         </Card>
       ) : null}
+      {msgs.length === 0 && history.length ? (
+        <Card style={{ gap: 0 }}>
+          <SectionHeader title="Saved conversations" caption="Kept on this device only" />
+          <View style={{ height: 8 }} />
+          {history.slice(0, 8).map((h, i) => (
+            <ListRow key={h.id} first={i === 0} title={h.title} subtitle={`${WS[(h.ws as Ws)]?.label ?? 'Assistant'} · ${new Date(h.at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })} · ${h.msgs.length / 2 | 0} replies`}
+              onPress={() => { setMsgs(h.msgs); setChatId(h.id); setWs((Object.keys(WS) as Ws[]).includes(h.ws as Ws) ? (h.ws as Ws) : 'general'); setErr(null); }}
+              right={<Text onPress={async () => { await deleteChat(uid, h.id); listChats(uid).then(setHistory); }} accessibilityRole="button" accessibilityLabel={`Delete ${h.title}`} style={{ color: c.faint, fontSize: 15, paddingLeft: 10 }}>✕</Text>} />
+          ))}
+        </Card>
+      ) : null}
       {msgs.map((m, i) => (
         <View key={i} style={{ alignSelf: m.role === 'user' ? 'flex-end' : 'flex-start', maxWidth: '88%', backgroundColor: m.role === 'user' ? c.amethystDeep : c.surface, borderWidth: 1, borderColor: m.role === 'user' ? c.amethyst : c.lineSubtle, borderRadius: 14, padding: 14 }}>
           <Text style={{ color: c.ink, lineHeight: 19.5 }}>{m.role === 'assistant' ? renderBold(m.content) : m.content}</Text>
@@ -93,7 +113,7 @@ export default function AiMode() {
       <Button title="Ask" onPress={() => ask()} busy={busy} disabled={!q.trim()} />
       <Notice text="Answers are general information, not financial advice. 20 questions a day per account." />
       {msgs.length > 0 && !busy ? (
-        <Pressable onPress={() => { setMsgs([]); setErr(null); }} accessibilityRole="button"><Text style={{ color: c.muted, textAlign: 'center', padding: 8 }}>Start a new chat</Text></Pressable>
+        <Pressable onPress={() => { setMsgs([]); setErr(null); setChatId(String(Date.now())); }} accessibilityRole="button"><Text style={{ color: c.muted, textAlign: 'center', padding: 8 }}>Start a new chat</Text></Pressable>
       ) : null}
     </Screen>
   );

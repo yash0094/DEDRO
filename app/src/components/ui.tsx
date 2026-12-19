@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useRef, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   ActivityIndicator, Animated, Easing, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput,
   View, useWindowDimensions, type TextInputProps, type TextStyle, type ViewStyle,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { makeNavScroll } from '../lib/navbar';
+import { motion } from '../lib/prefs';
 import { bp, c, MAX_W, NAV_CLEARANCE, num, r, s, sp } from '../theme';
 
 /*
@@ -19,7 +20,7 @@ export function Screen({ children, withNav = true, header }: { children: ReactNo
   const navScroll = useMemo(() => makeNavScroll(), []);
   const enter = useRef(new Animated.Value(0)).current;
   useEffect(() => {
-    Animated.timing(enter, { toValue: 1, duration: 220, easing: Easing.out(Easing.cubic), useNativeDriver: Platform.OS !== 'web' }).start();
+    Animated.timing(enter, { toValue: 1, duration: motion.reduced ? 0 : 220, easing: Easing.out(Easing.cubic), useNativeDriver: Platform.OS !== 'web' }).start();
   }, [enter]);
   const pad = width >= bp.desktop ? sp.xxl : width >= bp.tablet ? sp.xl : sp.lg;
   return (
@@ -81,7 +82,10 @@ export function Button({ title, onPress, kind = 'primary', busy, disabled, style
       accessibilityState={{ disabled: !!(disabled || busy), busy: !!busy }}
       onPress={onPress}
       disabled={disabled || busy}
-      style={({ pressed }) => [st.btn, size === 'sm' && { minHeight: 36, paddingHorizontal: sp.md }, { backgroundColor: bg, borderColor: border, opacity: disabled ? 0.45 : pressed ? 0.82 : 1 }, style]}
+      style={(state) => {
+        const { pressed } = state; const hovered = (state as { hovered?: boolean }).hovered && !disabled && !busy;
+        return [st.btn, size === 'sm' && { minHeight: 36, paddingHorizontal: sp.md }, { backgroundColor: bg, borderColor: hovered && k !== 'primary' ? c.lineStrong : border, opacity: disabled ? 0.45 : pressed ? 0.85 : hovered ? 0.94 : 1, transform: [{ scale: pressed && !motion.reduced ? 0.98 : 1 }] }, style];
+      }}
     >
       {busy ? <ActivityIndicator color={fg} /> : <Text style={[st.btnText, size === 'sm' && { fontSize: 13.5 }, { color: fg }]}>{title}</Text>}
     </Pressable>
@@ -103,18 +107,82 @@ export function Card({ children, style }: { children: ReactNode; style?: ViewSty
 }
 
 /** Small labelled number: label, big value, optional change line in green or red. */
-export function StatTile({ label, value, sub, tone, onPress, style }: { label: string; value: string; sub?: string; tone?: 'gain' | 'loss'; onPress?: () => void; style?: ViewStyle }) {
+export function StatTile({ label, value, sub, tone, onPress, style, loading, count, format }: {
+  label: string; value: string; sub?: string; tone?: 'gain' | 'loss'; onPress?: () => void; style?: ViewStyle;
+  loading?: boolean; count?: number; format?: (n: number) => string;
+}) {
+  const valueStyle = [{ color: c.ink, fontSize: 20, fontWeight: '800' as const, letterSpacing: -0.3 }, num as TextStyle];
   const body = (
     <>
       <Text style={{ color: c.faint, fontSize: 12, fontWeight: '600' }} numberOfLines={1}>{label}</Text>
-      <Text style={[{ color: c.ink, fontSize: 20, fontWeight: '800', letterSpacing: -0.3 }, num as TextStyle]} numberOfLines={1} adjustsFontSizeToFit>{value}</Text>
+      {loading ? <Shimmer width={90} height={22} /> : count !== undefined && format
+        ? <CountUp to={count} format={format} style={valueStyle} />
+        : <Text style={valueStyle} numberOfLines={1} adjustsFontSizeToFit>{value}</Text>}
       {sub ? <Text style={[{ color: tone === 'gain' ? c.gain : tone === 'loss' ? c.loss : c.faint, fontSize: 11.5 }, num as TextStyle]} numberOfLines={1}>{sub}</Text> : null}
     </>
   );
   const base: ViewStyle = { flex: 1, minWidth: 140, backgroundColor: c.surface, borderRadius: r.md, borderWidth: 1, borderColor: c.lineSubtle, padding: sp.md + 2, gap: 4 };
   return onPress
-    ? <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [base, pressed && { backgroundColor: c.elevated }, style]}>{body}</Pressable>
+    ? <Pressable onPress={onPress} accessibilityRole="button" style={(s0) => [base, ((s0 as { hovered?: boolean }).hovered || s0.pressed) && { backgroundColor: c.elevated, borderColor: c.line }, style]}>{body}</Pressable>
     : <View style={[base, style]}>{body}</View>;
+}
+
+/** Number that counts up to its value (skipped when Reduce motion is on). */
+export function CountUp({ to, format, style, ms = 650 }: { to: number; format: (n: number) => string; style?: TextStyle | TextStyle[]; ms?: number }) {
+  const [n, setN] = useState(motion.reduced ? to : 0);
+  const from = useRef(0);
+  useEffect(() => {
+    if (motion.reduced) { setN(to); from.current = to; return; }
+    const start = Date.now(), a = from.current;
+    let raf = 0;
+    const tick = () => {
+      const t = Math.min(1, (Date.now() - start) / ms), e = 1 - Math.pow(1 - t, 3);
+      setN(a + (to - a) * e);
+      if (t < 1) raf = requestAnimationFrame(tick); else from.current = to;
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [to, ms]);
+  return <Text style={style} numberOfLines={1} adjustsFontSizeToFit>{format(n)}</Text>;
+}
+
+/** Soft pulsing grey bar, shown while something loads. */
+export function Shimmer({ width, height = 12, radius = 6 }: { width: number | `${number}%`; height?: number; radius?: number }) {
+  const o = useRef(new Animated.Value(0.45)).current;
+  useEffect(() => {
+    if (motion.reduced) return;
+    const loop = Animated.loop(Animated.sequence([
+      Animated.timing(o, { toValue: 0.9, duration: 650, useNativeDriver: Platform.OS !== 'web' }),
+      Animated.timing(o, { toValue: 0.45, duration: 650, useNativeDriver: Platform.OS !== 'web' }),
+    ]));
+    loop.start();
+    return () => loop.stop();
+  }, [o]);
+  return <Animated.View style={{ width, height, borderRadius: radius, backgroundColor: c.active, opacity: o }} />;
+}
+
+/** A card with a heading that can fold away. Remembers its state while the app is open. */
+const folded: Record<string, boolean> = {};
+export function Panel({ id, title, caption, action, onAction, children, startFolded = false }: {
+  id: string; title: string; caption?: string; action?: string; onAction?: () => void; children: ReactNode; startFolded?: boolean;
+}) {
+  const [shut, setShut] = useState(folded[id] ?? startFolded);
+  const flip = () => { folded[id] = !shut; setShut(!shut); };
+  return (
+    <View style={[st.card, { gap: 0 }]}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: sp.md }}>
+        <Pressable onPress={flip} accessibilityRole="button" accessibilityState={{ expanded: !shut }} accessibilityLabel={`${title}, ${shut ? 'show' : 'hide'}`} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: sp.sm }}>
+          <Text style={{ color: c.faint, fontSize: 12, width: 12 }}>{shut ? '▸' : '▾'}</Text>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text style={st.h2}>{title}</Text>
+            {caption && !shut ? <Text style={{ color: c.faint, fontSize: 12 }}>{caption}</Text> : null}
+          </View>
+        </Pressable>
+        {action && onAction && !shut ? <Pressable onPress={onAction} hitSlop={8} accessibilityRole="button"><Text style={st.link}>{action}</Text></Pressable> : null}
+      </View>
+      {shut ? null : <View style={{ marginTop: sp.sm }}>{children}</View>}
+    </View>
+  );
 }
 
 /** One row of a list: leading initials or icon, title, subtitle, trailing value. Divider above all but the first. */
@@ -139,7 +207,7 @@ export function ListRow({ title, subtitle, value, tone, lead, onPress, first, ri
   );
   const base: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: sp.md, paddingVertical: sp.md, borderTopWidth: first ? 0 : 1, borderTopColor: c.lineSubtle, minHeight: 52 };
   return onPress
-    ? <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [base, pressed && { opacity: 0.7 }]}>{body}</Pressable>
+    ? <Pressable onPress={onPress} accessibilityRole="button" style={(s0) => [base, s0.pressed && { opacity: 0.7 }, (s0 as { hovered?: boolean }).hovered && { backgroundColor: 'rgba(255,255,255,0.02)' }]}>{body}</Pressable>
     : <View style={base}>{body}</View>;
 }
 

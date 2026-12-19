@@ -2,19 +2,19 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Text, TextInput, View } from 'react-native';
 import { Header } from '../../src/components/Header';
-import { Badge, Card, Chip, Empty, ErrorText, ListRow, Loading, PageTitle, Screen } from '../../src/components/ui';
+import { Badge, Button, Card, Chip, Empty, ErrorText, ListRow, Loading, PageTitle, Screen } from '../../src/components/ui';
 import { errorText, supabase } from '../../src/lib/supabase';
 import { c, r, sp } from '../../src/theme';
 
 type Row = { id: string; title: string; subtitle: string; badge?: string; href: string; lead: string };
 type Cat = 'businesses' | 'careers' | 'events' | 'investors';
-type Cfg = { title: string; subtitle: string; filters: [string, string][]; sorts: [string, string][]; empty: string };
+type Cfg = { title: string; subtitle: string; filters: [string, string][]; sorts: [string, string][]; empty: string; actions?: [string, string][] };
 
 const CFG: Record<Cat, Cfg> = {
-  businesses: { title: 'Businesses', subtitle: 'Companies approved by DEDRO admins.', filters: [['all', 'All'], ['verified', 'Verified only']], sorts: [['new', 'Newest'], ['name', 'A to Z']], empty: 'No approved companies match.' },
-  careers: { title: 'Careers', subtitle: 'Open roles at companies on DEDRO.', filters: [['all', 'All'], ['remote', 'Remote'], ['onsite', 'Onsite'], ['hybrid', 'Hybrid']], sorts: [['new', 'Newest'], ['name', 'A to Z']], empty: 'No open roles match.' },
-  events: { title: 'Events', subtitle: 'Upcoming events. Booking places is free in the demo.', filters: [['all', 'All'], ['dedro_special', 'DEDRO Special'], ['trending', 'Trending']], sorts: [['soon', 'Soonest'], ['new', 'Newest']], empty: 'No upcoming events match.' },
-  investors: { title: 'Investors', subtitle: 'Open fundraising campaigns, pledged with demo money.', filters: [['open', 'Open'], ['funded', 'Funded']], sorts: [['ending', 'Ending soon'], ['new', 'Newest']], empty: 'No campaigns match.' },
+  businesses: { title: 'Businesses', subtitle: 'Companies approved by DEDRO admins.', filters: [['all', 'All'], ['verified', 'Verified only']], sorts: [['new', 'Newest'], ['name', 'A to Z']], empty: 'No approved companies match.', actions: [['Near me', '/nearby'], ['Register a company', '/company/register']] },
+  careers: { title: 'Careers', subtitle: 'Open roles at companies on DEDRO.', filters: [['all', 'All'], ['remote', 'Remote'], ['onsite', 'Onsite'], ['hybrid', 'Hybrid']], sorts: [['new', 'Newest'], ['name', 'A to Z']], empty: 'No open roles match.', actions: [['My applications', '/my-work'], ['Post a job', '/company/job']] },
+  events: { title: 'Events', subtitle: 'Upcoming events. Booking places is free in the demo.', filters: [['all', 'All'], ['dedro_special', 'DEDRO Special'], ['trending', 'Trending']], sorts: [['soon', 'Soonest'], ['new', 'Newest']], empty: 'No upcoming events match.', actions: [['Host an event', '/event/new']] },
+  investors: { title: 'Investors', subtitle: 'Open fundraising campaigns, pledged with demo money.', filters: [['open', 'Open'], ['funded', 'Funded']], sorts: [['ending', 'Ending soon'], ['new', 'Newest']], empty: 'No campaigns match.', actions: [['Start a campaign', '/fundraise']] },
 };
 const day = (iso: string) => new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 
@@ -75,7 +75,9 @@ export default function DiscoverList() {
 
   return (
     <Screen header={<Header variant="inner" />} withNav={false}>
-      <PageTitle title={cfg.title} badge="Live" subtitle={cfg.subtitle} />
+      <PageTitle title={cfg.title} badge="Live" subtitle={cfg.subtitle}>
+        {cfg.actions?.map(([l, h], i) => <Button key={l} title={l} size="sm" kind={i === 0 ? 'primary' : 'secondary'} onPress={() => router.push(h as never)} />)}
+      </PageTitle>
       <TextInput value={q} onChangeText={setQ} placeholder={`Search ${cfg.title.toLowerCase()}`} placeholderTextColor={c.faint} accessibilityLabel={`Search ${cfg.title}`}
         style={{ minHeight: 46, borderRadius: r.sm + 2, borderWidth: 1, borderColor: c.line, backgroundColor: c.input, color: c.ink, paddingHorizontal: 14, fontSize: 15 }} />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: sp.sm, alignItems: 'center' }}>

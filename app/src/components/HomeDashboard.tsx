@@ -8,7 +8,7 @@ import { supabase } from '../lib/supabase';
 import { c, r, sp } from '../theme';
 import { LineChart } from './LineChart';
 import { Ticker } from './Ticker';
-import { Badge, Button, Card, ListRow, SectionHeader, StatTile } from './ui';
+import { Badge, Button, Card, ListRow, Panel, SectionHeader, StatTile } from './ui';
 
 type Job = { id: string; title: string; work_mode: string; location: string | null; company: { name: string } | null };
 type Ev = { id: string; title: string; starts_at: string; venue: string | null };
@@ -100,10 +100,10 @@ export function HomeDashboard() {
 
       {/* Four tiles */}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: sp.md }}>
-        <StatTile label="Net worth" value={d ? inrShort(net) : '—'} sub={t.invested ? `${t.amount >= 0 ? '↗ +' : '↘ '}${inrShort(Math.abs(t.amount))} (${t.pct}%)` : 'Wallet and holdings'} tone={t.invested ? (t.isProfit ? 'gain' : 'loss') : undefined} onPress={() => router.push('/portfolio')} />
-        <StatTile label="Cash available" value={d ? (d.wallet === null ? 'Set up' : inrShort(cash)) : '—'} sub="Demo wallet" onPress={() => router.push('/portfolio')} />
-        <StatTile label="Inbox" value={d ? String(d.unread) : '—'} sub="Unread notifications" onPress={() => router.push('/notifications')} />
-        <StatTile label="In progress" value={d ? String(d.applications) : '—'} sub="Applications" onPress={() => router.push('/my-work')} />
+        <StatTile label="Net worth" loading={!d} count={net} format={inrShort} value={d ? inrShort(net) : '—'} sub={t.invested ? `${t.amount >= 0 ? '↗ +' : '↘ '}${inrShort(Math.abs(t.amount))} (${t.pct}%)` : 'Wallet and holdings'} tone={t.invested ? (t.isProfit ? 'gain' : 'loss') : undefined} onPress={() => router.push('/portfolio')} />
+        <StatTile label="Cash available" loading={!d} count={d && d.wallet !== null ? cash : undefined} format={inrShort} value={d ? (d.wallet === null ? 'Set up' : inrShort(cash)) : '—'} sub="Demo wallet" onPress={() => router.push('/portfolio')} />
+        <StatTile label="Inbox" loading={!d} count={d?.unread} format={(n) => String(Math.round(n))} value={d ? String(d.unread) : '—'} sub="Unread notifications" onPress={() => router.push('/notifications')} />
+        <StatTile label="In progress" loading={!d} count={d?.applications} format={(n) => String(Math.round(n))} value={d ? String(d.applications) : '—'} sub="Applications" onPress={() => router.push('/my-work')} />
       </View>
 
       <Ticker />
@@ -127,9 +127,7 @@ export function HomeDashboard() {
       </Card>
 
       {/* Opportunities: real jobs and events */}
-      <Card style={{ gap: 0 }}>
-        <SectionHeader title="Opportunities" caption="Open roles and upcoming events" action="All" onAction={() => router.push('/discover')} />
-        <View style={{ height: sp.sm }} />
+      <Panel id="home.opps" title="Opportunities" caption="Open roles and upcoming events" action="All" onAction={() => router.push('/discover')}>
         {d && !d.jobs.length && !d.events.length ? <Text style={{ color: c.faint, paddingVertical: sp.md }}>No open roles or upcoming events yet.</Text> : null}
         {d?.jobs.map((j, i) => (
           <ListRow key={j.id} first={i === 0} lead={j.company?.name ?? 'J'} title={j.title} subtitle={`${j.company?.name ?? 'Company'} · ${j.work_mode}${j.location ? ' · ' + j.location : ''}`} right={<Badge label="Role" tone="blue" />} onPress={() => router.push(`/apply/${j.id}`)} />
@@ -137,31 +135,26 @@ export function HomeDashboard() {
         {d?.events.map((e, i) => (
           <ListRow key={e.id} first={!d.jobs.length && i === 0} lead={when(e.starts_at).split(' ')[0]} title={e.title} subtitle={`${when(e.starts_at)}${e.venue ? ' · ' + e.venue : ''}`} right={<Badge label="Event" />} onPress={() => router.push(`/event/${e.id}`)} />
         ))}
-      </Card>
+      </Panel>
 
       {/* Trending businesses: newest approved companies */}
-      <Card style={{ gap: 0 }}>
-        <SectionHeader title="New on DEDRO" caption="Recently approved businesses" action="Directory" onAction={() => router.push('/nearby')} />
-        <View style={{ height: sp.sm }} />
+      <Panel id="home.new" title="New on DEDRO" caption="Recently approved businesses" action="Directory" onAction={() => router.push('/discover/businesses')}>
         {d && !d.companies.length ? <Text style={{ color: c.faint, paddingVertical: sp.md }}>No approved companies yet.</Text> : null}
         {d?.companies.map((co, i) => (
           <ListRow key={co.id} first={i === 0} lead={co.name} title={co.name} subtitle={co.short_description || undefined} right={co.verified ? <Badge label="Verified" tone="blue" /> : undefined} onPress={() => router.push(`/company/${co.id}`)} />
         ))}
-      </Card>
+      </Panel>
 
       {/* Recent activity */}
-      <Card style={{ gap: 0 }}>
-        <SectionHeader title="Recent activity" action="Inbox" onAction={() => router.push('/notifications')} />
-        <View style={{ height: sp.sm }} />
+      <Panel id="home.activity" title="Recent activity" action="Inbox" onAction={() => router.push('/notifications')}>
         {d && !d.notes.length ? <Text style={{ color: c.faint, paddingVertical: sp.md }}>Nothing yet. Follows, applications and approvals show up here.</Text> : null}
         {d?.notes.map((n, i) => (
           <ListRow key={n.id} first={i === 0} title={n.title} subtitle={`${n.body ? n.body + ' · ' : ''}${when(n.created_at)}`} right={!n.read_at ? <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: c.amethystBright }} /> : undefined} />
         ))}
-      </Card>
+      </Panel>
 
       {/* Quick actions */}
-      <Card>
-        <SectionHeader title="Quick actions" />
+      <Panel id="home.actions" title="Quick actions" startFolded>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: sp.sm }}>
           {ACTIONS.map(([l, h]) => (
             <Pressable key={l} onPress={() => router.push(h as never)} style={({ pressed }) => ({ flexGrow: 1, flexBasis: '30%', minHeight: 44, borderRadius: r.sm + 2, borderWidth: 1, borderColor: c.line, backgroundColor: pressed ? c.elevated : c.input, alignItems: 'center', justifyContent: 'center', paddingHorizontal: sp.sm })}>
@@ -169,7 +162,7 @@ export function HomeDashboard() {
             </Pressable>
           ))}
         </View>
-      </Card>
+      </Panel>
     </View>
   );
 }

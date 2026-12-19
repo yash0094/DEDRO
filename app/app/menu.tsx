@@ -1,7 +1,6 @@
 import { router, type Href } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, Switch, Text, View } from 'react-native';
-import { isVoiceOn, setVoiceOn } from '../src/lib/voice';
+import { Pressable, Text, View } from 'react-native';
 import { Header } from '../src/components/Header';
 import { Screen } from '../src/components/ui';
 import { useUserId } from '../src/lib/auth';
@@ -24,7 +23,7 @@ export default function Menu() {
       title: 'Settings',
       rows: [
         { label: 'Account settings', hint: 'Name, username, photo, LinkedIn and X', href: '/edit-profile' },
-        { label: 'All of DEDRO', hint: 'The full menu, in eight sections', href: '/services' },
+        { label: 'Appearance', hint: 'Motion and intro sound', href: '/appearance' },
         { label: 'Support & feedback', href: '/support' },
         { label: 'Community rules', href: '/terms' },
         { label: 'Privacy policy', href: '/privacy' },
@@ -41,15 +40,8 @@ export default function Menu() {
     },
   ];
 
-  const [voice, setVoice] = useState(true);
-  useEffect(() => { isVoiceOn().then(setVoice); }, []);
-
   return (
-    <Screen header={<Header variant="inner" title="Preferences and security" />} withNav={false}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', padding: 16, gap: 12, backgroundColor: c.surface, borderRadius: r.md, borderWidth: 1, borderColor: c.line }}>
-          <Text style={{ flex: 1, color: c.ink, fontWeight: '600', fontSize: 14.5 }}>Intro sound</Text>
-          <Switch value={voice} onValueChange={(v) => { setVoice(v); setVoiceOn(v); }} trackColor={{ true: c.amethyst, false: c.line }} />
-        </View>
+    <Screen header={<Header variant="inner" title="Security and account" />} withNav={false}>
 
       {groups.map((g) => (
         <View key={g.title} style={{ gap: 6 }}>

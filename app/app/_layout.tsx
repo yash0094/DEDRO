@@ -4,6 +4,7 @@ import React, { useEffect } from 'react';
 import { Platform, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from '../src/lib/auth';
+import { loadPrefs } from '../src/lib/prefs';
 import { AnimatedSplash } from '../src/components/AnimatedSplash';
 import { Sidebar } from '../src/components/Sidebar';
 import { Loading } from '../src/components/ui';
@@ -66,6 +67,8 @@ function Gate() {
     </View>
   );
 }
+
+loadPrefs();
 
 export default function Root() {
   return (
