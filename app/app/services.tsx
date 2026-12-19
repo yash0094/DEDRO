@@ -15,6 +15,13 @@ export default function Services() {
     .filter((g) => g.items.length);
   return (
     <Screen header={<Header variant="inner" title="All services" />} withNav={false}>
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        {([['Add funds', '/portfolio'], ['New post', '/company/post'], ['Ask AI', '/ai'], ['Saved', '/s/saved']] as [string, string][]).map(([l, h]) => (
+          <Pressable key={l} onPress={() => router.push(h as never)} style={({ pressed }) => ({ flex: 1, minHeight: 56, borderRadius: r.md, borderWidth: 1, borderColor: c.line, backgroundColor: pressed ? c.elevated : c.surface, alignItems: 'center', justifyContent: 'center' })}>
+            <Text style={{ color: c.ink, fontSize: 12, fontWeight: '700' }}>{l}</Text>
+          </Pressable>
+        ))}
+      </View>
       <TextInput value={q} onChangeText={setQ} placeholder="Search services" placeholderTextColor={c.faint}
         style={{ minHeight: 46, borderRadius: r.md, borderWidth: 1, borderColor: c.line, backgroundColor: c.input, color: c.ink, paddingHorizontal: 14, fontSize: 15 }} />
       {groups.map((g) => (

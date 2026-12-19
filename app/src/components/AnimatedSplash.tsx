@@ -1,6 +1,6 @@
 import { speakWelcome } from '../lib/voice';
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Dimensions, Easing, Platform, StyleSheet, Text, View } from 'react-native';
+import { Animated, Dimensions, Easing, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { useAuth } from '../lib/auth';
 import { c } from '../theme';
@@ -59,6 +59,9 @@ export function AnimatedSplash() {
   if (!visible) return null;
   return (
     <Animated.View style={[styles.root, { opacity: out }]} pointerEvents="auto">
+      <Pressable onPress={() => setMinDone(true)} accessibilityLabel="Skip intro" hitSlop={12} style={{ position: 'absolute', top: 54, right: 22, zIndex: 5 }}>
+        <Text style={{ color: c.muted, fontSize: 14, fontWeight: '600' }}>Skip</Text>
+      </Pressable>
       <Animated.View style={{ position: 'absolute', width: haloSize, height: haloSize, opacity: halo }} pointerEvents="none">
         <Svg width="100%" height="100%" viewBox="0 0 100 100">
           <Defs>
