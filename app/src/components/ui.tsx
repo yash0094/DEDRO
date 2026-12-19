@@ -75,7 +75,7 @@ export function Button({ title, onPress, kind = 'primary', busy, disabled, style
   const k = kind === 'ghost' ? 'secondary' : kind;
   const bg = k === 'primary' ? c.amethyst : k === 'light' ? '#FFFFFF' : k === 'danger' ? 'rgba(240,112,126,0.10)' : c.surface2;
   const border = k === 'primary' ? c.amethyst : k === 'light' ? '#FFFFFF' : k === 'danger' ? 'rgba(240,112,126,0.5)' : c.line;
-  const fg = k === 'light' ? '#090714' : k === 'danger' ? c.loss : c.ink;
+  const fg = k === 'primary' ? c.obsidian : k === 'light' ? '#050B1E' : k === 'danger' ? c.loss : c.ink;
   return (
     <Pressable
       accessibilityRole="button"

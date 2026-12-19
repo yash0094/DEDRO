@@ -10,14 +10,14 @@ import { AuthProvider, useAuth } from '../src/lib/auth';
 import { loadPrefs } from '../src/lib/prefs';
 import { bp, c, FONT } from '../src/theme';
 
-// Website: Times New Roman everywhere, soft violet and pink light at the top of the page, focus rings.
+// Website: Times New Roman everywhere, soft sky-blue light at the top of the page, focus rings.
 if (Platform.OS === 'web' && typeof document !== 'undefined' && !document.getElementById('dedro-css')) {
   const el = document.createElement('style');
   el.id = 'dedro-css';
-  el.textContent = `html, body, #root { background-color: ${c.obsidian}; background-image: radial-gradient(90% 50% at 15% -10%, rgba(139,92,246,0.28), rgba(9,7,20,0) 60%), radial-gradient(70% 45% at 100% 0%, rgba(244,114,182,0.14), rgba(9,7,20,0) 60%); background-attachment: fixed; }
+  el.textContent = `html, body, #root { background-color: ${c.obsidian}; background-image: radial-gradient(90% 50% at 15% -10%, rgba(135,206,235,0.20), rgba(5,11,30,0) 60%), radial-gradient(70% 45% at 100% 0%, rgba(90,169,255,0.12), rgba(5,11,30,0) 60%); background-attachment: fixed; }
 *, input, textarea, button { font-family: ${FONT} !important; -webkit-font-smoothing: antialiased; }
 :focus-visible { outline: 2px solid ${c.amethystBright}; outline-offset: 2px; border-radius: 8px; }
-::selection { background: rgba(139,92,246,0.45); }`;
+::selection { background: rgba(135,206,235,0.40); }`;
   document.head.appendChild(el);
 }
 // Phones: give every Text and TextInput the serif font. (The website does it with the CSS above.)
