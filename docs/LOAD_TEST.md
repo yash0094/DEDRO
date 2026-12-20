@@ -43,3 +43,19 @@ Copy the long text it prints, then in PowerShell (same window as the other setti
     node ../scripts/loadtest.mjs 100 5
 
 The token works for about an hour and acts like a password for that account: never paste it in chat or git.
+
+## Result: 2026-12-20 (live project, run from the owner's laptop in India)
+100 virtual people x 5 rounds x 5 screens = 2,500 reads in 6.7 s (371 req/s). Reads only; nothing created or changed.
+
+| screen | p50 ms | p95 ms | p99 ms | ok |
+|---|---|---|---|---|
+| feed | 253 | 1104 | 1155 | 500 |
+| events | 213 | 281 | 340 | 500 |
+| companies | 192 | 251 | 279 | 500 |
+| ideas | 213 | 300 | 339 | 500 |
+| jobs | 231 | 326 | 342 | 500 |
+
+Errors 0 of 2500. Overall p95 341 ms. PASS (target: under 1% errors, p95 under 1.5 s).
+
+What it means: 100 people reading at once is fine. The feed is the slowest screen (the most joined data: author, company, reactions, comments), so it is the first place to look if the app ever feels slow with many more people.
+Not covered: writes (posting, booking, money), sign-up, and the Supabase free-plan limits at much larger crowds. The test used one logged-in account shared by all virtual people, from one laptop and one network, so it is a good first check and not a guarantee for thousands of users.
