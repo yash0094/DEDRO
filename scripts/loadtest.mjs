@@ -25,21 +25,21 @@ if (!token) {
 
 // What a person does when they open the app: home feed, events, companies, ideas, opportunities.
 const ACTIONS = {
-  feed: (c) => c.from('posts').select('id,body,created_at,author:profiles(full_name)').order('created_at', { ascending: false }).limit(20),
+  feed: (c) => c.from('posts').select('*, author:profiles!posts_author_id_fkey(full_name,headline,avatar_path), company:companies(name,logo_path,verified), reactions(user_id,kind), comments(count)').order('created_at', { ascending: false }).limit(20),
   events: (c) => c.from('events').select('id,title,starts_at,price_rupees').gte('starts_at', new Date().toISOString()).order('starts_at').limit(20),
   companies: (c) => c.from('companies').select('id,name,industry,stage').eq('status', 'approved').limit(30),
   ideas: (c) => c.from('ideas').select('id,title,category,status').order('created_at', { ascending: false }).limit(20),
   jobs: (c) => c.from('jobs').select('id,title,work_mode').eq('is_open', true).limit(20),
 };
 const names = Object.keys(ACTIONS);
-const lat = Object.fromEntries(names.map((n) => [n, []])); let errors = 0, total = 0;
+const lat = Object.fromEntries(names.map((n) => [n, []])); let errors = 0, total = 0, firstError = '';
 const pct = (a, p) => a.length ? a.slice().sort((x, y) => x - y)[Math.min(a.length - 1, Math.floor((p / 100) * a.length))] : 0;
 
 async function person() {
   const c = createClient(url, key, { auth: { persistSession: false }, global: { headers: { Authorization: `Bearer ${token}` } } });
   for (let r = 0; r < ROUNDS; r++) for (const n of names) {
     const t0 = performance.now(); const res = await ACTIONS[n](c); const ms = performance.now() - t0;
-    total++; if (res.error) errors++; else lat[n].push(ms);
+    total++; if (res.error) { errors++; firstError ||= res.error.message; } else lat[n].push(ms);
   }
 }
 const start = performance.now();
@@ -49,7 +49,7 @@ console.log(`\n${USERS} virtual people x ${ROUNDS} rounds x ${names.length} scre
 console.log('screen        p50 ms   p95 ms   p99 ms   ok');
 for (const n of names) console.log(n.padEnd(12), String(Math.round(pct(lat[n], 50))).padStart(8), String(Math.round(pct(lat[n], 95))).padStart(8), String(Math.round(pct(lat[n], 99))).padStart(8), String(lat[n].length).padStart(6));
 const rate = (errors / total) * 100;
-console.log(`\nErrors: ${errors} of ${total} (${rate.toFixed(2)}%)`);
+console.log(`\nErrors: ${errors} of ${total} (${rate.toFixed(2)}%)`); if (firstError) console.log('First error:', firstError);
 const all = names.flatMap((n) => lat[n]);
 const p95 = pct(all, 95);
 console.log(`Overall p95: ${Math.round(p95)} ms`);
