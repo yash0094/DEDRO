@@ -12,10 +12,16 @@ const url = process.env.SUPABASE_URL, key = process.env.SUPABASE_ANON_KEY;
 if (!url || !key) { console.error('Set SUPABASE_URL and SUPABASE_ANON_KEY (the public anon key).'); process.exit(1); }
 const USERS = Number(process.argv[2] || 100), ROUNDS = Number(process.argv[3] || 5);
 
-const boot = createClient(url, key, { auth: { persistSession: false } });
-const { data, error } = await boot.auth.signInAnonymously();
-if (error) { console.error('Guest sign-in failed:', error.message, '\nTurn on Anonymous sign-ins in Supabase › Authentication.'); process.exit(1); }
-const token = data.session.access_token;
+// Sign-in: the Cloudflare check (CAPTCHA) rightly blocks scripts from creating guests. So use the login of a real person instead:
+// open the live site signed in, press F12 > Console, run the line in docs/LOAD_TEST.md, and put the result in ACCESS_TOKEN (it lasts about an hour).
+// That token is like a password for that account: use it only in your own terminal, never paste it in chat or git.
+let token = process.env.ACCESS_TOKEN, usedGuest = false;
+if (!token) {
+  const boot = createClient(url, key, { auth: { persistSession: false } });
+  const { data, error } = await boot.auth.signInAnonymously();
+  if (error) { console.error('Guest sign-in failed:', error.message, '\nIf this says captcha: that is the bot protection working. Set ACCESS_TOKEN instead (see docs/LOAD_TEST.md).'); process.exit(1); }
+  token = data.session.access_token; usedGuest = true;
+}
 
 // What a person does when they open the app: home feed, events, companies, ideas, opportunities.
 const ACTIONS = {
@@ -48,5 +54,5 @@ const all = names.flatMap((n) => lat[n]);
 const p95 = pct(all, 95);
 console.log(`Overall p95: ${Math.round(p95)} ms`);
 console.log(rate < 1 && p95 < 1500 ? 'PASS: under 1% errors and p95 under 1.5 s.' : 'ATTENTION: errors above 1% or p95 above 1.5 s. See docs/LOAD_TEST.md.');
-console.log('\nClean up the guest this created (Supabase SQL editor):\n  delete from auth.users where is_anonymous and created_at > now() - interval \'1 hour\';');
+if (usedGuest) console.log('\nClean up the guest this created (Supabase SQL editor):\n  delete from auth.users where is_anonymous and created_at > now() - interval \'1 hour\';');
 process.exit(rate < 1 && p95 < 1500 ? 0 : 2);

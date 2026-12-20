@@ -30,3 +30,16 @@
 | Date | People | Requests | req/s | p50 ms | p95 ms | Errors | Verdict |
 |---|---|---|---|---|---|---|---|
 | | | | | | | | |
+
+
+## If the guest sign-in is blocked by the Cloudflare check (it should be)
+Use a real login instead. In the live site, signed in: press F12, open Console, run:
+
+    JSON.parse(localStorage.getItem('sb-zjcppkxbucjyitfaeeil-auth-token')).access_token
+
+Copy the long text it prints, then in PowerShell (same window as the other settings):
+
+    $env:ACCESS_TOKEN="paste-it-here"
+    node ../scripts/loadtest.mjs 100 5
+
+The token works for about an hour and acts like a password for that account: never paste it in chat or git.
