@@ -33,3 +33,9 @@ Everything is enforced by the database (row-level security + triggers), not only
 4. Images are not re-encoded server side; only type and size are checked.
 5. Google sign-in, Turnstile and live Supabase were not testable from the build workspace.
 6. Legal review needed before a public launch.
+
+## Founder and investor tools (added Dec 2026)
+- Finance, CRM, projects, tasks, cap table and legal register rows belong to a company and are readable and writable only by that company's owner (row-level security plus triggers; see PART 6c to 6e of `supabase/schema.sql`).
+- Deals and diligence checks are private to the investor who made them.
+- Investor profiles are hidden until the investor switches on "Visible to founders". Blocked users are hidden from the blocker.
+- All of it is bookkeeping notes. No payments, invoicing, tax filing, share registers or legal advice. Employee records, payroll and attendance are deliberately not built.

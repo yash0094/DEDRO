@@ -66,6 +66,7 @@ export const NAV_INVESTOR: NavGroup[] = [
     { label: 'Events', desc: 'Book events', href: '/events' },
   ] },
   { title: 'Investor profile', items: [
+    { label: 'Investor profile', desc: 'Thesis, ticket, visibility', href: '/investor-profile' },
     { label: 'Profile', desc: 'Your view and public view', href: '/profile' },
     { label: 'Verification', desc: 'Simulated checks', href: '/verification' },
     { label: 'Membership', desc: 'Plans, never charged', href: '/membership' },
@@ -82,12 +83,15 @@ export const NAV_FOUNDER: NavGroup[] = [
   { title: 'My businesses', items: [
     { label: 'My companies', desc: 'Manage, hire, sell', href: '/companies' },
     { label: 'Register a company', desc: 'Start a new workspace', href: '/company/new' },
+    { label: 'Launch tools', desc: 'Costs, runway, formation steps', href: '/launch' },
     { label: 'Directory', desc: 'Other companies', href: '/businesses' },
   ] },
   { title: 'Operations', items: [
     { label: 'Finance', desc: 'Ledger, invoices, profit', href: '/books' },
     { label: 'Customers', desc: 'CRM and sales pipeline', href: '/crm' },
     { label: 'Projects', desc: 'Tasks and projects', href: '/work' },
+    { label: 'Cap table', desc: 'Ownership and new rounds', href: '/cap' },
+    { label: 'Legal', desc: 'Contracts and renewals', href: '/legal' },
   ] },
   { title: 'Hiring', items: [
     { label: 'Hiring', desc: 'Roles and applicants', href: '/employer' },
@@ -96,6 +100,7 @@ export const NAV_FOUNDER: NavGroup[] = [
   { title: 'Funding', items: [
     { label: 'Capital', desc: 'Raise and track interest', href: '/capital' },
     { label: 'Ventures', desc: 'Startups by stage', href: '/ventures' },
+    { label: 'Find investors', desc: 'Investors open to founders', href: '/investors' },
     { label: 'Partnerships', desc: 'Between companies', href: '/partnerships' },
   ] },
   { title: 'Grow', items: [

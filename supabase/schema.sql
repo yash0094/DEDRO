@@ -1300,6 +1300,74 @@ create trigger deals_rate    before insert on public.deals    for each row execu
 create trigger checks_rate   before insert on public.deal_checks for each row execute function public.rate_limit('user_id', '300', '1 hour');
 
 -- -----------------------------------------------------------------------------
+-- PART 6e. CAP TABLE, LEGAL REGISTER, INVESTOR PROFILES
+-- Cap table and legal register: owner only. Investor profile: private unless the investor turns "visible" on.
+-- -----------------------------------------------------------------------------
+create table public.cap_holders (
+  id uuid primary key default gen_random_uuid(),
+  company_id uuid not null references public.companies(id) on delete cascade,
+  created_by uuid not null default auth.uid() references public.profiles(id) on delete cascade,
+  name text not null check (char_length(name) between 1 and 120),
+  kind text not null default 'founder' check (kind in ('founder','investor','employee_pool','other')),
+  shares bigint not null check (shares > 0 and shares < 1000000000000),
+  note text not null default '' check (char_length(note) <= 300),
+  created_at timestamptz not null default now()
+);
+create index cap_holders_company on public.cap_holders (company_id);
+create table public.legal_items (
+  id uuid primary key default gen_random_uuid(),
+  company_id uuid not null references public.companies(id) on delete cascade,
+  created_by uuid not null default auth.uid() references public.profiles(id) on delete cascade,
+  title text not null check (char_length(title) between 1 and 160),
+  kind text not null default 'contract' check (kind in ('contract','licence','agreement','ip','tax','other')),
+  counterparty text not null default '' check (char_length(counterparty) <= 120),
+  status text not null default 'active' check (status in ('active','ended')),
+  renews_on date,
+  note text not null default '' check (char_length(note) <= 500),
+  created_at timestamptz not null default now()
+);
+create index legal_items_company on public.legal_items (company_id, renews_on);
+create function public.guard_company_row() returns trigger
+language plpgsql as $$ begin
+  if new.company_id <> old.company_id then raise exception 'cannot move a record'; end if;
+  return new;
+end $$;
+create trigger cap_holders_guard before update on public.cap_holders for each row execute function public.guard_company_row();
+create trigger legal_items_guard before update on public.legal_items for each row execute function public.guard_company_row();
+
+create table public.investor_profiles (
+  user_id uuid primary key default auth.uid() references public.profiles(id) on delete cascade,
+  thesis text not null default '' check (char_length(thesis) <= 1000),
+  sectors text not null default '' check (char_length(sectors) <= 200),
+  stages text not null default '' check (char_length(stages) <= 100),
+  regions text not null default '' check (char_length(regions) <= 100),
+  ticket_min numeric(14,2) not null default 0 check (ticket_min >= 0 and ticket_min < 100000000000),
+  ticket_max numeric(14,2) not null default 0 check (ticket_max >= 0 and ticket_max < 100000000000),
+  visible boolean not null default false,
+  updated_at timestamptz not null default now(),
+  check (ticket_max >= ticket_min)
+);
+
+alter table public.cap_holders enable row level security;
+alter table public.legal_items enable row level security;
+alter table public.investor_profiles enable row level security;
+create policy "owner reads cap"   on public.cap_holders for select to authenticated using (public.owns_company(company_id));
+create policy "owner adds cap"    on public.cap_holders for insert to authenticated with check (public.owns_company(company_id) and created_by = auth.uid() and not public.is_guest());
+create policy "owner edits cap"   on public.cap_holders for update to authenticated using (public.owns_company(company_id)) with check (public.owns_company(company_id));
+create policy "owner deletes cap" on public.cap_holders for delete to authenticated using (public.owns_company(company_id));
+create policy "owner reads legal"   on public.legal_items for select to authenticated using (public.owns_company(company_id));
+create policy "owner adds legal"    on public.legal_items for insert to authenticated with check (public.owns_company(company_id) and created_by = auth.uid() and not public.is_guest());
+create policy "owner edits legal"   on public.legal_items for update to authenticated using (public.owns_company(company_id)) with check (public.owns_company(company_id));
+create policy "owner deletes legal" on public.legal_items for delete to authenticated using (public.owns_company(company_id));
+create policy "see own or visible investor profiles" on public.investor_profiles for select to authenticated using (user_id = auth.uid() or visible);
+create policy "create own investor profile" on public.investor_profiles for insert to authenticated with check (user_id = auth.uid() and not public.is_guest());
+create policy "edit own investor profile"   on public.investor_profiles for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy "delete own investor profile" on public.investor_profiles for delete to authenticated using (user_id = auth.uid());
+create policy "hide blocked investors" on public.investor_profiles as restrictive for select to authenticated using (user_id = auth.uid() or not public.i_blocked(user_id));
+create trigger cap_rate   before insert on public.cap_holders for each row execute function public.rate_limit('created_by', '100', '1 hour');
+create trigger legal_rate before insert on public.legal_items for each row execute function public.rate_limit('created_by', '100', '1 hour');
+
+-- -----------------------------------------------------------------------------
 -- PART 7. GRANTS AND STORAGE
 -- -----------------------------------------------------------------------------
 -- Helper functions used inside policies must not be callable to learn things about other people.

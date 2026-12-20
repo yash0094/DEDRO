@@ -250,6 +250,42 @@ ok('owner ticks a check', (await val(`select done from public.deal_checks where 
 await as('a', () => q(`delete from public.deals where id='${dl}'`));
 ok('deleting a deal removes its checks', (await val(`select count(*) from public.deal_checks`)) == 0);
 
+
+// Cap table, legal register, investor profiles
+const ch = await as('a', () => val(`insert into public.cap_holders (company_id, name, kind, shares) values ('${coA}', 'Founder A', 'founder', 600000) returning id`));
+await as('a', () => q(`insert into public.cap_holders (company_id, name, kind, shares) values ('${coA}', 'Angel', 'investor', 400000)`));
+ok('owner builds a cap table', (await as('a', () => q(`select id from public.cap_holders`))).length === 2);
+ok('strangers cannot read the cap table', (await as('b', () => q(`select id from public.cap_holders`))).length === 0);
+ok('anon cannot read the cap table', await as('anon', async () => { try { return (await q(`select * from public.cap_holders`)).length === 0; } catch { return true; } }));
+await blocked('holder in a company you do not own', () => as('b', () => q(`insert into public.cap_holders (company_id, name, shares) values ('${coA}', 'x', 1)`)));
+await blocked('zero shares', () => as('a', () => q(`insert into public.cap_holders (company_id, name, shares) values ('${coA}', 'x', 0)`)));
+await blocked('bad holder kind', () => as('a', () => q(`update public.cap_holders set kind='king' where id='${ch}'`)));
+await blocked('move a holder to another company', () => as('a', () => q(`update public.cap_holders set company_id='${coB}' where id='${ch}'`)));
+ok('stranger cannot edit or delete a holder', (await as('b', () => q(`update public.cap_holders set shares=1 where id='${ch}' returning id`))).length === 0 && (await as('b', () => q(`delete from public.cap_holders where id='${ch}' returning id`))).length === 0);
+await blocked('guest adds a holder', () => as('g', () => q(`insert into public.cap_holders (company_id, name, shares) values ('${coA}', 'x', 5)`)));
+const lg = await as('a', () => val(`insert into public.legal_items (company_id, title, kind, renews_on) values ('${coA}', 'Office lease', 'contract', '2027-03-01') returning id`));
+ok('owner adds a legal item', !!lg);
+ok('strangers cannot read legal items', (await as('b', () => q(`select id from public.legal_items`))).length === 0);
+await blocked('legal item in a company you do not own', () => as('b', () => q(`insert into public.legal_items (company_id, title) values ('${coA}', 'x')`)));
+await blocked('bad legal kind', () => as('a', () => q(`update public.legal_items set kind='magic' where id='${lg}'`)));
+await blocked('move a legal item', () => as('a', () => q(`update public.legal_items set company_id='${coB}' where id='${lg}'`)));
+ok('stranger cannot edit a legal item', (await as('b', () => q(`update public.legal_items set title='pwn' where id='${lg}' returning id`))).length === 0);
+
+await as('a', () => q(`insert into public.investor_profiles (thesis, sectors, ticket_min, ticket_max) values ('Climate and robotics', 'Climate, Robotics', 100000, 500000)`));
+ok('investor profile is hidden by default', (await as('b', () => q(`select user_id from public.investor_profiles`))).length === 0);
+ok('owner sees own profile', (await as('a', () => q(`select user_id from public.investor_profiles`))).length === 1);
+ok('anon cannot read investor profiles', await as('anon', async () => { try { return (await q(`select * from public.investor_profiles`)).length === 0; } catch { return true; } }));
+await as('a', () => q(`update public.investor_profiles set visible=true where user_id=auth.uid()`));
+ok('visible profile can be read by others', (await as('b', () => q(`select user_id from public.investor_profiles`))).length === 1);
+await blocked('create a profile for someone else', () => as('b', () => q(`insert into public.investor_profiles (user_id) values ('${U.c}')`)));
+await blocked('ticket max below min', () => as('a', () => q(`update public.investor_profiles set ticket_max=1 where user_id=auth.uid()`)));
+ok('others cannot edit a profile', (await as('b', () => q(`update public.investor_profiles set thesis='pwn' where user_id='${U.a}' returning user_id`))).length === 0);
+ok('others cannot delete a profile', (await as('b', () => q(`delete from public.investor_profiles where user_id='${U.a}' returning user_id`))).length === 0);
+await blocked('guest creates a profile', () => as('g', () => q(`insert into public.investor_profiles (user_id) values ('${U.g}')`)));
+await as('b', () => q(`insert into public.blocks (blocked_id) values ('${U.a}')`));
+ok('a blocked investor is hidden from the blocker', (await as('b', () => q(`select user_id from public.investor_profiles`))).length === 0);
+await as('b', () => q(`delete from public.blocks where blocked_id='${U.a}'`));
+
 // Storage
 await blocked('upload into another person folder', () => as('b', () => q(`insert into storage.objects (bucket_id, name) values ('public-media', '${U.a}/x.png')`)));
 await as('b', () => q(`insert into storage.objects (bucket_id, name) values ('public-media', '${U.b}/me.png')`));
