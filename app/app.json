@@ -9,11 +9,11 @@
     "backgroundColor": "#080C14",
     "newArchEnabled": true,
     "icon": "./assets/icon.png",
-    "splash": { "image": "./assets/splash-icon.png", "resizeMode": "contain", "backgroundColor": "#1D102A" },
+    "splash": { "image": "./assets/splash-icon.png", "resizeMode": "contain", "backgroundColor": "#050B1E" },
     "android": {
       "package": "com.dedro.app",
       "versionCode": 2,
-      "adaptiveIcon": { "foregroundImage": "./assets/adaptive-foreground.png", "backgroundColor": "#1D102A" },
+      "adaptiveIcon": { "foregroundImage": "./assets/adaptive-foreground.png", "backgroundColor": "#0A1330" },
       "softwareKeyboardLayoutMode": "pan",
       "permissions": []
     },
