@@ -39,6 +39,9 @@ export const NAV_INVESTOR: NavGroup[] = [
     { label: 'Fundraising', desc: 'Rounds open for interest', href: '/capital' },
     { label: 'Opportunities', desc: 'Roles, events, funding', href: '/opportunities' },
   ] },
+  { title: 'Deal flow', items: [
+    { label: 'Deals', desc: 'Pipeline, diligence, compare', href: '/deals' },
+  ] },
   { title: 'Portfolio', items: [
     { label: 'Overview', desc: 'Net worth and allocation', href: '/portfolio' },
     { label: 'Investments', desc: 'Your positions', href: '/portfolio?view=investments' },
@@ -84,6 +87,7 @@ export const NAV_FOUNDER: NavGroup[] = [
   { title: 'Operations', items: [
     { label: 'Finance', desc: 'Ledger, invoices, profit', href: '/books' },
     { label: 'Customers', desc: 'CRM and sales pipeline', href: '/crm' },
+    { label: 'Projects', desc: 'Tasks and projects', href: '/work' },
   ] },
   { title: 'Hiring', items: [
     { label: 'Hiring', desc: 'Roles and applicants', href: '/employer' },

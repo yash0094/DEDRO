@@ -236,6 +236,7 @@ export default function Home() {
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: sp.sm }}>
             <Button title="Add demo funds" size="sm" onPress={() => router.push('/portfolio?view=wallet&do=add')} />
             <Button title="Record an investment" size="sm" kind="secondary" onPress={() => router.push('/portfolio?view=investments')} />
+            <Button title="Track a deal" size="sm" kind="secondary" onPress={() => router.push('/deals')} />
             <Button title="Explore ventures" size="sm" kind="secondary" onPress={() => router.push('/ventures')} />
             <Button title="Open fundraising" size="sm" kind="secondary" onPress={() => router.push('/capital')} />
           </View>

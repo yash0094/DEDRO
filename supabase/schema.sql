@@ -1196,6 +1196,110 @@ revoke all on function public.company_books(uuid) from public, anon;
 grant execute on function public.company_books(uuid) to authenticated;
 
 -- -----------------------------------------------------------------------------
+-- PART 6d. FOUNDER PROJECTS/TASKS and INVESTOR DEAL FLOW (private notes)
+-- -----------------------------------------------------------------------------
+create table public.projects (
+  id uuid primary key default gen_random_uuid(),
+  company_id uuid not null references public.companies(id) on delete cascade,
+  created_by uuid not null default auth.uid() references public.profiles(id) on delete cascade,
+  name text not null check (char_length(name) between 1 and 120),
+  status text not null default 'active' check (status in ('active','paused','done')),
+  due_on date,
+  created_at timestamptz not null default now()
+);
+create table public.tasks (
+  id uuid primary key default gen_random_uuid(),
+  company_id uuid not null references public.companies(id) on delete cascade,
+  project_id uuid references public.projects(id) on delete cascade,
+  created_by uuid not null default auth.uid() references public.profiles(id) on delete cascade,
+  title text not null check (char_length(title) between 1 and 200),
+  status text not null default 'todo' check (status in ('todo','doing','done')),
+  priority text not null default 'normal' check (priority in ('low','normal','high')),
+  owner_note text not null default '' check (char_length(owner_note) <= 120),
+  due_on date,
+  created_at timestamptz not null default now()
+);
+create index tasks_company on public.tasks (company_id, status);
+create function public.guard_task() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.project_id is not null and not exists (select 1 from public.projects where id = new.project_id and company_id = new.company_id) then
+    raise exception 'project belongs to another company';
+  end if;
+  if tg_op = 'UPDATE' and new.company_id <> old.company_id then raise exception 'cannot move a task'; end if;
+  return new;
+end $$;
+create trigger tasks_guard before insert or update on public.tasks for each row execute function public.guard_task();
+create function public.guard_project() returns trigger
+language plpgsql as $$ begin
+  if tg_op = 'UPDATE' and new.company_id <> old.company_id then raise exception 'cannot move a project'; end if;
+  return new;
+end $$;
+create trigger projects_guard before update on public.projects for each row execute function public.guard_project();
+
+create table public.deals (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references public.profiles(id) on delete cascade,
+  name text not null check (char_length(name) between 1 and 120),
+  sector text not null default '' check (char_length(sector) <= 60),
+  stage text not null default 'sourced' check (stage in ('sourced','reviewing','diligence','offer','invested','passed')),
+  ticket_rupees numeric(14,2) not null default 0 check (ticket_rupees >= 0 and ticket_rupees < 100000000000),
+  valuation_rupees numeric(16,2) not null default 0 check (valuation_rupees >= 0 and valuation_rupees < 10000000000000),
+  conviction int not null default 3 check (conviction between 1 and 5),
+  risk text not null default 'medium' check (risk in ('low','medium','high')),
+  thesis text not null default '' check (char_length(thesis) <= 2000),
+  created_at timestamptz not null default now()
+);
+create index deals_user on public.deals (user_id, stage);
+create table public.deal_checks (
+  id uuid primary key default gen_random_uuid(),
+  deal_id uuid not null references public.deals(id) on delete cascade,
+  user_id uuid not null default auth.uid() references public.profiles(id) on delete cascade,
+  label text not null check (char_length(label) between 1 and 160),
+  done boolean not null default false,
+  created_at timestamptz not null default now()
+);
+create function public.guard_deal_check() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if not exists (select 1 from public.deals where id = new.deal_id and user_id = new.user_id) then raise exception 'not your deal'; end if;
+  if tg_op = 'UPDATE' and new.deal_id <> old.deal_id then raise exception 'cannot move a check'; end if;
+  return new;
+end $$;
+create trigger deal_checks_guard before insert or update on public.deal_checks for each row execute function public.guard_deal_check();
+create function public.guard_deal() returns trigger
+language plpgsql as $$ begin
+  if tg_op = 'UPDATE' and new.user_id <> old.user_id then raise exception 'not allowed'; end if;
+  return new;
+end $$;
+create trigger deals_guard before update on public.deals for each row execute function public.guard_deal();
+
+alter table public.projects enable row level security;
+alter table public.tasks enable row level security;
+alter table public.deals enable row level security;
+alter table public.deal_checks enable row level security;
+create policy "owner reads projects"  on public.projects for select to authenticated using (public.owns_company(company_id));
+create policy "owner adds projects"   on public.projects for insert to authenticated with check (public.owns_company(company_id) and created_by = auth.uid() and not public.is_guest());
+create policy "owner edits projects"  on public.projects for update to authenticated using (public.owns_company(company_id)) with check (public.owns_company(company_id));
+create policy "owner deletes projects" on public.projects for delete to authenticated using (public.owns_company(company_id));
+create policy "owner reads tasks"     on public.tasks for select to authenticated using (public.owns_company(company_id));
+create policy "owner adds tasks"      on public.tasks for insert to authenticated with check (public.owns_company(company_id) and created_by = auth.uid() and not public.is_guest());
+create policy "owner edits tasks"     on public.tasks for update to authenticated using (public.owns_company(company_id)) with check (public.owns_company(company_id));
+create policy "owner deletes tasks"   on public.tasks for delete to authenticated using (public.owns_company(company_id));
+create policy "own deals read"   on public.deals for select to authenticated using (user_id = auth.uid());
+create policy "own deals add"    on public.deals for insert to authenticated with check (user_id = auth.uid() and not public.is_guest());
+create policy "own deals edit"   on public.deals for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy "own deals delete" on public.deals for delete to authenticated using (user_id = auth.uid());
+create policy "own checks read"   on public.deal_checks for select to authenticated using (user_id = auth.uid());
+create policy "own checks add"    on public.deal_checks for insert to authenticated with check (user_id = auth.uid() and not public.is_guest());
+create policy "own checks edit"   on public.deal_checks for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy "own checks delete" on public.deal_checks for delete to authenticated using (user_id = auth.uid());
+create trigger projects_rate before insert on public.projects for each row execute function public.rate_limit('created_by', '60', '1 hour');
+create trigger tasks_rate    before insert on public.tasks    for each row execute function public.rate_limit('created_by', '300', '1 hour');
+create trigger deals_rate    before insert on public.deals    for each row execute function public.rate_limit('user_id', '60', '1 hour');
+create trigger checks_rate   before insert on public.deal_checks for each row execute function public.rate_limit('user_id', '300', '1 hour');
+
+-- -----------------------------------------------------------------------------
 -- PART 7. GRANTS AND STORAGE
 -- -----------------------------------------------------------------------------
 -- Helper functions used inside policies must not be callable to learn things about other people.

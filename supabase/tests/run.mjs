@@ -211,6 +211,45 @@ ok('books add up (income 8000, expense 1200)', await as('a', async () => { const
 ok('books of another company are empty for a stranger', await as('b', async () => { const b = await val(`select public.company_books('${coA}')`); return Number(b.income) === 0 && Number(b.expense) === 0; }));
 ok('only draft invoices can be deleted', await as('a', async () => { await q(`insert into public.invoices (company_id, number, amount_rupees, status) values ('${coA}', 'INV-S', 5, 'sent')`); return (await q(`delete from public.invoices where number='INV-S' returning id`)).length === 0; }));
 
+
+// Projects, tasks, deals
+const pj = await as('a', () => val(`insert into public.projects (company_id, name) values ('${coA}', 'Launch v1') returning id`));
+const tk = await as('a', () => val(`insert into public.tasks (company_id, project_id, title) values ('${coA}', '${pj}', 'Write spec') returning id`));
+ok('owner creates project and task', !!pj && !!tk);
+ok('strangers cannot read projects', (await as('b', () => q(`select id from public.projects`))).length === 0);
+ok('strangers cannot read tasks', (await as('b', () => q(`select id from public.tasks`))).length === 0);
+await blocked('task in a company you do not own', () => as('b', () => q(`insert into public.tasks (company_id, title) values ('${coA}', 'x')`)));
+await blocked('project in a company you do not own', () => as('b', () => q(`insert into public.projects (company_id, name) values ('${coA}', 'x')`)));
+await blocked('task pointing at another company project', () => as('b', () => q(`insert into public.tasks (company_id, project_id, title) values ('${coB}', '${pj}', 'x')`)));
+await blocked('bad task status', () => as('a', () => q(`update public.tasks set status='finished' where id='${tk}'`)));
+await blocked('move task to another company', () => as('a', () => q(`update public.tasks set company_id='${coB}' where id='${tk}'`)));
+ok('stranger cannot edit a task', (await as('b', () => q(`update public.tasks set title='pwn' where id='${tk}' returning id`))).length === 0);
+ok('stranger cannot delete a project', (await as('b', () => q(`delete from public.projects where id='${pj}' returning id`))).length === 0);
+await blocked('guest creates a task', () => as('g', () => q(`insert into public.tasks (company_id, title) values ('${coA}', 'x')`)));
+await as('a', () => q(`update public.tasks set status='done' where id='${tk}'`));
+ok('owner moves task to done', (await val(`select status from public.tasks where id='${tk}'`)) === 'done');
+await as('a', () => q(`delete from public.projects where id='${pj}'`));
+ok('deleting a project removes its tasks', (await val(`select count(*) from public.tasks where id='${tk}'`)) == 0);
+
+const dl = await as('a', () => val(`insert into public.deals (name, sector, ticket_rupees, conviction) values ('Zeta Robotics', 'Robotics', 500000, 4) returning id`));
+ok('investor creates a deal', !!dl);
+ok('deals are private', (await as('b', () => q(`select id from public.deals`))).length === 0);
+await blocked('create a deal as someone else', () => as('b', () => q(`insert into public.deals (user_id, name) values ('${U.a}', 'x')`)));
+await blocked('guest creates a deal', () => as('g', () => q(`insert into public.deals (name) values ('x')`)));
+await blocked('conviction out of range', () => as('a', () => q(`update public.deals set conviction=9 where id='${dl}'`)));
+await blocked('bad deal stage', () => as('a', () => q(`update public.deals set stage='won' where id='${dl}'`)));
+await blocked('negative ticket', () => as('a', () => q(`update public.deals set ticket_rupees=-5 where id='${dl}'`)));
+await blocked('hand a deal to another user', () => as('a', () => q(`update public.deals set user_id='${U.b}' where id='${dl}'`)));
+ok('stranger cannot edit or delete a deal', (await as('b', () => q(`update public.deals set name='pwn' where id='${dl}' returning id`))).length === 0 && (await as('b', () => q(`delete from public.deals where id='${dl}' returning id`))).length === 0);
+const ck = await as('a', () => val(`insert into public.deal_checks (deal_id, label) values ('${dl}', 'Review cap table') returning id`));
+ok('owner adds a diligence check', !!ck);
+await blocked('check on someone else deal', () => as('b', () => q(`insert into public.deal_checks (deal_id, label) values ('${dl}', 'x')`)));
+ok('checks are private', (await as('b', () => q(`select id from public.deal_checks`))).length === 0);
+await as('a', () => q(`update public.deal_checks set done=true where id='${ck}'`));
+ok('owner ticks a check', (await val(`select done from public.deal_checks where id='${ck}'`)) === true);
+await as('a', () => q(`delete from public.deals where id='${dl}'`));
+ok('deleting a deal removes its checks', (await val(`select count(*) from public.deal_checks`)) == 0);
+
 // Storage
 await blocked('upload into another person folder', () => as('b', () => q(`insert into storage.objects (bucket_id, name) values ('public-media', '${U.a}/x.png')`)));
 await as('b', () => q(`insert into storage.objects (bucket_id, name) values ('public-media', '${U.b}/me.png')`));

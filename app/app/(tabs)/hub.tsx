@@ -5,7 +5,7 @@ import { PageTitle, Screen } from '../../src/components/ui';
 import { useMode, useNav } from '../../src/lib/mode';
 import { c, r, sp } from '../../src/theme';
 
-const PICK = { investor: ['Discover', 'Research'], founder: ['My businesses', 'Operations', 'Hiring', 'Funding', 'Grow'] } as const;
+const PICK = { investor: ['Discover', 'Deal flow', 'Research'], founder: ['My businesses', 'Operations', 'Hiring', 'Funding', 'Grow'] } as const;
 
 /** The second main tab. Investor: Discover (find and research). Founder: Business (run, hire, fund, grow). */
 export default function Hub() {

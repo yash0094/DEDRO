@@ -73,6 +73,7 @@ export function FounderDash() {
           <Button title="Post as company" size="sm" kind="secondary" disabled={!first} onPress={() => manage(first?.id)} />
           <Button title="Finance" size="sm" kind="secondary" disabled={!first} onPress={() => router.push(`/books?company=${first?.id}`)} />
           <Button title="Customers" size="sm" kind="secondary" disabled={!first} onPress={() => router.push(`/crm?company=${first?.id}`)} />
+          <Button title="Projects" size="sm" kind="secondary" disabled={!first} onPress={() => router.push(`/work?company=${first?.id}`)} />
           <Button title="Host an event" size="sm" kind="secondary" onPress={() => router.push('/event/new')} />
           <Button title="Poster studio" size="sm" kind="secondary" onPress={() => router.push('/studio')} />
         </View>
