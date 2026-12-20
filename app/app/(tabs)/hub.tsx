@@ -5,7 +5,7 @@ import { PageTitle, Screen } from '../../src/components/ui';
 import { useMode, useNav } from '../../src/lib/mode';
 import { c, r, sp } from '../../src/theme';
 
-const PICK = { investor: ['Discover', 'Deal flow', 'Research'], founder: ['My businesses', 'Operations', 'Hiring', 'Funding', 'Grow'] } as const;
+const PICK = { user: ['Discover', 'Work and learn', 'Network'], investor: ['Discover', 'Deal flow', 'Research'], founder: ['My businesses', 'Operations', 'Hiring', 'Funding', 'Grow'] } as const;
 
 /** The second main tab. Investor: Discover (find and research). Founder: Business (run, hire, fund, grow). */
 export default function Hub() {
@@ -14,7 +14,7 @@ export default function Hub() {
   return (
     <Screen header={<Header />}>
       <PageTitle title={mode === 'founder' ? 'Business' : 'Discover'}
-        subtitle={mode === 'founder' ? 'Run your companies, hire, raise and grow.' : 'Find businesses and rounds, then research them.'} />
+        subtitle={mode === 'founder' ? 'Run your companies, hire, raise and grow.' : mode === 'user' ? 'Companies, jobs, learning and people.' : 'Find businesses and rounds, then research them.'} />
       {groups.map((g) => (
         <View key={g.title} style={{ gap: sp.sm }}>
           <Text style={{ color: c.faint, fontSize: 11.5, fontWeight: '800', letterSpacing: 1 }}>{g.title.toUpperCase()}</Text>

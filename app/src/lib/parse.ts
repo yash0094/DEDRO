@@ -12,3 +12,11 @@ export function parseDate(s: string): string | null {
 
 /** Keep only safe characters so a file name can never break the storage path. */
 export const safeName = (n: string) => n.replace(/[^A-Za-z0-9._-]+/g, '-').replace(/^[-.]+/, '').slice(-60) || 'file';
+
+/** True if the date is a real day and the person is 18 or older today. */
+export function adult(iso: string, today = new Date()) {
+  const d = new Date(iso + 'T00:00:00Z');
+  if (Number.isNaN(d.getTime()) || d.getUTCFullYear() < 1900) return false;
+  const t = new Date(Date.UTC(today.getUTCFullYear() - 18, today.getUTCMonth(), today.getUTCDate()));
+  return d.getTime() <= t.getTime();
+}

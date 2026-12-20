@@ -60,6 +60,8 @@ create table public.profiles (
   cover_path  text,
   role        text not null default 'user' check (role in ('user','admin')),
   plan        text not null default 'free' check (plan in ('free','pro','business')),
+  account_type text check (account_type in ('user','investor','founder')),  -- picked on first sign-in; a display choice, grants nothing
+  kyc_verified boolean not null default false,                                -- set only when an admin approves KYC
   created_at  timestamptz not null default now()
 );
 
@@ -104,7 +106,8 @@ create function public.guard_profile() returns trigger
 language plpgsql set search_path = public as $$
 begin
   if not public.is_trusted() and (new.role is distinct from old.role or new.id is distinct from old.id
-     or (new.plan is distinct from old.plan and coalesce(current_setting('dedro.plan_change', true), '') <> 'on')) then
+     or (new.plan is distinct from old.plan and coalesce(current_setting('dedro.plan_change', true), '') <> 'on')
+     or (new.kyc_verified is distinct from old.kyc_verified and coalesce(current_setting('dedro.kyc_sync', true), '') <> 'on')) then
     raise exception 'not allowed';
   end if;
   return new;
@@ -1427,6 +1430,69 @@ create trigger updates_rate   before insert on public.company_updates for each r
 create trigger documents_rate before insert on public.documents       for each row execute function public.rate_limit('created_by', '60', '1 hour');
 
 -- -----------------------------------------------------------------------------
+-- PART 6g. KYC (identity check reviewed by an admin)
+-- Stores the legal name, date of birth (18+), the kind of ID and one uploaded file in the private bucket.
+-- No ID numbers are stored (and never an Aadhaar number). Only the person and admins can read it.
+-- Only an admin can approve, never their own; approval sets profiles.kyc_verified.
+-- -----------------------------------------------------------------------------
+create table public.kyc_requests (
+  user_id uuid primary key default auth.uid() references public.profiles(id) on delete cascade,
+  legal_name text not null check (char_length(btrim(legal_name)) between 2 and 100),
+  dob date not null,
+  id_type text not null check (id_type in ('pan','passport','driving_licence','voter_id','aadhaar_masked')),
+  doc_path text not null unique check (char_length(doc_path) between 10 and 300),
+  status text not null default 'pending' check (status in ('pending','approved','rejected')),
+  review_note text not null default '' check (char_length(review_note) <= 300),
+  reviewed_by uuid references public.profiles(id) on delete set null,
+  reviewed_at timestamptz,
+  submitted_at timestamptz not null default now()
+);
+create function public.guard_kyc() returns trigger
+language plpgsql set search_path = public as $$
+begin
+  if tg_op = 'UPDATE' and public.is_admin() and old.user_id <> auth.uid() then
+    -- reviewer: may only set the decision and a note
+    if new.user_id <> old.user_id or new.legal_name <> old.legal_name or new.dob <> old.dob or new.id_type <> old.id_type
+       or new.doc_path <> old.doc_path or new.submitted_at <> old.submitted_at then raise exception 'reviewers cannot change submitted details'; end if;
+    new.reviewed_by := auth.uid(); new.reviewed_at := now();
+    return new;
+  end if;
+  if tg_op = 'UPDATE' and auth.uid() is null and public.is_trusted() then return new; end if;  -- SQL editor / server
+  if tg_op = 'UPDATE' and new.user_id <> old.user_id then raise exception 'not allowed'; end if;
+  if left(new.doc_path, 37) <> new.user_id::text || '/' then raise exception 'file must be in your own folder'; end if;
+  if new.dob > (current_date - interval '18 years')::date then raise exception 'KYC is for people aged 18 or older'; end if;
+  if new.dob < date '1900-01-01' then raise exception 'check your date of birth'; end if;
+  new.legal_name := btrim(new.legal_name);
+  new.status := 'pending'; new.review_note := ''; new.reviewed_by := null; new.reviewed_at := null; new.submitted_at := now();
+  return new;
+end $$;
+create trigger kyc_guard before insert or update on public.kyc_requests for each row execute function public.guard_kyc();
+
+create function public.sync_kyc() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare u uuid := coalesce(new.user_id, old.user_id); ok boolean := tg_op <> 'DELETE' and new.status = 'approved';
+begin
+  perform set_config('dedro.kyc_sync', 'on', true);
+  update public.profiles set kyc_verified = ok where id = u and kyc_verified is distinct from ok;
+  perform set_config('dedro.kyc_sync', 'off', true);
+  if tg_op = 'UPDATE' and new.status is distinct from old.status and new.status in ('approved','rejected') then
+    insert into public.notifications (user_id, kind, title, body, link)
+    values (u, 'account', case when ok then 'Your KYC is approved' else 'Your KYC needs another look' end,
+            left(coalesce(nullif(new.review_note, ''), case when ok then 'You now have the KYC verified badge.' else 'Open KYC to see why and send it again.' end), 400), '/kyc');
+  end if;
+  return null;
+end $$;
+create trigger kyc_sync after insert or update or delete on public.kyc_requests for each row execute function public.sync_kyc();
+
+alter table public.kyc_requests enable row level security;
+create policy "own kyc or admins"   on public.kyc_requests for select to authenticated using (user_id = auth.uid() or public.is_admin());
+create policy "submit own kyc"      on public.kyc_requests for insert to authenticated with check (user_id = auth.uid() and not public.is_guest());
+create policy "resubmit or review"  on public.kyc_requests for update to authenticated
+  using ((user_id = auth.uid() and status <> 'approved' and not public.is_guest()) or (public.is_admin() and user_id <> auth.uid()))
+  with check (user_id = auth.uid() or public.is_admin());
+create policy "withdraw own kyc"    on public.kyc_requests for delete to authenticated using (user_id = auth.uid() and status <> 'approved');
+
+-- -----------------------------------------------------------------------------
 -- PART 7. GRANTS AND STORAGE
 -- -----------------------------------------------------------------------------
 -- Helper functions used inside policies must not be callable to learn things about other people.
@@ -1460,6 +1526,8 @@ create policy "dedro: private docs upload to own folder" on storage.objects for 
 create policy "dedro: private docs read own or shared" on storage.objects for select to authenticated
   using (bucket_id = 'private-docs' and ((storage.foldername(name))[1] = auth.uid()::text
     or exists (select 1 from public.documents d where d.path = name and d.shared and public.has_interest(d.company_id))));
+create policy "dedro: admins read kyc files" on storage.objects for select to authenticated
+  using (bucket_id = 'private-docs' and public.is_admin() and exists (select 1 from public.kyc_requests k where k.doc_path = objects.name));
 create policy "dedro: private docs delete own" on storage.objects for delete to authenticated
   using (bucket_id = 'private-docs' and (storage.foldername(name))[1] = auth.uid()::text);
 

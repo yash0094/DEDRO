@@ -56,6 +56,7 @@ export function ProfileView({ p, exp, posts, stats, own, actions, activity, book
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
               <Text style={{ color: c.ink, fontSize: 25, fontWeight: '800', letterSpacing: -0.4 }}>{p.full_name || 'New member'}</Text>
               <Badge label={p.plan === 'free' ? 'Member' : p.plan === 'pro' ? 'Pro' : 'Business'} tone="blue" />
+              {p.kyc_verified ? <Badge label="KYC verified" tone="gain" /> : null}
             </View>
             {p.headline ? <Text style={{ color: c.muted, fontSize: 14.5, lineHeight: 20 }}>{p.headline}</Text> : null}
             <Text style={{ color: c.faint, fontSize: 12.5 }}>{[p.location, p.username ? '@' + p.username : ''].filter(Boolean).join('  ·  ')}</Text>

@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { Fragment, useState } from 'react';
 import { Animated, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useMode } from '../lib/mode';
+import { modeLabel, useMode } from '../lib/mode';
 import { navHidden, showNav } from '../lib/navbar';
 import { bp, c, r, sp } from '../theme';
 import { Glyph } from './icons';
@@ -11,9 +11,13 @@ import { Sheet } from './kit';
 
 const ICON: Record<string, string> = { portfolio: 'pie', index: 'home', hub: 'compass', profile: 'user' };
 const LABELS = (founder: boolean): Record<string, string> => ({ portfolio: 'Portfolio', hub: founder ? 'Business' : 'Discover', index: 'Home', profile: 'Profile' });
+// Investor keeps the Portfolio tab. The others get a fourth button instead: Inbox for founders, Wallet for users.
+const EXTRA: Partial<Record<'user' | 'investor' | 'founder', [string, string, string]>> = { founder: ['Inbox', 'chat', '/messages'], user: ['Wallet', 'wallet', '/portfolio?view=wallet'] };
 
 // The centre "+" opens these. Each one opens the page where that action is done.
-const QUICK: Record<'investor' | 'founder', [string, string, string][]> = {
+const QUICK: Record<'user' | 'investor' | 'founder', [string, string, string][]> = {
+  user: [['Find a job', 'brief', '/careers'], ['Events', 'cal', '/events'], ['Add funds', 'wallet', '/portfolio?view=wallet&do=add'],
+    ['New post', 'pencil', '/compose'], ['Ask AI', 'spark', '/ai'], ['Find people', 'users', '/network']],
   investor: [['Add funds', 'wallet', '/portfolio?view=wallet&do=add'], ['Track a deal', 'target', '/deals'], ['Company updates', 'mail', '/updates'],
     ['New post', 'pencil', '/compose'], ['Ask AI', 'spark', '/ai'], ['Find companies', 'compass', '/businesses']],
   founder: [['Investor update', 'mail', '/updates'], ['Income or expense', 'coins', '/books'], ['Customer', 'users', '/crm'],
@@ -29,9 +33,10 @@ export function BottomNav({ state, navigation }: BottomTabBarProps) {
   const labels = LABELS(founder);
   const [quick, setQuick] = useState(false);
   if (Platform.OS === 'web' && width >= bp.desktop) return null; // the desktop sidebar takes over
-  const routes = state.routes.filter((rt) => !(founder && rt.name === 'portfolio')); // Portfolio is an investor tool
-  // Investor: Portfolio, Home, +, Discover, Profile. Founder: Home, Business, +, Inbox, Profile (Inbox opens Messages).
-  const mid = routes.findIndex((rt) => rt.name === (founder ? 'hub' : 'index'));
+  const extra = EXTRA[mode];
+  const routes = state.routes.filter((rt) => !(extra && rt.name === 'portfolio')); // Portfolio tab is for investors
+  // Investor: Portfolio, Home, +, Discover, Profile. Founder: Home, Business, +, Inbox, Profile. User: Home, Discover, +, Wallet, Profile.
+  const mid = routes.findIndex((rt) => rt.name === (extra ? 'hub' : 'index'));
   const go = (href: string) => { setQuick(false); router.push(href as never); };
   return (
     <>
@@ -58,10 +63,10 @@ export function BottomNav({ state, navigation }: BottomTabBarProps) {
                     <View style={st.plus}><Glyph name="plus" size={24} color={c.obsidian} sw={2.4} /></View>
                   </Pressable>
                 ) : null}
-                {founder && k === mid ? (
-                  <Pressable onPress={() => router.push('/messages')} accessibilityRole="button" accessibilityLabel="Inbox, messages" style={st.item}>
-                    <Glyph name="chat" size={21} color={c.faint} />
-                    <Text numberOfLines={1} style={st.label}>Inbox</Text>
+                {extra && k === mid ? (
+                  <Pressable onPress={() => router.push(extra[2] as never)} accessibilityRole="button" accessibilityLabel={extra[0]} style={st.item}>
+                    <Glyph name={extra[1]} size={21} color={c.faint} />
+                    <Text numberOfLines={1} style={st.label}>{extra[0]}</Text>
                   </Pressable>
                 ) : null}
               </Fragment>
@@ -69,7 +74,7 @@ export function BottomNav({ state, navigation }: BottomTabBarProps) {
           })}
         </View>
       </Animated.View>
-      <Sheet open={quick} onClose={() => setQuick(false)} title="Quick actions" subtitle={founder ? 'Founder view' : 'Investor view'}>
+      <Sheet open={quick} onClose={() => setQuick(false)} title="Quick actions" subtitle={`${modeLabel(mode)} view`}>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: sp.sm }}>
           {QUICK[mode].map(([l, ic, h]) => (
             <Pressable key={l} onPress={() => go(h)} accessibilityRole="button" accessibilityLabel={l}

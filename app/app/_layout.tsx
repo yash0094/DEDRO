@@ -8,6 +8,7 @@ import { Sidebar } from '../src/components/Sidebar';
 import { Loading } from '../src/components/ui';
 import { AuthProvider, useAuth } from '../src/lib/auth';
 import { loadPrefs } from '../src/lib/prefs';
+import { modeFromProfile } from '../src/lib/mode';
 import { bp, c, FONT } from '../src/theme';
 
 // Website: Times New Roman everywhere, soft sky-blue light at the top of the page, focus rings.
@@ -36,9 +37,10 @@ if (Platform.OS !== 'web') try {
 loadPrefs();
 
 const PUBLIC = ['welcome', 'privacy', 'terms'];
+const SOLO = ['sign-in', 'onboarding']; // full-screen pages without the desktop sidebar
 
 function Gate() {
-  const { session, loading } = useAuth();
+  const { session, loading, profile, isGuest } = useAuth();
   const seg = useSegments();
   const { width } = useWindowDimensions();
   const first = seg[0] ?? '';
@@ -48,7 +50,10 @@ function Gate() {
     const inAuth = first === 'sign-in';
     if (!session && !inAuth && !PUBLIC.includes(first)) router.replace(Platform.OS === 'web' ? '/welcome' : '/sign-in');
     if (session && (inAuth || first === 'welcome')) router.replace('/');
-  }, [session, loading, first]);
+    // First sign-in: choose User, Investor or Founder (guests skip this; they can only look around).
+    else if (session && !isGuest && profile && !profile.account_type && first !== 'onboarding' && !PUBLIC.includes(first)) router.replace('/onboarding');
+  }, [session, loading, first, profile, isGuest]);
+  useEffect(() => { modeFromProfile(profile?.account_type); }, [profile?.account_type]);
 
   // Ctrl+K or "/" on the website opens search, like a command palette.
   useEffect(() => {
@@ -63,7 +68,7 @@ function Gate() {
 
   if (loading) return <Loading />;
   const stack = <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.obsidian }, animation: 'slide_from_right' }} />;
-  const sidebar = Platform.OS === 'web' && width >= bp.desktop && !!session && first !== 'sign-in' && !PUBLIC.includes(first);
+  const sidebar = Platform.OS === 'web' && width >= bp.desktop && !!session && !SOLO.includes(first) && !PUBLIC.includes(first);
   if (!sidebar) return stack;
   return (
     <View style={{ flex: 1, flexDirection: 'row', backgroundColor: c.obsidian }}>

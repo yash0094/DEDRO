@@ -44,3 +44,13 @@ Everything is enforced by the database (row-level security + triggers), not only
 - Updates (PART 6f): written only by the company owner (not guests). Readable by the owner and by investors with a registered interest in that company's fundraising. Strangers and anonymous users read nothing.
 - Documents: stored in the **private** bucket `private-docs` (not public, 10 MB, PDF/Office/text/image types only). Upload is allowed only into your own folder; a file is readable by its owner, or by an interested investor only while the owner has ticked Share. Opening uses a 60-second signed link.
 - Not built: view tracking, watermarks, NDA gating, per-investor permissions (Carta and AngelList have these). Files are not scanned for viruses. Deleting an account does not remove stored files yet.
+
+## Account type and KYC (added Dec 2026)
+- On first sign-in people pick User, Investor or Founder (`profiles.account_type`). It is a display choice and grants no access; one account can switch views.
+- KYC (PART 6g, `kyc_requests`): legal name, date of birth (18+, checked in the database), kind of ID and one file in the private bucket. **No ID numbers are collected or stored, and never an Aadhaar number**; people are told to upload a masked Aadhaar if they use one.
+- Readable only by the person and admins. Admins can open only files attached to a KYC request, not other private files.
+- Only an admin can approve or reject, never their own request; reviewers cannot change submitted details. Approval sets `profiles.kyc_verified`, which nobody can set directly.
+- The person can withdraw and delete a pending or rejected request; an approved one stays until an admin changes it.
+- Not done: liveness or selfie check, automatic ID checks, retention schedule for KYC files, and the privacy-notice wording a real launch needs (DPDP Act). A KYC that unlocks real investing must use a licensed KYC provider.
+- The old "simulated verification" page now redirects to KYC.
+

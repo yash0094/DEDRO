@@ -219,7 +219,7 @@ export default function Home() {
       {!founder ? (
         <View style={{ backgroundColor: c.surface, borderRadius: r.md, padding: sp.lg, gap: sp.md }}>
           <Pressable onPress={() => router.push('/portfolio')} accessibilityRole="button" accessibilityLabel="Net worth, open portfolio" style={{ gap: 2 }}>
-            <Text style={{ color: c.faint, fontSize: 12, fontWeight: '700', letterSpacing: 1.2 }}>NET WORTH · DEMO</Text>
+            <Text style={{ color: c.faint, fontSize: 12, fontWeight: '700', letterSpacing: 1.2 }}>{mode === 'user' ? 'WALLET AND HOLDINGS · DEMO' : 'NET WORTH · DEMO'}</Text>
             {!d ? <Shimmer width={160} height={30} /> : <Text style={{ color: c.ink, fontSize: 30, fontWeight: '800', letterSpacing: -0.6, fontVariant: ['tabular-nums'] }}>{inrShort(net)}</Text>}
             <Text style={{ color: t.invested ? (t.up ? c.gain : c.loss) : c.faint, fontSize: 12.5 }}>{t.invested ? `${t.up ? '↗ +' : '↘ −'}${inrShort(Math.abs(t.gain))} (${t.pct}%) on holdings` : 'Holdings plus demo wallet'}</Text>
           </Pressable>
@@ -233,7 +233,7 @@ export default function Home() {
             ))}
           </View>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            {([['Add', 'plus', '/portfolio?view=wallet&do=add'], ['Transfer', 'swap', '/portfolio?view=wallet&do=send'], ['Deals', 'target', '/deals'], ['Markets', 'trend', '/markets']] as const).map(([l, ic, h]) => (
+            {(mode === 'user' ? [['Add', 'plus', '/portfolio?view=wallet&do=add'], ['Transfer', 'swap', '/portfolio?view=wallet&do=send'], ['Jobs', 'brief', '/careers'], ['Events', 'cal', '/events']] as const : [['Add', 'plus', '/portfolio?view=wallet&do=add'], ['Transfer', 'swap', '/portfolio?view=wallet&do=send'], ['Deals', 'target', '/deals'], ['Markets', 'trend', '/markets']] as const).map(([l, ic, h]) => (
               <Pressable key={l} onPress={() => router.push(h as never)} accessibilityRole="button" accessibilityLabel={l} style={{ alignItems: 'center', gap: 6, width: 68 }}>
                 {({ pressed }) => (<>
                   <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: pressed ? c.elevated : c.active, alignItems: 'center', justifyContent: 'center' }}><Glyph name={ic} size={20} color={c.amethystBright} /></View>

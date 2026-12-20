@@ -8,7 +8,7 @@ import { Glyph } from './icons';
 import { c, MAX_W, sp } from '../theme';
 import { LogoMark } from './Logo';
 import { Sheet } from './kit';
-import { setMode, useMode } from '../lib/mode';
+import { MODES, modeLabel, setMode, useMode, type Mode } from '../lib/mode';
 import { SectionTabs } from './SectionTabs';
 
 function IconBtn({ label, onPress, children }: { label: string; onPress: () => void; children: React.ReactNode }) {
@@ -28,7 +28,7 @@ export function Header({ variant = 'home', title, crown = false }: { variant?: '
   const [unread, setUnread] = useState(0);
   const mode = useMode();
   const [pick, setPick] = useState(false);
-  const choose = (m: 'investor' | 'founder') => { setMode(m); setPick(false); router.navigate('/'); };
+  const choose = (m: Mode) => { setMode(m); setPick(false); router.navigate('/'); };
   useFocusEffect(useCallback(() => {
     if (!uid) return;
     supabase.from('notifications').select('id', { count: 'exact', head: true }).eq('user_id', uid).is('read_at', null)
@@ -45,9 +45,9 @@ export function Header({ variant = 'home', title, crown = false }: { variant?: '
           </View>
         </Pressable>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
-          <Pressable onPress={() => setPick(true)} accessibilityRole="button" accessibilityLabel={`View: ${mode === 'founder' ? 'Founder' : 'Investor'}. Tap to switch`} hitSlop={4}
+          <Pressable onPress={() => setPick(true)} accessibilityRole="button" accessibilityLabel={`View: ${modeLabel(mode)}. Tap to switch`} hitSlop={4}
             style={({ pressed }) => [st.pill, pressed && { backgroundColor: c.elevated }]}>
-            <Text style={st.pillText}>{mode === 'founder' ? 'Founder' : 'Investor'}</Text>
+            <Text style={st.pillText}>{modeLabel(mode)}</Text>
             <Glyph name="chevron" size={14} color={c.amethystBright} sw={2.2} />
           </Pressable>
           <IconBtn label="Search" onPress={() => router.push('/search')}><Glyph name="search" size={21} /></IconBtn>
@@ -58,12 +58,17 @@ export function Header({ variant = 'home', title, crown = false }: { variant?: '
           <IconBtn label="Menu, all services" onPress={() => router.push('/menu')}><Glyph name="grid" size={20} /></IconBtn>
         </View>
       </View>
-      <Sheet open={pick} onClose={() => setPick(false)} title="Switch view" subtitle="Changes your Home dashboard. Saved on this device.">
-        {([['investor', 'Investor', 'Portfolio, wallet, markets, opportunities and people.'], ['founder', 'Founder', 'Your companies, hiring, fundraising and replies waiting for you.']] as const).map(([k, l, ds]) => (
-          <Pressable key={k} onPress={() => choose(k)} accessibilityRole="button" accessibilityLabel={`${l} view`}
-            style={{ borderRadius: 12, borderWidth: 0, borderColor: mode === k ? c.amethyst : c.line, backgroundColor: mode === k ? c.active : c.surface, padding: sp.md, gap: 2 }}>
-            <Text style={{ color: c.ink, fontWeight: '800', fontSize: 16 }}>{l}{mode === k ? '  ✓' : ''}</Text>
-            <Text style={{ color: c.muted, fontSize: 13 }}>{ds}</Text>
+      <Sheet open={pick} onClose={() => setPick(false)} title="Switch view" subtitle="Changes your Home, menu and bottom bar. Same account, same data.">
+        {MODES.map(([k, l, ds, ic]) => (
+          <Pressable key={k} onPress={() => choose(k)} accessibilityRole="button" accessibilityLabel={`${l} view`} accessibilityState={{ selected: mode === k }}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: sp.md, borderRadius: 14, backgroundColor: mode === k ? c.active : c.surface, padding: sp.md }}>
+            <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: mode === k ? c.amethyst : c.active, alignItems: 'center', justifyContent: 'center' }}>
+              <Glyph name={ic} size={20} color={mode === k ? c.obsidian : c.amethystBright} />
+            </View>
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text style={{ color: c.ink, fontWeight: '800', fontSize: 15.5 }}>{l}{mode === k ? '  ✓' : ''}</Text>
+              <Text style={{ color: c.muted, fontSize: 12.5 }}>{ds}</Text>
+            </View>
           </Pressable>))}
       </Sheet>
       {variant === 'inner' && title ? (

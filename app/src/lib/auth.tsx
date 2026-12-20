@@ -6,6 +6,7 @@ export type Profile = {
   id: string; full_name: string; username: string | null; headline: string; bio: string; location: string; website: string;
   linkedin: string; x_handle: string; skills: string[]; open_to: string[]; avatar_path: string | null; cover_path: string | null;
   role: 'user' | 'admin'; plan: 'free' | 'pro' | 'business'; created_at: string;
+  account_type: 'user' | 'investor' | 'founder' | null; kyc_verified: boolean;
 };
 type Ctx = { session: Session | null; loading: boolean; uid: string; isGuest: boolean; profile: Profile | null; refreshProfile: () => Promise<void> };
 const AuthCtx = createContext<Ctx>({ session: null, loading: true, uid: '', isGuest: false, profile: null, refreshProfile: async () => {} });

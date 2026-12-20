@@ -4,10 +4,11 @@ import { Pressable, Text, TextInput, View } from 'react-native';
 import { Header } from '../src/components/Header';
 import { Glyph, iconFor } from '../src/components/icons';
 import { PageTitle, Screen } from '../src/components/ui';
-import { useMode, useNav } from '../src/lib/mode';
+import { modeLabel, useMode, useNav } from '../src/lib/mode';
 import { c, r, sp } from '../src/theme';
 
-const SHORTCUTS: Record<'investor' | 'founder', [string, string, string][]> = {
+const SHORTCUTS: Record<'user' | 'investor' | 'founder', [string, string, string][]> = {
+  user: [['Careers', '/careers', 'brief'], ['New post', '/compose', 'pencil'], ['Ask AI', '/ai', 'spark'], ['Saved', '/saved', 'bookmark']],
   investor: [['Add funds', '/portfolio?view=wallet&do=add', 'wallet'], ['New post', '/compose', 'pencil'], ['Ask AI', '/ai', 'spark'], ['Saved', '/saved', 'bookmark']],
   founder: [['Companies', '/companies', 'building'], ['New post', '/compose', 'pencil'], ['Ask AI', '/ai', 'spark'], ['Hiring', '/employer', 'brief']],
 };
@@ -24,7 +25,7 @@ export default function Services() {
     .filter((g) => g.items.length);
   return (
     <Screen header={<Header variant="inner" />} withNav={false}>
-      <PageTitle title="Menu" subtitle={`${mode === 'founder' ? 'Founder' : 'Investor'} view`} />
+      <PageTitle title="Menu" subtitle={`${modeLabel(mode)} view`} />
       <View style={{ flexDirection: 'row', gap: sp.sm }}>
         {SHORTCUTS[mode].map(([l, h, ic]) => (
           <Pressable key={l} onPress={() => router.push(h as never)} accessibilityRole="button" accessibilityLabel={l}

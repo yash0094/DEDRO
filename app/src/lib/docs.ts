@@ -10,17 +10,20 @@ export const DOC_MAX = 10 * 1024 * 1024;
 
 export type Picked = { path: string; size: number; name: string };
 
+export const ID_TYPES = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
+
 /** Pick one file and upload it to the private bucket under <your id>/… (the database allows only your own folder). */
-export async function pickAndUpload(uid: string): Promise<Picked | null> {
-  const res = await DocumentPicker.getDocumentAsync({ type: DOC_TYPES, copyToCacheDirectory: true, multiple: false });
+export async function pickAndUpload(uid: string, opts: { types?: string[]; prefix?: string } = {}): Promise<Picked | null> {
+  const types = opts.types ?? DOC_TYPES;
+  const res = await DocumentPicker.getDocumentAsync({ type: types, copyToCacheDirectory: true, multiple: false });
   if (res.canceled) return null;
   const a = res.assets[0];
   const type = a.mimeType ?? '';
-  if (!DOC_TYPES.includes(type)) throw new Error('Choose a PDF, Word, Excel, PowerPoint, text or image file.');
+  if (!types.includes(type)) throw new Error(opts.types ? 'Choose a photo (JPG, PNG, WebP) or a PDF.' : 'Choose a PDF, Word, Excel, PowerPoint, text or image file.');
   const body = await (await fetch(a.uri)).arrayBuffer();
   if (body.byteLength === 0) throw new Error('That file is empty.');
   if (body.byteLength > DOC_MAX) throw new Error('Files must be 10 MB or smaller.');
-  const path = `${uid}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}-${safeName(a.name)}`;
+  const path = `${uid}/${opts.prefix ? opts.prefix + '-' : ''}${Date.now()}-${Math.random().toString(36).slice(2, 8)}-${safeName(a.name)}`;
   const { error } = await supabase.storage.from('private-docs').upload(path, body, { contentType: type });
   if (error) throw error;
   return { path, size: body.byteLength, name: a.name };

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { findCurrent, NAV, NAV_FOUNDER, NAV_INVESTOR } from './nav.ts';
+import { findCurrent, NAV, NAV_FOUNDER, NAV_INVESTOR, NAV_USER } from './nav.ts';
 
 test('no two menu items open the same page', () => {
   const all = NAV.flatMap((g) => g.items.map((i) => String(i.href)));
@@ -14,7 +14,7 @@ test('query match wins over the bare path', () => {
 });
 
 test('each mode has no repeated page, and Investor and Founder keep their own tools apart', () => {
-  for (const nav of [NAV_INVESTOR, NAV_FOUNDER]) {
+  for (const nav of [NAV_INVESTOR, NAV_FOUNDER, NAV_USER]) {
     const all = nav.flatMap((g) => g.items.map((i) => String(i.href)));
     assert.equal(new Set(all).size, all.length);
   }
@@ -22,4 +22,11 @@ test('each mode has no repeated page, and Investor and Founder keep their own to
   const fnd = NAV_FOUNDER.flatMap((g) => g.items.map((i) => String(i.href)));
   for (const h of ['/portfolio', '/watchlist', '/analytics', '/holdings']) { assert.ok(inv.includes(h)); assert.ok(!fnd.includes(h)); }
   for (const h of ['/employer', '/companies', '/company/new', '/studio']) { assert.ok(fnd.includes(h)); assert.ok(!inv.includes(h)); }
+});
+
+test('every view reaches KYC, profile and settings', () => {
+  for (const nav of [NAV_INVESTOR, NAV_FOUNDER, NAV_USER]) {
+    const all = nav.flatMap((g) => g.items.map((i) => String(i.href)));
+    for (const h of ['/kyc', '/profile', '/settings', '/support']) assert.ok(all.includes(h), h);
+  }
 });

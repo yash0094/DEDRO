@@ -321,6 +321,41 @@ await blocked('guest uploads a private file', () => as('g', () => q(`insert into
 ok('private bucket is not public', (await val(`select public from storage.buckets where id='private-docs'`)) === false);
 ok('other users cannot delete a private file', (await as('b', () => q(`delete from storage.objects where bucket_id='private-docs' and name='${fpath}' returning id`))).length === 0);
 
+
+// Account type and KYC
+await as('a', () => q(`update public.profiles set account_type='founder' where id=auth.uid()`));
+ok('user picks their account type', (await val(`select account_type from public.profiles where id='${U.a}'`)) === 'founder');
+await blocked('unknown account type', () => as('a', () => q(`update public.profiles set account_type='admin' where id=auth.uid()`)));
+await blocked('user sets own KYC badge', () => as('a', () => q(`update public.profiles set kyc_verified=true where id=auth.uid()`)));
+const kpath = `${U.a}/kyc-1234-id.jpg`, kpath2 = `${U.a}/kyc-5678-id.pdf`, apath = `${U.admin}/kyc-9999-id.jpg`;
+await as('a', () => q(`insert into storage.objects (bucket_id, name) values ('private-docs', '${kpath}'), ('private-docs', '${kpath2}')`));
+await blocked('KYC under 18', () => as('a', () => q(`insert into public.kyc_requests (legal_name, dob, id_type, doc_path) values ('Aarav Menon', current_date - interval '17 years', 'pan', '${kpath}')`)));
+await blocked('KYC file in someone else folder', () => as('a', () => q(`insert into public.kyc_requests (legal_name, dob, id_type, doc_path) values ('Aarav Menon', '1995-05-01', 'pan', '${U.b}/kyc-x.jpg')`)));
+await blocked('KYC with an unknown ID type', () => as('a', () => q(`insert into public.kyc_requests (legal_name, dob, id_type, doc_path) values ('Aarav Menon', '1995-05-01', 'aadhaar', '${kpath}')`)));
+await blocked('guest submits KYC', () => as('g', () => q(`insert into public.kyc_requests (legal_name, dob, id_type, doc_path) values ('Guest', '1990-01-01', 'pan', '${U.g}/kyc-x.jpg')`)));
+await as('a', () => q(`insert into public.kyc_requests (legal_name, dob, id_type, doc_path, status) values ('  Aarav Menon ', '1995-05-01', 'pan', '${kpath}', 'approved')`));
+ok('KYC always starts pending', (await val(`select status from public.kyc_requests where user_id='${U.a}'`)) === 'pending' && (await val(`select kyc_verified from public.profiles where id='${U.a}'`)) === false);
+ok('owner cannot approve own KYC', (await as('a', async () => { await q(`update public.kyc_requests set status='approved' where user_id=auth.uid()`); return val(`select status from public.kyc_requests where user_id=auth.uid()`); })) === 'pending');
+ok('others cannot see KYC', (await as('b', () => q(`select * from public.kyc_requests`))).length === 0);
+ok('others cannot open the KYC file', (await as('b', () => q(`select name from storage.objects where name='${kpath}'`))).length === 0);
+ok('anon cannot see KYC', await as('anon', async () => { try { return (await q(`select * from public.kyc_requests`)).length === 0; } catch { return true; } }));
+ok('another user cannot review KYC', (await as('b', () => q(`update public.kyc_requests set status='approved' where user_id='${U.a}' returning user_id`))).length === 0);
+ok('admin sees the KYC and opens its file', (await as('admin', () => q(`select * from public.kyc_requests`))).length === 1 && (await as('admin', () => q(`select name from storage.objects where name='${kpath}'`))).length === 1);
+ok('admin cannot open other private files', (await as('admin', () => q(`select name from storage.objects where name='${kpath2}'`))).length === 0);
+await blocked('reviewer edits the submitted details', () => as('admin', () => q(`update public.kyc_requests set legal_name='Someone Else' where user_id='${U.a}'`)));
+await as('admin', () => q(`update public.kyc_requests set status='approved' where user_id='${U.a}'`));
+ok('approval sets the badge and records the reviewer', (await val(`select kyc_verified from public.profiles where id='${U.a}'`)) === true && (await val(`select reviewed_by from public.kyc_requests where user_id='${U.a}'`)) === U.admin);
+ok('approval notifies the person', (await val(`select count(*) from public.notifications where user_id='${U.a}' and title like 'Your KYC%'`)) == 1);
+ok('approved KYC cannot be edited or withdrawn by the owner', (await as('a', () => q(`update public.kyc_requests set legal_name='X Y' where user_id=auth.uid() returning user_id`))).length === 0 && (await as('a', () => q(`delete from public.kyc_requests where user_id=auth.uid() returning user_id`))).length === 0);
+await as('admin', () => q(`update public.kyc_requests set status='rejected', review_note='Photo is blurry' where user_id='${U.a}'`));
+ok('rejection removes the badge', (await val(`select kyc_verified from public.profiles where id='${U.a}'`)) === false);
+await as('a', () => q(`update public.kyc_requests set doc_path='${kpath2}', review_note='ignore me' where user_id=auth.uid()`));
+ok('resubmitting goes back to pending and clears the note', await as('a', async () => { const r = (await q(`select status, review_note, reviewed_by from public.kyc_requests where user_id=auth.uid()`))[0]; return r.status === 'pending' && r.review_note === '' && r.reviewed_by === null; }));
+await as('admin', () => q(`insert into storage.objects (bucket_id, name) values ('private-docs', '${apath}')`));
+await as('admin', () => q(`insert into public.kyc_requests (legal_name, dob, id_type, doc_path) values ('Admin Person', '1990-01-01', 'passport', '${apath}')`));
+await as('admin', () => q(`update public.kyc_requests set status='approved' where user_id=auth.uid()`));
+ok('an admin cannot approve their own KYC', (await val(`select status from public.kyc_requests where user_id='${U.admin}'`)) === 'pending' && (await val(`select kyc_verified from public.profiles where id='${U.admin}'`)) === false);
+
 // Storage
 await blocked('upload into another person folder', () => as('b', () => q(`insert into storage.objects (bucket_id, name) values ('public-media', '${U.a}/x.png')`)));
 await as('b', () => q(`insert into storage.objects (bucket_id, name) values ('public-media', '${U.b}/me.png')`));

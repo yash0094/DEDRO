@@ -69,7 +69,7 @@ export const NAV_INVESTOR: NavGroup[] = [
   { title: 'Investor profile', items: [
     { label: 'Investor profile', desc: 'Thesis, ticket, visibility', href: '/investor-profile' },
     { label: 'Profile', desc: 'Your view and public view', href: '/profile' },
-    { label: 'Verification', desc: 'Simulated checks', href: '/verification' },
+    { label: 'KYC', desc: 'Verify your identity', href: '/kyc' },
     { label: 'Membership', desc: 'Plans, never charged', href: '/membership' },
   ] },
   ...SHARED,
@@ -122,16 +122,53 @@ export const NAV_FOUNDER: NavGroup[] = [
   ] },
   { title: 'Founder profile', items: [
     { label: 'Profile', desc: 'Your view and public view', href: '/profile' },
-    { label: 'Verification', desc: 'Simulated checks', href: '/verification' },
+    { label: 'KYC', desc: 'Verify your identity', href: '/kyc' },
     { label: 'Applications', desc: 'Roles you applied for', href: '/applications' },
   ] },
   ...SHARED,
 ];
 
-export const navFor = (m: Mode): NavGroup[] => (m === 'founder' ? NAV_FOUNDER : NAV_INVESTOR);
+/** USER: explore, work, learn, meet people. */
+export const NAV_USER: NavGroup[] = [
+  { title: 'Home', items: [
+    { label: 'Dashboard', desc: 'Your day on DEDRO', href: '/' },
+    { label: 'Feed', desc: 'Stories and posts', href: '/?tab=feed' },
+  ] },
+  { title: 'Discover', items: [
+    { label: 'Businesses', desc: 'Company directory', href: '/businesses' },
+    { label: 'Ventures', desc: 'Startups by stage', href: '/ventures' },
+    { label: 'Opportunities', desc: 'Roles, events, funding', href: '/opportunities' },
+    { label: 'Marketplace', desc: 'Products and services', href: '/marketplace' },
+  ] },
+  { title: 'Work and learn', items: [
+    { label: 'Careers', desc: 'Open roles on DEDRO', href: '/careers' },
+    { label: 'Applications', desc: 'Roles you applied for', href: '/applications' },
+    { label: 'Academy', desc: 'Courses and progress', href: '/academy' },
+    { label: 'Certificates', desc: 'What you completed', href: '/certificates' },
+  ] },
+  { title: 'Wallet', items: [
+    { label: 'Wallet', desc: 'Demo money', href: '/portfolio?view=wallet' },
+    { label: 'Transactions', desc: 'Wallet history', href: '/transactions' },
+    { label: 'Goals', desc: 'Targets', href: '/goals' },
+  ] },
+  { title: 'Network', items: [
+    { label: 'People', desc: 'Founders, investors, members', href: '/network' },
+    { label: 'Messages', desc: 'Chats', href: '/messages' },
+    { label: 'Communities', desc: 'Groups and threads', href: '/communities' },
+    { label: 'Events', desc: 'Book events', href: '/events' },
+  ] },
+  { title: 'My profile', items: [
+    { label: 'Profile', desc: 'Your view and public view', href: '/profile' },
+    { label: 'KYC', desc: 'Verify your identity', href: '/kyc' },
+    { label: 'Membership', desc: 'Plans, never charged', href: '/membership' },
+  ] },
+  ...SHARED.map((g) => g.title === 'Shared' ? { ...g, items: g.items.filter((i) => !['/academy', '/marketplace'].includes(String(i.href))) } : g),
+];
+
+export const navFor = (m: Mode): NavGroup[] => (m === 'founder' ? NAV_FOUNDER : m === 'user' ? NAV_USER : NAV_INVESTOR);
 /** Every page of both modes, for search and for pages that belong to neither list. */
 const seen = new Set<string>();
-export const NAV: NavGroup[] = [...NAV_INVESTOR, ...NAV_FOUNDER.filter((g) => !['Home', 'Network', 'Shared', 'Settings'].includes(g.title))]
+export const NAV: NavGroup[] = [...NAV_INVESTOR, ...[...NAV_FOUNDER, ...NAV_USER].filter((g) => !['Home', 'Network', 'Shared', 'Settings'].includes(g.title))]
   .map((g) => ({ ...g, items: g.items.filter((i) => { const k = String(i.href); if (seen.has(k)) return false; seen.add(k); return true; }) }))
   .filter((g) => g.items.length);
 
