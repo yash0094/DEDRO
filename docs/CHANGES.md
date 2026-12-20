@@ -51,3 +51,8 @@ Not built yet (need your decision or a new Android build): push notifications, r
 ## Admin wallet reset (20 Dec 2026)
 - `admin_reset_wallet(user, reason)`: admin only, reason required, not on your own wallet, sets a demo wallet to ₹0 with a "reversal" line, logged in `admin_log`, person notified. Pledges that are held are not touched. Button "Reset to ₹0" in Admin › Wallets (needs a second tap to confirm). DB tests now 342.
 - Decisions from the owner: push notifications at the Android build; investor KYC only when real money starts.
+
+## Screen tests (20 Dec 2026)
+- `app/e2e/`: 11 browser tests (Playwright) with a pretend backend: terms gate, first-week card, ticket confirm and double-tap, refused booking message, guest blocked, pledge amount and minimum, held-pledge view, admin wallet reset (reason + second tap), normal user kept out of admin.
+- They check the screens (what is shown, what is sent). They do not check the real database; `supabase/tests` does that. Run: `cd app && npx playwright install chromium` once, then `npm run e2e`.
+- The double-tap guard ignores taps within 0.7 s on the same button, so two-step confirms need a pause like a person would give them.

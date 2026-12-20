@@ -53,5 +53,8 @@ cd app && eas build -p android --profile preview
 - New companies start as *pending* and only an admin can approve or verify them.
 - Messages only between connected people. Notifications are written only by the database.
 
+## Screen tests
+`cd app && npx playwright install chromium && npm run e2e` runs 11 browser tests against a pretend backend (tap-through checks of terms, tickets, pledges, admin reset). Database logic is tested separately in `supabase/tests`.
+
 ## More docs
 See `docs/INDEX.md` (map), `docs/CHANGES.md` (what changed), `docs/TEST_CHECKLIST.md`, `docs/LOAD_TEST.md`, `docs/DEMO_SCRIPT.md`. Setup SQL: `ADMIN_EMAIL=you@example.com bash scripts/make-setup-sql.sh`.

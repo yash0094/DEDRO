@@ -9,6 +9,7 @@
 | `supabase/seed-ideas.sql` | Starter ideas and communities |
 | `supabase/functions/` | Edge Functions `ai-assistant`, `ai-poster` |
 | `supabase/tests/run.mjs` | 342 database attack and logic tests (PGlite) |
+| `app/e2e/` | Screen tests with a pretend backend (`npm run e2e`) |
 | `scripts/scan-secrets.sh` | Looks for leaked keys before a commit |
 | `scripts/make-setup-sql.sh` | Builds the one-paste setup SQL with your admin email |
 | `scripts/loadtest.mjs` | Read load test against the real Supabase |
@@ -19,6 +20,7 @@
 ```bash
 cd app && npx tsc --noEmit -p . && npm test        # types + unit tests
 cd supabase/tests && node run.mjs                  # database tests
+cd app && npx playwright install chromium && npm run e2e   # screen tests (first run installs the browser)
 ADMIN_EMAIL=you@example.com bash scripts/make-setup-sql.sh > dedro-setup.sql   # paste into Supabase SQL editor
 cd app && eas build -p android --profile preview   # Android build (last, by you)
 ```

@@ -13,3 +13,6 @@ play-service-account.json
 supabase/.temp/
 supabase/.branches/
 supabase/tests/node_modules
+dist-e2e/
+test-results/
+playwright-report/

@@ -17,6 +17,7 @@
 - [x] Docs, checklist, demo script, load-test script
 - [x] Terms gate, demo-money labels, file cleanup on delete, first-week card, receipts
 - [x] Admin wallet reset
+- [x] Screen tests (11 Playwright tests, `npm run e2e`)
 - [x] 342 database tests, 29 unit tests, types clean
 
 ## You do next
@@ -30,5 +31,5 @@
 - [ ] Real payments (payment provider, KYC for investors)
 - [ ] Push notifications (add during the Android build)
 - [ ] Investor KYC (only when real money starts)
-- [ ] Tap-through tests (Playwright) for sign-in, ticket, pledge
+- [ ] More screen tests: Work & Earn pay, wallet transfer, community delete
 - [ ] Resume upload
