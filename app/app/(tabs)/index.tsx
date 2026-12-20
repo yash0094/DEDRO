@@ -2,7 +2,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { Image, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { FounderDash } from '../../src/components/FounderDash';
 import { Header } from '../../src/components/Header';
+import { useMode } from '../../src/lib/mode';
 import { ago, Avatar, Sheet } from '../../src/components/kit';
 import { LineChart } from '../../src/components/LineChart';
 import { PostCard, POST_SELECT, type FeedPost } from '../../src/components/PostCard';
@@ -20,6 +22,7 @@ import { c, r, sp } from '../../src/theme';
 const FILTERS: [string, string][] = [['all', 'For you'], ['following', 'Following'], ['business', 'Business'], ['finance', 'Finance'], ['opportunity', 'Opportunities'], ['network', 'Network']];
 const WIDGETS: [string, string][] = [['overview', 'Financial overview'], ['markets', 'Markets'], ['opportunities', 'Opportunities'], ['events', 'Events'], ['trending', 'Trending'], ['people', 'People you may know'], ['business', 'New businesses']];
 const CHIPS = ['Summarise my portfolio', 'Draft an investor update', 'Explain startup valuation', 'Find roles that fit me'];
+const FCHIPS = ['Draft an investor update', 'Write a job post', 'Explain startup valuation', 'Plan my fundraising'];
 const WKEY = 'dedro.homeWidgets';
 
 type Story = { id: string; user_id: string; caption: string; image_path: string | null; created_at: string; author: { full_name: string; avatar_path: string | null } | null };
@@ -36,6 +39,8 @@ function greeting() { const h = new Date().getHours(); return h < 12 ? 'Good mor
 
 export default function Home() {
   const { uid, profile } = useAuth();
+  const mode = useMode();
+  const founder = mode === 'founder';
   const params = useLocalSearchParams<{ tab?: string }>();
   const [tab, setTab] = useState<'dashboard' | 'feed'>(params.tab === 'feed' ? 'feed' : 'dashboard');
   useEffect(() => { if (params.tab === 'feed' || params.tab === 'dashboard') setTab(params.tab); }, [params.tab]);
@@ -198,7 +203,8 @@ export default function Home() {
         <View style={{ gap: 4 }}>
           <Text style={{ color: c.faint, fontSize: 12.5, fontWeight: '600' }}>{new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</Text>
           <Text accessibilityRole="header" style={{ color: c.ink, fontSize: 26, fontWeight: '800', letterSpacing: -0.5 }}>{greeting()}{profile?.full_name ? `, ${profile.full_name.split(' ')[0]}` : ''}</Text>
-          {d === null ? <Shimmer width={220} /> : (
+          {founder ? <Text style={{ color: c.amethystBright, fontSize: 12.5, fontWeight: '700', letterSpacing: 1 }}>FOUNDER VIEW</Text> : null}
+          {founder ? <Text style={{ color: c.muted, fontSize: 13.5, lineHeight: 19 }}>Your companies, hiring and fundraising in one place.</Text> : d === null ? <Shimmer width={220} /> : (
             <Text style={{ color: c.muted, fontSize: 13.5, lineHeight: 19 }}>
               {attention.length ? <>You have {attention.map((a, i) => <Text key={a}>{i ? (i === attention.length - 1 ? ' and ' : ', ') : ''}<Text style={{ color: c.ink, textDecorationLine: 'underline' }} onPress={() => router.push(a.includes('message') ? '/messages' : a.includes('request') ? '/network' : '/applications')}>{a}</Text></Text>)}.</> : 'You are all caught up.'}
             </Text>
@@ -210,7 +216,7 @@ export default function Home() {
             placeholder="Ask, search or act across DEDRO" placeholderTextColor={c.faint} accessibilityLabel="Ask DEDRO AI" style={{ flex: 1, minHeight: 46, color: c.ink, fontSize: 14.5 }} />
         </View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: sp.sm }}>
-          {CHIPS.map((x) => (
+          {(founder ? FCHIPS : CHIPS).map((x) => (
             <Pressable key={x} onPress={() => router.push({ pathname: '/ai', params: { q: x } })} style={{ borderRadius: r.sm, borderWidth: 1, borderColor: c.line, paddingHorizontal: 11, paddingVertical: 7 }}>
               <Text style={{ color: c.muted, fontSize: 12.5, fontWeight: '600' }}>{x}  →</Text>
             </Pressable>
@@ -218,14 +224,14 @@ export default function Home() {
         </ScrollView>
       </View>
 
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: sp.md }}>
+      {!founder ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: sp.md }}>
         <StatTile label="Net worth" loading={!d} count={net} format={inrShort} value="" sub={t.invested ? `${t.up ? '↗ +' : '↘ −'}${inrShort(Math.abs(t.gain))} (${t.pct}%)` : 'Holdings + wallet'} tone={t.invested ? (t.up ? 'gain' : 'loss') : undefined} onPress={() => router.push('/portfolio')} />
         <StatTile label="Cash available" loading={!d} count={d?.wallet ?? undefined} format={inrShort} value={d?.wallet === null ? 'Open wallet' : ''} sub="Demo wallet" onPress={() => router.push('/portfolio?view=wallet')} />
         <StatTile label="Inbox" loading={!d} count={d ? d.unread : undefined} format={(n) => String(Math.round(n))} value="" sub={`unread${d?.requests ? `, ${d.requests} requests` : ''}`} onPress={() => router.push('/notifications')} />
         <StatTile label="In progress" loading={!d} count={d ? d.inProgress : undefined} format={(n) => String(Math.round(n))} value="" sub="applications" onPress={() => router.push('/applications')} />
-      </View>
+      </View> : null}
 
-      <Ticker />
+      {!founder ? <Ticker /> : null}
 
       {/* Stories */}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: sp.lg, paddingVertical: 2 }}>
@@ -244,12 +250,12 @@ export default function Home() {
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: sp.md }}>
         <Segmented value={tab} onChange={(v) => { setTab(v); router.setParams({ tab: v === 'feed' ? 'feed' : '' }); }} options={[['dashboard', 'Dashboard'], ['feed', 'Feed']]} />
         <View style={{ flex: 1 }} />
-        {tab === 'dashboard' ? <Text onPress={() => setCustom(true)} style={{ color: c.amethystBright, fontWeight: '600', fontSize: 13 }}>Customise</Text>
+        {tab === 'dashboard' && !founder ? <Text onPress={() => setCustom(true)} style={{ color: c.amethystBright, fontWeight: '600', fontSize: 13 }}>Customise</Text>
           : <Text onPress={() => router.push('/compose')} style={{ color: c.amethystBright, fontWeight: '700', fontSize: 13 }}>+ New post</Text>}
       </View>
       <ErrorText text={err || dash.err || feed.err} />
 
-      {tab === 'dashboard' ? order.filter((k) => !off.includes(k)).map(widget) : (
+      {tab === 'dashboard' ? (founder ? <FounderDash /> : order.filter((k) => !off.includes(k)).map(widget)) : (
         <>
           <Pressable onPress={() => router.push('/compose')} style={{ flexDirection: 'row', alignItems: 'center', gap: sp.md, backgroundColor: c.surface, borderRadius: r.md, borderWidth: 1, borderColor: c.lineSubtle, padding: sp.md }}>
             <Avatar name={profile?.full_name ?? 'Me'} path={profile?.avatar_path} size={36} />
