@@ -175,6 +175,42 @@ ok('others cannot see A blocks', (await as('c', () => q(`select * from public.bl
 await blocked('block yourself', () => as('a', () => q(`insert into public.blocks (blocked_id) values ('${U.a}')`)));
 ok('A can unblock', (await as('a', () => q(`delete from public.blocks where blocked_id='${U.b}' returning blocked_id`))).length === 1);
 
+
+// Founder operations: CRM, ledger, invoices
+const ct = await as('a', () => val(`insert into public.crm_contacts (company_id, name, value_rupees) values ('${coA}', 'Acme Buyer', 50000) returning id`));
+ok('owner adds a CRM contact', !!ct);
+ok('other users cannot read contacts', (await as('b', () => q(`select id from public.crm_contacts`))).length === 0);
+ok('anon cannot read contacts', await as('anon', async () => { try { return (await q(`select * from public.crm_contacts`)).length === 0; } catch { return true; } }));
+await blocked('add a contact to a company you do not own', () => as('b', () => q(`insert into public.crm_contacts (company_id, name) values ('${coA}', 'x')`)));
+await blocked('bad stage', () => as('a', () => q(`update public.crm_contacts set stage='ceo' where id='${ct}'`)));
+await blocked('negative deal value', () => as('a', () => q(`update public.crm_contacts set value_rupees=-1 where id='${ct}'`)));
+ok('other user cannot edit a contact', (await as('b', () => q(`update public.crm_contacts set name='pwn' where id='${ct}' returning id`))).length === 0);
+ok('other user cannot delete a contact', (await as('b', () => q(`delete from public.crm_contacts where id='${ct}' returning id`))).length === 0);
+await blocked('move a contact to another company', () => as('a', () => q(`update public.crm_contacts set company_id='${coB}' where id='${ct}'`)));
+await as('a', () => q(`insert into public.ledger (company_id, kind, amount_rupees, category) values ('${coA}', 'expense', 1200, 'Rent')`));
+await blocked('zero amount entry', () => as('a', () => q(`insert into public.ledger (company_id, kind, amount_rupees) values ('${coA}', 'income', 0)`)));
+await blocked('ledger entry in a company you do not own', () => as('b', () => q(`insert into public.ledger (company_id, kind, amount_rupees) values ('${coA}', 'income', 5)`)));
+await blocked('ledger entry authored as someone else', () => as('a', () => q(`insert into public.ledger (company_id, kind, amount_rupees, created_by) values ('${coA}', 'income', 5, '${U.b}')`)));
+await blocked('guest writes to ledger', () => as('g', () => q(`insert into public.ledger (company_id, kind, amount_rupees) values ('${coA}', 'income', 5)`)));
+ok('other users cannot read the ledger', (await as('b', () => q(`select id from public.ledger`))).length === 0);
+await blocked('forge an invoice-linked ledger row', () => as('a', () => q(`insert into public.ledger (company_id, kind, amount_rupees, invoice_id) values ('${coA}', 'income', 9, gen_random_uuid())`)));
+const inv = await as('a', () => val(`insert into public.invoices (company_id, contact_id, number, amount_rupees, status) values ('${coA}', '${ct}', 'INV-1', 8000, 'sent') returning id`));
+await blocked('duplicate invoice number', () => as('a', () => q(`insert into public.invoices (company_id, number, amount_rupees) values ('${coA}', 'INV-1', 5)`)));
+await blocked('due before issued', () => as('a', () => q(`insert into public.invoices (company_id, number, amount_rupees, due_on, issued_on) values ('${coA}', 'INV-2', 5, '2020-01-01', '2020-02-01')`)));
+await as('b', () => q(`insert into public.crm_contacts (company_id, name) values ('${coB}', 'Bs buyer')`));
+const bContact = await val(`select id from public.crm_contacts where company_id='${coB}'`);
+await blocked('invoice pointing at another company contact', () => as('a', () => q(`insert into public.invoices (company_id, contact_id, number, amount_rupees) values ('${coA}', '${bContact}', 'INV-3', 5)`)));
+ok('other users cannot read invoices', (await as('b', () => q(`select id from public.invoices`))).length === 0);
+ok('sent invoice counts as receivable', (await as('a', () => val(`select (public.company_books('${coA}') ->> 'receivable')::numeric`))) == 8000);
+await as('a', () => q(`update public.invoices set status='paid' where id='${inv}'`));
+ok('paying an invoice records income once', (await val(`select count(*) from public.ledger where invoice_id='${inv}'`)) == 1);
+await blocked('reopen a paid invoice', () => as('a', () => q(`update public.invoices set status='sent' where id='${inv}'`)));
+await blocked('change a paid invoice amount', () => as('a', () => q(`update public.invoices set amount_rupees=1 where id='${inv}'`)));
+ok('invoice-linked ledger row cannot be deleted', (await as('a', () => q(`delete from public.ledger where invoice_id='${inv}' returning id`))).length === 0);
+ok('books add up (income 8000, expense 1200)', await as('a', async () => { const b = JSON.parse(JSON.stringify(await val(`select public.company_books('${coA}')`))); return Number(b.income) === 8000 && Number(b.expense) === 1200; }));
+ok('books of another company are empty for a stranger', await as('b', async () => { const b = await val(`select public.company_books('${coA}')`); return Number(b.income) === 0 && Number(b.expense) === 0; }));
+ok('only draft invoices can be deleted', await as('a', async () => { await q(`insert into public.invoices (company_id, number, amount_rupees, status) values ('${coA}', 'INV-S', 5, 'sent')`); return (await q(`delete from public.invoices where number='INV-S' returning id`)).length === 0; }));
+
 // Storage
 await blocked('upload into another person folder', () => as('b', () => q(`insert into storage.objects (bucket_id, name) values ('public-media', '${U.a}/x.png')`)));
 await as('b', () => q(`insert into storage.objects (bucket_id, name) values ('public-media', '${U.b}/me.png')`));

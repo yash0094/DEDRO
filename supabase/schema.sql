@@ -1077,6 +1077,125 @@ create policy "no messages across a block" on public.messages    as restrictive 
 create policy "no requests across a block" on public.connections as restrictive for insert to authenticated with check (not public.either_blocked(addressee_id));
 
 -- -----------------------------------------------------------------------------
+-- PART 6c. FOUNDER OPERATIONS: CRM, money ledger, invoices (bookkeeping notes only, no real payments)
+-- Every row belongs to a company. Only that company's owner can see or change it.
+-- -----------------------------------------------------------------------------
+create table public.crm_contacts (
+  id uuid primary key default gen_random_uuid(),
+  company_id uuid not null references public.companies(id) on delete cascade,
+  created_by uuid not null default auth.uid() references public.profiles(id) on delete cascade,
+  name text not null check (char_length(name) between 1 and 120),
+  email text not null default '' check (char_length(email) <= 200),
+  phone text not null default '' check (char_length(phone) <= 40),
+  stage text not null default 'lead' check (stage in ('lead','contacted','proposal','won','lost')),
+  value_rupees numeric(14,2) not null default 0 check (value_rupees >= 0 and value_rupees < 100000000000),
+  follow_up_on date,
+  notes text not null default '' check (char_length(notes) <= 2000),
+  created_at timestamptz not null default now()
+);
+create index crm_contacts_company on public.crm_contacts (company_id, stage);
+
+create table public.ledger (
+  id uuid primary key default gen_random_uuid(),
+  company_id uuid not null references public.companies(id) on delete cascade,
+  created_by uuid not null default auth.uid() references public.profiles(id) on delete cascade,
+  kind text not null check (kind in ('income','expense')),
+  amount_rupees numeric(14,2) not null check (amount_rupees > 0 and amount_rupees < 100000000000),
+  category text not null default 'General' check (char_length(category) between 1 and 60),
+  note text not null default '' check (char_length(note) <= 300),
+  on_date date not null default current_date,
+  invoice_id uuid,
+  created_at timestamptz not null default now()
+);
+create index ledger_company on public.ledger (company_id, on_date desc);
+
+create table public.invoices (
+  id uuid primary key default gen_random_uuid(),
+  company_id uuid not null references public.companies(id) on delete cascade,
+  created_by uuid not null default auth.uid() references public.profiles(id) on delete cascade,
+  contact_id uuid references public.crm_contacts(id) on delete set null,
+  number text not null check (char_length(number) between 1 and 40),
+  amount_rupees numeric(14,2) not null check (amount_rupees > 0 and amount_rupees < 100000000000),
+  issued_on date not null default current_date,
+  due_on date not null default (current_date + 14),
+  status text not null default 'draft' check (status in ('draft','sent','paid','void')),
+  note text not null default '' check (char_length(note) <= 500),
+  created_at timestamptz not null default now(),
+  unique (company_id, number),
+  check (due_on >= issued_on)
+);
+create index invoices_company on public.invoices (company_id, status);
+alter table public.ledger add constraint ledger_invoice_fk foreign key (invoice_id) references public.invoices(id) on delete set null;
+
+-- A contact or invoice may only point at a contact of the same company; a paid invoice is final
+-- and records its income exactly once.
+create function public.guard_invoice() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.contact_id is not null and not exists (select 1 from public.crm_contacts where id = new.contact_id and company_id = new.company_id) then
+    raise exception 'contact belongs to another company';
+  end if;
+  if tg_op = 'UPDATE' then
+    if new.company_id <> old.company_id then raise exception 'cannot move an invoice'; end if;
+    if old.status in ('paid','void') and (new.status <> old.status or new.amount_rupees <> old.amount_rupees) then raise exception 'invoice is final'; end if;
+  end if;
+  return new;
+end $$;
+create trigger invoices_guard before insert or update on public.invoices for each row execute function public.guard_invoice();
+
+create function public.invoice_paid() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.status = 'paid' and (tg_op = 'INSERT' or old.status <> 'paid') then
+    insert into public.ledger (company_id, created_by, kind, amount_rupees, category, note, invoice_id)
+    values (new.company_id, new.created_by, 'income', new.amount_rupees, 'Invoices', 'Invoice ' || new.number, new.id);
+  end if;
+  return new;
+end $$;
+create trigger invoices_paid after insert or update on public.invoices for each row execute function public.invoice_paid();
+
+create function public.guard_ledger() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if tg_op = 'UPDATE' and (new.company_id <> old.company_id or new.invoice_id is distinct from old.invoice_id) then raise exception 'not allowed'; end if;
+  if tg_op = 'INSERT' and new.invoice_id is not null and current_user in ('authenticated','anon') then raise exception 'not allowed'; end if;
+  return new;
+end $$;
+create trigger ledger_guard before insert or update on public.ledger for each row execute function public.guard_ledger();
+
+alter table public.crm_contacts enable row level security;
+alter table public.ledger enable row level security;
+alter table public.invoices enable row level security;
+create policy "owner reads contacts"  on public.crm_contacts for select to authenticated using (public.owns_company(company_id));
+create policy "owner adds contacts"   on public.crm_contacts for insert to authenticated with check (public.owns_company(company_id) and created_by = auth.uid() and not public.is_guest());
+create policy "owner edits contacts"  on public.crm_contacts for update to authenticated using (public.owns_company(company_id)) with check (public.owns_company(company_id));
+create policy "owner deletes contacts" on public.crm_contacts for delete to authenticated using (public.owns_company(company_id));
+create policy "owner reads ledger"    on public.ledger for select to authenticated using (public.owns_company(company_id));
+create policy "owner adds ledger"     on public.ledger for insert to authenticated with check (public.owns_company(company_id) and created_by = auth.uid() and not public.is_guest());
+create policy "owner edits ledger"    on public.ledger for update to authenticated using (public.owns_company(company_id)) with check (public.owns_company(company_id));
+create policy "owner deletes ledger"  on public.ledger for delete to authenticated using (public.owns_company(company_id) and invoice_id is null);
+create policy "owner reads invoices"  on public.invoices for select to authenticated using (public.owns_company(company_id));
+create policy "owner adds invoices"   on public.invoices for insert to authenticated with check (public.owns_company(company_id) and created_by = auth.uid() and not public.is_guest());
+create policy "owner edits invoices"  on public.invoices for update to authenticated using (public.owns_company(company_id)) with check (public.owns_company(company_id));
+create policy "owner deletes drafts"  on public.invoices for delete to authenticated using (public.owns_company(company_id) and status = 'draft');
+create trigger contacts_rate before insert on public.crm_contacts for each row execute function public.rate_limit('created_by', '200', '1 hour');
+create trigger ledger_rate   before insert on public.ledger       for each row execute function public.rate_limit('created_by', '300', '1 hour');
+create trigger invoices_rate before insert on public.invoices     for each row execute function public.rate_limit('created_by', '100', '1 hour');
+
+-- Totals for one company. Runs as the caller, so row security still applies.
+create function public.company_books(p uuid) returns jsonb
+language sql stable security invoker set search_path = public as $$
+  select jsonb_build_object(
+    'income',     coalesce((select sum(amount_rupees) from public.ledger where company_id = p and kind = 'income'), 0),
+    'expense',    coalesce((select sum(amount_rupees) from public.ledger where company_id = p and kind = 'expense'), 0),
+    'receivable', coalesce((select sum(amount_rupees) from public.invoices where company_id = p and status = 'sent'), 0),
+    'overdue',    (select count(*) from public.invoices where company_id = p and status = 'sent' and due_on < current_date),
+    'pipeline',   coalesce((select sum(value_rupees) from public.crm_contacts where company_id = p and stage in ('lead','contacted','proposal')), 0));
+$$;
+revoke all on function public.company_books(uuid) from public, anon;
+grant execute on function public.company_books(uuid) to authenticated;
+
+-- -----------------------------------------------------------------------------
 -- PART 7. GRANTS AND STORAGE
 -- -----------------------------------------------------------------------------
 -- Helper functions used inside policies must not be callable to learn things about other people.

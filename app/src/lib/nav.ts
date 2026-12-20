@@ -81,6 +81,10 @@ export const NAV_FOUNDER: NavGroup[] = [
     { label: 'Register a company', desc: 'Start a new workspace', href: '/company/new' },
     { label: 'Directory', desc: 'Other companies', href: '/businesses' },
   ] },
+  { title: 'Operations', items: [
+    { label: 'Finance', desc: 'Ledger, invoices, profit', href: '/books' },
+    { label: 'Customers', desc: 'CRM and sales pipeline', href: '/crm' },
+  ] },
   { title: 'Hiring', items: [
     { label: 'Hiring', desc: 'Roles and applicants', href: '/employer' },
     { label: 'Careers', desc: 'Open roles on DEDRO', href: '/careers' },
