@@ -191,45 +191,10 @@ export default function Home() {
 
   return (
     <Screen header={<Header />}>
-      <Priorities />
-
-      <Text accessibilityRole="header" style={{ color: c.ink, fontSize: 16.5, fontWeight: '800', marginTop: sp.sm }}>Portfolio</Text>
-      {(
-        <View style={{ backgroundColor: c.surface, borderRadius: r.md, padding: sp.lg, gap: sp.md }}>
-          <Pressable onPress={() => router.push('/portfolio')} accessibilityRole="button" accessibilityLabel="Net worth, open portfolio" style={{ gap: 2 }}>
-            <Text style={{ color: c.faint, fontSize: 12, fontWeight: '700', letterSpacing: 1.2 }}>NET WORTH · DEMO</Text>
-            {!d ? <Shimmer width={160} height={30} /> : <Text style={{ color: c.ink, fontSize: 30, fontWeight: '800', letterSpacing: -0.6, fontVariant: ['tabular-nums'] }}>{inrShort(net)}</Text>}
-            <Text style={{ color: t.invested ? (t.up ? c.gain : c.loss) : c.faint, fontSize: 12.5 }}>{t.invested ? `${t.up ? '↗ +' : '↘ −'}${inrShort(Math.abs(t.gain))} (${t.pct}%) on holdings` : 'Holdings plus demo wallet'}</Text>
-          </Pressable>
-          <View style={{ flexDirection: 'row', gap: sp.sm }}>
-            {([['Cash', d ? (d.wallet === null ? 'Open' : inrShort(cash)) : '…', '/portfolio?view=wallet'], ['Inbox', d ? String(d.unread) : '…', '/notifications'], ['Applied', d ? String(d.inProgress) : '…', '/applications']] as const).map(([l, v, h]) => (
-              <Pressable key={l} onPress={() => router.push(h as never)} accessibilityRole="button" accessibilityLabel={`${l}: ${v}`}
-                style={({ pressed }) => ({ flex: 1, borderRadius: r.sm + 2, backgroundColor: pressed ? c.elevated : c.input, paddingVertical: 10, paddingHorizontal: 12, gap: 2 })}>
-                <Text style={{ color: c.faint, fontSize: 11 }}>{l}</Text>
-                <Text style={{ color: c.ink, fontSize: 15, fontWeight: '800', fontVariant: ['tabular-nums'] }} numberOfLines={1}>{v}</Text>
-              </Pressable>
-            ))}
-          </View>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            {([['Add', 'plus', '/portfolio?view=wallet&do=add'], ['Transfer', 'swap', '/portfolio?view=wallet&do=send'], ['Wallet', 'wallet', '/portfolio?view=wallet'], ['Investments', 'pie', '/portfolio?view=investments']] as const).map(([l, ic, h]) => (
-              <Pressable key={l} onPress={() => router.push(h as never)} accessibilityRole="button" accessibilityLabel={l} style={{ alignItems: 'center', gap: 6, width: 68 }}>
-                {({ pressed }) => (<>
-                  <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: pressed ? c.elevated : c.active, alignItems: 'center', justifyContent: 'center' }}><Glyph name={ic} size={20} color={c.amethystBright} /></View>
-                  <Text style={{ color: c.muted, fontSize: 11.5, fontWeight: '600' }}>{l}</Text>
-                </>)}
-              </Pressable>
-            ))}
-          </View>
-        </View>
-      )}
-      {founder ? <Text accessibilityRole="header" style={{ color: c.ink, fontSize: 16.5, fontWeight: '800', marginTop: sp.sm }}>Your business</Text> : null}
-      {founder ? <FounderHero q={fq} /> : null}
-      <SupportTile />
 
 
-      <Text accessibilityRole="header" style={{ color: c.ink, fontSize: 16.5, fontWeight: '800', marginTop: sp.sm }}>Community updates</Text>
       {/* Stories */}
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: sp.lg, paddingVertical: 2 }}>
+      {tab === 'feed' ? <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: sp.lg, paddingVertical: 2 }}>
         <Pressable onPress={() => (myStory ? openStory(myStory) : setNewStory(true))} style={{ width: 66, alignItems: 'center', gap: 6 }} accessibilityLabel="Your story">
           <View style={{ padding: 2, borderRadius: 22, backgroundColor: myStory ? c.amethyst : 'transparent' }}><Avatar name={profile?.full_name ?? 'Me'} path={profile?.avatar_path} size={56} /></View>
           <Text style={{ color: c.muted, fontSize: 11.5 }} numberOfLines={1}>{myStory ? 'Your story' : '+ Add story'}</Text>
@@ -240,22 +205,66 @@ export default function Home() {
             <Text style={{ color: c.muted, fontSize: 11.5 }} numberOfLines={1}>{s.author?.full_name?.split(' ')[0] ?? 'Member'}</Text>
           </Pressable>
         ))}
-      </ScrollView>
+      </ScrollView> : null}
 
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: sp.md }}>
-        <Segmented value={tab} onChange={(v) => { setTab(v); router.setParams({ tab: v === 'dashboard' ? 'dashboard' : '' }); }} options={[['feed', 'Community'], ['dashboard', founder ? 'My business' : 'My dashboard']]} />
-        <View style={{ flex: 1 }} />
-        {tab === 'dashboard' && !founder ? <Text onPress={() => setCustom(true)} style={{ color: c.amethystBright, fontWeight: '600', fontSize: 13 }}>Customise</Text>
-          : <Text onPress={() => router.push('/compose')} style={{ color: c.amethystBright, fontWeight: '700', fontSize: 13 }}>+ New post</Text>}
-      </View>
+      {tab === 'dashboard' ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: sp.md }}>
+          <Text accessibilityRole="header" style={{ color: c.ink, fontSize: 20, fontWeight: '800', flex: 1 }}>{founder ? 'My business' : 'My dashboard'}</Text>
+          {!founder ? <Text onPress={() => setCustom(true)} style={{ color: c.amethystBright, fontWeight: '600', fontSize: 13 }}>Customise</Text> : null}
+          <Text onPress={() => { setTab('feed'); router.setParams({ tab: '' }); }} style={{ color: c.amethystBright, fontWeight: '700', fontSize: 13 }}>Feed</Text>
+        </View>
+      ) : null}
       <ErrorText text={err || dash.err || feed.err} />
 
-      {tab === 'dashboard' ? (founder ? <FounderDash q={fq} /> : order.filter((k) => !off.includes(k)).map(widget)) : (
+      {tab === 'dashboard' ? (<>
+        <Priorities />
+
+        <Text accessibilityRole="header" style={{ color: c.ink, fontSize: 16.5, fontWeight: '800', marginTop: sp.sm }}>Portfolio</Text>
+        {(
+          <View style={{ backgroundColor: c.surface, borderRadius: r.md, padding: sp.lg, gap: sp.md }}>
+            <Pressable onPress={() => router.push('/portfolio')} accessibilityRole="button" accessibilityLabel="Net worth, open portfolio" style={{ gap: 2 }}>
+              <Text style={{ color: c.faint, fontSize: 12, fontWeight: '700', letterSpacing: 1.2 }}>NET WORTH · DEMO</Text>
+              {!d ? <Shimmer width={160} height={30} /> : <Text style={{ color: c.ink, fontSize: 30, fontWeight: '800', letterSpacing: -0.6, fontVariant: ['tabular-nums'] }}>{inrShort(net)}</Text>}
+              <Text style={{ color: t.invested ? (t.up ? c.gain : c.loss) : c.faint, fontSize: 12.5 }}>{t.invested ? `${t.up ? '↗ +' : '↘ −'}${inrShort(Math.abs(t.gain))} (${t.pct}%) on holdings` : 'Holdings plus demo wallet'}</Text>
+            </Pressable>
+            <View style={{ flexDirection: 'row', gap: sp.sm }}>
+              {([['Cash', d ? (d.wallet === null ? 'Open' : inrShort(cash)) : '…', '/portfolio?view=wallet'], ['Inbox', d ? String(d.unread) : '…', '/notifications'], ['Applied', d ? String(d.inProgress) : '…', '/applications']] as const).map(([l, v, h]) => (
+                <Pressable key={l} onPress={() => router.push(h as never)} accessibilityRole="button" accessibilityLabel={`${l}: ${v}`}
+                  style={({ pressed }) => ({ flex: 1, borderRadius: r.sm + 2, backgroundColor: pressed ? c.elevated : c.input, paddingVertical: 10, paddingHorizontal: 12, gap: 2 })}>
+                  <Text style={{ color: c.faint, fontSize: 11 }}>{l}</Text>
+                  <Text style={{ color: c.ink, fontSize: 15, fontWeight: '800', fontVariant: ['tabular-nums'] }} numberOfLines={1}>{v}</Text>
+                </Pressable>
+              ))}
+            </View>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+              {([['Add', 'plus', '/portfolio?view=wallet&do=add'], ['Transfer', 'swap', '/portfolio?view=wallet&do=send'], ['Wallet', 'wallet', '/portfolio?view=wallet'], ['Investments', 'pie', '/portfolio?view=investments']] as const).map(([l, ic, h]) => (
+                <Pressable key={l} onPress={() => router.push(h as never)} accessibilityRole="button" accessibilityLabel={l} style={{ alignItems: 'center', gap: 6, width: 68 }}>
+                  {({ pressed }) => (<>
+                    <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: pressed ? c.elevated : c.active, alignItems: 'center', justifyContent: 'center' }}><Glyph name={ic} size={20} color={c.amethystBright} /></View>
+                    <Text style={{ color: c.muted, fontSize: 11.5, fontWeight: '600' }}>{l}</Text>
+                  </>)}
+                </Pressable>
+              ))}
+            </View>
+          </View>
+        )}
+        {founder ? <Text accessibilityRole="header" style={{ color: c.ink, fontSize: 16.5, fontWeight: '800', marginTop: sp.sm }}>Your business</Text> : null}
+        {founder ? <FounderHero q={fq} /> : null}
+        <SupportTile />
+        {founder ? <FounderDash q={fq} /> : order.filter((k) => !off.includes(k)).map(widget)}
+      </>) : (
         <>
-          <Pressable onPress={() => router.push('/compose')} style={{ flexDirection: 'row', alignItems: 'center', gap: sp.md, backgroundColor: c.surface, borderRadius: r.md, borderWidth: 0, borderColor: c.lineSubtle, padding: sp.md }}>
-            <Avatar name={profile?.full_name ?? 'Me'} path={profile?.avatar_path} size={36} />
-            <Text style={{ color: c.faint, flex: 1 }}>Share an update, result or opportunity…</Text>
-          </Pressable>
+          <View style={{ flexDirection: 'row', gap: sp.sm }}>
+            <Pressable onPress={() => router.push('/compose')} accessibilityRole="button" accessibilityLabel="Write a post" style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: sp.md, backgroundColor: c.surface, borderRadius: r.md, borderWidth: 0, borderColor: c.lineSubtle, padding: sp.md }}>
+              <Avatar name={profile?.full_name ?? 'Me'} path={profile?.avatar_path} size={36} />
+              <Text style={{ color: c.faint, flex: 1 }}>Share an update, result or opportunity…</Text>
+            </Pressable>
+            <Pressable onPress={() => router.push('/idea/new')} accessibilityRole="button" accessibilityLabel="Pitch your idea"
+              style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: sp.md, borderRadius: r.md, backgroundColor: pressed ? c.elevated : c.active })}>
+              <Glyph name="bulb" size={18} color={c.amethystBright} />
+              <Text style={{ color: c.ink, fontWeight: '700', fontSize: 13 }}>Pitch idea</Text>
+            </Pressable>
+          </View>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: sp.sm }}>
             {FILTERS.map(([k, l]) => <Chip key={k} label={l} active={filter === k} onPress={() => setFilter(k)} />)}
           </ScrollView>
