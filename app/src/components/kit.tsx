@@ -1,5 +1,5 @@
-import { type ReactNode } from 'react';
-import { Image, Modal, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
+import { useState, type ReactNode } from 'react';
+import { Image, Modal, Platform, Pressable, ScrollView, Share, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { mediaUrl } from '../lib/supabase';
 import { bp, c, r, sp } from '../theme';
@@ -81,4 +81,30 @@ export function ago(iso: string) {
   if (s < 86400) return `${Math.floor(s / 3600)}h`;
   if (s < 604800) return `${Math.floor(s / 86400)}d`;
   return day(iso);
+}
+
+/** Plain-text receipt for a demo-money payment, ticket or pledge. Shares it (phone share sheet) or copies it (website). */
+export function receiptText(title: string, lines: [string, string][]): string {
+  return [`DEDRO receipt: ${title}`, ...lines.map(([k, v]) => `${k}: ${v}`), 'Demo money. Not real rupees.'].join('\n');
+}
+export function ReceiptButton({ title, lines }: { title: string; lines: [string, string][] }) {
+  const [note, setNote] = useState('');
+  async function go() {
+    const message = receiptText(title, lines);
+    try {
+      if (Platform.OS === 'web') {
+        const nav = (globalThis as unknown as { navigator?: { clipboard?: { writeText: (t: string) => Promise<void> } } }).navigator;
+        if (nav?.clipboard) { await nav.clipboard.writeText(message); setNote('Receipt copied.'); return; }
+      }
+      await Share.share({ message });
+    } catch { setNote('Could not share. Take a screenshot instead.'); }
+  }
+  return (
+    <View style={{ gap: 6 }}>
+      <Pressable onPress={go} accessibilityRole="button" accessibilityLabel="Share receipt" style={{ alignSelf: 'flex-start', borderWidth: 1, borderColor: c.line, borderRadius: r.sm, paddingHorizontal: 12, paddingVertical: 8 }}>
+        <Text style={{ color: c.amethystBright, fontWeight: '700', fontSize: 13.5 }}>Share receipt</Text>
+      </Pressable>
+      {note ? <Text style={{ color: c.faint, fontSize: 12 }}>{note}</Text> : null}
+    </View>
+  );
 }

@@ -15,7 +15,8 @@
 - [x] Admin storage warning
 - [x] Community owner can remove posts
 - [x] Docs, checklist, demo script, load-test script
-- [x] 317 database tests, 29 unit tests, types clean
+- [x] Terms gate, demo-money labels, file cleanup on delete, first-week card, receipts
+- [x] 329 database tests, 29 unit tests, types clean
 
 ## You do next
 - [ ] Run the new setup SQL in Supabase (schema changed), then sign in again
@@ -24,7 +25,9 @@
 - [ ] Android build (last): `git pull --no-rebase --no-edit`, then `cd app && eas build -p android --profile preview`
 
 ## Later (after mid-January 2027)
-- [ ] Lawyer-checked Privacy and Terms, plus a "I accept" gate
+- [ ] Lawyer-checked Privacy and Terms (then bump `TERMS_VERSION`)
 - [ ] Real payments (payment provider, KYC for investors)
-- [ ] Delete uploaded files when an account is deleted
+- [ ] Push notifications (needs a new Android build)
+- [ ] Investor KYC before pledging
+- [ ] Tap-through tests (Playwright) for sign-in, ticket, pledge
 - [ ] Resume upload

@@ -10,6 +10,10 @@ First run the setup SQL in Supabase (`ADMIN_EMAIL=... bash scripts/make-setup-sq
 - [ ] New account goes to the 3 choices: User / Investor / Founder, then their questions, then KYC (Skip works)
 - [ ] After choosing, the app lock asks to use fingerprint or phone PIN (phone only)
 
+- [ ] A new account sees "One quick thing" (Terms and Privacy) before anything else; the button is off until the box is ticked; both links open; after agreeing it never shows again
+- [ ] Guest does not see the terms screen
+- [ ] Home shows "Your first week" for a new account; each step opens the right screen and gets a tick; Hide removes it for good
+
 ## 1. Bottom bar (the same in every view)
 - [ ] Home, Events, Portfolio, Ideas, Profile each open and highlight
 - [ ] More (grid icon, top right) opens the menu; every tile opens a screen; back button returns
@@ -56,11 +60,18 @@ First run the setup SQL in Supabase (`ADMIN_EMAIL=... bash scripts/make-setup-sq
 - [ ] Join, post a thread, reply, delete your own post
 - [ ] As the community owner, the "Remove (moderator)" link appears on other people's posts and works
 
+## 8b. Receipts and labels
+- [ ] "DEMO MONEY" label shows on: buying a ticket, pledging, paying a hired person
+- [ ] Share receipt works after a paid ticket, a pledge and a work payment (phone share sheet; website copies text)
+- [ ] Double-tap fast on "Confirm: pay" books only once
+
 ## 9. Profile, Settings, Security
 - [ ] Edit profile and photo; KYC page; badge shows after the admin approves
 - [ ] Settings › "I use DEDRO as" switches User / Investor / Founder
 - [ ] Security: app lock switch; lock after 30 seconds in the background; fingerprint and PIN both work
 - [ ] Privacy and Terms pages open; Delete my account asks to confirm
+- [ ] After deleting a test account that had a photo, its files are gone (Supabase › Storage shows nothing under that user id)
+- [ ] Turn on airplane mode: screens show "No connection" style messages, not a blank page
 
 ## 10. Support
 - [ ] Contact support: each enquiry type sends; admin sees it and replies

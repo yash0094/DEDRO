@@ -550,10 +550,31 @@ ok('nobody calls the internal money functions', await (async () => { for (const 
   ok('money is conserved after the rush', (await inSystem()) === before + 0);
 }
 
+// ===== Terms gate + account deletion cleanup =====
+ok('terms start empty', (await val(`select terms_accepted_at is null from public.profiles where id='${U.a}'`)) === true);
+await blocked('user sets terms_accepted_at directly', () => as('a', () => q(`update public.profiles set terms_accepted_at = now() where id=auth.uid()`)));
+await blocked('user sets terms_version directly', () => as('a', () => q(`update public.profiles set terms_version = '1' where id=auth.uid()`)));
+ok('guest cannot accept terms', (await as('g', () => val(`select public.accept_terms('2026-12')`))) === 'sign_in_required');
+ok('anon cannot call accept_terms', await as('anon', async () => { try { await q(`select public.accept_terms('2026-12')`); return false; } catch { return true; } }));
+ok('bad terms version refused', (await as('a', () => val(`select public.accept_terms('x; drop table')`))) === 'invalid');
+ok('accept_terms works', (await as('a', () => val(`select public.accept_terms('2026-12')`))) === 'ok'
+  && (await val(`select terms_version from public.profiles where id='${U.a}'`)) === '2026-12'
+  && (await val(`select terms_accepted_at is not null from public.profiles where id='${U.a}'`)) === true);
+await blocked('user clears terms directly after accepting', () => as('a', () => q(`update public.profiles set terms_accepted_at = null where id=auth.uid()`)));
+ok('accepting terms does not unlock role or kyc', (await as('a', async () => { try { await q(`update public.profiles set kyc_verified = true where id=auth.uid()`); return false; } catch { return true; } })));
+
+await db.query(`insert into auth.users (id, email, raw_user_meta_data) values ('00000000-0000-0000-0000-0000000000dd', 'del@x.test', '{}')`);
+await db.exec(`insert into storage.objects (bucket_id, name) values ('public-media', '00000000-0000-0000-0000-0000000000dd/pic.png'), ('private-docs', '00000000-0000-0000-0000-0000000000dd/kyc/id.pdf'), ('public-media', '${U.b}/keep.png')`);
+const before = await val(`select count(*) from storage.objects`);
+U.dd = '00000000-0000-0000-0000-0000000000dd';
+ok('delete_my_account works', (await as('dd', () => val(`select public.delete_my_account()`))) === 'ok');
+ok('deleted person file records are gone', (await val(`select count(*) from storage.objects where name like '${U.dd}/%'`)) == 0);
+ok('other people file records stay', (await val(`select count(*) from storage.objects`)) == before - 2);
+
 // Storage
 await blocked('upload into another person folder', () => as('b', () => q(`insert into storage.objects (bucket_id, name) values ('public-media', '${U.a}/x.png')`)));
 await as('b', () => q(`insert into storage.objects (bucket_id, name) values ('public-media', '${U.b}/me.png')`));
-ok('upload into own folder works', (await val(`select count(*) from storage.objects where bucket_id='public-media'`)) == 1);
+ok('upload into own folder works', (await val(`select count(*) from storage.objects where bucket_id='public-media' and name='${U.b}/me.png'`)) == 1);
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

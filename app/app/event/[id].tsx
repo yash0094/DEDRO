@@ -2,8 +2,8 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Image, Linking, Switch, Text, View } from 'react-native';
 import { Header } from '../../src/components/Header';
-import { Sheet } from '../../src/components/kit';
-import { Badge, Button, Card, Empty, ErrorText, Field, Notice, PageTitle, Screen, SectionHeader, Shimmer, StatTile } from '../../src/components/ui';
+import { ReceiptButton, Sheet } from '../../src/components/kit';
+import { Badge, Button, DemoMoney, Card, Empty, ErrorText, Field, Notice, PageTitle, Screen, SectionHeader, Shimmer, StatTile } from '../../src/components/ui';
 import { useAuth } from '../../src/lib/auth';
 import { download } from '../../src/lib/download';
 import { ics } from '../../src/lib/ics';
@@ -80,9 +80,10 @@ export default function EventPage() {
             <Switch value={me.remind} onValueChange={(v) => act(supabase.from('registrations').update({ remind: v }).eq('event_id', id).eq('user_id', uid))} trackColor={{ true: c.amethyst, false: c.active }} />
           </View>
           <Button title="Add to my calendar" kind="secondary" onPress={() => download(`${e.title}.ics`, ics([e]), 'text/calendar')} />
+          {me.paid_paise > 0 && me.ticket_code ? <ReceiptButton title="Event ticket" lines={[['Event', e.title], ['Ticket', me.ticket_code], ['Paid', `₹${(me.paid_paise / 100).toLocaleString('en-IN')}`]]} /> : null}
           {me.paid_paise > 0 ? <Text style={{ color: c.faint, fontSize: 12.5 }}>Paid tickets are not cancelled. If the host cancels the event, you are refunded automatically.</Text> : <Button title="Cancel booking" kind="danger" onPress={() => act(supabase.from('registrations').delete().eq('event_id', id).eq('user_id', uid))} />}
         </Card>
-      ) : isGuest ? <Notice text="Sign in with an account to book." /> : <Button title={full ? 'Full' : price > 0 ? (confirm ? `Confirm: pay ₹${price.toLocaleString('en-IN')} from my wallet` : `Buy a ticket · ₹${price.toLocaleString('en-IN')}`) : meetup ? 'Register for this meetup' : 'Book a place'} busy={busy} disabled={!!full} onPress={book} />}
+      ) : isGuest ? <Notice text="Sign in with an account to book." /> : <>{price > 0 ? <DemoMoney /> : null}<Button title={full ? 'Full' : price > 0 ? (confirm ? `Confirm: pay ₹${price.toLocaleString('en-IN')} from my wallet` : `Buy a ticket · ₹${price.toLocaleString('en-IN')}`) : meetup ? 'Register for this meetup' : 'Book a place'} busy={busy} disabled={!!full} onPress={book} /></>}
       {canEdit ? <Button title={e.recap || e.recording_url || e.cover_path ? 'Edit highlights' : 'Add highlights (photo, recap, recording)'} kind="secondary" onPress={openEdit} /> : null}
       {e.created_by === uid ? <Button title="Delete event" kind="danger" onPress={async () => { const { error } = await supabase.from('events').delete().eq('id', id); if (error) setErr(errorText(error)); else router.back(); }} /> : null}
       <Notice text={price > 0 ? 'Tickets are paid with demo wallet money (no real payment). The host receives it straight away. Add demo money in Portfolio › Wallet.' : 'Booking is free. Reminders are saved with your booking.'} />

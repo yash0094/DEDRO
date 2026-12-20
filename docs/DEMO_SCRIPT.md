@@ -14,7 +14,7 @@
 | 3:20 | "Hiring and paying." (A) | Employer › a Hired candidate › Pay ₹1,500; B sees Work earnings + notification |
 | 3:50 | "Ideas: anyone can pitch." | Ideas tab › Pitch idea › show interest |
 | 4:10 | "Safety. Admin can freeze a wallet, review KYC and watch storage." (A admin) | Admin › Wallets › Freeze with reason › show B refused, then Unfreeze; show the storage line |
-| 4:40 | "No real money. Everything is enforced by the database, tested with 317 attack checks." | Close on Home |
+| 4:40 | "No real money. Everything is enforced by the database, tested with 329 attack checks." | Close on Home |
 | 5:00 | Questions | |
 
 **If something fails live:** say "that is demo data", go back to Home, move to the next row. Do not retry more than once.

@@ -1,6 +1,6 @@
 import { Platform } from 'react-native';
 import { Header } from '../src/components/Header';
-import { Button, Card, ListRow, Notice, PageTitle, Screen } from '../src/components/ui';
+import { ErrorText, Button, Card, ListRow, Notice, PageTitle, Screen } from '../src/components/ui';
 import { useAuth } from '../src/lib/auth';
 import { csv, currentValue, totals } from '../src/lib/calc';
 import { download } from '../src/lib/download';
@@ -31,6 +31,7 @@ export default function Reports() {
   const months = [...new Set(entries.map((e) => e.created_at.slice(0, 7)))].sort().reverse().slice(0, 6);
   return (
     <Screen header={<Header variant="inner" />} withNav={false}>
+      <ErrorText text={d.err} />
       <PageTitle title="Reports" subtitle="Built from your own records, on your device." />
       <Card style={{ gap: 0 }}>
         <ListRow first title="Financial summary" subtitle={Platform.OS === 'web' ? 'Printable page; choose Save as PDF' : 'Available on the website'} right={<Button title="PDF" size="sm" kind="secondary" disabled={Platform.OS !== 'web' || !inv.length} onPress={pdf} />} />

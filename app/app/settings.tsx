@@ -60,6 +60,7 @@ export default function Settings() {
 
   return (
     <Screen header={<Header variant="inner" />} withNav={false}>
+      <ErrorText text={exp.err} />
       <PageTitle title="Account" subtitle="Your profile details. Saved to your account." />
       <Card style={{ gap: sp.sm }}>
         <SectionHeader title="I use DEDRO as" caption="Changes your Home and the More menu. Same account, same data." />

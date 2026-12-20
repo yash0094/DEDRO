@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Image, Pressable, ScrollView, Text, View } from 'react-native';
 import { FounderDash, FounderHero, useFounderData } from '../../src/components/FounderDash';
 import { Priorities, SupportTile } from '../../src/components/Priorities';
+import { WelcomeTour } from '../../src/components/WelcomeTour';
 import { Glyph } from '../../src/components/icons';
 import { Header } from '../../src/components/Header';
 import { useMode } from '../../src/lib/mode';
@@ -191,7 +192,7 @@ export default function Home() {
 
   return (
     <Screen header={<Header />}>
-
+      {tab === 'feed' ? <WelcomeTour /> : null}
 
       {/* Stories */}
       {tab === 'feed' ? <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: sp.lg, paddingVertical: 2 }}>

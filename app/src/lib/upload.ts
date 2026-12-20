@@ -34,3 +34,18 @@ export async function pickImage(uid: string, aspect?: [number, number]): Promise
   if (error) throw error;
   return path;
 }
+
+/** Delete every file you uploaded (both buckets, all sub-folders) before the account is deleted.
+ *  Deleting database rows alone can leave the stored file behind, so this uses the Storage API. Best effort: it never throws. */
+export async function removeMyFiles(uid: string): Promise<number> {
+  let removed = 0;
+  async function walk(bucket: string, folder: string, depth: number) {
+    const { data } = await supabase.storage.from(bucket).list(folder, { limit: 1000 });
+    if (!data?.length) return;
+    const files = data.filter((x) => x.id).map((x) => `${folder}/${x.name}`);
+    if (files.length) { const { error } = await supabase.storage.from(bucket).remove(files); if (!error) removed += files.length; }
+    if (depth < 3) for (const d of data.filter((x) => !x.id)) await walk(bucket, `${folder}/${d.name}`, depth + 1);
+  }
+  for (const bucket of ['public-media', 'private-docs']) { try { await walk(bucket, uid, 0); } catch { /* keep going */ } }
+  return removed;
+}

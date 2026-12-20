@@ -9,6 +9,7 @@ import { Sidebar } from '../src/components/Sidebar';
 import { Loading } from '../src/components/ui';
 import { AuthProvider, useAuth } from '../src/lib/auth';
 import { loadPrefs } from '../src/lib/prefs';
+import { TERMS_VERSION } from '../src/lib/legal';
 import { modeFromProfile } from '../src/lib/mode';
 import { bp, c, FONT } from '../src/theme';
 
@@ -38,7 +39,7 @@ if (Platform.OS !== 'web') try {
 loadPrefs();
 
 const PUBLIC = ['welcome', 'privacy', 'terms'];
-const SOLO = ['sign-in', 'onboarding']; // full-screen pages without the desktop sidebar
+const SOLO = ['sign-in', 'onboarding', 'accept-terms']; // full-screen pages without the desktop sidebar
 
 function Gate() {
   const { session, loading, profile, isGuest } = useAuth();
@@ -51,8 +52,10 @@ function Gate() {
     const inAuth = first === 'sign-in';
     if (!session && !inAuth && !PUBLIC.includes(first)) router.replace(Platform.OS === 'web' ? '/welcome' : '/sign-in');
     if (session && (inAuth || first === 'welcome')) router.replace('/');
+    // Everyone with an account agrees to the Terms once (guests only look around, so they skip it).
+    else if (session && !isGuest && profile && profile.terms_version !== TERMS_VERSION && first !== 'accept-terms' && !PUBLIC.includes(first)) router.replace('/accept-terms');
     // First sign-in: choose User, Investor or Founder (guests skip this; they can only look around).
-    else if (session && !isGuest && profile && !profile.account_type && first !== 'onboarding' && !PUBLIC.includes(first)) router.replace('/onboarding');
+    else if (session && !isGuest && profile && !profile.account_type && first !== 'onboarding' && first !== 'accept-terms' && !PUBLIC.includes(first)) router.replace('/onboarding');
   }, [session, loading, first, profile, isGuest]);
   useEffect(() => { modeFromProfile(profile?.account_type); }, [profile?.account_type]);
 

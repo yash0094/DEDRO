@@ -62,6 +62,8 @@ create table public.profiles (
   plan        text not null default 'free' check (plan in ('free','pro','business')),
   account_type text check (account_type in ('user','investor','founder')),  -- picked on first sign-in; a display choice, grants nothing
   kyc_verified boolean not null default false,                                -- set only when an admin approves KYC
+  terms_accepted_at timestamptz,                                              -- set only by accept_terms()
+  terms_version text,
   created_at  timestamptz not null default now()
 );
 
@@ -107,7 +109,9 @@ language plpgsql set search_path = public as $$
 begin
   if not public.is_trusted() and (new.role is distinct from old.role or new.id is distinct from old.id
      or (new.plan is distinct from old.plan and coalesce(current_setting('dedro.plan_change', true), '') <> 'on')
-     or (new.kyc_verified is distinct from old.kyc_verified and coalesce(current_setting('dedro.kyc_sync', true), '') <> 'on')) then
+     or (new.kyc_verified is distinct from old.kyc_verified and coalesce(current_setting('dedro.kyc_sync', true), '') <> 'on')
+     or ((new.terms_accepted_at is distinct from old.terms_accepted_at or new.terms_version is distinct from old.terms_version)
+         and coalesce(current_setting('dedro.terms', true), '') <> 'on')) then
     raise exception 'not allowed';
   end if;
   return new;
@@ -1320,11 +1324,28 @@ grant execute on function public.use_ai_quota() to authenticated;
 revoke all on function public.use_poster_quota() from public, anon;
 grant execute on function public.use_poster_quota() to authenticated;
 
+-- Accept the Terms and Privacy Policy (records when and which version). Guests cannot; nobody can set it directly.
+create function public.accept_terms(v text) returns text
+language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null or public.is_guest() then return 'sign_in_required'; end if;
+  if v is null or v !~ '^[0-9a-z.\-]{1,20}$' then return 'invalid'; end if;
+  perform set_config('dedro.terms', 'on', true);
+  update public.profiles set terms_accepted_at = now(), terms_version = v where id = auth.uid();
+  perform set_config('dedro.terms', 'off', true);
+  return 'ok';
+end $$;
+revoke all on function public.accept_terms(text) from public, anon;
+grant execute on function public.accept_terms(text) to authenticated;
+
 -- Delete your own account (profile and everything that belongs to it; the login is removed too).
+-- Also removes the file records under your own folder. The app deletes the real files first through the Storage API
+-- (deleting rows in SQL alone can leave the stored file behind), so this is the safety net.
 create function public.delete_my_account() returns text
-language plpgsql security definer set search_path = public, auth as $$
+language plpgsql security definer set search_path = public, auth, storage as $$
 begin
   if auth.uid() is null then return 'sign_in_required'; end if;
+  delete from storage.objects where bucket_id in ('public-media', 'private-docs') and name like auth.uid()::text || '/%';
   delete from auth.users where id = auth.uid();
   return 'ok';
 end $$;

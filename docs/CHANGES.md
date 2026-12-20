@@ -32,3 +32,18 @@
 - No investor KYC gate on pledges yet.
 - Real payments, paid services and a lawyer-checked policy are for after mid-January 2027.
 - Live site, real phone, app lock, EAS build and the real-server load test were not verified from the build workspace.
+
+## Review fixes (20 Dec 2026)
+| Change | Where |
+|---|---|
+| Terms and Privacy must be accepted once (and again when `TERMS_VERSION` changes). Recorded in `profiles.terms_accepted_at/terms_version`, set only by `accept_terms()` | `app/accept-terms.tsx`, `_layout.tsx` gate, schema |
+| "DEMO MONEY" label on ticket purchase, pledge, pay sheet and the first-week card | `DemoMoney` in `ui.tsx` |
+| Deleting an account removes uploaded files first (Storage API), and the database removes file records as a safety net | `removeMyFiles` in `upload.ts`, `delete_my_account()` |
+| Friendly messages for sign-in limits and no connection | `errorText` in `supabase.ts` |
+| Every button ignores a second tap within 0.7 s | `Button` in `ui.tsx` |
+| Error banners on five screens that had none (support, account, compose, reports, membership) | those screens |
+| "Your first week" card on Home (new accounts, 14 days, can be hidden) | `WelcomeTour.tsx` |
+| "Share receipt" for tickets, pledges and work payments | `ReceiptButton` in `kit.tsx` |
+| DB tests 317 to 329 | `supabase/tests/run.mjs` |
+
+Not built yet (need your decision or a new Android build): push notifications, resume upload, investor-KYC gate on pledges, admin wallet reset tool, tap-through automated tests.

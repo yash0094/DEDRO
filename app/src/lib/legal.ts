@@ -21,3 +21,6 @@ export const TERMS: Section[] = [
     'Companies must describe themselves honestly. Admins can remove content and accounts that break these rules.'] },
   { title: 'Changes', body: ['We may update these terms. We will show the date of the latest version here.'] },
 ];
+
+/** Bump this when Terms or Privacy change in a way people must agree to again. The app asks everyone to accept the new version. */
+export const TERMS_VERSION = '2026-12';

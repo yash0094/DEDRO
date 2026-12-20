@@ -78,3 +78,8 @@ Everything is enforced by the database (row-level security + triggers), not only
 - Guests (anonymous sign-ins) are read-only on every public table through restrictive policies (PART 6z), not just in the app.
 - Community owners and admins can remove posts in their community.
 - Known limits: pledge release fails if the owner's wallet is at its cap; no investor KYC gate on pledges; the 100-user test in the database suite checks logic, not server speed (`scripts/loadtest.mjs` measures that on the real server).
+
+## Terms, deletion and guest limits (added Dec 2026)
+- Accepting the Terms is recorded by `accept_terms(version)` only (guests refused, version format checked). `terms_accepted_at` and `terms_version` cannot be edited or cleared directly; tests cover this.
+- Deleting an account first deletes the person's uploaded files through the Storage API (both buckets), then `delete_my_account()` removes any remaining file records under their folder and the login. Files that were shared into other people's folders do not exist: uploads are only allowed into your own folder.
+- Known gap: if the phone goes offline halfway through a deletion, some files may remain until the person retries.

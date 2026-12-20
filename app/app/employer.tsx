@@ -2,8 +2,8 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { Header } from '../src/components/Header';
-import { ago } from '../src/components/kit';
-import { Badge, Button, Card, Chip, Empty, ErrorText, Field, Notice, PageTitle, Screen, Shimmer } from '../src/components/ui';
+import { ReceiptButton, ago } from '../src/components/kit';
+import { Badge, Button, DemoMoney, Card, Chip, Empty, ErrorText, Field, Notice, PageTitle, Screen, Shimmer } from '../src/components/ui';
 import { useAuth } from '../src/lib/auth';
 import { errorText, rpcOk, supabase } from '../src/lib/supabase';
 import { Sheet } from '../src/components/kit';
@@ -70,8 +70,9 @@ export default function Employer() {
           </Card>
         );
       })}
-      {done ? <Notice text={done} /> : null}
+      {done ? <><Notice text={done} /><ReceiptButton title="Work payment" lines={[['Details', done.replace(' (demo money)', '')], ['Date', new Date().toLocaleDateString('en-IN')]]} /></> : null}
       <Sheet open={!!payFor} onClose={() => setPayFor(null)} title={`Pay ${payFor?.applicant?.full_name ?? ''}`} subtitle="Demo money from your wallet. Up to ₹1,00,000 at a time.">
+        <DemoMoney compact />
         <Field label="Amount (₹)" value={amt} onChangeText={setAmt} keyboardType="number-pad" />
         <Field label="For (optional)" value={payNote} onChangeText={setPayNote} maxLength={140} placeholder="First month, project fee…" />
         <ErrorText text={err} />

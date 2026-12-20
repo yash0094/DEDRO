@@ -2,8 +2,8 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Text } from 'react-native';
 import { Header } from '../../src/components/Header';
-import { Progress } from '../../src/components/kit';
-import { Button, Card, Empty, ErrorText, Field, Notice, PageTitle, Screen, SectionHeader, Shimmer, StatTile } from '../../src/components/ui';
+import { Progress, ReceiptButton } from '../../src/components/kit';
+import { Button, Card, DemoMoney, Empty, ErrorText, Field, Notice, PageTitle, Screen, SectionHeader, Shimmer, StatTile } from '../../src/components/ui';
 import { View } from 'react-native';
 import { useAuth } from '../../src/lib/auth';
 import { loadCampaigns } from '../../src/lib/campaigns';
@@ -58,11 +58,13 @@ export default function CampaignPage() {
         <Card style={{ gap: sp.sm }}>
           <SectionHeader title="Your pledge" caption={mine.settled === 'held' ? 'Held safely until the company closes the round' : mine.settled === 'released' ? 'Paid to the company' : 'Refunded to your wallet'} />
           <Text style={{ color: c.ink, fontWeight: '700' }}>₹{Number(mine.amount_rupees).toLocaleString('en-IN')} <Text style={{ color: c.faint, fontWeight: '500' }}>(demo money)</Text></Text>
+          <ReceiptButton title="Funding pledge" lines={[['Round', x.title], ['Company', x.company?.name ?? ''], ['Amount', `₹${Number(mine.amount_rupees).toLocaleString('en-IN')}`], ['Status', mine.settled]]} />
           <ErrorText text={err} />
           {mine.settled === 'held' && x.status === 'open' ? <Button title="Withdraw and get a refund" kind="danger" size="sm" busy={busy} onPress={withdraw} /> : null}
         </Card>
       ) : x.status === 'open' && !isGuest ? (
         <Card style={{ gap: sp.sm }}>
+          <DemoMoney />
           <SectionHeader title="Pledge demo money" caption="Your pledge is held from your wallet. The company sees your name, amount and note. If the round reaches its target and the company closes it, the money goes to them; otherwise it comes back to you." />
           <Field label="Amount (₹)" value={amount} onChangeText={setAmount} keyboardType="number-pad" />
           <Field label="Note (optional)" value={note} onChangeText={setNote} multiline maxLength={600} />

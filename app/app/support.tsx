@@ -38,6 +38,7 @@ export default function Support() {
   async function send() { const { error } = await supabase.from('support_tickets').insert({ kind, message: msg.trim() }); if (error) setErr(errorText(error)); else { setMsg(''); setErr(null); t.reload(); } }
   return (
     <Screen header={<Header variant="inner" />} withNav={false}>
+      <ErrorText text={t.err} />
       <PageTitle title="Contact and support" icon="help" subtitle="Ask the DEDRO team anything. Answers to common questions are below." />
       <Card style={{ gap: sp.sm }}>
         <SectionHeader title="Message the DEDRO team" caption="We read every message and reply here and in your notifications." />

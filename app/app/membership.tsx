@@ -21,6 +21,7 @@ export default function Membership() {
   async function pick(p: string) { const e = await rpcOk('set_plan', { p_plan: p }); if (e) setErr(e); else { refreshProfile(); h.reload(); } }
   return (
     <Screen header={<Header variant="inner" />} withNav={false}>
+      <ErrorText text={h.err} />
       <PageTitle title="Membership" subtitle={`Current plan: ${PLANS.find((p) => p.id === profile?.plan)?.name ?? 'Member'}`} />
       <Notice tone="caution" text="Demo plans. Switching is free and nothing is ever charged." />
       <ErrorText text={err} />

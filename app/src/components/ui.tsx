@@ -76,6 +76,9 @@ export function Button({ title, onPress, kind = 'primary', busy, disabled, style
   title: string; onPress: () => void; kind?: Kind; busy?: boolean; disabled?: boolean; style?: ViewStyle; size?: 'sm' | 'md';
 }) {
   const k = kind === 'ghost' ? 'secondary' : kind;
+  // Ignore a second tap within 700 ms, so a fast double tap cannot run an action (a payment, a booking) twice.
+  const last = useRef(0);
+  const press = () => { const t = Date.now(); if (t - last.current < 700) return; last.current = t; onPress(); };
   const bg = k === 'primary' ? c.amethyst : k === 'light' ? '#FFFFFF' : k === 'danger' ? 'rgba(240,112,126,0.10)' : c.surface2;
   const border = k === 'primary' ? c.amethyst : k === 'light' ? '#FFFFFF' : k === 'danger' ? 'rgba(240,112,126,0.5)' : c.line;
   const fg = k === 'primary' ? c.obsidian : k === 'light' ? '#050B1E' : k === 'danger' ? c.loss : c.ink;
@@ -83,7 +86,7 @@ export function Button({ title, onPress, kind = 'primary', busy, disabled, style
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ disabled: !!(disabled || busy), busy: !!busy }}
-      onPress={onPress}
+      onPress={press}
       disabled={disabled || busy}
       style={(state) => {
         const { pressed } = state; const hovered = (state as { hovered?: boolean }).hovered && !disabled && !busy;
@@ -303,3 +306,13 @@ export const st = StyleSheet.create({
   pageTitle: { color: c.ink, fontSize: 24, lineHeight: 30, fontWeight: '800', letterSpacing: -0.4 },
   link: { color: c.amethystBright, fontWeight: '600', fontSize: 13.5 },
 });
+
+/** A small label for every screen that shows or moves rupees: nothing in DEDRO is real money yet. */
+export function DemoMoney({ compact }: { compact?: boolean }) {
+  return (
+    <View accessibilityLabel="Demo money, not real" style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 999, borderWidth: 1, borderColor: 'rgba(214,184,106,0.5)', backgroundColor: 'rgba(214,184,106,0.10)', paddingHorizontal: 10, paddingVertical: compact ? 3 : 5 }}>
+      <Text style={{ color: c.caution, fontSize: compact ? 11 : 12, fontWeight: '800', letterSpacing: 0.6 }}>DEMO MONEY</Text>
+      {compact ? null : <Text style={{ color: c.caution, fontSize: 12 }}>Not real rupees</Text>}
+    </View>
+  );
+}

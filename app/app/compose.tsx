@@ -32,6 +32,7 @@ export default function Compose() {
   }
   return (
     <Screen header={<Header variant="inner" />} withNav={false}>
+      <ErrorText text={mine.err} />
       <PageTitle title={quote ? 'Repost with a comment' : 'New post'} />
       <Text style={{ color: c.muted, fontSize: 12.5, fontWeight: '600' }}>Post as</Text>
       <Pills value={as} onChange={setAs} options={[['me', profile?.full_name || 'Me'], ...(mine.data ?? []).map((x) => [x.id, x.name] as [string, string])]} />
