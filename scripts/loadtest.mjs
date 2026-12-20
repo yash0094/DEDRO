@@ -3,7 +3,10 @@
 // Uses the PUBLIC anon key only. It signs in ONE guest (anonymous) and shares that session across the virtual users, because
 // Supabase limits anonymous sign-ins per hour. So it measures how the database and API cope with N people reading at once.
 // It does not create accounts, post, book or move money. Never put a service_role key here.
-import { createClient } from '@supabase/supabase-js';
+import { createRequire } from 'node:module';
+import { pathToFileURL } from 'node:url';
+// Find the package in the folder you run this from (app/), not next to this script.
+const { createClient } = await import(pathToFileURL(createRequire(process.cwd() + '/').resolve('@supabase/supabase-js')).href);
 
 const url = process.env.SUPABASE_URL, key = process.env.SUPABASE_ANON_KEY;
 if (!url || !key) { console.error('Set SUPABASE_URL and SUPABASE_ANON_KEY (the public anon key).'); process.exit(1); }
