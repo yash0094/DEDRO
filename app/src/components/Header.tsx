@@ -4,21 +4,12 @@ import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useAuth } from '../lib/auth';
 import { supabase } from '../lib/supabase';
-import Svg, { Circle, Path } from 'react-native-svg';
+import { Glyph } from './icons';
 import { c, MAX_W, sp } from '../theme';
 import { LogoMark } from './Logo';
 import { Sheet } from './kit';
 import { setMode, useMode } from '../lib/mode';
 import { SectionTabs } from './SectionTabs';
-
-const ink = { fill: 'none', stroke: c.muted, strokeWidth: 1.8, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
-const Icon = {
-  search: <Svg width={20} height={20} viewBox="0 0 24 24"><Circle cx={11} cy={11} r={6.5} {...ink} /><Path d="M20 20l-4-4" {...ink} /></Svg>,
-  ai: <Svg width={20} height={20} viewBox="0 0 24 24"><Path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" {...ink} stroke={c.amethystBright} /><Path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z" {...ink} stroke={c.amethystBright} /></Svg>,
-  bell: <Svg width={20} height={20} viewBox="0 0 24 24"><Path d="M6 16v-5a6 6 0 1112 0v5l1.5 2h-15z" {...ink} /><Path d="M10 20.5a2 2 0 004 0" {...ink} /></Svg>,
-  swap: <Svg width={20} height={20} viewBox="0 0 24 24"><Path d="M4 8h13M13.5 4.5L17 8l-3.5 3.5" {...ink} stroke={c.amethystBright} /><Path d="M20 16H7M10.5 12.5L7 16l3.5 3.5" {...ink} stroke={c.amethystBright} /></Svg>,
-  grid: <Svg width={20} height={20} viewBox="0 0 24 24"><Path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" {...ink} /></Svg>,
-};
 
 function IconBtn({ label, onPress, children }: { label: string; onPress: () => void; children: React.ReactNode }) {
   return (
@@ -28,7 +19,7 @@ function IconBtn({ label, onPress, children }: { label: string; onPress: () => v
 }
 
 /**
- * App bar shown on every screen: DEDRO mark, then Search, Ask AI, Notifications and All services.
+ * App bar shown on every screen: DEDRO mark, then the Investor/Founder view pill, Search, Notifications and Menu.
  * Inner pages add a title row underneath (premium crown only on Work & Earn and Community, for premium users).
  * No back arrow: the phone's back gesture or the browser back button does that.
  */
@@ -46,23 +37,25 @@ export function Header({ variant = 'home', title, crown = false }: { variant?: '
   return (
     <View style={{ borderBottomWidth: 0, borderBottomColor: c.lineSubtle }}>
       <View style={st.bar}>
-        <Pressable onPress={() => router.navigate('/')} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }} accessibilityLabel="DEDRO home" accessibilityRole="button">
+        <Pressable onPress={() => router.navigate('/')} style={{ flexDirection: 'row', alignItems: 'center', gap: 9 }} accessibilityLabel="DEDRO home" accessibilityRole="button">
           <LogoMark size={28} />
-          <Text style={st.brand}>DEDRO</Text>
-          <View style={st.demo}><Text style={{ color: c.faint, fontSize: 10.5, fontWeight: '700' }}>Demo</Text></View>
+          <View>
+            <Text style={st.brand}>DEDRO</Text>
+            <Text style={st.demo}>DEMO · SIMULATED</Text>
+          </View>
         </Pressable>
-        <View style={{ flexDirection: 'row', gap: 2 }}>
-          <IconBtn label={`Switch view, now ${mode === 'founder' ? 'Founder' : 'Investor'}`} onPress={() => setPick(true)}>
-            {Icon.swap}
-            <View style={st.modeTag}><Text style={{ color: c.obsidian, fontSize: 8.5, fontWeight: '800' }}>{mode === 'founder' ? 'F' : 'I'}</Text></View>
-          </IconBtn>
-          <IconBtn label="Search" onPress={() => router.push('/search')}>{Icon.search}</IconBtn>
-          <IconBtn label="Ask DEDRO AI" onPress={() => router.push('/ai')}>{Icon.ai}</IconBtn>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
+          <Pressable onPress={() => setPick(true)} accessibilityRole="button" accessibilityLabel={`View: ${mode === 'founder' ? 'Founder' : 'Investor'}. Tap to switch`} hitSlop={4}
+            style={({ pressed }) => [st.pill, pressed && { backgroundColor: c.elevated }]}>
+            <Text style={st.pillText}>{mode === 'founder' ? 'Founder' : 'Investor'}</Text>
+            <Glyph name="chevron" size={14} color={c.amethystBright} sw={2.2} />
+          </Pressable>
+          <IconBtn label="Search" onPress={() => router.push('/search')}><Glyph name="search" size={21} /></IconBtn>
           <IconBtn label={`Notifications, ${unread} unread`} onPress={() => router.push('/notifications')}>
-            {Icon.bell}
-            {unread ? <View style={st.badge}><Text style={{ color: '#fff', fontSize: 9, fontWeight: '800' }}>{unread > 9 ? '9+' : unread}</Text></View> : null}
+            <Glyph name="bell" size={21} />
+            {unread ? <View style={st.badge}><Text style={{ color: c.obsidian, fontSize: 9, fontWeight: '800' }}>{unread > 9 ? '9+' : unread}</Text></View> : null}
           </IconBtn>
-          <IconBtn label="All services" onPress={() => router.push('/menu')}>{Icon.grid}</IconBtn>
+          <IconBtn label="Menu, all services" onPress={() => router.push('/menu')}><Glyph name="grid" size={20} /></IconBtn>
         </View>
       </View>
       <Sheet open={pick} onClose={() => setPick(false)} title="Switch view" subtitle="Changes your Home dashboard. Saved on this device.">
@@ -85,11 +78,12 @@ export function Header({ variant = 'home', title, crown = false }: { variant?: '
 
 const st = StyleSheet.create({
   bar: { height: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: sp.lg - 2, width: '100%', maxWidth: MAX_W + 64, alignSelf: 'center' },
-  brand: { color: c.ink, fontSize: 15, fontWeight: '800', letterSpacing: 4.5 },
-  demo: { borderWidth: 0, borderColor: c.line, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 1 },
+  brand: { color: c.ink, fontSize: 14, fontWeight: '800', letterSpacing: 4 },
+  demo: { color: c.faint, fontSize: 7.5, fontWeight: '700', letterSpacing: 1.2, marginTop: 1 },
+  pill: { flexDirection: 'row', alignItems: 'center', gap: 3, height: 32, paddingLeft: 11, paddingRight: 8, borderRadius: 16, backgroundColor: c.active, marginRight: 4 },
+  pillText: { color: c.ink, fontSize: 12, fontWeight: '700' },
   icon: { width: 38, height: 38, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   badge: { position: 'absolute', top: 3, right: 2, minWidth: 16, height: 16, borderRadius: 8, paddingHorizontal: 3, backgroundColor: c.amethyst, alignItems: 'center', justifyContent: 'center', borderWidth: 0, borderColor: c.midnight },
-  modeTag: { position: 'absolute', bottom: 3, right: 2, width: 14, height: 14, borderRadius: 7, backgroundColor: c.amethyst, alignItems: 'center', justifyContent: 'center' },
   titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: sp.md, paddingHorizontal: sp.lg, paddingBottom: sp.md, width: '100%', maxWidth: MAX_W + 64, alignSelf: 'center' },
   title: { color: c.ink, fontSize: 22, fontWeight: '800', letterSpacing: -0.3, flex: 1 },
 });

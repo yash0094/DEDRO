@@ -1,63 +1,100 @@
-import type { JSX } from 'react';
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
+import { router } from 'expo-router';
+import { Fragment, useState } from 'react';
 import { Animated, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Circle, Path } from 'react-native-svg';
 import { useMode } from '../lib/mode';
 import { navHidden, showNav } from '../lib/navbar';
-import { bp, c, r } from '../theme';
+import { bp, c, r, sp } from '../theme';
+import { Glyph } from './icons';
+import { Sheet } from './kit';
 
-const stroke = (on: boolean) => ({ stroke: on ? c.ink : c.faint, strokeWidth: 1.8, fill: 'none', strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const });
-
-const ICONS: Record<string, (on: boolean) => JSX.Element> = {
-  portfolio: (on) => <Svg width={20} height={20} viewBox="0 0 24 24"><Circle cx={12} cy={12} r={8} {...stroke(on)} /><Path d="M12 4v8h8" {...stroke(on)} /></Svg>,
-  index: (on) => <Svg width={20} height={20} viewBox="0 0 24 24"><Path d="M4 11l8-7 8 7v9h-5v-5h-6v5H4z" {...stroke(on)} /></Svg>,
-  hub: (on) => <Svg width={20} height={20} viewBox="0 0 24 24"><Circle cx={11} cy={11} r={6.5} {...stroke(on)} /><Path d="M16 16l4.5 4.5" {...stroke(on)} /></Svg>,
-  profile: (on) => <Svg width={20} height={20} viewBox="0 0 24 24"><Circle cx={12} cy={8} r={3.8} {...stroke(on)} /><Path d="M4.5 20c1.4-3.8 4.2-5.6 7.5-5.6s6.1 1.8 7.5 5.6" {...stroke(on)} /></Svg>,
-};
+const ICON: Record<string, string> = { portfolio: 'pie', index: 'home', hub: 'compass', profile: 'user' };
 const LABELS = (founder: boolean): Record<string, string> => ({ portfolio: 'Portfolio', hub: founder ? 'Business' : 'Discover', index: 'Home', profile: 'Profile' });
 
-/** Floating bottom bar: Portfolio, Home (centre, opens first), Profile. Slides away on scroll down, back on scroll up. */
+// The centre "+" opens these. Each one opens the page where that action is done.
+const QUICK: Record<'investor' | 'founder', [string, string, string][]> = {
+  investor: [['Add funds', 'wallet', '/portfolio?view=wallet&do=add'], ['Track a deal', 'target', '/deals'], ['Company updates', 'mail', '/updates'],
+    ['New post', 'pencil', '/compose'], ['Ask AI', 'spark', '/ai'], ['Find companies', 'compass', '/businesses']],
+  founder: [['Investor update', 'mail', '/updates'], ['Income or expense', 'coins', '/books'], ['Customer', 'users', '/crm'],
+    ['Task', 'list', '/work'], ['Document', 'folder', '/documents'], ['New post', 'pencil', '/compose'], ['Ask AI', 'spark', '/ai'], ['Hire', 'brief', '/employer']],
+};
+
+/** Floating bottom bar with a centre "+" for quick actions. Slides away on scroll down, back on scroll up. */
 export function BottomNav({ state, navigation }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
-  const founder = useMode() === 'founder';
+  const mode = useMode();
+  const founder = mode === 'founder';
   const labels = LABELS(founder);
+  const [quick, setQuick] = useState(false);
   if (Platform.OS === 'web' && width >= bp.desktop) return null; // the desktop sidebar takes over
+  const routes = state.routes.filter((rt) => !(founder && rt.name === 'portfolio')); // Portfolio is an investor tool
+  // Investor: Portfolio, Home, +, Discover, Profile. Founder: Home, Business, +, Inbox, Profile (Inbox opens Messages).
+  const mid = routes.findIndex((rt) => rt.name === (founder ? 'hub' : 'index'));
+  const go = (href: string) => { setQuick(false); router.push(href as never); };
   return (
-    <Animated.View pointerEvents="box-none"
-      style={[st.wrap, { bottom: Math.max(insets.bottom, 8) + 4, transform: [{ translateY: navHidden.interpolate({ inputRange: [0, 1], outputRange: [0, 140] }) }] }]}>
-      <View style={st.bar}>
-        {state.routes.map((route, i) => {
-          if (founder && route.name === 'portfolio') return null; // Portfolio is an investor tool
-          const on = state.index === i;
-          return (
-            <Pressable key={route.key} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={labels[route.name]}
-              onPress={() => {
-                showNav();
-                const e = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
-                if (!on && !e.defaultPrevented) navigation.navigate(route.name);
-              }}
-              style={[st.item, on && st.itemOn]}>
-              {ICONS[route.name]?.(on)}
-              <Text numberOfLines={1} style={[st.label, on && { color: c.ink }]}>{labels[route.name]}</Text>
-              {on ? <View style={st.dot} /> : null}
+    <>
+      <Animated.View pointerEvents="box-none"
+        style={[st.wrap, { bottom: Math.max(insets.bottom, 8) + 4, transform: [{ translateY: navHidden.interpolate({ inputRange: [0, 1], outputRange: [0, 140] }) }] }]}>
+        <View style={st.bar}>
+          {routes.map((route, k) => {
+            const i = state.routes.indexOf(route);
+            const on = state.index === i;
+            return (
+              <Fragment key={route.key}>
+                <Pressable accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={labels[route.name]}
+                  onPress={() => {
+                    showNav();
+                    const e = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
+                    if (!on && !e.defaultPrevented) navigation.navigate(route.name);
+                  }}
+                  style={st.item}>
+                  <Glyph name={ICON[route.name] ?? 'grid'} size={21} color={on ? c.amethystBright : c.faint} sw={on ? 2.1 : 1.8} />
+                  <Text numberOfLines={1} style={[st.label, on && { color: c.ink }]}>{labels[route.name]}</Text>
+                </Pressable>
+                {k === mid ? (
+                  <Pressable onPress={() => setQuick(true)} accessibilityRole="button" accessibilityLabel="Quick actions" style={st.plusWrap}>
+                    <View style={st.plus}><Glyph name="plus" size={24} color={c.obsidian} sw={2.4} /></View>
+                  </Pressable>
+                ) : null}
+                {founder && k === mid ? (
+                  <Pressable onPress={() => router.push('/messages')} accessibilityRole="button" accessibilityLabel="Inbox, messages" style={st.item}>
+                    <Glyph name="chat" size={21} color={c.faint} />
+                    <Text numberOfLines={1} style={st.label}>Inbox</Text>
+                  </Pressable>
+                ) : null}
+              </Fragment>
+            );
+          })}
+        </View>
+      </Animated.View>
+      <Sheet open={quick} onClose={() => setQuick(false)} title="Quick actions" subtitle={founder ? 'Founder view' : 'Investor view'}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: sp.sm }}>
+          {QUICK[mode].map(([l, ic, h]) => (
+            <Pressable key={l} onPress={() => go(h)} accessibilityRole="button" accessibilityLabel={l}
+              style={({ pressed }) => ({ width: '31%', flexGrow: 1, minHeight: 86, borderRadius: r.md, backgroundColor: pressed ? c.elevated : c.surface, alignItems: 'center', justifyContent: 'center', gap: 8, padding: 8 })}>
+              <View style={{ width: 38, height: 38, borderRadius: 12, backgroundColor: c.active, alignItems: 'center', justifyContent: 'center' }}>
+                <Glyph name={ic} size={20} color={c.amethystBright} />
+              </View>
+              <Text style={{ color: c.ink, fontSize: 12, fontWeight: '700', textAlign: 'center' }} numberOfLines={2}>{l}</Text>
             </Pressable>
-          );
-        })}
-      </View>
-    </Animated.View>
+          ))}
+        </View>
+      </Sheet>
+    </>
   );
 }
 
 const st = StyleSheet.create({
   wrap: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
   bar: {
-    flexDirection: 'row', backgroundColor: 'rgba(13,20,34,0.96)', borderRadius: r.lg + 2, borderWidth: 0, borderColor: c.line,
-    padding: 5, gap: 4, width: '90%', maxWidth: 400, elevation: 12, shadowColor: '#000', shadowOpacity: 0.5, shadowRadius: 18, shadowOffset: { width: 0, height: 8 },
+    flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(10,17,36,0.97)', borderRadius: 26,
+    paddingHorizontal: 6, paddingVertical: 6, width: '92%', maxWidth: 420, elevation: 12, shadowColor: '#000', shadowOpacity: 0.55, shadowRadius: 20, shadowOffset: { width: 0, height: 8 },
   },
-  item: { flex: 1, minHeight: 48, borderRadius: r.md + 2, alignItems: 'center', justifyContent: 'center', gap: 2 },
-  itemOn: { backgroundColor: c.active },
+  item: { flex: 1, minHeight: 48, alignItems: 'center', justifyContent: 'center', gap: 3 },
   label: { fontSize: 10.5, color: c.faint, fontWeight: '700' },
-  dot: { position: 'absolute', bottom: 4, width: 16, height: 2, borderRadius: 1, backgroundColor: c.amethystBright },
+  plusWrap: { width: 64, alignItems: 'center', justifyContent: 'center' },
+  plus: { width: 50, height: 50, borderRadius: 25, backgroundColor: c.amethyst, alignItems: 'center', justifyContent: 'center', marginTop: -22,
+    shadowColor: c.amethyst, shadowOpacity: 0.6, shadowRadius: 14, shadowOffset: { width: 0, height: 4 }, elevation: 10 },
 });
