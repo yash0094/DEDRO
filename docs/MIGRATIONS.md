@@ -1,0 +1,39 @@
+# Changing the database without erasing it
+
+Until now every database change meant running the whole `schema.sql`, which **erases everything**. Fine before launch. Not fine once real people have accounts.
+
+From now on the database is a list of numbered steps in `supabase/migrations/`:
+
+| File | What it does |
+|---|---|
+| `0001_baseline.sql` | Everything DEDRO has today |
+| `0002_...sql`, `0003_...` | One file per later change. Each keeps all data |
+
+`supabase/schema.sql` is now *generated* from those files. It is only for a brand-new empty project. Never edit it by hand.
+
+## One-time step for your live database
+Your live Supabase was set up before migrations existed. Tell it so, once:
+1. Supabase → SQL Editor → New query → paste all of `supabase/adopt-baseline.sql` → Run.
+2. It shows one row: `0001 baseline`. It changed no data and is safe to run twice.
+
+## Every time you want a database change (this is what I do for you)
+1. `bash scripts/new-migration.sh add_resume_column` creates `supabase/migrations/0002_add_resume_column.sql` with the safety guard in it.
+2. Write the change inside it (add a column, add a function, add a rule). Never delete a table that holds people's data.
+3. `bash scripts/build-schema.sh` rebuilds `schema.sql`. All tests run on the rebuilt file.
+4. Push. CI checks that `schema.sql` matches the migrations, that the migration keeps data, and that the money test still passes.
+5. To change the live database: paste **only the new migration file** into the SQL Editor → Run. Nothing is erased.
+
+## Safety built into every migration
+- **Runs once:** a second run stops with "already applied. Nothing was changed."
+- **Runs in order:** 0003 refuses to run if 0002 has not run.
+- **Done only if it finished:** the last line of the file records the version. A migration that hits an error never reaches that line, so it is not marked done. Tested on Postgres here. If an error appears in the SQL Editor, copy it to me and do not run the file again until I have checked what was applied.
+- **Hidden from the app:** the log table can't be read or written by the website or phone app, only from the SQL Editor.
+
+## Rules for me (and for anyone who edits this)
+- Never edit a migration after it has run on the live database. Add a new one.
+- One purpose per migration, small, with a clear name.
+- Test the change on a copy first (the tests do this on every push).
+
+## What is still not covered
+- Rolling back: there are no "undo" files. To undo a change, write a new migration that reverses it.
+- Supabase backups: switch on and test backups in the Supabase dashboard before real users arrive (paid plan feature on some tiers; check yours).

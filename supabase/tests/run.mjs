@@ -476,7 +476,7 @@ ok('admin sees storage and database use', usage && typeof usage.db_bytes === 'nu
 await blocked('non-admin reads usage', () => as('b', () => q(`select public.admin_usage()`)));
 
 // Guests are read-only on every table
-ok('every table has the guest rule (except three)', (await val(`select count(*) from pg_tables t where schemaname='public' and tablename not in ('profiles','notifications','support_tickets') and (select count(*) from pg_policies p where p.schemaname='public' and p.tablename=t.tablename and p.policyname like 'guests are read-only%') < 3`)) == 0);
+ok('every table has the guest rule (except three)', (await val(`select count(*) from pg_tables t where schemaname='public' and tablename not in ('profiles','notifications','support_tickets','schema_migrations') and (select count(*) from pg_policies p where p.schemaname='public' and p.tablename=t.tablename and p.policyname like 'guests are read-only%') < 3`)) == 0);
 for (const [t, cols] of [['follows', `(user_id) values ('${U.a}')`], ['bookmarks', `(post_id) values (gen_random_uuid())`], ['reactions', `(post_id, kind) values (gen_random_uuid(), 'like')`], ['watchlist', `(symbol) values ('INFY')`], ['goals', `(name, target) values ('x', 1)`]]) {
   await blocked(`guest writes to ${t}`, () => as('g', () => q(`insert into public.${t} ${cols}`)));
 }

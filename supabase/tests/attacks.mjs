@@ -48,7 +48,7 @@ await attack(20, 'A01', 'Signed-out visitor calls any function or reads any priv
   return extra.length === 0 && tabs.map((t) => t.tablename).join() === 'companies' ? true : 'anon can run: ' + extra.join(', ') + ' / read: ' + tabs.map((t) => t.tablename).join();
 });
 await attack(21, 'A01', 'Guest (anonymous login) writes anywhere', async () => {
-  const tabs = (await q(`select tablename from pg_tables where schemaname='public' and tablename not in ('profiles','notifications','support_tickets')`)).map((t) => t.tablename);
+  const tabs = (await q(`select tablename from pg_tables where schemaname='public' and tablename not in ('profiles','notifications','support_tickets','schema_migrations')`)).map((t) => t.tablename);
   const pol = await q(`select tablename, count(*) c from pg_policies where schemaname='public' and permissive='RESTRICTIVE' and policyname like 'guests are read-only%' group by 1`);
   const have = new Set(pol.filter((p) => Number(p.c) === 3).map((p) => p.tablename));
   const missing = tabs.filter((t) => !have.has(t)); return missing.length === 0 ? true : 'no guest lock on: ' + missing.join();

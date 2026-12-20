@@ -1,5 +1,13 @@
 # Render Blueprint — free static website for DEDRO (web version of the app).
 # Render → New → Blueprint → pick this repo. Builds on every push to main.
+#
+# IMPORTANT (Dec 2026): the LIVE site https://dedro.onrender.com was created by hand in the Render dashboard, not from this file,
+# so Render does NOT read the headers below for it. The live security headers are set in the dashboard:
+#   Render → dedro (static site) → Settings → Headers  (path /*). Content-Security-Policy and X-Frame-Options were added by hand there.
+#   The live attack script also saw HSTS and nosniff on the live site without them being added by hand.
+#   NOT confirmed live: Referrer-Policy, Permissions-Policy and Cross-Origin-Opener-Policy (listed below; add them in the dashboard if you want them).
+# This file stays the single source of truth for WHAT the headers should be: the website tests (app/e2e/serve.mjs) read them from here,
+# and scripts/live-attack.mjs checks the real site. If you change a header here, change it in the dashboard too, then re-run the live attack.
 services:
   - type: web
     name: dedro

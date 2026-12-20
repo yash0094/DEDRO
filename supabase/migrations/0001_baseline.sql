@@ -1,0 +1,1954 @@
+-- =============================================================================
+-- Migration 0001: baseline. Everything DEDRO v2 starts with (tables, security rules, wallet functions, storage rules).
+-- Never edit this file once a real database has run it. Make a new migration instead:  bash scripts/new-migration.sh short_name
+-- =============================================================================
+
+-- -----------------------------------------------------------------------------
+-- PART 2. HELPERS
+-- -----------------------------------------------------------------------------
+create table public.profiles (
+  id          uuid primary key references auth.users(id) on delete cascade,
+  full_name   text not null default '' check (char_length(full_name) <= 80),
+  username    text unique check (username ~ '^[a-z0-9_.]{3,30}$' and username !~ '^(admin|administrator|dedro|dedro_.*|.*_dedro|support|help|security|official|staff|team|moderator|mod|root|system|null|undefined|api|www|billing|payments?|wallet|kyc)$'),   -- reserved: nobody can pose as staff
+  headline    text not null default '' check (char_length(headline) <= 140),
+  bio         text not null default '' check (char_length(bio) <= 600),
+  location    text not null default '' check (char_length(location) <= 80),
+  website     text not null default '' check (website = '' or website ~ '^https://[^\s]{3,200}$'),
+  linkedin    text not null default '' check (linkedin = '' or linkedin ~ '^https://([a-z]{2,3}\.)?linkedin\.com/[^\s]{1,200}$'),
+  x_handle    text not null default '' check (x_handle = '' or x_handle ~ '^[A-Za-z0-9_]{1,15}$'),
+  skills      text[] not null default '{}' check (cardinality(skills) <= 20),
+  open_to     text[] not null default '{}' check (cardinality(open_to) <= 6),
+  avatar_path text,
+  cover_path  text,
+  role        text not null default 'user' check (role in ('user','admin')),
+  plan        text not null default 'free' check (plan in ('free','pro','business')),
+  account_type text check (account_type in ('user','investor','founder')),  -- picked on first sign-in; a display choice, grants nothing
+  kyc_verified boolean not null default false,                                -- set only when an admin approves KYC
+  terms_accepted_at timestamptz,                                              -- set only by accept_terms()
+  terms_version text,
+  created_at  timestamptz not null default now()
+);
+
+create function public.is_admin() returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.profiles where id = auth.uid() and role = 'admin');
+$$;
+
+-- Admins, the server (service_role key) and the SQL editor are trusted. App users never are.
+-- Decided from the request's login token, not current_user, so it gives the same answer
+-- inside SECURITY DEFINER triggers (where current_user is the function owner).
+create function public.is_trusted() returns boolean
+language sql stable set search_path = public as $$
+  select public.is_admin()
+      or coalesce(auth.jwt() ->> 'role', '') = 'service_role'
+      or (coalesce(auth.jwt() ->> 'role', '') = '' and session_user <> 'authenticator');
+$$;
+
+-- Guests use Supabase anonymous sign-in. They can look around but not move demo money.
+create function public.is_guest() returns boolean
+language sql stable as $$
+  select coalesce((auth.jwt() ->> 'is_anonymous')::boolean, false);
+$$;
+
+create function public.handle_new_user() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  insert into public.profiles (id, full_name)
+  values (new.id, left(coalesce(new.raw_user_meta_data ->> 'full_name', new.raw_user_meta_data ->> 'name', ''), 80))
+  on conflict (id) do nothing;
+  return new;
+end $$;
+create trigger on_auth_user_created after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+-- Existing logins get a profile straight away.
+insert into public.profiles (id, full_name)
+select id, left(coalesce(raw_user_meta_data ->> 'full_name', raw_user_meta_data ->> 'name', ''), 80) from auth.users
+on conflict (id) do nothing;
+
+create function public.guard_profile() returns trigger
+language plpgsql set search_path = public as $$
+begin
+  if not public.is_trusted() and (new.role is distinct from old.role or new.id is distinct from old.id
+     or (new.plan is distinct from old.plan and coalesce(current_setting('dedro.plan_change', true), '') <> 'on')
+     or (new.kyc_verified is distinct from old.kyc_verified and coalesce(current_setting('dedro.kyc_sync', true), '') <> 'on')
+     or ((new.terms_accepted_at is distinct from old.terms_accepted_at or new.terms_version is distinct from old.terms_version)
+         and coalesce(current_setting('dedro.terms', true), '') <> 'on')) then
+    raise exception 'not allowed';
+  end if;
+  return new;
+end $$;
+create trigger profiles_guard before update on public.profiles for each row execute function public.guard_profile();
+
+alter table public.profiles enable row level security;
+create policy "signed-in people see profiles" on public.profiles for select to authenticated using (true);
+create policy "you edit your own profile" on public.profiles for update to authenticated using (id = auth.uid()) with check (id = auth.uid());
+
+create table public.experiences (
+  id          uuid primary key default gen_random_uuid(),
+  user_id     uuid not null references public.profiles(id) on delete cascade default auth.uid(),
+  title       text not null check (char_length(title) between 2 and 80),
+  org         text not null check (char_length(org) between 2 and 80),
+  started     text not null default '' check (char_length(started) <= 20),
+  ended       text not null default '' check (char_length(ended) <= 20),
+  description text not null default '' check (char_length(description) <= 500),
+  created_at  timestamptz not null default now()
+);
+create index on public.experiences (user_id);
+alter table public.experiences enable row level security;
+create policy "read experiences" on public.experiences for select to authenticated using (true);
+create policy "own experiences" on public.experiences for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+-- Notifications are written only by the functions and triggers below.
+create table public.notifications (
+  id         uuid primary key default gen_random_uuid(),
+  user_id    uuid not null references public.profiles(id) on delete cascade,
+  kind       text not null check (kind in ('network','account','business','careers','finance','community')),
+  title      text not null check (char_length(title) <= 160),
+  body       text not null default '' check (char_length(body) <= 400),
+  link       text not null default '' check (char_length(link) <= 200),
+  read_at    timestamptz,
+  created_at timestamptz not null default now()
+);
+create index on public.notifications (user_id, created_at desc);
+alter table public.notifications enable row level security;
+create policy "read own notifications" on public.notifications for select to authenticated using (user_id = auth.uid());
+
+create function public.notify(p_user uuid, p_kind text, p_title text, p_body text, p_link text) returns void
+language sql security definer set search_path = public as $$
+  insert into public.notifications (user_id, kind, title, body, link)
+  values (p_user, p_kind, left(p_title, 160), left(coalesce(p_body, ''), 400), left(coalesce(p_link, ''), 200));
+$$;
+revoke all on function public.notify(uuid, text, text, text, text) from public, anon, authenticated;
+
+create function public.mark_notifications_read(p_ids uuid[] default null) returns void
+language sql security definer set search_path = public as $$
+  update public.notifications set read_at = now()
+  where user_id = auth.uid() and read_at is null and (p_ids is null or id = any(p_ids));
+$$;
+revoke all on function public.mark_notifications_read(uuid[]) from public, anon;
+grant execute on function public.mark_notifications_read(uuid[]) to authenticated;
+
+-- -----------------------------------------------------------------------------
+-- PART 3. BUSINESS
+-- -----------------------------------------------------------------------------
+create table public.companies (
+  id          uuid primary key default gen_random_uuid(),
+  owner_id    uuid not null references public.profiles(id) on delete cascade default auth.uid(),
+  name        text not null check (char_length(name) between 2 and 80),
+  tagline     text not null default '' check (char_length(tagline) <= 140),
+  description text not null default '' check (char_length(description) <= 3000),
+  industry    text not null default 'Other' check (char_length(industry) <= 40),
+  city        text not null default '' check (char_length(city) <= 60),
+  website     text not null default '' check (website = '' or website ~ '^https://[^\s]{3,200}$'),
+  logo_path   text,
+  stage       text not null default 'operating' check (stage in ('idea','pre-seed','seed','series-a','growth','operating')),
+  team_size   int check (team_size between 1 and 100000),
+  status      text not null default 'pending' check (status in ('pending','approved','rejected')),
+  verified    boolean not null default false,
+  created_at  timestamptz not null default now()
+);
+create index on public.companies (status, created_at desc);
+create index on public.companies (owner_id);
+
+create function public.guard_company() returns trigger
+language plpgsql set search_path = public as $$
+begin
+  if not public.is_trusted() then
+    if tg_op = 'INSERT' then
+      new.owner_id := auth.uid(); new.status := 'pending'; new.verified := false;
+    elsif new.status is distinct from old.status or new.verified is distinct from old.verified or new.owner_id is distinct from old.owner_id then
+      raise exception 'not allowed';
+    end if;
+  end if;
+  return new;
+end $$;
+create trigger companies_guard before insert or update on public.companies for each row execute function public.guard_company();
+
+create function public.owns_company(p uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.companies where id = p and owner_id = auth.uid());
+$$;
+
+alter table public.companies enable row level security;
+create policy "approved companies are public" on public.companies for select to anon, authenticated using (status = 'approved');
+create policy "owners and admins see all their companies" on public.companies for select to authenticated using (owner_id = auth.uid() or public.is_admin());
+create policy "register a company" on public.companies for insert to authenticated with check (owner_id = auth.uid() and not public.is_guest());
+create policy "owners edit, admins review" on public.companies for update to authenticated using (owner_id = auth.uid() or public.is_admin()) with check (owner_id = auth.uid() or public.is_admin());
+create policy "owners or admins delete" on public.companies for delete to authenticated using (owner_id = auth.uid() or public.is_admin());
+
+create function public.on_company_review() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.status is distinct from old.status and new.status in ('approved','rejected') then
+    perform public.notify(new.owner_id, 'business',
+      case when new.status = 'approved' then new.name || ' is approved and now public' else new.name || ' was not approved' end,
+      '', '/company/' || new.id);
+  end if;
+  return new;
+end $$;
+create trigger companies_reviewed after update on public.companies for each row execute function public.on_company_review();
+
+create table public.follows (
+  user_id    uuid not null references public.profiles(id) on delete cascade default auth.uid(),
+  company_id uuid not null references public.companies(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (user_id, company_id)
+);
+create index on public.follows (company_id);
+alter table public.follows enable row level security;
+create policy "read follows" on public.follows for select to authenticated using (true);
+create policy "follow" on public.follows for insert to authenticated with check (user_id = auth.uid());
+create policy "unfollow" on public.follows for delete to authenticated using (user_id = auth.uid());
+
+create table public.jobs (
+  id          uuid primary key default gen_random_uuid(),
+  company_id  uuid not null references public.companies(id) on delete cascade,
+  title       text not null check (char_length(title) between 2 and 100),
+  description text not null check (char_length(description) between 10 and 3000),
+  kind        text not null default 'job' check (kind in ('job','internship','gig')),
+  work_mode   text not null check (work_mode in ('remote','onsite','hybrid')),
+  location    text not null default '' check (char_length(location) <= 80),
+  pay         text not null default '' check (char_length(pay) <= 60),
+  closes_on   date,
+  is_open     boolean not null default true,
+  created_at  timestamptz not null default now()
+);
+create index on public.jobs (is_open, created_at desc);
+alter table public.jobs enable row level security;
+create policy "open jobs at approved companies" on public.jobs for select to authenticated
+  using ((is_open and exists (select 1 from public.companies c where c.id = company_id and c.status = 'approved')) or public.owns_company(company_id));
+create policy "owners manage jobs" on public.jobs for all to authenticated using (public.owns_company(company_id)) with check (public.owns_company(company_id));
+
+-- Six hiring stages, moved by the hiring company.
+create table public.applications (
+  id           uuid primary key default gen_random_uuid(),
+  job_id       uuid not null references public.jobs(id) on delete cascade,
+  applicant_id uuid not null references public.profiles(id) on delete cascade default auth.uid(),
+  note         text not null default '' check (char_length(note) <= 1500),
+  status       text not null default 'applied' check (status in ('applied','screening','interview','offer','hired','rejected')),
+  created_at   timestamptz not null default now(),
+  updated_at   timestamptz not null default now(),
+  unique (job_id, applicant_id)
+);
+create function public.job_company(p_job uuid) returns uuid
+language sql stable security definer set search_path = public as $$ select company_id from public.jobs where id = p_job $$;
+
+create function public.guard_application() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare owner uuid; jt text;
+begin
+  select c.owner_id, j.title into owner, jt from public.jobs j join public.companies c on c.id = j.company_id where j.id = new.job_id;
+  if tg_op = 'INSERT' then
+    if not public.is_trusted() then new.applicant_id := auth.uid(); new.status := 'applied'; end if;
+    if not exists (select 1 from public.jobs j join public.companies c on c.id = j.company_id where j.id = new.job_id and j.is_open and c.status = 'approved') then
+      raise exception 'job_closed';
+    end if;
+    perform public.notify(owner, 'careers', 'New application for ' || jt, '', '/employer');
+  else
+    if not public.is_trusted() and (owner is distinct from auth.uid()) then raise exception 'not allowed'; end if;
+    if new.job_id is distinct from old.job_id or new.applicant_id is distinct from old.applicant_id or new.note is distinct from old.note then
+      raise exception 'not allowed';
+    end if;
+    new.updated_at := now();
+    if new.status is distinct from old.status then
+      perform public.notify(new.applicant_id, 'careers', 'Your application for ' || jt || ' moved to ' || new.status, '', '/applications');
+    end if;
+  end if;
+  return new;
+end $$;
+create trigger applications_guard before insert or update on public.applications for each row execute function public.guard_application();
+
+alter table public.applications enable row level security;
+create policy "applicant or hiring company reads" on public.applications for select to authenticated
+  using (applicant_id = auth.uid() or public.owns_company(public.job_company(job_id)));
+create policy "apply as yourself" on public.applications for insert to authenticated with check (applicant_id = auth.uid() and not public.is_guest());
+create policy "hiring company moves stages" on public.applications for update to authenticated
+  using (public.owns_company(public.job_company(job_id))) with check (public.owns_company(public.job_company(job_id)));
+create policy "applicant withdraws" on public.applications for delete to authenticated using (applicant_id = auth.uid());
+
+create table public.saved_jobs (
+  user_id uuid not null references public.profiles(id) on delete cascade default auth.uid(),
+  job_id  uuid not null references public.jobs(id) on delete cascade,
+  primary key (user_id, job_id)
+);
+alter table public.saved_jobs enable row level security;
+create policy "own saved jobs" on public.saved_jobs for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+-- Capital: companies raise; investors register interest (no money moves).
+create table public.campaigns (
+  id            uuid primary key default gen_random_uuid(),
+  company_id    uuid not null references public.companies(id) on delete cascade,
+  title         text not null check (char_length(title) between 3 and 100),
+  summary       text not null default '' check (char_length(summary) <= 1500),
+  target_rupees bigint not null check (target_rupees between 10000 and 1000000000),
+  min_ticket    bigint not null default 10000 check (min_ticket between 1000 and 100000000),
+  closes_on     date not null,
+  status        text not null default 'open' check (status in ('open','closed')),
+  created_at    timestamptz not null default now()
+);
+alter table public.campaigns enable row level security;
+create policy "read campaigns of approved companies" on public.campaigns for select to authenticated
+  using (exists (select 1 from public.companies c where c.id = company_id and c.status = 'approved') or public.owns_company(company_id));
+create policy "owners manage campaigns" on public.campaigns for all to authenticated using (public.owns_company(company_id)) with check (public.owns_company(company_id) and not public.is_guest());
+
+create table public.campaign_interests (
+  campaign_id   uuid not null references public.campaigns(id) on delete cascade,
+  user_id       uuid not null references public.profiles(id) on delete cascade default auth.uid(),
+  amount_rupees bigint not null check (amount_rupees between 1000 and 100000000),
+  paid_paise    bigint not null default 0 check (paid_paise >= 0),   -- demo money held for this round (escrow)
+  settled       text not null default 'held' check (settled in ('held','released','refunded')),
+  note          text not null default '' check (char_length(note) <= 600),
+  created_at    timestamptz not null default now(),
+  primary key (campaign_id, user_id)
+);
+create function public.campaign_company(p uuid) returns uuid
+language sql stable security definer set search_path = public as $$ select company_id from public.campaigns where id = p $$;
+alter table public.campaign_interests enable row level security;
+create policy "investor or company reads interest" on public.campaign_interests for select to authenticated
+  using (user_id = auth.uid() or public.owns_company(public.campaign_company(campaign_id)));
+-- No insert/delete policies: money is pledged and taken back only through pledge_campaign() and withdraw_pledge().
+
+-- Progress bar numbers without exposing who pledged.
+create function public.campaign_progress(p uuid) returns table (interested bigint, investors bigint)
+language sql stable security definer set search_path = public as $$
+  select coalesce(sum(amount_rupees), 0)::bigint, count(*)::bigint from public.campaign_interests where campaign_id = p and settled <> 'refunded';
+$$;
+revoke all on function public.campaign_progress(uuid) from public, anon;
+grant execute on function public.campaign_progress(uuid) to authenticated;
+
+-- Marketplace
+create table public.listings (
+  id          uuid primary key default gen_random_uuid(),
+  company_id  uuid not null references public.companies(id) on delete cascade,
+  title       text not null check (char_length(title) between 3 and 100),
+  description text not null default '' check (char_length(description) <= 2000),
+  category    text not null default 'Service' check (category in ('Product','Service')),
+  price       text not null default '' check (char_length(price) <= 40),
+  status      text not null default 'active' check (status in ('active','paused')),
+  created_at  timestamptz not null default now()
+);
+alter table public.listings enable row level security;
+create policy "read active listings" on public.listings for select to authenticated
+  using ((status = 'active' and exists (select 1 from public.companies c where c.id = company_id and c.status = 'approved')) or public.owns_company(company_id));
+create policy "owners manage listings" on public.listings for all to authenticated using (public.owns_company(company_id)) with check (public.owns_company(company_id));
+
+create table public.enquiries (
+  id         uuid primary key default gen_random_uuid(),
+  listing_id uuid not null references public.listings(id) on delete cascade,
+  user_id    uuid not null references public.profiles(id) on delete cascade default auth.uid(),
+  message    text not null check (char_length(message) between 2 and 1000),
+  reply      text not null default '' check (char_length(reply) <= 1000),
+  created_at timestamptz not null default now()
+);
+create function public.listing_company(p uuid) returns uuid
+language sql stable security definer set search_path = public as $$ select company_id from public.listings where id = p $$;
+create function public.guard_enquiry() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare owner uuid;
+begin
+  select c.owner_id into owner from public.listings l join public.companies c on c.id = l.company_id where l.id = new.listing_id;
+  if tg_op = 'INSERT' then
+    if not public.is_trusted() then new.user_id := auth.uid(); new.reply := ''; end if;
+    perform public.notify(owner, 'business', 'New enquiry on your listing', left(new.message, 120), '/marketplace');
+  else
+    if new.message is distinct from old.message or new.user_id is distinct from old.user_id or new.listing_id is distinct from old.listing_id then raise exception 'not allowed'; end if;
+    if new.reply is distinct from old.reply then perform public.notify(new.user_id, 'business', 'A seller replied to your enquiry', left(new.reply, 120), '/marketplace'); end if;
+  end if;
+  return new;
+end $$;
+create trigger enquiries_guard before insert or update on public.enquiries for each row execute function public.guard_enquiry();
+alter table public.enquiries enable row level security;
+create policy "asker or seller reads" on public.enquiries for select to authenticated using (user_id = auth.uid() or public.owns_company(public.listing_company(listing_id)));
+create policy "ask" on public.enquiries for insert to authenticated with check (user_id = auth.uid());
+create policy "seller replies" on public.enquiries for update to authenticated using (public.owns_company(public.listing_company(listing_id))) with check (public.owns_company(public.listing_company(listing_id)));
+
+-- Partnerships between companies
+create table public.partnerships (
+  id          uuid primary key default gen_random_uuid(),
+  from_company uuid not null references public.companies(id) on delete cascade,
+  to_company   uuid references public.companies(id) on delete cascade,
+  title       text not null check (char_length(title) between 3 and 100),
+  body        text not null default '' check (char_length(body) <= 1500),
+  status      text not null default 'open' check (status in ('open','accepted','declined','closed')),
+  created_at  timestamptz not null default now(),
+  check (to_company is null or to_company <> from_company)
+);
+create function public.guard_partnership() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if tg_op = 'UPDATE' and not public.is_trusted() then
+    if new.from_company is distinct from old.from_company or new.to_company is distinct from old.to_company
+       or new.title is distinct from old.title or new.body is distinct from old.body then raise exception 'not allowed'; end if;
+    -- the receiver accepts or declines; the sender can only close
+    if new.status in ('accepted','declined') and not public.owns_company(old.to_company) then raise exception 'not allowed'; end if;
+    if new.status = 'closed' and not public.owns_company(old.from_company) then raise exception 'not allowed'; end if;
+  end if;
+  if tg_op = 'INSERT' then new.status := 'open'; end if;
+  return new;
+end $$;
+create trigger partnerships_guard before insert or update on public.partnerships for each row execute function public.guard_partnership();
+alter table public.partnerships enable row level security;
+create policy "open requests are visible, direct ones to both sides" on public.partnerships for select to authenticated
+  using (to_company is null or public.owns_company(from_company) or public.owns_company(to_company));
+create policy "send from your company" on public.partnerships for insert to authenticated with check (public.owns_company(from_company));
+create policy "either side updates" on public.partnerships for update to authenticated
+  using (public.owns_company(from_company) or public.owns_company(to_company)) with check (public.owns_company(from_company) or public.owns_company(to_company));
+
+-- -----------------------------------------------------------------------------
+-- PART 4. SOCIAL
+-- -----------------------------------------------------------------------------
+create table public.posts (
+  id          uuid primary key default gen_random_uuid(),
+  author_id   uuid not null references public.profiles(id) on delete cascade default auth.uid(),
+  company_id  uuid references public.companies(id) on delete cascade,
+  topic       text not null default 'general' check (topic in ('general','business','finance','opportunity','network')),
+  body        text not null check (char_length(body) between 1 and 3000),
+  image_paths text[] not null default '{}' check (cardinality(image_paths) <= 4),
+  quote_of    uuid references public.posts(id) on delete set null,
+  created_at  timestamptz not null default now()
+);
+create index on public.posts (created_at desc);
+create index on public.posts (company_id);
+alter table public.posts enable row level security;
+create policy "signed-in people read posts" on public.posts for select to authenticated using (true);
+create policy "post as yourself or your company" on public.posts for insert to authenticated
+  with check (author_id = auth.uid() and (company_id is null or public.owns_company(company_id)));
+create policy "delete your post" on public.posts for delete to authenticated using (author_id = auth.uid() or public.is_admin());
+
+create table public.reactions (
+  post_id    uuid not null references public.posts(id) on delete cascade,
+  user_id    uuid not null references public.profiles(id) on delete cascade default auth.uid(),
+  kind       text not null check (kind in ('like','insightful','celebrate','support')),
+  created_at timestamptz not null default now(),
+  primary key (post_id, user_id)
+);
+alter table public.reactions enable row level security;
+create policy "read reactions" on public.reactions for select to authenticated using (true);
+create policy "react" on public.reactions for insert to authenticated with check (user_id = auth.uid());
+create policy "change reaction" on public.reactions for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy "remove reaction" on public.reactions for delete to authenticated using (user_id = auth.uid());
+
+create table public.comments (
+  id         uuid primary key default gen_random_uuid(),
+  post_id    uuid not null references public.posts(id) on delete cascade,
+  user_id    uuid not null references public.profiles(id) on delete cascade default auth.uid(),
+  body       text not null check (char_length(body) between 1 and 1000),
+  created_at timestamptz not null default now()
+);
+create index on public.comments (post_id, created_at);
+alter table public.comments enable row level security;
+create policy "read comments" on public.comments for select to authenticated using (true);
+create policy "comment" on public.comments for insert to authenticated with check (user_id = auth.uid());
+create policy "delete your comment" on public.comments for delete to authenticated using (user_id = auth.uid() or public.is_admin());
+
+create table public.bookmarks (
+  user_id    uuid not null references public.profiles(id) on delete cascade default auth.uid(),
+  post_id    uuid not null references public.posts(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (user_id, post_id)
+);
+alter table public.bookmarks enable row level security;
+create policy "own bookmarks" on public.bookmarks for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+create table public.hidden_posts (
+  user_id uuid not null references public.profiles(id) on delete cascade default auth.uid(),
+  post_id uuid not null references public.posts(id) on delete cascade,
+  primary key (user_id, post_id)
+);
+alter table public.hidden_posts enable row level security;
+create policy "own hidden posts" on public.hidden_posts for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+create table public.stories (
+  id         uuid primary key default gen_random_uuid(),
+  user_id    uuid not null references public.profiles(id) on delete cascade default auth.uid(),
+  company_id uuid references public.companies(id) on delete cascade,
+  caption    text not null default '' check (char_length(caption) <= 200),
+  image_path text,
+  created_at timestamptz not null default now(),
+  expires_at timestamptz not null default now() + interval '24 hours'
+);
+alter table public.stories enable row level security;
+create policy "read live stories" on public.stories for select to authenticated using (expires_at > now() or user_id = auth.uid());
+create policy "post a story" on public.stories for insert to authenticated
+  with check (user_id = auth.uid() and (company_id is null or public.owns_company(company_id)) and expires_at <= now() + interval '25 hours');
+create policy "delete your story" on public.stories for delete to authenticated using (user_id = auth.uid());
+
+create table public.reports (
+  id          uuid primary key default gen_random_uuid(),
+  reporter_id uuid not null references public.profiles(id) on delete cascade default auth.uid(),
+  target_type text not null check (target_type in ('post','comment','profile','company','listing')),
+  target_id   uuid not null,
+  reason      text not null check (char_length(reason) between 3 and 500),
+  status      text not null default 'open' check (status in ('open','resolved')),
+  created_at  timestamptz not null default now()
+);
+alter table public.reports enable row level security;
+create policy "file a report" on public.reports for insert to authenticated with check (reporter_id = auth.uid());
+create policy "reporter and admins read" on public.reports for select to authenticated using (reporter_id = auth.uid() or public.is_admin());
+create policy "admins resolve" on public.reports for update to authenticated using (public.is_admin()) with check (public.is_admin());
+
+-- Network: one row per pair of people.
+create table public.connections (
+  id           uuid primary key default gen_random_uuid(),
+  requester_id uuid not null references public.profiles(id) on delete cascade default auth.uid(),
+  addressee_id uuid not null references public.profiles(id) on delete cascade,
+  status       text not null default 'pending' check (status in ('pending','accepted','declined')),
+  created_at   timestamptz not null default now(),
+  check (requester_id <> addressee_id)
+);
+create unique index connections_pair on public.connections ((least(requester_id, addressee_id)), (greatest(requester_id, addressee_id)));
+create function public.guard_connection() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare who text;
+begin
+  select coalesce(nullif(full_name, ''), 'Someone') into who from public.profiles where id = auth.uid();
+  if tg_op = 'INSERT' then
+    if not public.is_trusted() then new.requester_id := auth.uid(); new.status := 'pending'; end if;
+    perform public.notify(new.addressee_id, 'network', who || ' wants to connect', '', '/network');
+  else
+    if new.requester_id is distinct from old.requester_id or new.addressee_id is distinct from old.addressee_id then raise exception 'not allowed'; end if;
+    if not public.is_trusted() and auth.uid() is distinct from old.addressee_id then raise exception 'not allowed'; end if;
+    if new.status = 'accepted' and old.status <> 'accepted' then
+      perform public.notify(new.requester_id, 'network', who || ' accepted your request', '', '/network');
+    end if;
+  end if;
+  return new;
+end $$;
+create trigger connections_guard before insert or update on public.connections for each row execute function public.guard_connection();
+alter table public.connections enable row level security;
+create policy "both people see it" on public.connections for select to authenticated using (auth.uid() in (requester_id, addressee_id));
+create policy "send a request" on public.connections for insert to authenticated with check (requester_id = auth.uid());
+create policy "addressee answers" on public.connections for update to authenticated using (addressee_id = auth.uid()) with check (addressee_id = auth.uid());
+create policy "either removes" on public.connections for delete to authenticated using (auth.uid() in (requester_id, addressee_id));
+
+create function public.is_connected(a uuid, b uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.connections where status = 'accepted'
+    and least(requester_id, addressee_id) = least(a, b) and greatest(requester_id, addressee_id) = greatest(a, b));
+$$;
+
+-- Direct messages between connected people.
+create table public.messages (
+  id           uuid primary key default gen_random_uuid(),
+  sender_id    uuid not null references public.profiles(id) on delete cascade default auth.uid(),
+  recipient_id uuid not null references public.profiles(id) on delete cascade,
+  body         text not null check (char_length(body) between 1 and 2000),
+  read_at      timestamptz,
+  created_at   timestamptz not null default now(),
+  check (sender_id <> recipient_id)
+);
+create index on public.messages ((least(sender_id, recipient_id)), (greatest(sender_id, recipient_id)), created_at desc);
+create function public.guard_message() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if tg_op = 'INSERT' then
+    if not public.is_trusted() then new.sender_id := auth.uid(); new.read_at := null; end if;
+    if not public.is_connected(new.sender_id, new.recipient_id) then raise exception 'not_connected'; end if;
+  else
+    if new.body is distinct from old.body or new.sender_id is distinct from old.sender_id or new.recipient_id is distinct from old.recipient_id then raise exception 'not allowed'; end if;
+  end if;
+  return new;
+end $$;
+create trigger messages_guard before insert or update on public.messages for each row execute function public.guard_message();
+alter table public.messages enable row level security;
+create policy "both people read" on public.messages for select to authenticated using (auth.uid() in (sender_id, recipient_id));
+create policy "send to a connection" on public.messages for insert to authenticated with check (sender_id = auth.uid());
+create policy "recipient marks read" on public.messages for update to authenticated using (recipient_id = auth.uid()) with check (recipient_id = auth.uid());
+create policy "sender deletes" on public.messages for delete to authenticated using (sender_id = auth.uid());
+
+-- Communities with threaded replies.
+create table public.communities (
+  id          uuid primary key default gen_random_uuid(),
+  created_by  uuid not null references public.profiles(id) on delete cascade default auth.uid(),
+  name        text not null unique check (char_length(name) between 3 and 60),
+  description text not null default '' check (char_length(description) <= 500),
+  created_at  timestamptz not null default now()
+);
+alter table public.communities enable row level security;
+create policy "read communities" on public.communities for select to authenticated using (true);
+create policy "create a community" on public.communities for insert to authenticated with check (created_by = auth.uid() and not public.is_guest());
+create policy "creator edits" on public.communities for update to authenticated using (created_by = auth.uid()) with check (created_by = auth.uid());
+create policy "creator or admin deletes" on public.communities for delete to authenticated using (created_by = auth.uid() or public.is_admin());
+
+create table public.community_members (
+  community_id uuid not null references public.communities(id) on delete cascade,
+  user_id      uuid not null references public.profiles(id) on delete cascade default auth.uid(),
+  joined_at    timestamptz not null default now(),
+  primary key (community_id, user_id)
+);
+alter table public.community_members enable row level security;
+create policy "read members" on public.community_members for select to authenticated using (true);
+create policy "join" on public.community_members for insert to authenticated with check (user_id = auth.uid());
+create policy "leave" on public.community_members for delete to authenticated using (user_id = auth.uid());
+
+create function public.is_member(p uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.community_members where community_id = p and user_id = auth.uid());
+$$;
+
+create table public.threads (
+  id           uuid primary key default gen_random_uuid(),
+  community_id uuid not null references public.communities(id) on delete cascade,
+  author_id    uuid not null references public.profiles(id) on delete cascade default auth.uid(),
+  parent_id    uuid references public.threads(id) on delete cascade,
+  title        text not null default '' check (char_length(title) <= 140),
+  body         text not null check (char_length(body) between 1 and 3000),
+  created_at   timestamptz not null default now()
+);
+create index on public.threads (community_id, created_at desc);
+alter table public.threads enable row level security;
+create policy "read discussions" on public.threads for select to authenticated using (true);
+create policy "members post" on public.threads for insert to authenticated with check (author_id = auth.uid() and public.is_member(community_id));
+create policy "authors delete" on public.threads for delete to authenticated
+  using (author_id = auth.uid() or public.is_admin() or exists (select 1 from public.communities c where c.id = community_id and c.created_by = auth.uid()));  -- the community's owner moderates
+
+-- Events
+create table public.events (
+  id          uuid primary key default gen_random_uuid(),
+  created_by  uuid not null references public.profiles(id) on delete cascade default auth.uid(),
+  title       text not null check (char_length(title) between 3 and 120),
+  description text not null default '' check (char_length(description) <= 2000),
+  starts_at   timestamptz not null,
+  venue       text not null default '' check (char_length(venue) <= 120),
+  online      boolean not null default false,
+  capacity    int check (capacity between 1 and 100000),
+  price_rupees int not null default 0 check (price_rupees between 0 and 100000),  -- 0 = free; tickets are bought with demo wallet money
+  kind        text not null default 'event' check (kind in ('event','meetup')),  -- 'meetup' = DEDRO Special, admins only
+  cover_path  text check (cover_path is null or char_length(cover_path) between 10 and 300),
+  recap       text not null default '' check (char_length(recap) <= 2000),     -- highlights after the event
+  recording_url text not null default '' check (recording_url = '' or (recording_url ~ '^https://[^\s]{3,}$' and char_length(recording_url) <= 300)),
+  created_at  timestamptz not null default now()
+);
+create index on public.events (starts_at);
+create function public.guard_event() returns trigger
+language plpgsql set search_path = public as $$
+begin
+  -- Only DEDRO admins can create or mark a DEDRO Special founder meetup, so nobody can impersonate one.
+  if not public.is_trusted() and (new.kind = 'meetup') and (tg_op = 'INSERT' or old.kind <> 'meetup') then raise exception 'only DEDRO can create founder meetups'; end if;
+  if not public.is_trusted() and tg_op = 'UPDATE' and old.kind = 'meetup' and new.kind <> 'meetup' then raise exception 'not allowed'; end if;
+  if new.price_rupees > 0 and not exists (select 1 from public.wallets where user_id = new.created_by) then raise exception 'no_wallet'; end if;
+  if new.cover_path is not null and (tg_op = 'INSERT' or new.cover_path is distinct from old.cover_path)
+     and left(new.cover_path, 37) <> auth.uid()::text || '/' and not public.is_trusted() then raise exception 'photo must be in your own folder'; end if;
+  return new;
+end $$;
+create trigger events_guard before insert or update on public.events for each row execute function public.guard_event();
+alter table public.events enable row level security;
+create policy "read events" on public.events for select to authenticated using (true);
+create policy "host an event" on public.events for insert to authenticated with check (created_by = auth.uid() and not public.is_guest());
+create policy "host edits" on public.events for update to authenticated using (created_by = auth.uid() or (kind = 'meetup' and public.is_admin())) with check (created_by = auth.uid() or (kind = 'meetup' and public.is_admin()));
+create policy "host or admin deletes" on public.events for delete to authenticated using (created_by = auth.uid() or public.is_admin());
+
+create table public.registrations (
+  event_id   uuid not null references public.events(id) on delete cascade,
+  user_id    uuid not null references public.profiles(id) on delete cascade default auth.uid(),
+  remind     boolean not null default true,
+  paid_paise bigint not null default 0 check (paid_paise >= 0),   -- demo money paid for the ticket (set only by book_event)
+  ticket_code text,                                                 -- issued once, with the booking
+  created_at timestamptz not null default now(),
+  primary key (event_id, user_id)
+);
+create function public.guard_registration() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare cap int; taken int; t timestamptz;
+begin
+  if tg_op = 'UPDATE' then
+    -- only the reminder switch can change; the ticket and what was paid are fixed
+    new.event_id := old.event_id; new.user_id := old.user_id; new.paid_paise := old.paid_paise; new.ticket_code := old.ticket_code; new.created_at := old.created_at;
+    return new;
+  end if;
+  if current_setting('dedro.booking', true) is distinct from 'on' then raise exception 'use_book_event'; end if;
+  select capacity, starts_at into cap, t from public.events where id = new.event_id for update;
+  if t < now() then raise exception 'event_over'; end if;
+  if cap is not null then
+    select count(*) into taken from public.registrations where event_id = new.event_id;
+    if taken >= cap then raise exception 'event_full'; end if;
+  end if;
+  return new;
+end $$;
+create trigger registrations_guard before insert or update on public.registrations for each row execute function public.guard_registration();
+alter table public.registrations enable row level security;
+create policy "own registrations" on public.registrations for select to authenticated using (user_id = auth.uid());
+-- No insert policy: places are booked only through book_event(), which takes the money and issues the ticket.
+create policy "change reminder" on public.registrations for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy "cancel" on public.registrations for delete to authenticated using (user_id = auth.uid());
+create policy "paid tickets are not cancelled here" on public.registrations as restrictive for delete to authenticated using (paid_paise = 0);
+
+create function public.event_seats(p uuid) returns bigint
+language sql stable security definer set search_path = public as $$ select count(*) from public.registrations where event_id = p $$;
+revoke all on function public.event_seats(uuid) from public, anon;
+grant execute on function public.event_seats(uuid) to authenticated;
+
+-- -----------------------------------------------------------------------------
+-- PART 5. FINANCE (all money here is simulated)
+-- -----------------------------------------------------------------------------
+create table public.wallets (
+  user_id       uuid primary key references public.profiles(id) on delete cascade,
+  balance_paise bigint not null default 0 check (balance_paise between 0 and 250000000),
+  holder_name   text not null check (char_length(holder_name) between 2 and 80),
+  frozen        boolean not null default false,
+  created_at    timestamptz not null default now()
+);
+create table public.wallet_entries (
+  id            bigint generated always as identity primary key,
+  user_id       uuid not null references public.profiles(id) on delete cascade,
+  kind          text not null check (kind in ('add','send','receive','withdraw','ticket','ticket_sale','refund','reversal','pledge','pledge_in','pay','earn')),
+  amount_paise  bigint not null,
+  balance_after bigint not null,
+  counterparty  text not null default '',
+  note          text not null default '' check (char_length(note) <= 140),
+  created_at    timestamptz not null default now()
+);
+create index on public.wallet_entries (user_id, created_at desc);
+alter table public.wallets enable row level security;
+alter table public.wallet_entries enable row level security;
+create policy "read own wallet" on public.wallets for select to authenticated using (user_id = auth.uid());
+create policy "read own wallet entries" on public.wallet_entries for select to authenticated using (user_id = auth.uid());
+-- No insert/update/delete policies: only the functions below change money.
+
+-- Limits (rupees). The same rules a real prepaid wallet would have; the money is pretend.
+create function public.wallet_limits() returns jsonb language sql immutable as $$
+  select jsonb_build_object('add_once', 100000, 'add_month', 500000, 'send_day', 200000, 'balance_max', 2500000, 'withdraw_once', 200000);
+$$;
+
+create function public.wallet_open(p_name text) returns text
+language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null or public.is_guest() then return 'sign_in_required'; end if;
+  if char_length(btrim(coalesce(p_name, ''))) < 2 then return 'bad_name'; end if;
+  insert into public.wallets (user_id, holder_name) values (auth.uid(), left(btrim(p_name), 80)) on conflict (user_id) do nothing;
+  return 'ok';
+end $$;
+
+create function public.wallet_add(p_rupees bigint) returns text
+language plpgsql security definer set search_path = public as $$
+declare w public.wallets; l jsonb := public.wallet_limits(); month_total bigint;
+begin
+  if auth.uid() is null or public.is_guest() then return 'sign_in_required'; end if;
+  if p_rupees is null or p_rupees < 1 or p_rupees > (l->>'add_once')::bigint then return 'bad_amount'; end if;
+  select * into w from public.wallets where user_id = auth.uid() for update;
+  if not found then return 'no_wallet'; end if;
+  if w.frozen then return 'frozen'; end if;
+  select coalesce(sum(amount_paise), 0) into month_total from public.wallet_entries
+    where user_id = auth.uid() and kind = 'add' and created_at >= date_trunc('month', now());
+  if month_total + p_rupees * 100 > (l->>'add_month')::bigint * 100 then return 'month_limit'; end if;
+  if w.balance_paise + p_rupees * 100 > (l->>'balance_max')::bigint * 100 then return 'balance_limit'; end if;
+  update public.wallets set balance_paise = balance_paise + p_rupees * 100 where user_id = auth.uid();
+  insert into public.wallet_entries (user_id, kind, amount_paise, balance_after, counterparty)
+    values (auth.uid(), 'add', p_rupees * 100, w.balance_paise + p_rupees * 100, 'Demo bank');
+  return 'ok';
+end $$;
+
+create function public.wallet_withdraw(p_rupees bigint) returns text
+language plpgsql security definer set search_path = public as $$
+declare w public.wallets; l jsonb := public.wallet_limits();
+begin
+  if auth.uid() is null or public.is_guest() then return 'sign_in_required'; end if;
+  if p_rupees is null or p_rupees < 1 or p_rupees > (l->>'withdraw_once')::bigint then return 'bad_amount'; end if;
+  select * into w from public.wallets where user_id = auth.uid() for update;
+  if not found then return 'no_wallet'; end if;
+  if w.frozen then return 'frozen'; end if;
+  if w.balance_paise < p_rupees * 100 then return 'not_enough'; end if;
+  update public.wallets set balance_paise = balance_paise - p_rupees * 100 where user_id = auth.uid();
+  insert into public.wallet_entries (user_id, kind, amount_paise, balance_after, counterparty)
+    values (auth.uid(), 'withdraw', -p_rupees * 100, w.balance_paise - p_rupees * 100, 'Your bank (demo)');
+  return 'ok';
+end $$;
+
+create function public.wallet_send(p_username text, p_rupees bigint, p_note text default '') returns text
+language plpgsql security definer set search_path = public as $$
+declare me public.wallets; them public.wallets; to_id uuid; l jsonb := public.wallet_limits(); day_total bigint;
+        my_name text; their_name text; first uuid; second uuid;
+begin
+  if auth.uid() is null or public.is_guest() then return 'sign_in_required'; end if;
+  if p_rupees is null or p_rupees < 1 then return 'bad_amount'; end if;
+  select id, coalesce(nullif(full_name, ''), username) into to_id, their_name from public.profiles where username = lower(btrim(p_username));
+  if to_id is null then return 'user_not_found'; end if;
+  if to_id = auth.uid() then return 'not_yourself'; end if;
+  -- lock both wallets in a fixed order so two people sending to each other never deadlock
+  first := least(auth.uid(), to_id); second := greatest(auth.uid(), to_id);
+  perform 1 from public.wallets where user_id = first for update;
+  perform 1 from public.wallets where user_id = second for update;
+  select * into me from public.wallets where user_id = auth.uid();
+  select * into them from public.wallets where user_id = to_id;
+  if me.user_id is null then return 'no_wallet'; end if;
+  if them.user_id is null then return 'receiver_no_wallet'; end if;
+  if me.frozen or them.frozen then return 'frozen'; end if;
+  if me.balance_paise < p_rupees * 100 then return 'not_enough'; end if;
+  select coalesce(-sum(amount_paise), 0) into day_total from public.wallet_entries
+    where user_id = auth.uid() and kind = 'send' and created_at >= date_trunc('day', now());
+  if day_total + p_rupees * 100 > (l->>'send_day')::bigint * 100 then return 'day_limit'; end if;
+  if them.balance_paise + p_rupees * 100 > (l->>'balance_max')::bigint * 100 then return 'receiver_full'; end if;
+  select coalesce(nullif(full_name, ''), username, 'Someone') into my_name from public.profiles where id = auth.uid();
+  update public.wallets set balance_paise = balance_paise - p_rupees * 100 where user_id = auth.uid();
+  update public.wallets set balance_paise = balance_paise + p_rupees * 100 where user_id = to_id;
+  insert into public.wallet_entries (user_id, kind, amount_paise, balance_after, counterparty, note)
+    values (auth.uid(), 'send', -p_rupees * 100, me.balance_paise - p_rupees * 100, their_name, left(coalesce(p_note, ''), 140)),
+           (to_id, 'receive', p_rupees * 100, them.balance_paise + p_rupees * 100, my_name, left(coalesce(p_note, ''), 140));
+  perform public.notify(to_id, 'finance', my_name || ' sent you ₹' || p_rupees || ' (demo money)', coalesce(p_note, ''), '/portfolio?view=wallet');
+  return 'ok';
+end $$;
+
+-- Totals for the wallet screen and limit bars.
+create function public.wallet_status() returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare w public.wallets; added bigint; sent bigint;
+begin
+  if auth.uid() is null then return null; end if;
+  select * into w from public.wallets where user_id = auth.uid();
+  if not found then return jsonb_build_object('open', false, 'limits', public.wallet_limits()); end if;
+  select coalesce(sum(amount_paise), 0) into added from public.wallet_entries where user_id = auth.uid() and kind = 'add' and created_at >= date_trunc('month', now());
+  select coalesce(-sum(amount_paise), 0) into sent from public.wallet_entries where user_id = auth.uid() and kind = 'send' and created_at >= date_trunc('day', now());
+  return jsonb_build_object('open', true, 'balance', w.balance_paise, 'holder', w.holder_name, 'frozen', w.frozen,
+    'added_month', added, 'sent_today', sent, 'limits', public.wallet_limits());
+end $$;
+
+do $$ declare f text; begin
+  foreach f in array array['wallet_open(text)','wallet_add(bigint)','wallet_withdraw(bigint)','wallet_send(text,bigint,text)','wallet_status()'] loop
+    execute format('revoke all on function public.%s from public, anon', f);
+    execute format('grant execute on function public.%s to authenticated', f);
+  end loop;
+end $$;
+
+-- -----------------------------------------------------------------------------
+-- PART 5b. DEMO-MONEY PAYMENTS: event tickets, funding pledges, Work & Earn pay
+-- All of it moves only demo wallet money, and only through the functions below.
+-- wallet_move / wallet_hold / wallet_credit are internal: nobody can call them directly.
+-- -----------------------------------------------------------------------------
+-- Move money from one wallet to another. Both wallets are locked in a fixed order.
+create function public.wallet_move(p_from uuid, p_to uuid, p_paise bigint, p_from_kind text, p_to_kind text, p_note text) returns text
+language plpgsql security definer set search_path = public as $$
+declare a public.wallets; b public.wallets; first uuid; second uuid; l jsonb := public.wallet_limits();
+begin
+  if p_paise is null or p_paise < 100 or p_from is null or p_to is null or p_from = p_to then return 'bad_amount'; end if;
+  first := least(p_from, p_to); second := greatest(p_from, p_to);
+  perform 1 from public.wallets where user_id = first for update;
+  perform 1 from public.wallets where user_id = second for update;
+  select * into a from public.wallets where user_id = p_from;
+  select * into b from public.wallets where user_id = p_to;
+  if a.user_id is null then return 'no_wallet'; end if;
+  if b.user_id is null then return 'receiver_no_wallet'; end if;
+  if a.frozen or b.frozen then return 'frozen'; end if;
+  if a.balance_paise < p_paise then return 'not_enough'; end if;
+  if b.balance_paise + p_paise > (l->>'balance_max')::bigint * 100 then return 'receiver_full'; end if;
+  update public.wallets set balance_paise = balance_paise - p_paise where user_id = p_from;
+  update public.wallets set balance_paise = balance_paise + p_paise where user_id = p_to;
+  insert into public.wallet_entries (user_id, kind, amount_paise, balance_after, counterparty, note)
+    values (p_from, p_from_kind, -p_paise, a.balance_paise - p_paise, b.holder_name, left(coalesce(p_note, ''), 140)),
+           (p_to,   p_to_kind,   p_paise,  b.balance_paise + p_paise, a.holder_name, left(coalesce(p_note, ''), 140));
+  return 'ok';
+end $$;
+
+-- Take money out of a wallet and hold it (the round's escrow lives on the pledge row).
+create function public.wallet_hold(p_user uuid, p_paise bigint, p_kind text, p_who text, p_note text) returns text
+language plpgsql security definer set search_path = public as $$
+declare w public.wallets;
+begin
+  if p_paise is null or p_paise < 100 then return 'bad_amount'; end if;
+  select * into w from public.wallets where user_id = p_user for update;
+  if not found then return 'no_wallet'; end if;
+  if w.frozen then return 'frozen'; end if;
+  if w.balance_paise < p_paise then return 'not_enough'; end if;
+  update public.wallets set balance_paise = balance_paise - p_paise where user_id = p_user;
+  insert into public.wallet_entries (user_id, kind, amount_paise, balance_after, counterparty, note)
+    values (p_user, p_kind, -p_paise, w.balance_paise - p_paise, left(p_who, 80), left(coalesce(p_note, ''), 140));
+  return 'ok';
+end $$;
+
+-- Put money into a wallet (paying out held money). Errors roll the whole action back.
+create function public.wallet_credit(p_user uuid, p_paise bigint, p_kind text, p_who text, p_note text) returns void
+language plpgsql security definer set search_path = public as $$
+declare w public.wallets; l jsonb := public.wallet_limits();
+begin
+  select * into w from public.wallets where user_id = p_user for update;
+  if not found then raise exception 'receiver_no_wallet'; end if;
+  if w.frozen then raise exception 'frozen'; end if;
+  if w.balance_paise + p_paise > (l->>'balance_max')::bigint * 100 then raise exception 'receiver_full'; end if;
+  update public.wallets set balance_paise = balance_paise + p_paise where user_id = p_user;
+  insert into public.wallet_entries (user_id, kind, amount_paise, balance_after, counterparty, note)
+    values (p_user, p_kind, p_paise, w.balance_paise + p_paise, left(p_who, 80), left(coalesce(p_note, ''), 140));
+end $$;
+revoke all on function public.wallet_move(uuid, uuid, bigint, text, text, text), public.wallet_hold(uuid, bigint, text, text, text),
+  public.wallet_credit(uuid, bigint, text, text, text) from public, anon, authenticated;
+
+-- ---- Event tickets ----
+create function public.book_event(p_event uuid) returns text
+language plpgsql security definer set search_path = public as $$
+declare e public.events; taken int; paise bigint; r text; code text;
+begin
+  if auth.uid() is null or public.is_guest() then return 'sign_in_required'; end if;
+  select * into e from public.events where id = p_event for update;       -- one booking at a time per event
+  if not found then return 'not_found'; end if;
+  if e.starts_at < now() then return 'event_over'; end if;
+  if exists (select 1 from public.registrations where event_id = p_event and user_id = auth.uid()) then return 'already_booked'; end if;
+  if e.capacity is not null then
+    select count(*) into taken from public.registrations where event_id = p_event;
+    if taken >= e.capacity then return 'event_full'; end if;
+  end if;
+  paise := e.price_rupees::bigint * 100;
+  if paise > 0 then
+    if e.created_by = auth.uid() then return 'own_event'; end if;
+    r := public.wallet_move(auth.uid(), e.created_by, paise, 'ticket', 'ticket_sale', e.title);
+    if r <> 'ok' then return r; end if;
+  end if;
+  code := upper(substr(md5(gen_random_uuid()::text), 1, 8));
+  perform set_config('dedro.booking', 'on', true);
+  insert into public.registrations (event_id, user_id, paid_paise, ticket_code) values (p_event, auth.uid(), paise, code);
+  perform set_config('dedro.booking', 'off', true);
+  if paise > 0 then perform public.notify(e.created_by, 'finance', 'Ticket sold: ' || e.title, '₹' || e.price_rupees || ' (demo money) added to your wallet', '/event/' || p_event); end if;
+  return 'ok';
+end $$;
+
+-- If a host deletes a future event, every ticket is refunded first. If the host cannot refund, the delete is refused.
+create function public.refund_event_tickets() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare r record; res text;
+begin
+  if old.starts_at > now() then
+    for r in select user_id, paid_paise from public.registrations where event_id = old.id and paid_paise > 0 loop
+      res := public.wallet_move(old.created_by, r.user_id, r.paid_paise, 'reversal', 'refund', 'Event cancelled: ' || old.title);
+      if res <> 'ok' then raise exception 'cannot_refund_tickets'; end if;
+    end loop;
+  end if;
+  return old;
+end $$;
+create trigger events_refund before delete on public.events for each row execute function public.refund_event_tickets();
+
+-- ---- Funding rounds: pledges are held until the owner closes the round ----
+create function public.pledge_campaign(p_campaign uuid, p_rupees bigint, p_note text default '') returns text
+language plpgsql security definer set search_path = public as $$
+declare c public.campaigns; owner uuid; cname text; raised bigint; r text;
+begin
+  if auth.uid() is null or public.is_guest() then return 'sign_in_required'; end if;
+  select * into c from public.campaigns where id = p_campaign for update;
+  if not found then return 'not_found'; end if;
+  select co.owner_id, co.name into owner, cname from public.companies co where co.id = c.company_id and co.status = 'approved';
+  if owner is null then return 'not_found'; end if;
+  if owner = auth.uid() then return 'own_campaign'; end if;
+  if c.status <> 'open' or c.closes_on < current_date then return 'round_closed'; end if;
+  if p_rupees is null or p_rupees < c.min_ticket or p_rupees > 100000000 then return 'bad_amount'; end if;
+  if exists (select 1 from public.campaign_interests where campaign_id = p_campaign and user_id = auth.uid()) then return 'already_pledged'; end if;
+  select coalesce(sum(amount_rupees), 0) into raised from public.campaign_interests where campaign_id = p_campaign and settled = 'held';
+  if raised >= c.target_rupees then return 'round_full'; end if;
+  r := public.wallet_hold(auth.uid(), p_rupees * 100, 'pledge', cname, 'Held for the round: ' || c.title);
+  if r <> 'ok' then return r; end if;
+  insert into public.campaign_interests (campaign_id, user_id, amount_rupees, paid_paise, note)
+    values (p_campaign, auth.uid(), p_rupees, p_rupees * 100, left(coalesce(p_note, ''), 600));
+  perform public.notify(owner, 'business', 'New pledge for ' || c.title, '₹' || p_rupees || ' (demo money) is held until you close the round', '/campaign/' || p_campaign);
+  return 'ok';
+end $$;
+
+create function public.withdraw_pledge(p_campaign uuid) returns text
+language plpgsql security definer set search_path = public as $$
+declare c public.campaigns; p public.campaign_interests;
+begin
+  if auth.uid() is null or public.is_guest() then return 'sign_in_required'; end if;
+  select * into c from public.campaigns where id = p_campaign for update;
+  select * into p from public.campaign_interests where campaign_id = p_campaign and user_id = auth.uid() for update;
+  if p.user_id is null then return 'not_found'; end if;
+  if p.settled <> 'held' or c.status <> 'open' then return 'round_closed'; end if;
+  perform public.wallet_credit(auth.uid(), p.paid_paise, 'refund', 'Pledge withdrawn', c.title);
+  delete from public.campaign_interests where campaign_id = p_campaign and user_id = auth.uid();
+  return 'ok';
+end $$;
+
+-- Close a round. Target reached: the held money goes to the company owner. Not reached: everyone is refunded.
+create function public.close_campaign(p_campaign uuid) returns text
+language plpgsql security definer set search_path = public as $$
+declare c public.campaigns; owner uuid; cname text; total bigint; p record; reached boolean;
+begin
+  if auth.uid() is null or public.is_guest() then return 'sign_in_required'; end if;
+  select * into c from public.campaigns where id = p_campaign for update;
+  if not found then return 'not_found'; end if;
+  select co.owner_id, co.name into owner, cname from public.companies co where co.id = c.company_id;
+  if owner is distinct from auth.uid() and not public.is_admin() then return 'not allowed'; end if;
+  if c.status <> 'open' then return 'round_closed'; end if;
+  select coalesce(sum(paid_paise), 0) into total from public.campaign_interests where campaign_id = p_campaign and settled = 'held';
+  reached := total >= c.target_rupees * 100;
+  perform set_config('dedro.pledge', 'on', true);
+  for p in select * from public.campaign_interests where campaign_id = p_campaign and settled = 'held' order by created_at loop
+    if reached then
+      perform public.wallet_credit(owner, p.paid_paise, 'pledge_in', 'Investor', c.title);
+      update public.campaign_interests set settled = 'released' where campaign_id = p_campaign and user_id = p.user_id;
+    else
+      perform public.wallet_credit(p.user_id, p.paid_paise, 'refund', cname, 'Round closed below target: ' || c.title);
+      update public.campaign_interests set settled = 'refunded' where campaign_id = p_campaign and user_id = p.user_id;
+    end if;
+  end loop;
+  update public.campaigns set status = 'closed' where id = p_campaign;
+  perform set_config('dedro.pledge', 'off', true);
+  return case when reached then 'ok' else 'ok_refunded' end;
+end $$;
+
+-- Owners cannot flip a round's status or its numbers around held money; deleting a round refunds what is held.
+create function public.guard_campaign() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare p record;
+begin
+  if tg_op = 'DELETE' then
+    for p in select user_id, paid_paise from public.campaign_interests where campaign_id = old.id and settled = 'held' loop
+      perform public.wallet_credit(p.user_id, p.paid_paise, 'refund', 'Round removed', old.title);
+    end loop;
+    return old;
+  end if;
+  if new.status is distinct from old.status and current_setting('dedro.pledge', true) is distinct from 'on' then raise exception 'use_close_campaign'; end if;
+  if (new.target_rupees is distinct from old.target_rupees or new.min_ticket is distinct from old.min_ticket)
+     and exists (select 1 from public.campaign_interests where campaign_id = old.id and settled = 'held') then raise exception 'round_has_pledges'; end if;
+  return new;
+end $$;
+create trigger campaigns_guard before update or delete on public.campaigns for each row execute function public.guard_campaign();
+
+-- ---- Work & Earn: a hiring company pays a person it has hired ----
+create table public.work_payments (
+  id             bigint generated always as identity primary key,
+  application_id uuid not null references public.applications(id) on delete cascade,
+  payer_id       uuid not null references public.profiles(id) on delete cascade,
+  payee_id       uuid not null references public.profiles(id) on delete cascade,
+  amount_paise   bigint not null check (amount_paise between 10000 and 10000000),
+  note           text not null default '' check (char_length(note) <= 140),
+  created_at     timestamptz not null default now()
+);
+create index on public.work_payments (application_id);
+alter table public.work_payments enable row level security;
+create policy "payer or payee reads" on public.work_payments for select to authenticated using (payer_id = auth.uid() or payee_id = auth.uid());
+-- No write policies: rows are created only by pay_applicant().
+
+create function public.pay_applicant(p_application uuid, p_rupees bigint, p_note text default '') returns text
+language plpgsql security definer set search_path = public as $$
+declare a public.applications; j public.jobs; paid bigint; r text; cname text;
+begin
+  if auth.uid() is null or public.is_guest() then return 'sign_in_required'; end if;
+  select * into a from public.applications where id = p_application for update;
+  if not found then return 'not_found'; end if;
+  select * into j from public.jobs where id = a.job_id;
+  if not public.owns_company(j.company_id) then return 'not allowed'; end if;
+  if a.status <> 'hired' then return 'not_hired'; end if;
+  if a.applicant_id = auth.uid() then return 'not_yourself'; end if;
+  if p_rupees is null or p_rupees < 100 or p_rupees > 100000 then return 'bad_amount'; end if;
+  select coalesce(sum(amount_paise), 0) into paid from public.work_payments where application_id = p_application;
+  if paid + p_rupees * 100 > 50000000 then return 'pay_limit'; end if;
+  r := public.wallet_move(auth.uid(), a.applicant_id, p_rupees * 100, 'pay', 'earn', coalesce(nullif(btrim(p_note), ''), j.title));
+  if r <> 'ok' then return r; end if;
+  insert into public.work_payments (application_id, payer_id, payee_id, amount_paise, note)
+    values (p_application, auth.uid(), a.applicant_id, p_rupees * 100, left(coalesce(p_note, ''), 140));
+  select name into cname from public.companies where id = j.company_id;
+  perform public.notify(a.applicant_id, 'careers', 'You were paid ₹' || p_rupees || ' (demo money)', coalesce(cname, '') || ' · ' || j.title, '/portfolio?view=wallet');
+  return 'ok';
+end $$;
+
+-- ---- Admin tools: wallets, freeze, storage ----
+create table public.admin_log (
+  id         bigint generated always as identity primary key,
+  admin_id   uuid references public.profiles(id) on delete set null,
+  action     text not null check (char_length(action) between 2 and 40),
+  target     text not null default '' check (char_length(target) <= 80),
+  detail     text not null default '' check (char_length(detail) <= 300),
+  created_at timestamptz not null default now()
+);
+alter table public.admin_log enable row level security;
+create policy "admins read the log" on public.admin_log for select to authenticated using (public.is_admin());
+
+create function public.admin_wallets() returns table (user_id uuid, holder_name text, username text, balance_paise bigint, frozen boolean, created_at timestamptz)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'not allowed'; end if;
+  return query select w.user_id, w.holder_name, p.username, w.balance_paise, w.frozen, w.created_at
+    from public.wallets w join public.profiles p on p.id = w.user_id order by w.frozen desc, w.balance_paise desc limit 200;
+end $$;
+
+create function public.admin_wallet_entries(p_user uuid) returns setof public.wallet_entries
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'not allowed'; end if;
+  return query select * from public.wallet_entries where user_id = p_user order by created_at desc limit 100;
+end $$;
+
+create function public.admin_set_frozen(p_user uuid, p_frozen boolean, p_reason text default '') returns text
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then return 'not allowed'; end if;
+  update public.wallets set frozen = p_frozen where user_id = p_user;
+  if not found then return 'no_wallet'; end if;
+  insert into public.admin_log (admin_id, action, target, detail) values (auth.uid(), case when p_frozen then 'freeze_wallet' else 'unfreeze_wallet' end, p_user::text, left(coalesce(p_reason, ''), 300));
+  perform public.notify(p_user, 'account', case when p_frozen then 'Your wallet was frozen' else 'Your wallet is active again' end, coalesce(nullif(btrim(p_reason), ''), 'Contact support if you have questions.'), '/support');
+  return 'ok';
+end $$;
+
+-- Admin: set a stuck DEMO wallet back to zero. Needs a written reason, cannot be used on your own wallet, is logged and the person is told.
+-- The removed demo money is recorded as a "reversal" line in their activity. Money held in funding pledges is not touched (it settles as normal).
+create function public.admin_reset_wallet(p_user uuid, p_reason text) returns text
+language plpgsql security definer set search_path = public as $$
+declare w public.wallets;
+begin
+  if not public.is_admin() then return 'not allowed'; end if;
+  if p_user = auth.uid() then return 'own_wallet'; end if;
+  if char_length(btrim(coalesce(p_reason, ''))) < 3 then return 'reason_required'; end if;
+  select * into w from public.wallets where user_id = p_user for update;
+  if not found then return 'no_wallet'; end if;
+  if w.balance_paise > 0 then
+    update public.wallets set balance_paise = 0 where user_id = p_user;
+    insert into public.wallet_entries (user_id, kind, amount_paise, balance_after, counterparty, note)
+      values (p_user, 'reversal', -w.balance_paise, 0, 'DEDRO admin', left(btrim(p_reason), 140));
+  end if;
+  insert into public.admin_log (admin_id, action, target, detail) values (auth.uid(), 'reset_wallet', p_user::text, left(btrim(p_reason), 240) || ' (was ' || w.balance_paise || ' paise)');
+  perform public.notify(p_user, 'account', 'Your demo wallet was reset', left(btrim(p_reason), 200), '/support');
+  return 'ok';
+end $$;
+
+-- Database and file storage used, against the free-plan limits (500 MB database, 1 GB files).
+create function public.admin_usage() returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'not allowed'; end if;
+  return jsonb_build_object('db_bytes', pg_database_size(current_database()),
+    'storage_bytes', coalesce((select sum((metadata->>'size')::bigint) from storage.objects), 0),
+    'db_limit', 524288000, 'storage_limit', 1073741824,
+    'members', (select count(*) from public.profiles));
+end $$;
+
+do $$ declare f text; begin
+  foreach f in array array['book_event(uuid)','pledge_campaign(uuid,bigint,text)','withdraw_pledge(uuid)','close_campaign(uuid)','pay_applicant(uuid,bigint,text)',
+      'admin_wallets()','admin_wallet_entries(uuid)','admin_set_frozen(uuid,boolean,text)','admin_reset_wallet(uuid,text)','admin_usage()'] loop
+    execute format('revoke all on function public.%s from public, anon', f);
+    execute format('grant execute on function public.%s to authenticated', f);
+  end loop;
+end $$;
+
+-- Investments people made directly with companies (a record, not a trade).
+create table public.investments (
+  id          uuid primary key default gen_random_uuid(),
+  user_id     uuid not null references public.profiles(id) on delete cascade default auth.uid(),
+  name        text not null check (char_length(name) between 2 and 80),
+  company_id  uuid references public.companies(id) on delete set null,
+  category    text not null default 'Private company' check (category in ('Private company','Equity','Mutual fund','Bonds','Commodity','Other')),
+  stage       text not null default '' check (char_length(stage) <= 30),
+  sector      text not null default '' check (char_length(sector) <= 40),
+  amount      numeric(16,2) not null check (amount > 0 and amount <= 1e12),
+  invested_on date not null check (invested_on <= current_date + 1),
+  risk        text not null default 'medium' check (risk in ('low','medium','high')),
+  notes       text not null default '' check (char_length(notes) <= 1000),
+  created_at  timestamptz not null default now()
+);
+create table public.valuations (
+  id            uuid primary key default gen_random_uuid(),
+  investment_id uuid not null references public.investments(id) on delete cascade,
+  valued_on     date not null,
+  value         numeric(16,2) not null check (value >= 0 and value <= 1e13),
+  unique (investment_id, valued_on)
+);
+create function public.owns_investment(p uuid) returns boolean
+language sql stable security definer set search_path = public as $$ select exists (select 1 from public.investments where id = p and user_id = auth.uid()) $$;
+alter table public.investments enable row level security;
+alter table public.valuations enable row level security;
+create policy "own investments" on public.investments for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy "own valuations" on public.valuations for all to authenticated using (public.owns_investment(investment_id)) with check (public.owns_investment(investment_id));
+
+create table public.watchlist (
+  id          uuid primary key default gen_random_uuid(),
+  user_id     uuid not null references public.profiles(id) on delete cascade default auth.uid(),
+  list_name   text not null default 'My list' check (char_length(list_name) between 1 and 30),
+  symbol      text not null check (symbol ~ '^[A-Z0-9]{2,12}$'),
+  alert_above numeric(14,2) check (alert_above > 0),
+  alert_below numeric(14,2) check (alert_below > 0),
+  created_at  timestamptz not null default now(),
+  unique (user_id, list_name, symbol)
+);
+alter table public.watchlist enable row level security;
+create policy "own watchlist" on public.watchlist for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+create table public.goals (
+  id         uuid primary key default gen_random_uuid(),
+  user_id    uuid not null references public.profiles(id) on delete cascade default auth.uid(),
+  title      text not null check (char_length(title) between 2 and 60),
+  kind       text not null default 'savings' check (kind in ('savings','investment','portfolio')),
+  target     numeric(16,2) not null check (target > 0 and target <= 1e12),
+  saved      numeric(16,2) not null default 0 check (saved >= 0 and saved <= 1e12),
+  due_on     date,
+  created_at timestamptz not null default now()
+);
+alter table public.goals enable row level security;
+create policy "own goals" on public.goals for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+-- -----------------------------------------------------------------------------
+-- PART 6. LEARNING, MEMBERSHIP, SUPPORT, AI
+-- -----------------------------------------------------------------------------
+create table public.courses (
+  id       text primary key check (id ~ '^[a-z0-9-]{3,40}$'),
+  title    text not null,
+  level    text not null check (level in ('Beginner','Intermediate','Advanced')),
+  lessons  int not null check (lessons between 1 and 100),
+  minutes  int not null check (minutes between 1 and 1000),
+  summary  text not null,
+  outline  text[] not null default '{}'
+);
+alter table public.courses enable row level security;
+create policy "read courses" on public.courses for select to authenticated using (true);
+
+create table public.course_progress (
+  user_id      uuid not null references public.profiles(id) on delete cascade default auth.uid(),
+  course_id    text not null references public.courses(id) on delete cascade,
+  done_lessons int not null default 0 check (done_lessons >= 0),
+  saved        boolean not null default false,
+  completed_at timestamptz,
+  updated_at   timestamptz not null default now(),
+  primary key (user_id, course_id)
+);
+create function public.guard_progress() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare total int;
+begin
+  select lessons into total from public.courses where id = new.course_id;
+  if new.done_lessons > total then new.done_lessons := total; end if;
+  new.completed_at := case when new.done_lessons = total then coalesce(new.completed_at, now()) else null end;
+  new.updated_at := now();
+  return new;
+end $$;
+create trigger progress_guard before insert or update on public.course_progress for each row execute function public.guard_progress();
+alter table public.course_progress enable row level security;
+create policy "own progress" on public.course_progress for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+insert into public.courses (id, title, level, lessons, minutes, summary, outline) values
+ ('startup-finance', 'Startup finance basics', 'Beginner', 6, 45, 'Revenue, costs, burn and runway in plain words.', array['What a startup earns','Costs and margins','Burn rate','Runway','Unit economics','Putting it together']),
+ ('balance-sheet', 'Reading a balance sheet', 'Beginner', 5, 35, 'Assets, liabilities and equity, with an Indian example.', array['The three parts','Assets','Liabilities','Equity','Spotting red flags']),
+ ('valuation', 'Valuation in plain words', 'Intermediate', 6, 55, 'How startups are priced, and why it changes.', array['Pre and post money','Comparables','Discounted cash flow','Dilution','Cap tables','Term sheets']),
+ ('pitching', 'Pitching to investors', 'Intermediate', 5, 40, 'Build a ten-slide pitch that answers investor questions.', array['The story','Problem and solution','Market','Traction','The ask']),
+ ('first-job', 'Your first job offer', 'Beginner', 4, 25, 'Read an offer letter, CTC and ESOPs.', array['CTC vs in-hand','Bonuses','ESOPs','Negotiating']),
+ ('risk', 'Risk and diversification', 'Advanced', 5, 50, 'Why spreading money lowers risk, with numbers.', array['What risk means','Volatility','Correlation','Diversification','Rebalancing']);
+
+create table public.membership_history (
+  id         bigint generated always as identity primary key,
+  user_id    uuid not null references public.profiles(id) on delete cascade,
+  plan       text not null check (plan in ('free','pro','business')),
+  created_at timestamptz not null default now()
+);
+alter table public.membership_history enable row level security;
+create policy "own membership history" on public.membership_history for select to authenticated using (user_id = auth.uid());
+
+-- Demo plans: switching is free and never charges anything. Plans do not unlock security-relevant features.
+create function public.set_plan(p_plan text) returns text
+language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null or public.is_guest() then return 'sign_in_required'; end if;
+  if p_plan not in ('free','pro','business') then return 'bad_plan'; end if;
+  perform set_config('dedro.plan_change', 'on', true);   -- this transaction only
+  update public.profiles set plan = p_plan where id = auth.uid();
+  perform set_config('dedro.plan_change', '', true);
+  insert into public.membership_history (user_id, plan) values (auth.uid(), p_plan);
+  return 'ok';
+end $$;
+revoke all on function public.set_plan(text) from public, anon;
+grant execute on function public.set_plan(text) to authenticated;
+
+create table public.support_tickets (
+  id         uuid primary key default gen_random_uuid(),
+  user_id    uuid not null references public.profiles(id) on delete cascade default auth.uid(),
+  kind       text not null check (kind in ('question','feedback','problem','partnership','business')),
+  message    text not null check (char_length(message) between 5 and 2000),
+  status     text not null default 'open' check (status in ('open','answered','closed')),
+  reply      text not null default '' check (char_length(reply) <= 2000),
+  created_at timestamptz not null default now()
+);
+create function public.guard_ticket() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if tg_op = 'INSERT' and not public.is_trusted() then new.user_id := auth.uid(); new.status := 'open'; new.reply := ''; end if;
+  if tg_op = 'UPDATE' and new.reply is distinct from old.reply and new.reply <> '' then
+    perform public.notify(new.user_id, 'account', 'Support replied to your message', left(new.reply, 120), '/support');
+  end if;
+  return new;
+end $$;
+create trigger tickets_guard before insert or update on public.support_tickets for each row execute function public.guard_ticket();
+alter table public.support_tickets enable row level security;
+create policy "send a ticket" on public.support_tickets for insert to authenticated with check (user_id = auth.uid());
+create policy "own tickets and admins" on public.support_tickets for select to authenticated using (user_id = auth.uid() or public.is_admin());
+create policy "admins answer" on public.support_tickets for update to authenticated using (public.is_admin()) with check (public.is_admin());
+
+-- AI quotas, used by the ai-assistant and ai-poster server functions.
+create table public.ai_usage (
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  day     date not null,
+  n       int not null default 0,
+  primary key (user_id, day)
+);
+create table public.poster_usage (
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  month   date not null,
+  n       int not null default 0,
+  primary key (user_id, month)
+);
+alter table public.ai_usage enable row level security;
+alter table public.poster_usage enable row level security;
+create policy "read own ai usage" on public.ai_usage for select to authenticated using (user_id = auth.uid());
+create policy "read own poster usage" on public.poster_usage for select to authenticated using (user_id = auth.uid());
+
+create function public.use_ai_quota() returns boolean
+language plpgsql security definer set search_path = public as $$
+declare v int;
+begin
+  if auth.uid() is null then return false; end if;
+  insert into public.ai_usage as u (user_id, day, n) values (auth.uid(), current_date, 1)
+  on conflict (user_id, day) do update set n = u.n + 1 where u.n < 20
+  returning u.n into v;
+  return v is not null;
+end $$;
+-- Posters: 10 a month for everyone signed in with an account (not guests).
+create function public.use_poster_quota() returns text
+language plpgsql security definer set search_path = public as $$
+declare v int;
+begin
+  if auth.uid() is null or public.is_guest() then return 'sign_in_required'; end if;
+  insert into public.poster_usage as u (user_id, month, n) values (auth.uid(), date_trunc('month', current_date)::date, 1)
+  on conflict (user_id, month) do update set n = u.n + 1 where u.n < 10
+  returning u.n into v;
+  return case when v is null then 'monthly_limit' else 'ok' end;
+end $$;
+revoke all on function public.use_ai_quota() from public, anon;
+grant execute on function public.use_ai_quota() to authenticated;
+revoke all on function public.use_poster_quota() from public, anon;
+grant execute on function public.use_poster_quota() to authenticated;
+
+-- Accept the Terms and Privacy Policy (records when and which version). Guests cannot; nobody can set it directly.
+create function public.accept_terms(v text) returns text
+language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null or public.is_guest() then return 'sign_in_required'; end if;
+  if v is null or v !~ '^[0-9a-z.\-]{1,20}$' then return 'invalid'; end if;
+  perform set_config('dedro.terms', 'on', true);
+  update public.profiles set terms_accepted_at = now(), terms_version = v where id = auth.uid();
+  perform set_config('dedro.terms', 'off', true);
+  return 'ok';
+end $$;
+revoke all on function public.accept_terms(text) from public, anon;
+grant execute on function public.accept_terms(text) to authenticated;
+
+-- Delete your own account (profile and everything that belongs to it; the login is removed too).
+-- Also removes the file records under your own folder. The app deletes the real files first through the Storage API
+-- (deleting rows in SQL alone can leave the stored file behind), so this is the safety net.
+create function public.delete_my_account() returns text
+language plpgsql security definer set search_path = public, auth, storage as $$
+begin
+  if auth.uid() is null then return 'sign_in_required'; end if;
+  delete from storage.objects where bucket_id in ('public-media', 'private-docs') and name like auth.uid()::text || '/%';
+  delete from auth.users where id = auth.uid();
+  return 'ok';
+end $$;
+revoke all on function public.delete_my_account() from public, anon;
+grant execute on function public.delete_my_account() to authenticated;
+
+-- -----------------------------------------------------------------------------
+-- PART 6b. SAFETY: guests, rate limits, blocking
+-- -----------------------------------------------------------------------------
+
+-- Guests can look around but not post, comment, react, message or connect.
+create policy "no guest posts"     on public.posts        as restrictive for insert to authenticated with check (not public.is_guest());
+create policy "no guest comments"  on public.comments     as restrictive for insert to authenticated with check (not public.is_guest());
+create policy "no guest reactions" on public.reactions    as restrictive for insert to authenticated with check (not public.is_guest());
+create policy "no guest stories"   on public.stories      as restrictive for insert to authenticated with check (not public.is_guest());
+create policy "no guest messages"  on public.messages     as restrictive for insert to authenticated with check (not public.is_guest());
+create policy "no guest requests"  on public.connections  as restrictive for insert to authenticated with check (not public.is_guest());
+create policy "no guest threads"   on public.threads      as restrictive for insert to authenticated with check (not public.is_guest());
+
+-- Rate limits: stops scripts and spam. Admins and the server are exempt.
+create function public.rate_limit() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare n int;
+begin
+  if public.is_trusted() then return new; end if;
+  execute format('select count(*) from public.%I where %I = $1 and created_at > now() - $2::interval', tg_table_name, tg_argv[0])
+    into n using auth.uid(), tg_argv[2];
+  if n >= tg_argv[1]::int then raise exception 'rate_limited'; end if;
+  return new;
+end $$;
+revoke all on function public.rate_limit() from public, anon;
+create trigger posts_rate       before insert on public.posts       for each row execute function public.rate_limit('author_id',    '20',  '1 hour');
+create trigger comments_rate    before insert on public.comments    for each row execute function public.rate_limit('user_id',      '60',  '1 hour');
+create trigger messages_rate    before insert on public.messages    for each row execute function public.rate_limit('sender_id',    '100', '1 hour');
+create trigger connections_rate before insert on public.connections for each row execute function public.rate_limit('requester_id', '30',  '1 day');
+create trigger reports_rate     before insert on public.reports     for each row execute function public.rate_limit('reporter_id',  '20',  '1 day');
+create trigger threads_rate     before insert on public.threads     for each row execute function public.rate_limit('author_id',    '40',  '1 hour');
+
+-- Blocking: you stop seeing them, and they cannot message you or send you a request.
+create table public.blocks (
+  blocker_id uuid not null references public.profiles(id) on delete cascade default auth.uid(),
+  blocked_id uuid not null references public.profiles(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (blocker_id, blocked_id),
+  check (blocker_id <> blocked_id)
+);
+alter table public.blocks enable row level security;
+create policy "see your blocks"   on public.blocks for select to authenticated using (blocker_id = auth.uid());
+create policy "block someone"     on public.blocks for insert to authenticated with check (blocker_id = auth.uid() and not public.is_guest());
+create policy "unblock someone"   on public.blocks for delete to authenticated using (blocker_id = auth.uid());
+
+create function public.i_blocked(p uuid) returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.blocks where blocker_id = auth.uid() and blocked_id = p) $$;
+create function public.either_blocked(p uuid) returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.blocks
+                 where (blocker_id = auth.uid() and blocked_id = p) or (blocker_id = p and blocked_id = auth.uid())) $$;
+revoke all on function public.i_blocked(uuid), public.either_blocked(uuid) from public, anon;
+grant execute on function public.i_blocked(uuid), public.either_blocked(uuid) to authenticated;
+
+create policy "hide blocked posts"    on public.posts    as restrictive for select to authenticated using (not public.i_blocked(author_id));
+create policy "hide blocked comments" on public.comments as restrictive for select to authenticated using (not public.i_blocked(user_id));
+create policy "hide blocked messages" on public.messages as restrictive for select to authenticated using (not public.i_blocked(sender_id));
+create policy "no messages across a block" on public.messages    as restrictive for insert to authenticated with check (not public.either_blocked(recipient_id));
+create policy "no requests across a block" on public.connections as restrictive for insert to authenticated with check (not public.either_blocked(addressee_id));
+
+-- -----------------------------------------------------------------------------
+-- PART 6c. FOUNDER OPERATIONS: CRM, money ledger, invoices (bookkeeping notes only, no real payments)
+-- Every row belongs to a company. Only that company's owner can see or change it.
+-- -----------------------------------------------------------------------------
+create table public.crm_contacts (
+  id uuid primary key default gen_random_uuid(),
+  company_id uuid not null references public.companies(id) on delete cascade,
+  created_by uuid not null default auth.uid() references public.profiles(id) on delete cascade,
+  name text not null check (char_length(name) between 1 and 120),
+  email text not null default '' check (char_length(email) <= 200),
+  phone text not null default '' check (char_length(phone) <= 40),
+  stage text not null default 'lead' check (stage in ('lead','contacted','proposal','won','lost')),
+  value_rupees numeric(14,2) not null default 0 check (value_rupees >= 0 and value_rupees < 100000000000),
+  follow_up_on date,
+  notes text not null default '' check (char_length(notes) <= 2000),
+  created_at timestamptz not null default now()
+);
+create index crm_contacts_company on public.crm_contacts (company_id, stage);
+
+create table public.ledger (
+  id uuid primary key default gen_random_uuid(),
+  company_id uuid not null references public.companies(id) on delete cascade,
+  created_by uuid not null default auth.uid() references public.profiles(id) on delete cascade,
+  kind text not null check (kind in ('income','expense')),
+  amount_rupees numeric(14,2) not null check (amount_rupees > 0 and amount_rupees < 100000000000),
+  category text not null default 'General' check (char_length(category) between 1 and 60),
+  note text not null default '' check (char_length(note) <= 300),
+  on_date date not null default current_date,
+  invoice_id uuid,
+  created_at timestamptz not null default now()
+);
+create index ledger_company on public.ledger (company_id, on_date desc);
+
+create table public.invoices (
+  id uuid primary key default gen_random_uuid(),
+  company_id uuid not null references public.companies(id) on delete cascade,
+  created_by uuid not null default auth.uid() references public.profiles(id) on delete cascade,
+  contact_id uuid references public.crm_contacts(id) on delete set null,
+  number text not null check (char_length(number) between 1 and 40),
+  amount_rupees numeric(14,2) not null check (amount_rupees > 0 and amount_rupees < 100000000000),
+  issued_on date not null default current_date,
+  due_on date not null default (current_date + 14),
+  status text not null default 'draft' check (status in ('draft','sent','paid','void')),
+  note text not null default '' check (char_length(note) <= 500),
+  created_at timestamptz not null default now(),
+  unique (company_id, number),
+  check (due_on >= issued_on)
+);
+create index invoices_company on public.invoices (company_id, status);
+alter table public.ledger add constraint ledger_invoice_fk foreign key (invoice_id) references public.invoices(id) on delete set null;
+
+-- A contact or invoice may only point at a contact of the same company; a paid invoice is final
+-- and records its income exactly once.
+create function public.guard_invoice() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.contact_id is not null and not exists (select 1 from public.crm_contacts where id = new.contact_id and company_id = new.company_id) then
+    raise exception 'contact belongs to another company';
+  end if;
+  if tg_op = 'UPDATE' then
+    if new.company_id <> old.company_id then raise exception 'cannot move an invoice'; end if;
+    if old.status in ('paid','void') and (new.status <> old.status or new.amount_rupees <> old.amount_rupees) then raise exception 'invoice is final'; end if;
+  end if;
+  return new;
+end $$;
+create trigger invoices_guard before insert or update on public.invoices for each row execute function public.guard_invoice();
+
+create function public.invoice_paid() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.status = 'paid' and (tg_op = 'INSERT' or old.status <> 'paid') then
+    insert into public.ledger (company_id, created_by, kind, amount_rupees, category, note, invoice_id)
+    values (new.company_id, new.created_by, 'income', new.amount_rupees, 'Invoices', 'Invoice ' || new.number, new.id);
+  end if;
+  return new;
+end $$;
+create trigger invoices_paid after insert or update on public.invoices for each row execute function public.invoice_paid();
+
+create function public.guard_ledger() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if tg_op = 'UPDATE' and (new.company_id <> old.company_id or new.invoice_id is distinct from old.invoice_id) then raise exception 'not allowed'; end if;
+  if tg_op = 'INSERT' and new.invoice_id is not null and current_user in ('authenticated','anon') then raise exception 'not allowed'; end if;
+  return new;
+end $$;
+create trigger ledger_guard before insert or update on public.ledger for each row execute function public.guard_ledger();
+
+alter table public.crm_contacts enable row level security;
+alter table public.ledger enable row level security;
+alter table public.invoices enable row level security;
+create policy "owner reads contacts"  on public.crm_contacts for select to authenticated using (public.owns_company(company_id));
+create policy "owner adds contacts"   on public.crm_contacts for insert to authenticated with check (public.owns_company(company_id) and created_by = auth.uid() and not public.is_guest());
+create policy "owner edits contacts"  on public.crm_contacts for update to authenticated using (public.owns_company(company_id)) with check (public.owns_company(company_id));
+create policy "owner deletes contacts" on public.crm_contacts for delete to authenticated using (public.owns_company(company_id));
+create policy "owner reads ledger"    on public.ledger for select to authenticated using (public.owns_company(company_id));
+create policy "owner adds ledger"     on public.ledger for insert to authenticated with check (public.owns_company(company_id) and created_by = auth.uid() and not public.is_guest());
+create policy "owner edits ledger"    on public.ledger for update to authenticated using (public.owns_company(company_id)) with check (public.owns_company(company_id));
+create policy "owner deletes ledger"  on public.ledger for delete to authenticated using (public.owns_company(company_id) and invoice_id is null);
+create policy "owner reads invoices"  on public.invoices for select to authenticated using (public.owns_company(company_id));
+create policy "owner adds invoices"   on public.invoices for insert to authenticated with check (public.owns_company(company_id) and created_by = auth.uid() and not public.is_guest());
+create policy "owner edits invoices"  on public.invoices for update to authenticated using (public.owns_company(company_id)) with check (public.owns_company(company_id));
+create policy "owner deletes drafts"  on public.invoices for delete to authenticated using (public.owns_company(company_id) and status = 'draft');
+create trigger contacts_rate before insert on public.crm_contacts for each row execute function public.rate_limit('created_by', '200', '1 hour');
+create trigger ledger_rate   before insert on public.ledger       for each row execute function public.rate_limit('created_by', '300', '1 hour');
+create trigger invoices_rate before insert on public.invoices     for each row execute function public.rate_limit('created_by', '100', '1 hour');
+
+-- Totals for one company. Runs as the caller, so row security still applies.
+create function public.company_books(p uuid) returns jsonb
+language sql stable security invoker set search_path = public as $$
+  select jsonb_build_object(
+    'income',     coalesce((select sum(amount_rupees) from public.ledger where company_id = p and kind = 'income'), 0),
+    'expense',    coalesce((select sum(amount_rupees) from public.ledger where company_id = p and kind = 'expense'), 0),
+    'receivable', coalesce((select sum(amount_rupees) from public.invoices where company_id = p and status = 'sent'), 0),
+    'overdue',    (select count(*) from public.invoices where company_id = p and status = 'sent' and due_on < current_date),
+    'pipeline',   coalesce((select sum(value_rupees) from public.crm_contacts where company_id = p and stage in ('lead','contacted','proposal')), 0));
+$$;
+revoke all on function public.company_books(uuid) from public, anon;
+grant execute on function public.company_books(uuid) to authenticated;
+
+-- -----------------------------------------------------------------------------
+-- PART 6d. FOUNDER PROJECTS/TASKS and INVESTOR DEAL FLOW (private notes)
+-- -----------------------------------------------------------------------------
+create table public.projects (
+  id uuid primary key default gen_random_uuid(),
+  company_id uuid not null references public.companies(id) on delete cascade,
+  created_by uuid not null default auth.uid() references public.profiles(id) on delete cascade,
+  name text not null check (char_length(name) between 1 and 120),
+  status text not null default 'active' check (status in ('active','paused','done')),
+  due_on date,
+  created_at timestamptz not null default now()
+);
+create table public.tasks (
+  id uuid primary key default gen_random_uuid(),
+  company_id uuid not null references public.companies(id) on delete cascade,
+  project_id uuid references public.projects(id) on delete cascade,
+  created_by uuid not null default auth.uid() references public.profiles(id) on delete cascade,
+  title text not null check (char_length(title) between 1 and 200),
+  status text not null default 'todo' check (status in ('todo','doing','done')),
+  priority text not null default 'normal' check (priority in ('low','normal','high')),
+  owner_note text not null default '' check (char_length(owner_note) <= 120),
+  due_on date,
+  created_at timestamptz not null default now()
+);
+create index tasks_company on public.tasks (company_id, status);
+create function public.guard_task() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.project_id is not null and not exists (select 1 from public.projects where id = new.project_id and company_id = new.company_id) then
+    raise exception 'project belongs to another company';
+  end if;
+  if tg_op = 'UPDATE' and new.company_id <> old.company_id then raise exception 'cannot move a task'; end if;
+  return new;
+end $$;
+create trigger tasks_guard before insert or update on public.tasks for each row execute function public.guard_task();
+create function public.guard_project() returns trigger
+language plpgsql as $$ begin
+  if tg_op = 'UPDATE' and new.company_id <> old.company_id then raise exception 'cannot move a project'; end if;
+  return new;
+end $$;
+create trigger projects_guard before update on public.projects for each row execute function public.guard_project();
+
+create table public.deals (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references public.profiles(id) on delete cascade,
+  name text not null check (char_length(name) between 1 and 120),
+  sector text not null default '' check (char_length(sector) <= 60),
+  stage text not null default 'sourced' check (stage in ('sourced','reviewing','diligence','offer','invested','passed')),
+  ticket_rupees numeric(14,2) not null default 0 check (ticket_rupees >= 0 and ticket_rupees < 100000000000),
+  valuation_rupees numeric(16,2) not null default 0 check (valuation_rupees >= 0 and valuation_rupees < 10000000000000),
+  conviction int not null default 3 check (conviction between 1 and 5),
+  risk text not null default 'medium' check (risk in ('low','medium','high')),
+  thesis text not null default '' check (char_length(thesis) <= 2000),
+  created_at timestamptz not null default now()
+);
+create index deals_user on public.deals (user_id, stage);
+create table public.deal_checks (
+  id uuid primary key default gen_random_uuid(),
+  deal_id uuid not null references public.deals(id) on delete cascade,
+  user_id uuid not null default auth.uid() references public.profiles(id) on delete cascade,
+  label text not null check (char_length(label) between 1 and 160),
+  done boolean not null default false,
+  created_at timestamptz not null default now()
+);
+create function public.guard_deal_check() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if not exists (select 1 from public.deals where id = new.deal_id and user_id = new.user_id) then raise exception 'not your deal'; end if;
+  if tg_op = 'UPDATE' and new.deal_id <> old.deal_id then raise exception 'cannot move a check'; end if;
+  return new;
+end $$;
+create trigger deal_checks_guard before insert or update on public.deal_checks for each row execute function public.guard_deal_check();
+create function public.guard_deal() returns trigger
+language plpgsql as $$ begin
+  if tg_op = 'UPDATE' and new.user_id <> old.user_id then raise exception 'not allowed'; end if;
+  return new;
+end $$;
+create trigger deals_guard before update on public.deals for each row execute function public.guard_deal();
+
+alter table public.projects enable row level security;
+alter table public.tasks enable row level security;
+alter table public.deals enable row level security;
+alter table public.deal_checks enable row level security;
+create policy "owner reads projects"  on public.projects for select to authenticated using (public.owns_company(company_id));
+create policy "owner adds projects"   on public.projects for insert to authenticated with check (public.owns_company(company_id) and created_by = auth.uid() and not public.is_guest());
+create policy "owner edits projects"  on public.projects for update to authenticated using (public.owns_company(company_id)) with check (public.owns_company(company_id));
+create policy "owner deletes projects" on public.projects for delete to authenticated using (public.owns_company(company_id));
+create policy "owner reads tasks"     on public.tasks for select to authenticated using (public.owns_company(company_id));
+create policy "owner adds tasks"      on public.tasks for insert to authenticated with check (public.owns_company(company_id) and created_by = auth.uid() and not public.is_guest());
+create policy "owner edits tasks"     on public.tasks for update to authenticated using (public.owns_company(company_id)) with check (public.owns_company(company_id));
+create policy "owner deletes tasks"   on public.tasks for delete to authenticated using (public.owns_company(company_id));
+create policy "own deals read"   on public.deals for select to authenticated using (user_id = auth.uid());
+create policy "own deals add"    on public.deals for insert to authenticated with check (user_id = auth.uid() and not public.is_guest());
+create policy "own deals edit"   on public.deals for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy "own deals delete" on public.deals for delete to authenticated using (user_id = auth.uid());
+create policy "own checks read"   on public.deal_checks for select to authenticated using (user_id = auth.uid());
+create policy "own checks add"    on public.deal_checks for insert to authenticated with check (user_id = auth.uid() and not public.is_guest());
+create policy "own checks edit"   on public.deal_checks for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy "own checks delete" on public.deal_checks for delete to authenticated using (user_id = auth.uid());
+create trigger projects_rate before insert on public.projects for each row execute function public.rate_limit('created_by', '60', '1 hour');
+create trigger tasks_rate    before insert on public.tasks    for each row execute function public.rate_limit('created_by', '300', '1 hour');
+create trigger deals_rate    before insert on public.deals    for each row execute function public.rate_limit('user_id', '60', '1 hour');
+create trigger checks_rate   before insert on public.deal_checks for each row execute function public.rate_limit('user_id', '300', '1 hour');
+
+-- -----------------------------------------------------------------------------
+-- PART 6e. CAP TABLE, LEGAL REGISTER, INVESTOR PROFILES
+-- Cap table and legal register: owner only. Investor profile: private unless the investor turns "visible" on.
+-- -----------------------------------------------------------------------------
+create table public.cap_holders (
+  id uuid primary key default gen_random_uuid(),
+  company_id uuid not null references public.companies(id) on delete cascade,
+  created_by uuid not null default auth.uid() references public.profiles(id) on delete cascade,
+  name text not null check (char_length(name) between 1 and 120),
+  kind text not null default 'founder' check (kind in ('founder','investor','employee_pool','other')),
+  shares bigint not null check (shares > 0 and shares < 1000000000000),
+  note text not null default '' check (char_length(note) <= 300),
+  created_at timestamptz not null default now()
+);
+create index cap_holders_company on public.cap_holders (company_id);
+create table public.legal_items (
+  id uuid primary key default gen_random_uuid(),
+  company_id uuid not null references public.companies(id) on delete cascade,
+  created_by uuid not null default auth.uid() references public.profiles(id) on delete cascade,
+  title text not null check (char_length(title) between 1 and 160),
+  kind text not null default 'contract' check (kind in ('contract','licence','agreement','ip','tax','other')),
+  counterparty text not null default '' check (char_length(counterparty) <= 120),
+  status text not null default 'active' check (status in ('active','ended')),
+  renews_on date,
+  note text not null default '' check (char_length(note) <= 500),
+  created_at timestamptz not null default now()
+);
+create index legal_items_company on public.legal_items (company_id, renews_on);
+create function public.guard_company_row() returns trigger
+language plpgsql as $$ begin
+  if new.company_id <> old.company_id then raise exception 'cannot move a record'; end if;
+  return new;
+end $$;
+create trigger cap_holders_guard before update on public.cap_holders for each row execute function public.guard_company_row();
+create trigger legal_items_guard before update on public.legal_items for each row execute function public.guard_company_row();
+
+create table public.investor_profiles (
+  user_id uuid primary key default auth.uid() references public.profiles(id) on delete cascade,
+  thesis text not null default '' check (char_length(thesis) <= 1000),
+  sectors text not null default '' check (char_length(sectors) <= 200),
+  stages text not null default '' check (char_length(stages) <= 100),
+  regions text not null default '' check (char_length(regions) <= 100),
+  ticket_min numeric(14,2) not null default 0 check (ticket_min >= 0 and ticket_min < 100000000000),
+  ticket_max numeric(14,2) not null default 0 check (ticket_max >= 0 and ticket_max < 100000000000),
+  visible boolean not null default false,
+  updated_at timestamptz not null default now(),
+  check (ticket_max >= ticket_min)
+);
+
+alter table public.cap_holders enable row level security;
+alter table public.legal_items enable row level security;
+alter table public.investor_profiles enable row level security;
+create policy "owner reads cap"   on public.cap_holders for select to authenticated using (public.owns_company(company_id));
+create policy "owner adds cap"    on public.cap_holders for insert to authenticated with check (public.owns_company(company_id) and created_by = auth.uid() and not public.is_guest());
+create policy "owner edits cap"   on public.cap_holders for update to authenticated using (public.owns_company(company_id)) with check (public.owns_company(company_id));
+create policy "owner deletes cap" on public.cap_holders for delete to authenticated using (public.owns_company(company_id));
+create policy "owner reads legal"   on public.legal_items for select to authenticated using (public.owns_company(company_id));
+create policy "owner adds legal"    on public.legal_items for insert to authenticated with check (public.owns_company(company_id) and created_by = auth.uid() and not public.is_guest());
+create policy "owner edits legal"   on public.legal_items for update to authenticated using (public.owns_company(company_id)) with check (public.owns_company(company_id));
+create policy "owner deletes legal" on public.legal_items for delete to authenticated using (public.owns_company(company_id));
+create policy "see own or visible investor profiles" on public.investor_profiles for select to authenticated using (user_id = auth.uid() or visible);
+create policy "create own investor profile" on public.investor_profiles for insert to authenticated with check (user_id = auth.uid() and not public.is_guest());
+create policy "edit own investor profile"   on public.investor_profiles for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy "delete own investor profile" on public.investor_profiles for delete to authenticated using (user_id = auth.uid());
+create policy "hide blocked investors" on public.investor_profiles as restrictive for select to authenticated using (user_id = auth.uid() or not public.i_blocked(user_id));
+create trigger cap_rate   before insert on public.cap_holders for each row execute function public.rate_limit('created_by', '100', '1 hour');
+create trigger legal_rate before insert on public.legal_items for each row execute function public.rate_limit('created_by', '100', '1 hour');
+
+-- -----------------------------------------------------------------------------
+-- PART 6f. INVESTOR UPDATES and DOCUMENT CENTRE
+-- Readable by the company owner, and by investors who registered interest in that company's fundraising.
+-- Documents are private files (bucket private-docs) and are shared per file, only if the owner ticks "shared".
+-- -----------------------------------------------------------------------------
+create function public.has_interest(p uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.campaign_interests i join public.campaigns c on c.id = i.campaign_id
+                 where c.company_id = p and i.user_id = auth.uid());
+$$;
+revoke all on function public.has_interest(uuid) from public, anon;
+grant execute on function public.has_interest(uuid) to authenticated;
+
+create table public.company_updates (
+  id uuid primary key default gen_random_uuid(),
+  company_id uuid not null references public.companies(id) on delete cascade,
+  created_by uuid not null default auth.uid() references public.profiles(id) on delete cascade,
+  title text not null check (char_length(title) between 3 and 120),
+  body text not null default '' check (char_length(body) <= 4000),
+  income_rupees numeric(14,2) check (income_rupees is null or (income_rupees >= 0 and income_rupees < 100000000000)),
+  expense_rupees numeric(14,2) check (expense_rupees is null or (expense_rupees >= 0 and expense_rupees < 100000000000)),
+  created_at timestamptz not null default now()
+);
+create index company_updates_company on public.company_updates (company_id, created_at desc);
+create trigger company_updates_guard before update on public.company_updates for each row execute function public.guard_company_row();
+
+create table public.documents (
+  id uuid primary key default gen_random_uuid(),
+  company_id uuid not null references public.companies(id) on delete cascade,
+  created_by uuid not null default auth.uid() references public.profiles(id) on delete cascade,
+  title text not null check (char_length(title) between 1 and 120),
+  kind text not null default 'other' check (kind in ('financial','legal','pitch','other')),
+  path text not null unique check (char_length(path) between 10 and 300),
+  size_bytes bigint not null check (size_bytes > 0 and size_bytes <= 10485760),
+  shared boolean not null default false,
+  created_at timestamptz not null default now()
+);
+create index documents_company on public.documents (company_id);
+create function public.guard_document() returns trigger
+language plpgsql as $$ begin
+  if tg_op = 'INSERT' and left(new.path, 37) <> new.created_by::text || '/' then raise exception 'file must be in your own folder'; end if;
+  if tg_op = 'UPDATE' and (new.path <> old.path or new.company_id <> old.company_id or new.size_bytes <> old.size_bytes) then raise exception 'not allowed'; end if;
+  return new;
+end $$;
+create trigger documents_guard before insert or update on public.documents for each row execute function public.guard_document();
+
+alter table public.company_updates enable row level security;
+alter table public.documents enable row level security;
+create policy "read updates"        on public.company_updates for select to authenticated using (public.owns_company(company_id) or public.has_interest(company_id));
+create policy "owner posts updates" on public.company_updates for insert to authenticated with check (public.owns_company(company_id) and created_by = auth.uid() and not public.is_guest());
+create policy "owner edits updates" on public.company_updates for update to authenticated using (public.owns_company(company_id)) with check (public.owns_company(company_id));
+create policy "owner deletes updates" on public.company_updates for delete to authenticated using (public.owns_company(company_id));
+create policy "read documents"      on public.documents for select to authenticated using (public.owns_company(company_id) or (shared and public.has_interest(company_id)));
+create policy "owner adds documents" on public.documents for insert to authenticated with check (public.owns_company(company_id) and created_by = auth.uid() and not public.is_guest());
+create policy "owner edits documents" on public.documents for update to authenticated using (public.owns_company(company_id)) with check (public.owns_company(company_id));
+create policy "owner deletes documents" on public.documents for delete to authenticated using (public.owns_company(company_id));
+create trigger updates_rate   before insert on public.company_updates for each row execute function public.rate_limit('created_by', '30', '1 hour');
+create trigger documents_rate before insert on public.documents       for each row execute function public.rate_limit('created_by', '60', '1 hour');
+
+-- -----------------------------------------------------------------------------
+-- PART 6g. KYC (identity check reviewed by an admin)
+-- Stores the legal name, date of birth (18+), the kind of ID and one uploaded file in the private bucket.
+-- No ID numbers are stored (and never an Aadhaar number). Only the person and admins can read it.
+-- Only an admin can approve, never their own; approval sets profiles.kyc_verified.
+-- -----------------------------------------------------------------------------
+create table public.kyc_requests (
+  user_id uuid primary key default auth.uid() references public.profiles(id) on delete cascade,
+  legal_name text not null check (char_length(btrim(legal_name)) between 2 and 100),
+  dob date not null,
+  id_type text not null check (id_type in ('pan','passport','driving_licence','voter_id','aadhaar_masked')),
+  doc_path text not null unique check (char_length(doc_path) between 10 and 300),
+  status text not null default 'pending' check (status in ('pending','approved','rejected')),
+  review_note text not null default '' check (char_length(review_note) <= 300),
+  reviewed_by uuid references public.profiles(id) on delete set null,
+  reviewed_at timestamptz,
+  submitted_at timestamptz not null default now()
+);
+create function public.guard_kyc() returns trigger
+language plpgsql set search_path = public as $$
+begin
+  if tg_op = 'UPDATE' and public.is_admin() and old.user_id <> auth.uid() then
+    -- reviewer: may only set the decision and a note
+    if new.user_id <> old.user_id or new.legal_name <> old.legal_name or new.dob <> old.dob or new.id_type <> old.id_type
+       or new.doc_path <> old.doc_path or new.submitted_at <> old.submitted_at then raise exception 'reviewers cannot change submitted details'; end if;
+    new.reviewed_by := auth.uid(); new.reviewed_at := now();
+    return new;
+  end if;
+  if tg_op = 'UPDATE' and auth.uid() is null and public.is_trusted() then return new; end if;  -- SQL editor / server
+  if tg_op = 'UPDATE' and new.user_id <> old.user_id then raise exception 'not allowed'; end if;
+  if left(new.doc_path, 37) <> new.user_id::text || '/' then raise exception 'file must be in your own folder'; end if;
+  if new.dob > (current_date - interval '18 years')::date then raise exception 'KYC is for people aged 18 or older'; end if;
+  if new.dob < date '1900-01-01' then raise exception 'check your date of birth'; end if;
+  new.legal_name := btrim(new.legal_name);
+  new.status := 'pending'; new.review_note := ''; new.reviewed_by := null; new.reviewed_at := null; new.submitted_at := now();
+  return new;
+end $$;
+create trigger kyc_guard before insert or update on public.kyc_requests for each row execute function public.guard_kyc();
+
+create function public.sync_kyc() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare u uuid := coalesce(new.user_id, old.user_id); ok boolean := tg_op <> 'DELETE' and new.status = 'approved';
+begin
+  perform set_config('dedro.kyc_sync', 'on', true);
+  update public.profiles set kyc_verified = ok where id = u and kyc_verified is distinct from ok;
+  perform set_config('dedro.kyc_sync', 'off', true);
+  if tg_op = 'UPDATE' and new.status is distinct from old.status and new.status in ('approved','rejected') then
+    insert into public.notifications (user_id, kind, title, body, link)
+    values (u, 'account', case when ok then 'Your KYC is approved' else 'Your KYC needs another look' end,
+            left(coalesce(nullif(new.review_note, ''), case when ok then 'You now have the KYC verified badge.' else 'Open KYC to see why and send it again.' end), 400), '/kyc');
+  end if;
+  return null;
+end $$;
+create trigger kyc_sync after insert or update or delete on public.kyc_requests for each row execute function public.sync_kyc();
+
+alter table public.kyc_requests enable row level security;
+create policy "own kyc or admins"   on public.kyc_requests for select to authenticated using (user_id = auth.uid() or public.is_admin());
+create policy "submit own kyc"      on public.kyc_requests for insert to authenticated with check (user_id = auth.uid() and not public.is_guest());
+create policy "resubmit or review"  on public.kyc_requests for update to authenticated
+  using ((user_id = auth.uid() and status <> 'approved' and not public.is_guest()) or (public.is_admin() and user_id <> auth.uid()))
+  with check (user_id = auth.uid() or public.is_admin());
+create policy "withdraw own kyc"    on public.kyc_requests for delete to authenticated using (user_id = auth.uid() and status <> 'approved');
+
+-- -----------------------------------------------------------------------------
+-- PART 6h. IDEA PITCHING
+-- Anyone signed in (not guests) can pitch an idea and show interest in others' ideas.
+-- Only the creator sees who is interested. DEDRO admins can shortlist; creators can close or reopen.
+-- -----------------------------------------------------------------------------
+create table public.ideas (
+  id uuid primary key default gen_random_uuid(),
+  created_by uuid not null default auth.uid() references public.profiles(id) on delete cascade,
+  title text not null check (char_length(btrim(title)) between 5 and 120),
+  problem text not null check (char_length(btrim(problem)) between 10 and 1500),
+  solution text not null check (char_length(btrim(solution)) between 10 and 1500),
+  details text not null default '' check (char_length(details) <= 2000),
+  category text not null default 'Other' check (char_length(category) between 2 and 40),
+  needs text[] not null default '{}' check (cardinality(needs) <= 6),
+  status text not null default 'open' check (status in ('open','shortlisted','closed')),
+  created_at timestamptz not null default now()
+);
+create index ideas_recent on public.ideas (created_at desc);
+create table public.idea_interests (
+  idea_id uuid not null references public.ideas(id) on delete cascade,
+  user_id uuid not null default auth.uid() references public.profiles(id) on delete cascade,
+  note text not null default '' check (char_length(note) <= 300),
+  created_at timestamptz not null default now(),
+  primary key (idea_id, user_id)
+);
+create function public.guard_idea() returns trigger
+language plpgsql set search_path = public as $$
+begin
+  if public.is_trusted() and not public.is_admin() then return new; end if;               -- SQL editor / server
+  if tg_op = 'INSERT' then new.status := 'open'; new.created_at := now(); return new; end if;
+  if new.created_by <> old.created_by or new.created_at <> old.created_at then raise exception 'not allowed'; end if;
+  if public.is_admin() and old.created_by <> auth.uid() then                              -- reviewer: status only
+    if (new.title, new.problem, new.solution, new.details, new.category, new.needs) is distinct from (old.title, old.problem, old.solution, old.details, old.category, old.needs)
+    then raise exception 'admins can only change the status'; end if;
+    return new;
+  end if;
+  if new.status = 'shortlisted' and old.status <> 'shortlisted' then raise exception 'only DEDRO can shortlist'; end if;
+  return new;
+end $$;
+create trigger ideas_guard before insert or update on public.ideas for each row execute function public.guard_idea();
+create trigger ideas_rate before insert on public.ideas for each row execute function public.rate_limit('created_by', '10', '1 day');
+
+create function public.guard_interest() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare o uuid; st text; t text;
+begin
+  select created_by, status, title into o, st, t from public.ideas where id = new.idea_id;
+  if o = new.user_id then raise exception 'this is your own idea'; end if;
+  if st = 'closed' then raise exception 'this idea is closed'; end if;
+  perform public.notify(o, 'community', 'Someone is interested in your idea', left(t, 120), '/idea/' || new.idea_id);
+  return new;
+end $$;
+create trigger idea_interests_guard before insert on public.idea_interests for each row execute function public.guard_interest();
+create trigger idea_interests_rate before insert on public.idea_interests for each row execute function public.rate_limit('user_id', '60', '1 day');
+
+create function public.idea_owner(p uuid) returns uuid
+language sql stable security definer set search_path = public as $$ select created_by from public.ideas where id = p $$;
+revoke all on function public.idea_owner(uuid) from public, anon;
+grant execute on function public.idea_owner(uuid) to authenticated;
+-- Interest counts for every idea (numbers only, never who).
+create function public.idea_interest_counts() returns table (idea_id uuid, n bigint)
+language sql stable security definer set search_path = public as $$ select idea_id, count(*) from public.idea_interests group by idea_id $$;
+revoke all on function public.idea_interest_counts() from public, anon;
+grant execute on function public.idea_interest_counts() to authenticated;
+
+alter table public.ideas enable row level security;
+alter table public.idea_interests enable row level security;
+create policy "read ideas"        on public.ideas for select to authenticated using (true);
+create policy "hide blocked ideas" on public.ideas as restrictive for select to authenticated using (created_by = auth.uid() or not public.either_blocked(created_by));
+create policy "pitch an idea"     on public.ideas for insert to authenticated with check (created_by = auth.uid() and not public.is_guest());
+create policy "edit own idea or review" on public.ideas for update to authenticated using (created_by = auth.uid() or public.is_admin()) with check (created_by = auth.uid() or public.is_admin());
+create policy "delete own idea or moderate" on public.ideas for delete to authenticated using (created_by = auth.uid() or public.is_admin());
+create policy "see own interest or interest in my idea" on public.idea_interests for select to authenticated using (user_id = auth.uid() or public.idea_owner(idea_id) = auth.uid());
+create policy "show interest"     on public.idea_interests for insert to authenticated with check (user_id = auth.uid() and not public.is_guest());
+create policy "withdraw interest" on public.idea_interests for delete to authenticated using (user_id = auth.uid());
+
+-- -----------------------------------------------------------------------------
+-- PART 6z. GUESTS ARE READ-ONLY on every table
+-- One restrictive rule per table, so a table added later cannot be forgotten. Guests are anonymous sign-ins.
+-- Exempt: profiles (set up by the signup trigger), notifications (marking read), support_tickets (guests may ask for help).
+-- -----------------------------------------------------------------------------
+do $$ declare t text; begin
+  for t in select tablename from pg_tables where schemaname = 'public' and tablename not in ('profiles', 'notifications', 'support_tickets') loop
+    execute format('create policy "guests are read-only (insert)" on public.%I as restrictive for insert to authenticated with check (not public.is_guest())', t);
+    execute format('create policy "guests are read-only (update)" on public.%I as restrictive for update to authenticated using (not public.is_guest())', t);
+    execute format('create policy "guests are read-only (delete)" on public.%I as restrictive for delete to authenticated using (not public.is_guest())', t);
+  end loop;
+end $$;
+
+-- -----------------------------------------------------------------------------
+-- PART 7. GRANTS AND STORAGE
+-- -----------------------------------------------------------------------------
+-- Helper functions used inside policies must not be callable to learn things about other people.
+revoke all on function public.owns_company(uuid), public.job_company(uuid), public.campaign_company(uuid),
+  public.listing_company(uuid), public.owns_investment(uuid), public.is_connected(uuid, uuid), public.is_member(uuid) from public, anon;
+grant execute on function public.owns_company(uuid), public.job_company(uuid), public.campaign_company(uuid),
+  public.listing_company(uuid), public.owns_investment(uuid), public.is_connected(uuid, uuid), public.is_member(uuid) to authenticated;
+
+-- Signed-out visitors: approved companies only.
+-- Which migrations this database has run. Nobody can read or write it through the API (no privileges for the API, row-level security on, no policies).
+create table if not exists public.schema_migrations (
+  version    text primary key,
+  name       text not null,
+  applied_at timestamptz not null default now()
+);
+alter table public.schema_migrations enable row level security;
+revoke all on public.schema_migrations from anon, authenticated;   -- only the database owner (SQL editor) can read or write it
+insert into public.schema_migrations (version, name) values ('0001', 'baseline') on conflict do nothing;
+
+revoke all on all tables in schema public from anon;
+grant select on public.companies to anon;
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('public-media', 'public-media', true, 5242880, array['image/jpeg','image/png','image/webp'])
+on conflict (id) do update set public = true, file_size_limit = 5242880, allowed_mime_types = array['image/jpeg','image/png','image/webp'];
+
+create policy "dedro: upload into your own folder" on storage.objects for insert to authenticated
+  with check (bucket_id = 'public-media' and (storage.foldername(name))[1] = auth.uid()::text and name !~ '\.\.' and not public.is_guest());
+create policy "dedro: replace your own files" on storage.objects for update to authenticated
+  using (bucket_id = 'public-media' and (storage.foldername(name))[1] = auth.uid()::text and not public.is_guest())
+  with check (bucket_id = 'public-media' and (storage.foldername(name))[1] = auth.uid()::text and name !~ '\.\.');
+create policy "dedro: delete your own files" on storage.objects for delete to authenticated
+  using (bucket_id = 'public-media' and (storage.foldername(name))[1] = auth.uid()::text);
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('private-docs', 'private-docs', false, 10485760, array['application/pdf','image/jpeg','image/png','image/webp','text/plain','text/csv',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  'application/vnd.openxmlformats-officedocument.presentationml.presentation'])
+on conflict (id) do update set public = false, file_size_limit = 10485760, allowed_mime_types = excluded.allowed_mime_types;
+create policy "dedro: private docs upload to own folder" on storage.objects for insert to authenticated
+  with check (bucket_id = 'private-docs' and (storage.foldername(name))[1] = auth.uid()::text and name !~ '\.\.' and not public.is_guest());
+create policy "dedro: private docs read own or shared" on storage.objects for select to authenticated
+  using (bucket_id = 'private-docs' and ((storage.foldername(name))[1] = auth.uid()::text
+    or exists (select 1 from public.documents d where d.path = name and d.shared and public.has_interest(d.company_id))));
+create policy "dedro: admins read kyc files" on storage.objects for select to authenticated
+  using (bucket_id = 'private-docs' and public.is_admin() and exists (select 1 from public.kyc_requests k where k.doc_path = objects.name));
+create policy "dedro: private docs delete own" on storage.objects for delete to authenticated
+  using (bucket_id = 'private-docs' and (storage.foldername(name))[1] = auth.uid()::text);
+
+
+-- Tell the Supabase API to pick up the new tables and columns straight away.
+notify pgrst, 'reload schema';
+
+-- Done. Make yourself admin (replace the email):
+--   update public.profiles set role = 'admin' where id = (select id from auth.users where email = 'you@example.com');

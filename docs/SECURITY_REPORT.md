@@ -11,7 +11,7 @@ Scope: our own app on a throw-away copy. Nothing was run against the live site, 
 | 3 | Guests (anonymous logins) could upload 5 MB files into public storage. | Upload and replace policies now say `not is_guest()`. |
 | 4 | A file name like `<my-id>/../<their-id>/x.png` passed the folder check. | All storage policies reject any name containing `..`. |
 | 5 | Anyone could take the username `admin`, `dedro`, `support`... to pose as staff. | Reserved-name rule on `profiles.username`. |
-| 6 | No Content-Security-Policy header. | Added to `render.yaml` (no inline scripts, only our own code, Supabase and Cloudflare). Tested to block injected scripts. |
+| 6 | No Content-Security-Policy header. | Defined in `render.yaml` and tested here to block injected scripts. **On the live site it is set by hand in the Render dashboard (Settings → Headers, path `/*`), because that service was not created from `render.yaml` and Render does not read the file for it.** The live attack script confirmed it on 2026-12-20. |
 | 7 | No automatic checks, no update alerts. | `ci.yml` (secret scan, types, 31 unit, 342 DB, 43 attacks, 18 browser tests, audit) and `dependabot.yml`. |
 
 Attack #29 ("forge the company owner") is **not** a hole: the database overwrites the owner with the caller. The test now proves that.
@@ -64,3 +64,11 @@ LIVE (run `scripts/live-attack.mjs`): real headers on Render, Supabase REST acce
 - The CSP allows inline styles (`'unsafe-inline'` for style-src) because the UI library injects them. Scripts stay locked.
 - The database stub in tests is not Supabase itself. Real Supabase behaviour (storage API normalising names, PostgREST) is checked by the LIVE script.
 - Guests can read all profiles (needed for the app). Profiles hold no email or phone, but role, plan and the KYC-verified flag are readable by any signed-in person (the app shows badges from them).
+
+
+## Where the security headers really live
+- The live site's headers are set in the **Render dashboard** (Settings → Headers), not by `render.yaml`. Changing `render.yaml` alone changes nothing live.
+- `render.yaml` is still the reference list: the website tests read the headers from it, and the live attack script checks the real site against the same list.
+- After any header change: edit both places, then run `node scripts/live-attack.mjs https://dedro.onrender.com` (with the two Supabase settings) and look for DEFENDED on CSP, X-Frame-Options, HSTS and nosniff.
+- Confirmed live on 2026-12-20: CSP, X-Frame-Options, HSTS, nosniff. **Not confirmed live:** Referrer-Policy, Permissions-Policy, Cross-Origin-Opener-Policy (they are in `render.yaml`; add them in the dashboard to get them live). Lower risk than the four above.
+- If the service is ever re-created from the Blueprint, Render will then apply the file's headers.

@@ -19,6 +19,7 @@
 - [x] Admin wallet reset
 - [x] Screen and website-attack tests (18 Playwright tests, `npm run e2e`)
 - [x] 342 database tests, 43 named attacks, 31 unit tests, types clean
+- [x] Migrations (numbered steps keep data), random money test (5 seeds x 400 actions), 23 migration checks
 - [x] CI on every push, Dependabot, Content-Security-Policy, live attack script (see docs/SECURITY_REPORT.md)
 
 ## You do next

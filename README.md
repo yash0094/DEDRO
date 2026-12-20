@@ -16,7 +16,8 @@ Everything to do with money is simulated. No real payments are taken or sent.
 | `app/app/` | One file per screen (77 files incl. layouts). |
 | `app/src/lib/` | Logic: auth, Supabase client, market simulation, finance maths, navigation. Has unit tests. |
 | `app/src/components/` | Shared UI (design system in `ui.tsx`). |
-| `supabase/schema.sql` | The whole database: tables, security rules, wallet functions, storage rules. |
+| `supabase/migrations/` | The database as numbered steps: tables, security rules, wallet functions, storage rules. Future changes are new files here. |
+| `supabase/schema.sql` | Generated from the migrations: the "start from nothing" file. Never edit by hand. |
 | `supabase/tests/run.mjs` | 342 attack and logic tests that run the real schema in PGlite. |
 | `supabase/tests/attacks.mjs` | 43 named attacks (OWASP Top 10 2025) on a throw-away copy of the database. |
 | `app/e2e/security.spec.ts` | 7 website attacks (scripts in text, clickjacking, headers, leaked keys). |
@@ -26,7 +27,7 @@ Everything to do with money is simulated. No real payments are taken or sent.
 
 ## Setup (one time)
 
-1. **Database.** Supabase → SQL Editor → paste all of `supabase/schema.sql` → Run.
+1. **Database.** Supabase → SQL Editor → paste all of `supabase/schema.sql` → Run. (New project only: it erases everything. For a database that already has people in it, see `docs/MIGRATIONS.md`.)
    ⚠️ It **resets** the database: every old table and its data is deleted.
 2. **Make yourself admin.** Sign in to the app once, then run in the SQL Editor:
    `update public.profiles set role = 'admin' where id = (select id from auth.users where email = 'YOUR_EMAIL');`

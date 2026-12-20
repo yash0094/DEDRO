@@ -27,6 +27,14 @@ jobs:
       - name: Attack suite (43 attacks on the database rules)
         working-directory: supabase/tests
         run: node attacks.mjs
+      - name: Migrations (schema.sql is built from them, keep data, refuse double run)
+        run: bash scripts/build-schema.sh --check
+      - name: Migration tests
+        working-directory: supabase/tests
+        run: node migrations.mjs
+      - name: Random money test (5 seeds x 400 actions, money must be conserved)
+        working-directory: supabase/tests
+        run: node money.mjs
   app:
     runs-on: ubuntu-latest
     timeout-minutes: 25

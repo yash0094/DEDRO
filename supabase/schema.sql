@@ -1,3 +1,6 @@
+-- GENERATED FILE. Do not edit. Built by scripts/build-schema.sh from supabase/reset.sql + supabase/migrations/*.sql.
+-- To change the database: bash scripts/new-migration.sh short_name, edit the new file, then bash scripts/build-schema.sh
+
 -- =============================================================================
 -- DEDRO database, version 2 (December 2026). One file: run it once in
 -- Supabase → SQL Editor → New query → paste → Run.
@@ -40,6 +43,12 @@ begin
            where n.nspname = 'public' and p.prokind = 'f'
   loop execute format('drop function if exists %s cascade', r.sig); end loop;
 end $$;
+
+-- ##### 0001_baseline.sql #####
+-- =============================================================================
+-- Migration 0001: baseline. Everything DEDRO v2 starts with (tables, security rules, wallet functions, storage rules).
+-- Never edit this file once a real database has run it. Make a new migration instead:  bash scripts/new-migration.sh short_name
+-- =============================================================================
 
 -- -----------------------------------------------------------------------------
 -- PART 2. HELPERS
@@ -1944,6 +1953,16 @@ grant execute on function public.owns_company(uuid), public.job_company(uuid), p
   public.listing_company(uuid), public.owns_investment(uuid), public.is_connected(uuid, uuid), public.is_member(uuid) to authenticated;
 
 -- Signed-out visitors: approved companies only.
+-- Which migrations this database has run. Nobody can read or write it through the API (no privileges for the API, row-level security on, no policies).
+create table if not exists public.schema_migrations (
+  version    text primary key,
+  name       text not null,
+  applied_at timestamptz not null default now()
+);
+alter table public.schema_migrations enable row level security;
+revoke all on public.schema_migrations from anon, authenticated;   -- only the database owner (SQL editor) can read or write it
+insert into public.schema_migrations (version, name) values ('0001', 'baseline') on conflict do nothing;
+
 revoke all on all tables in schema public from anon;
 grant select on public.companies to anon;
 
@@ -1973,6 +1992,7 @@ create policy "dedro: admins read kyc files" on storage.objects for select to au
   using (bucket_id = 'private-docs' and public.is_admin() and exists (select 1 from public.kyc_requests k where k.doc_path = objects.name));
 create policy "dedro: private docs delete own" on storage.objects for delete to authenticated
   using (bucket_id = 'private-docs' and (storage.foldername(name))[1] = auth.uid()::text);
+
 
 -- Tell the Supabase API to pick up the new tables and columns straight away.
 notify pgrst, 'reload schema';

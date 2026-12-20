@@ -5,10 +5,14 @@
 | `app/app/` | One file per screen (77 files incl. layouts and detail screens) |
 | `app/src/components/` | Shared pieces (`ui.tsx`, `kit.tsx`, Wallet, FounderDash, MeetupsSection) |
 | `app/src/lib/` | Logic: Supabase client and error codes, wallet kinds, finance maths, auth |
-| `supabase/schema.sql` | The whole database in one file. Resets everything when run |
+| `supabase/migrations/` | The database, as numbered steps (0001 baseline, then one file per change). Each keeps data and refuses a second run |
+| `supabase/schema.sql` | GENERATED "start from nothing" file (reset + all migrations). Resets everything when run. Never edit it |
+| `supabase/adopt-baseline.sql` | One-time: tell an older database it is already at 0001 |
 | `supabase/seed-ideas.sql` | Starter ideas and communities |
 | `supabase/functions/` | Edge Functions `ai-assistant`, `ai-poster` |
 | `supabase/tests/run.mjs` | 342 database attack and logic tests (PGlite) |
+| `supabase/tests/money.mjs` | Random money test: 5 seeds x 400 actions, three money rules checked after every action |
+| `supabase/tests/migrations.mjs` | Migration tests: keeps data, refuses double run and wrong order |
 | `app/e2e/` | Screen tests with a pretend backend (`npm run e2e`) |
 | `scripts/scan-secrets.sh` | Looks for leaked keys before a commit |
 | `scripts/make-setup-sql.sh` | Builds the one-paste setup SQL with your admin email |
