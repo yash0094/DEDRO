@@ -42,6 +42,8 @@ const G: Record<string, El[]> = {
   mail: [{ x: 3.5, y: 5.5, w: 17, h: 13, rx: 2 }, { d: 'M4 7l8 6 8-6' }],
   list: [{ d: 'M8 6.5h12M8 12h12M8 17.5h12M4 6.5h.01M4 12h.01M4 17.5h.01' }],
   lock: [{ x: 5, y: 10.5, w: 14, h: 9.5, rx: 2 }, { d: 'M8 10.5V8a4 4 0 018 0v2.5' }],
+  info: [{ cx: 12, cy: 12, r: 8.5 }, { d: 'M12 11v5.5M12 7.8v.1' }],
+  inbox: [{ d: 'M4 13l2.5-7.5h11L20 13v5.5a1.5 1.5 0 01-1.5 1.5h-13A1.5 1.5 0 014 18.5zM4 13h4.5l1 2h5l1-2H20' }],
   eye: [{ d: 'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z' }, { cx: 12, cy: 12, r: 2.8 }],
 };
 
@@ -71,7 +73,11 @@ const BY_LABEL: [RegExp, string][] = [
 ];
 const BY_GROUP: Record<string, string> = { Home: 'home', Discover: 'compass', 'Deal flow': 'target', Portfolio: 'pie', Research: 'book', Network: 'users', 'Investor profile': 'user',
   'My businesses': 'building', Operations: 'list', Hiring: 'brief', Funding: 'coins', Grow: 'rocket', 'Founder profile': 'user', Shared: 'grid', Settings: 'gear' };
-export function iconFor(label: string, group = ''): string {
+/** The icon that matches a label, or null when nothing fits (so callers can show no icon instead of a random one). */
+export function iconMatch(label: string): string | null {
   for (const [re, n] of BY_LABEL) if (re.test(label)) return n;
-  return BY_GROUP[group] ?? 'grid';
+  return BY_GROUP[label] ?? null;
+}
+export function iconFor(label: string, group = ''): string {
+  return iconMatch(label) ?? BY_GROUP[group] ?? 'grid';
 }

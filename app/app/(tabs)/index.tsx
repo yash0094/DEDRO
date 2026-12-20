@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { Image, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
-import { FounderDash } from '../../src/components/FounderDash';
+import { FounderDash, FounderHero, useFounderData } from '../../src/components/FounderDash';
 import { Glyph } from '../../src/components/icons';
 import { Header } from '../../src/components/Header';
 import { useMode } from '../../src/lib/mode';
@@ -40,6 +40,7 @@ export default function Home() {
   const { uid, profile } = useAuth();
   const mode = useMode();
   const founder = mode === 'founder';
+  const fq = useFounderData(founder);
   const params = useLocalSearchParams<{ tab?: string }>();
   const [tab, setTab] = useState<'dashboard' | 'feed'>(params.tab === 'feed' ? 'feed' : 'dashboard');
   useEffect(() => { if (params.tab === 'feed' || params.tab === 'dashboard') setTab(params.tab); }, [params.tab]);
@@ -242,7 +243,7 @@ export default function Home() {
             ))}
           </View>
         </View>
-      ) : null}
+      ) : <FounderHero q={fq} />}
 
       {!founder && d && !t.invested ? (
         <Panel id="i.start" title="Start investing" caption="Demo money only. Nothing real moves.">
@@ -280,7 +281,7 @@ export default function Home() {
       </View>
       <ErrorText text={err || dash.err || feed.err} />
 
-      {tab === 'dashboard' ? (founder ? <FounderDash /> : order.filter((k) => !off.includes(k)).map(widget)) : (
+      {tab === 'dashboard' ? (founder ? <FounderDash q={fq} /> : order.filter((k) => !off.includes(k)).map(widget)) : (
         <>
           <Pressable onPress={() => router.push('/compose')} style={{ flexDirection: 'row', alignItems: 'center', gap: sp.md, backgroundColor: c.surface, borderRadius: r.md, borderWidth: 0, borderColor: c.lineSubtle, padding: sp.md }}>
             <Avatar name={profile?.full_name ?? 'Me'} path={profile?.avatar_path} size={36} />

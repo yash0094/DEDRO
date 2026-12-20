@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { makeNavScroll } from '../lib/navbar';
 import { motion } from '../lib/prefs';
 import { accents, bp, c, MAX_W, NAV_CLEARANCE, num, r, s, sp } from '../theme';
+import { Glyph, iconMatch } from './icons';
 
 /*
  * DEDRO design system. Every screen builds from these pieces so the whole app looks the same:
@@ -40,14 +41,16 @@ export function Screen({ children, withNav = true, header }: { children: ReactNo
 }
 
 /** Big page heading with optional badge, subtitle and actions underneath. */
-export function PageTitle({ title, badge, subtitle, children }: { title: string; badge?: string; subtitle?: string; children?: ReactNode }) {
+export function PageTitle({ title, badge, subtitle, children, icon }: { title: string; badge?: string; subtitle?: string; children?: ReactNode; icon?: string | false }) {
+  const ic = icon === false ? null : icon ?? iconMatch(title);
   return (
     <View style={{ gap: 6 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-        <Text style={st.pageTitle}>{title}</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+        {ic ? <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: c.active, alignItems: 'center', justifyContent: 'center' }}><Glyph name={ic} size={21} color={c.amethystBright} /></View> : null}
+        <Text style={[st.pageTitle, { flexShrink: 1 }]}>{title}</Text>
         {badge ? <Badge label={badge} /> : null}
       </View>
-      {subtitle ? <Text style={{ color: c.muted, fontSize: 14, lineHeight: 20 }}>{subtitle}</Text> : null}
+      {subtitle ? <Text style={{ color: c.muted, fontSize: 13.5, lineHeight: 19 }}>{subtitle}</Text> : null}
       {children ? <View style={{ flexDirection: 'row', gap: sp.sm, marginTop: sp.sm, flexWrap: 'wrap' }}>{children}</View> : null}
     </View>
   );
@@ -113,12 +116,12 @@ export function StatTile({ label, value, sub, tone, onPress, style, loading, cou
 }) {
   // each tile gets its own colour (from its label), so a row of tiles is not one flat blue
   const tint = accent ?? accents[[...label].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7) % accents.length];
-  const valueStyle = [{ color: c.ink, fontSize: 22, fontWeight: '800' as const, letterSpacing: -0.3 }, num as TextStyle];
+  const valueStyle = [{ color: c.ink, fontSize: 20, fontWeight: '800' as const, letterSpacing: -0.3 }, num as TextStyle];
   const body = (
     <>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>
-        <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: tint }} />
-        <Text style={{ color: c.muted, fontSize: 13, fontWeight: '600' }} numberOfLines={1}>{label}</Text>
+        <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: tint }} />
+        <Text style={{ color: c.muted, fontSize: 12, fontWeight: '600', flexShrink: 1 }} numberOfLines={1}>{label}</Text>
       </View>
       {loading ? <Shimmer width={90} height={22} /> : count !== undefined && format
         ? <CountUp to={count} format={format} style={valueStyle} />
@@ -126,9 +129,9 @@ export function StatTile({ label, value, sub, tone, onPress, style, loading, cou
       {sub ? <Text style={[{ color: tone === 'gain' ? c.gain : tone === 'loss' ? c.loss : c.faint, fontSize: 11.5 }, num as TextStyle]} numberOfLines={1}>{sub}</Text> : null}
     </>
   );
-  const base: ViewStyle = { flex: 1, minWidth: 140, backgroundColor: tint + '1F', borderRadius: r.md, borderWidth: 0, borderColor: tint + '55', padding: sp.md + 2, gap: 4 };
+  const base: ViewStyle = { flex: 1, minWidth: 140, backgroundColor: c.surface, borderRadius: r.md, padding: sp.md + 2, gap: 6 };
   return onPress
-    ? <Pressable onPress={onPress} accessibilityRole="button" style={(s0) => [base, ((s0 as { hovered?: boolean }).hovered || s0.pressed) && { borderColor: tint }, style]}>{body}</Pressable>
+    ? <Pressable onPress={onPress} accessibilityRole="button" style={(s0) => [base, ((s0 as { hovered?: boolean }).hovered || s0.pressed) && { backgroundColor: c.elevated }, style]}>{body}</Pressable>
     : <View style={[base, style]}>{body}</View>;
 }
 
@@ -177,7 +180,7 @@ export function Panel({ id, title, caption, action, onAction, children, startFol
     <View style={[st.card, { gap: 0 }]}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: sp.md }}>
         <Pressable onPress={flip} accessibilityRole="button" accessibilityState={{ expanded: !shut }} accessibilityLabel={`${title}, ${shut ? 'show' : 'hide'}`} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: sp.sm }}>
-          <Text style={{ color: c.faint, fontSize: 12, width: 12 }}>{shut ? '▸' : '▾'}</Text>
+          <View style={{ transform: [{ rotate: shut ? '-90deg' : '0deg' }] }}><Glyph name="chevron" size={16} color={c.faint} sw={2} /></View>
           <View style={{ flex: 1, gap: 2 }}>
             <Text style={st.h2}>{title}</Text>
             {caption && !shut ? <Text style={{ color: c.faint, fontSize: 12 }}>{caption}</Text> : null}
@@ -191,11 +194,16 @@ export function Panel({ id, title, caption, action, onAction, children, startFol
 }
 
 /** One row of a list: leading initials or icon, title, subtitle, trailing value. Divider above all but the first. */
-export function ListRow({ title, subtitle, value, tone, lead, onPress, first, right }: {
-  title: string; subtitle?: string; value?: string; tone?: 'gain' | 'loss'; lead?: string; onPress?: () => void; first?: boolean; right?: ReactNode;
+export function ListRow({ title, subtitle, value, tone, lead, icon, onPress, first, right }: {
+  title: string; subtitle?: string; value?: string; tone?: 'gain' | 'loss'; lead?: string; icon?: string; onPress?: () => void; first?: boolean; right?: ReactNode;
 }) {
   const body = (
     <>
+      {icon ? (
+        <View style={{ width: 36, height: 36, borderRadius: 11, backgroundColor: c.active, alignItems: 'center', justifyContent: 'center' }}>
+          <Glyph name={icon} size={18} color={c.amethystBright} />
+        </View>
+      ) : null}
       {lead !== undefined ? (
         <View style={{ width: 36, height: 36, borderRadius: r.sm, backgroundColor: c.active, alignItems: 'center', justifyContent: 'center' }}>
           <Text style={{ color: c.ice, fontWeight: '700', fontSize: 13 }}>{lead.slice(0, 2).toUpperCase()}</Text>
@@ -207,7 +215,7 @@ export function ListRow({ title, subtitle, value, tone, lead, onPress, first, ri
       </View>
       {value ? <Text style={[{ color: tone === 'gain' ? c.gain : tone === 'loss' ? c.loss : c.ink, fontWeight: '700', fontSize: 14 }, num as TextStyle]}>{value}</Text> : null}
       {right}
-      {onPress && !right ? <Text style={{ color: c.faint, fontSize: 16 }}>›</Text> : null}
+      {onPress && !right ? <View style={{ transform: [{ rotate: '-90deg' }] }}><Glyph name="chevron" size={15} color={c.faint} sw={2} /></View> : null}
     </>
   );
   const base: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: sp.md, paddingVertical: sp.md, borderTopWidth: 0, borderTopColor: c.lineSubtle, minHeight: 52 };
@@ -240,11 +248,11 @@ export function Segmented<T extends string>({ value, options, onChange }: { valu
   );
 }
 
-export function Empty({ title, body, action }: { title: string; body: string; action?: ReactNode }) {
+export function Empty({ title, body, action, icon = 'inbox' }: { title: string; body: string; action?: ReactNode; icon?: string }) {
   return (
     <Card style={{ alignItems: 'center', paddingVertical: sp.xxl, gap: sp.sm }}>
-      <View style={{ width: 40, height: 40, borderRadius: r.md, borderWidth: 0, borderColor: c.line, backgroundColor: c.input, alignItems: 'center', justifyContent: 'center' }}>
-        <Text style={{ color: c.faint, fontSize: 18 }}>○</Text>
+      <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: c.active, alignItems: 'center', justifyContent: 'center', marginBottom: 4 }}>
+        <Glyph name={icon} size={24} color={c.amethystBright} />
       </View>
       <Text style={{ color: c.ink, fontSize: 15.5, fontWeight: '700', textAlign: 'center' }}>{title}</Text>
       <Text style={{ color: c.muted, textAlign: 'center', lineHeight: 19, maxWidth: 420 }}>{body}</Text>
@@ -265,7 +273,7 @@ export function Chip({ label, active, onPress }: { label: string; active?: boole
 export function Notice({ text, tone = 'neutral' }: { text: string; tone?: 'neutral' | 'caution' }) {
   return (
     <View style={{ flexDirection: 'row', gap: sp.sm, alignItems: 'flex-start', borderRadius: r.sm, borderWidth: 0, borderColor: tone === 'caution' ? 'rgba(214,184,106,0.35)' : c.lineSubtle, backgroundColor: c.input, padding: sp.md }}>
-      <Text style={{ color: tone === 'caution' ? c.caution : c.faint, fontSize: 12 }}>ⓘ</Text>
+      <Glyph name="info" size={15} color={tone === 'caution' ? c.caution : c.faint} />
       <Text style={{ color: c.faint, fontSize: 12, lineHeight: 17, flex: 1 }}>{text}</Text>
     </View>
   );
@@ -291,7 +299,7 @@ export const st = StyleSheet.create({
   input: { minHeight: 46, borderRadius: r.sm + 2, borderWidth: 0, borderColor: c.line, backgroundColor: c.input, color: c.ink, paddingHorizontal: sp.md + 2, fontSize: 15 },
   card: { backgroundColor: c.surface, borderRadius: r.md, borderWidth: 0, borderColor: c.lineSubtle, padding: sp.lg, gap: sp.md },
   chip: { paddingHorizontal: sp.md + 2, minHeight: 34, justifyContent: 'center', borderRadius: r.pill, borderWidth: 0, borderColor: c.line, backgroundColor: c.surface },
-  h2: { color: c.ink, fontSize: 16.5, lineHeight: 22, fontWeight: '700', letterSpacing: -0.1 },
-  pageTitle: { color: c.ink, fontSize: 28, lineHeight: 34, fontWeight: '800', letterSpacing: -0.5 },
+  h2: { color: c.ink, fontSize: 15.5, lineHeight: 21, fontWeight: '700', letterSpacing: -0.1 },
+  pageTitle: { color: c.ink, fontSize: 24, lineHeight: 30, fontWeight: '800', letterSpacing: -0.4 },
   link: { color: c.amethystBright, fontWeight: '600', fontSize: 13.5 },
 });

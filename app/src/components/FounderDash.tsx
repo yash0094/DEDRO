@@ -1,21 +1,23 @@
 import { router } from 'expo-router';
-import { View, Text } from 'react-native';
+import { Pressable, View, Text } from 'react-native';
 import { Progress } from './kit';
-import { Badge, Button, Empty, ErrorText, ListRow, Panel, Shimmer, StatTile } from './ui';
+import { Badge, Button, ErrorText, ListRow, Panel, Shimmer } from './ui';
+import { Glyph } from './icons';
 import { useAuth } from '../lib/auth';
 import { inrShort } from '../lib/format';
 import { supabase } from '../lib/supabase';
 import { rows, useLoad } from '../lib/useLoad';
-import { c, sp } from '../theme';
+import { c, r, sp } from '../theme';
 
 type Co = { id: string; name: string; tagline: string; status: string; verified: boolean; stage: string };
 type Camp = { id: string; title: string; target_rupees: number; status: string; company_id: string };
 type FD = { cos: Co[]; openRoles: number; newApplicants: number; raised: number; unanswered: number; proposals: number; camps: (Camp & { raised: number })[] };
 
-/** Founder view of Home: your companies, hiring, fundraising and the things waiting for a reply. Reads only what row-level security already shows the owner. */
-export function FounderDash() {
+/** Loads the founder Home numbers once; Home passes the result to FounderHero and FounderDash. Reads only what row-level security already shows the owner. */
+export function useFounderData(on: boolean) {
   const { uid } = useAuth();
-  const q = useLoad<FD>(async () => {
+  return useLoad<FD | null>(async () => {
+    if (!on || !uid) return null;
     const cos = rows(await supabase.from('companies').select('id,name,tagline,status,verified,stage').eq('owner_id', uid).order('created_at', { ascending: false })) as Co[];
     const ids = cos.map((x) => x.id);
     if (!ids.length) return { cos, openRoles: 0, newApplicants: 0, raised: 0, unanswered: 0, proposals: 0, camps: [] };
@@ -41,8 +43,58 @@ export function FounderDash() {
       raised: [...by.values()].reduce((a, b) => a + b, 0), unanswered: (enq as { count: number | null }).count ?? 0,
       proposals: par.count ?? 0, camps: campRows.map((x) => ({ ...x, raised: by.get(x.id) ?? 0 })),
     };
-  }, [uid]);
+  }, [uid, on]);
+}
+type Q = ReturnType<typeof useFounderData>;
 
+/** Founder Home top card: interest registered, three counts and four round actions. */
+export function FounderHero({ q }: { q: Q }) {
+  const d = q.data;
+  const first = d?.cos.find((x) => x.status === 'approved') ?? d?.cos[0];
+  const co = first ? `?company=${first.id}` : '';
+  const stats: [string, string, string][] = [
+    ['Companies', d ? String(d.cos.length) : '…', '/companies'],
+    ['Open roles', d ? String(d.openRoles) : '…', '/employer'],
+    ['Needs reply', d ? String(d.unanswered + d.proposals) : '…', '/partnerships'],
+  ];
+  const acts: [string, string, string][] = [['Update', 'mail', '/updates' + co], ['Finance', 'coins', '/books' + co], ['Hire', 'brief', '/employer'], ['Docs', 'folder', '/documents' + co]];
+  return (
+    <View style={{ backgroundColor: c.surface, borderRadius: r.md, padding: sp.lg, gap: sp.md }}>
+      <ErrorText text={q.err} />
+      <Pressable onPress={() => router.push('/capital')} accessibilityRole="button" accessibilityLabel="Interest registered, open capital" style={{ gap: 2 }}>
+        <Text style={{ color: c.faint, fontSize: 12, fontWeight: '700', letterSpacing: 1.2 }} numberOfLines={1}>{first ? first.name.toUpperCase() : 'FOUNDER'} · INTEREST REGISTERED</Text>
+        {!d ? <Shimmer width={160} height={30} /> : <Text style={{ color: c.ink, fontSize: 30, fontWeight: '800', letterSpacing: -0.6, fontVariant: ['tabular-nums'] }}>{inrShort(d.raised)}</Text>}
+        <Text style={{ color: c.faint, fontSize: 12.5 }}>{d ? `${d.camps.length} round${d.camps.length === 1 ? '' : 's'} · investors register interest, no money moves` : ' '}</Text>
+      </Pressable>
+      {d && d.cos.length === 0 ? (
+        <Button title="Register your company" onPress={() => router.push('/company/new')} />
+      ) : (<>
+        <View style={{ flexDirection: 'row', gap: sp.sm }}>
+          {stats.map(([l, v, h]) => (
+            <Pressable key={l} onPress={() => router.push(h as never)} accessibilityRole="button" accessibilityLabel={`${l}: ${v}`}
+              style={({ pressed }) => ({ flex: 1, borderRadius: r.sm + 2, backgroundColor: pressed ? c.elevated : c.input, paddingVertical: 10, paddingHorizontal: 12, gap: 2 })}>
+              <Text style={{ color: c.faint, fontSize: 11 }} numberOfLines={1}>{l}</Text>
+              <Text style={{ color: c.ink, fontSize: 15, fontWeight: '800', fontVariant: ['tabular-nums'] }}>{v}</Text>
+            </Pressable>
+          ))}
+        </View>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+          {acts.map(([l, ic, h]) => (
+            <Pressable key={l} onPress={() => router.push(h as never)} accessibilityRole="button" accessibilityLabel={l} style={{ alignItems: 'center', gap: 6, width: 68 }}>
+              {({ pressed }) => (<>
+                <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: pressed ? c.elevated : c.active, alignItems: 'center', justifyContent: 'center' }}><Glyph name={ic} size={20} color={c.amethystBright} /></View>
+                <Text style={{ color: c.muted, fontSize: 11.5, fontWeight: '600' }}>{l}</Text>
+              </>)}
+            </Pressable>
+          ))}
+        </View>
+      </>)}
+    </View>
+  );
+}
+
+/** Founder Home lower part: what needs you, your companies, fundraising and tools. */
+export function FounderDash({ q }: { q: Q }) {
   const d = q.data;
   const first = d?.cos.find((x) => x.status === 'approved') ?? d?.cos[0];
   const manage = (id?: string) => (id ? router.push(`/company/manage/${id}`) : router.push('/company/new'));
@@ -54,34 +106,9 @@ export function FounderDash() {
 
   return (
     <>
-      <ErrorText text={q.err} />
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: sp.md }}>
-        <StatTile label="Companies" loading={!d} count={d?.cos.length} format={(n) => String(Math.round(n))} value="" sub={d ? `${d.cos.filter((x) => x.status === 'approved').length} approved` : ''} onPress={() => router.push('/companies')} />
-        <StatTile label="Open roles" loading={!d} count={d?.openRoles} format={(n) => String(Math.round(n))} value="" sub={d?.newApplicants ? `${d.newApplicants} new applicants` : 'hiring'} onPress={() => router.push('/employer')} />
-        <StatTile label="Interest raised" loading={!d} count={d?.raised} format={inrShort} value="" sub="registered, no money moves" onPress={() => router.push('/capital')} />
-        <StatTile label="Needs reply" loading={!d} count={d ? d.unanswered + d.proposals : undefined} format={(n) => String(Math.round(n))} value="" sub="enquiries and proposals" onPress={() => router.push('/partnerships')} />
-      </View>
-
-      {d && d.cos.length === 0 ? (
-        <Empty title="No company yet" body="Register your company to hire, raise interest from investors and list products. An admin approves it first." action={<Button title="Register a company" size="sm" onPress={() => router.push('/company/new')} />} />
-      ) : null}
-
-      <Panel id="f.actions" title="Quick actions" caption={first ? first.name : undefined}>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: sp.sm }}>
-          <Button title="Post a role" size="sm" kind="secondary" disabled={!first} onPress={() => manage(first?.id)} />
-          <Button title="Start fundraising" size="sm" kind="secondary" disabled={!first} onPress={() => manage(first?.id)} />
-          <Button title="Post as company" size="sm" kind="secondary" disabled={!first} onPress={() => manage(first?.id)} />
-          <Button title="Finance" size="sm" kind="secondary" disabled={!first} onPress={() => router.push(`/books?company=${first?.id}`)} />
-          <Button title="Customers" size="sm" kind="secondary" disabled={!first} onPress={() => router.push(`/crm?company=${first?.id}`)} />
-          <Button title="Projects" size="sm" kind="secondary" disabled={!first} onPress={() => router.push(`/work?company=${first?.id}`)} />
-          <Button title="Host an event" size="sm" kind="secondary" onPress={() => router.push('/event/new')} />
-          <Button title="Poster studio" size="sm" kind="secondary" onPress={() => router.push('/studio')} />
-        </View>
-      </Panel>
-
       <Panel id="f.attention" title="Needs your attention">
         {!d ? <Shimmer width={200} /> : attention.length === 0 ? <Text style={{ color: c.faint }}>You are all caught up.</Text> : attention.map((a, i) => (
-          <ListRow key={a.t} first={i === 0} title={a.t} onPress={a.go} />))}
+          <ListRow key={a.t} first={i === 0} icon="bell" title={a.t} onPress={a.go} />))}
       </Panel>
 
       <Panel id="f.companies" title="My companies" action="All" onAction={() => router.push('/companies')}>
@@ -100,11 +127,13 @@ export function FounderDash() {
       </Panel>
 
       <Panel id="f.tools" title="Founder tools">
-        <ListRow first title="Hiring pipeline" subtitle="Move candidates through stages" onPress={() => router.push('/employer')} />
-        <ListRow title="Marketplace" subtitle="List products and services, answer enquiries" onPress={() => router.push('/marketplace')} />
-        <ListRow title="Partnerships" subtitle="Post a request, accept or decline" onPress={() => router.push('/partnerships')} />
-        <ListRow title="Ventures" subtitle="See other startups by stage" onPress={() => router.push('/ventures')} />
-        <ListRow title="Academy" subtitle="Pitching to investors and more" onPress={() => router.push('/academy')} />
+        <ListRow first icon="building" title="Manage company" subtitle="Post a role, start fundraising, post as company" onPress={() => manage(first?.id)} />
+        <ListRow icon="brief" title="Hiring pipeline" subtitle="Move candidates through stages" onPress={() => router.push('/employer')} />
+        <ListRow icon="cart" title="Marketplace" subtitle="List products and services, answer enquiries" onPress={() => router.push('/marketplace')} />
+        <ListRow icon="handshake" title="Partnerships" subtitle="Post a request, accept or decline" onPress={() => router.push('/partnerships')} />
+        <ListRow icon="cal" title="Host an event" subtitle="Create an event people can book" onPress={() => router.push('/event/new')} />
+        <ListRow icon="spark" title="Poster studio" subtitle="Posters and brand tools" onPress={() => router.push('/studio')} />
+        <ListRow icon="cap" title="Academy" subtitle="Pitching to investors and more" onPress={() => router.push('/academy')} />
       </Panel>
     </>
   );
