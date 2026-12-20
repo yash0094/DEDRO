@@ -50,6 +50,10 @@ First run the setup SQL in Supabase (`ADMIN_EMAIL=... bash scripts/make-setup-sq
 
 ## 6. Work & Earn
 - [ ] Post a job (Company › Careers), another account applies, founder moves them through the stages to Hired
+- [ ] Resume: as a job seeker, apply to a role with "Attach resume" (PDF or Word). The apply card shows the file name, and the role page then says "Your resume is attached"
+- [ ] Resume: as the company, open Hiring pipeline: "Open resume" opens the file. A different account (not the company, not the applicant) cannot open it
+- [ ] Resume: mark the person "Not selected" (or hired). "Open resume" disappears. As the applicant, open Applications: it says the resume is no longer attached. In Supabase > Storage > private-docs the file is gone after the applicant opens the app
+- [ ] Resume: withdraw an application that had a resume. After opening Applications again the file is gone from Storage
 - [ ] Hired card shows "Pay from my wallet"; pay ₹1,500; the person's wallet shows "Work earnings" and they get a notification
 - [ ] Paying someone who is not hired is refused
 

@@ -32,6 +32,9 @@ jobs:
       - name: Migration tests
         working-directory: supabase/tests
         run: node migrations.mjs
+      - name: Resume rules (private, open applications only, queued for deletion)
+        working-directory: supabase/tests
+        run: node resume.mjs
       - name: Random money test (5 seeds x 400 actions, money must be conserved)
         working-directory: supabase/tests
         run: node money.mjs

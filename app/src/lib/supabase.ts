@@ -25,7 +25,7 @@ const CODES: Record<string, string> = {
   month_limit: 'Monthly add limit reached (₹5,00,000).', day_limit: 'Daily send limit reached (₹2,00,000).',
   balance_limit: 'The wallet can hold up to ₹25,00,000.', receiver_full: 'That wallet is full.',
   user_not_found: 'No one has that username.', not_yourself: 'You cannot send money to yourself.',
-  job_closed: 'This role is no longer open.', not_connected: 'You can only message your connections.',
+  job_closed: 'This role is no longer open.', bad_resume: 'That resume could not be attached. Choose the file again.', not_connected: 'You can only message your connections.',
   event_full: 'This event is full.', event_over: 'This event has already started.',
   already_booked: 'You already have a ticket for this event.', own_event: 'You are hosting this event, so you do not need a ticket.', not_found: 'That could not be found.',
   use_book_event: 'Please book from the event page.', cannot_refund_tickets: 'Tickets were sold, and the refunds could not be paid from your wallet. Add demo money and try again.',

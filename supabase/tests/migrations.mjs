@@ -54,27 +54,29 @@ ok('adopting changed no data', (await val(old, `select full_name from public.pro
 const tmp = mkdtempSync(join(tmpdir(), 'dedro-mig-'));
 mkdirSync(join(tmp, 'supabase'), { recursive: true }); mkdirSync(join(tmp, 'scripts'));
 cpSync(dir, join(tmp, 'supabase/migrations'), { recursive: true }); cpSync(ROOT + 'scripts/new-migration.sh', join(tmp, 'scripts/new-migration.sh'));
+const N1 = String(files.length + 1).padStart(4, '0'), N2 = String(files.length + 2).padStart(4, '0');   // the next two numbers after the real migrations
+for (const f of files.slice(1)) await old.exec(read(dir + f));   // bring the adopted database up to date first
 const gen = (name) => execSync(`bash scripts/new-migration.sh ${name}`, { cwd: tmp, stdio: 'pipe' }).toString();
-ok('generator makes 0002', /0002_add_demo_flag\.sql/.test(gen('add_demo_flag')));
-ok('generator makes 0003', /0003_add_demo_note\.sql/.test(gen('add_demo_note')));
+ok(`generator makes ${N1}`, new RegExp(`${N1}_add_demo_flag\\.sql`).test(gen('add_demo_flag')));
+ok(`generator makes ${N2}`, new RegExp(`${N2}_add_demo_note\\.sql`).test(gen('add_demo_note')));
 await refuses('generator rejects a bad name', async () => { execSync('bash scripts/new-migration.sh "Bad Name"', { cwd: tmp, stdio: 'pipe' }); });
 const body = (n, sql) => { const p = join(tmp, 'supabase/migrations', readdirSync(join(tmp, 'supabase/migrations')).find((f) => f.startsWith(n))); const t = read(p); writeFileSync(p, t.replace(/-- ---- your changes go here[^\n]*\n/, (m) => m + sql + '\n')); return read(p); };
-const m2 = body('0002', `alter table public.profiles add column demo_flag boolean not null default false;`);
-const m3 = body('0003', `alter table public.profiles add column demo_note text not null default '';`);
-ok('generated file has the guard and the log line', m2.includes('was already applied') && /insert into public\.schema_migrations \(version, name\) values \('0002', 'add_demo_flag'\)/.test(m2));
-await refuses('0003 before 0002 is refused', () => old.exec(m3), 'earlier migrations first');
+const m2 = body(N1, `alter table public.profiles add column demo_flag boolean not null default false;`);
+const m3 = body(N2, `alter table public.profiles add column demo_note text not null default '';`);
+ok('generated file has the guard and the log line', m2.includes('was already applied') && new RegExp(`insert into public\\.schema_migrations \\(version, name\\) values \\('${N1}', 'add_demo_flag'\\)`).test(m2));
+await refuses(`${N2} before ${N1} is refused`, () => old.exec(m3), 'earlier migrations first');
 await old.exec(m2);
-ok('0002 applied: new column exists, old data kept', (await val(old, `select demo_flag from public.profiles where id = '00000000-0000-0000-0000-00000000000a'`)) === false && (await val(old, `select full_name from public.profiles limit 1`)) === 'Kept Person');
-await refuses('0002 twice is refused', () => old.exec(m2), 'already applied');
+ok(`${N1} applied: new column exists, old data kept`, (await val(old, `select demo_flag from public.profiles where id = '00000000-0000-0000-0000-00000000000a'`)) === false && (await val(old, `select full_name from public.profiles limit 1`)) === 'Kept Person');
+await refuses(`${N1} twice is refused`, () => old.exec(m2), 'already applied');
 await old.exec(m3);
-ok('0003 applied in order', (await val(old, `select string_agg(version, ',' order by version) from public.schema_migrations`)) === '0001,0002,0003');
-await refuses('a database that never had the baseline refuses 0002', async () => { const e = await fresh(); await e.exec(m2); }, 'earlier migrations first');
+ok(`${N2} applied in order`, (await val(old, `select string_agg(version, ',' order by version) from public.schema_migrations`)) === [...files.map((_, i) => String(i + 1).padStart(4, '0')), N1, N2].join(','));
+await refuses(`a database that never had the baseline refuses ${N1}`, async () => { const e = await fresh(); await e.exec(m2); }, 'earlier migrations first');
 
 // ---- 5. A migration with a mistake records nothing ----
-const bad = await fresh(); await bad.exec(read(dir + files[0]));
+const bad = await fresh(); for (const f of files) await bad.exec(read(dir + f));
 const badSql = m2.replace(`alter table public.profiles add column demo_flag boolean not null default false;`, `alter table public.profiles add column demo_flag boolean not null default false;\nalter table public.no_such_table add column x int;`);
 await refuses('a broken migration fails', () => bad.exec(badSql));
-ok('and is not recorded as done', (await val(bad, `select count(*) from public.schema_migrations where version = '0002'`)) == 0);
+ok('and is not recorded as done', (await val(bad, `select count(*) from public.schema_migrations where version = '${N1}'`)) == 0);
 
 console.log(`${pass} checks passed, ${fail} failed.`);
 process.exit(fail ? 1 : 0);

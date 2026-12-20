@@ -4,6 +4,7 @@ import { Header } from '../src/components/Header';
 import { ago, Progress } from '../src/components/kit';
 import { Badge, Button, Card, Empty, ErrorText, PageTitle, Screen, SectionHeader, Shimmer } from '../src/components/ui';
 import { useAuth } from '../src/lib/auth';
+import { purgeCleanup } from '../src/lib/cleanup';
 import { supabase } from '../src/lib/supabase';
 import { STAGE_LABEL, stageProgress, type Stage } from '../src/lib/stages';
 import { rows, useLoad } from '../src/lib/useLoad';
@@ -13,13 +14,14 @@ import { c, sp } from '../src/theme';
 export default function Applications() {
   const { uid } = useAuth();
   const d = useLoad(async () => {
+    void purgeCleanup(supabase);   // delete resume files of applications that have closed
     const [ap, ci, rg] = await Promise.all([
-      supabase.from('applications').select('id,status,created_at,job:jobs(id,title,company:companies(name))').eq('applicant_id', uid).order('updated_at', { ascending: false }),
+      supabase.from('applications').select('id,status,resume_path,created_at,job:jobs(id,title,company:companies(name))').eq('applicant_id', uid).order('updated_at', { ascending: false }),
       supabase.from('campaign_interests').select('campaign_id,amount_rupees,settled,created_at,campaign:campaigns(title,status)').eq('user_id', uid),
       supabase.from('registrations').select('event_id,created_at,event:events(title,starts_at)').eq('user_id', uid),
     ]);
     return {
-      jobs: rows(ap) as unknown as { id: string; status: Stage; created_at: string; job: { id: string; title: string; company: { name: string } | null } | null }[],
+      jobs: rows(ap) as unknown as { id: string; status: Stage; resume_path: string | null; created_at: string; job: { id: string; title: string; company: { name: string } | null } | null }[],
       funding: rows(ci) as unknown as { campaign_id: string; amount_rupees: number; settled: string; created_at: string; campaign: { title: string; status: string } | null }[],
       events: rows(rg) as unknown as { event_id: string; created_at: string; event: { title: string; starts_at: string } | null }[],
     };
@@ -39,7 +41,8 @@ export default function Applications() {
                 <Badge label={STAGE_LABEL[a.status]} tone={a.status === 'hired' ? 'gain' : a.status === 'rejected' ? 'loss' : 'blue'} />
               </View>
               <Progress value={stageProgress(a.status)} tone={a.status === 'hired' ? 'gain' : 'blue'} />
-              {a.status !== 'hired' && a.status !== 'rejected' ? <Text onPress={async () => { await supabase.from('applications').delete().eq('id', a.id); d.reload(); }} style={{ color: c.loss, fontSize: 12.5, fontWeight: '600' }}>Withdraw</Text> : null}
+              <Text style={{ color: c.faint, fontSize: 12 }}>{a.resume_path ? 'Resume attached (deleted when this application closes)' : 'No resume attached (or already deleted)'}</Text>
+              {a.status !== 'hired' && a.status !== 'rejected' ? <Text onPress={async () => { await supabase.from('applications').delete().eq('id', a.id); await purgeCleanup(supabase); d.reload(); }} style={{ color: c.loss, fontSize: 12.5, fontWeight: '600' }}>Withdraw</Text> : null}
             </Card>
           ))}
           {d.data.funding.length ? <SectionHeader title="Funding pledges" /> : null}

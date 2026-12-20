@@ -87,3 +87,11 @@ Everything is enforced by the database (row-level security + triggers), not only
 
 ## Attack testing (Dec 2026)
 See `docs/SECURITY_REPORT.md`: 43 database attacks, 7 website attacks, a live read-only attack script, CSP header, CI and Dependabot. Run `node supabase/tests/attacks.mjs` and `node scripts/live-attack.mjs`.
+
+
+## Resumes (December 2026)
+- A resume is one private file per application, in the private file area under the applicant's own folder. The database refuses a resume that is not the applicant's own, not named `resume-...`, not uploaded, or already used by another application.
+- Only the applicant and the hiring company's owner can open it, and the company only while the application is open. When the application closes (hired, not selected, withdrawn, job or company removed) the link is cleared at once, so the company loses access immediately.
+- The database cannot delete a real file by itself (Supabase deletes real files only through its Storage API). It puts the file on a private "to delete" list (`file_cleanup`) and the applicant's app deletes the real file the next time they open the app (they get a notification when the stage changes). Until then the file sits in their own private folder, which nobody else can open.
+- Known limits: if the applicant never opens the app again, the file stays in their private folder until they delete their account. A file uploaded but never submitted (they leave the apply screen) also stays in their folder. Both are visible only to them. A scheduled server cleanup would close this gap later.
+- Tests: `supabase/tests/resume.mjs` (32 checks), `app/src/lib/cleanup.test.ts`.

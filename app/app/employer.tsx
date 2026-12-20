@@ -1,17 +1,18 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Linking, ScrollView, Text, View } from 'react-native';
 import { Header } from '../src/components/Header';
 import { ReceiptButton, ago } from '../src/components/kit';
 import { Badge, Button, DemoMoney, Card, Chip, Empty, ErrorText, Field, Notice, PageTitle, Screen, Shimmer } from '../src/components/ui';
 import { useAuth } from '../src/lib/auth';
+import { openDoc } from '../src/lib/docs';
 import { errorText, rpcOk, supabase } from '../src/lib/supabase';
 import { Sheet } from '../src/components/kit';
 import { STAGES, STAGE_LABEL, type Stage } from '../src/lib/stages';
 import { rows, useLoad } from '../src/lib/useLoad';
 import { c, sp } from '../src/theme';
 
-type A = { id: string; status: Stage; note: string; created_at: string; applicant: { id: string; full_name: string; headline: string } | null; job: { title: string; company_id: string } | null };
+type A = { id: string; status: Stage; note: string; resume_path: string | null; created_at: string; applicant: { id: string; full_name: string; headline: string } | null; job: { title: string; company_id: string } | null };
 
 /** Hiring pipeline across all your companies. Move candidates through the six stages; each move notifies them. */
 export default function Employer() {
@@ -28,7 +29,7 @@ export default function Employer() {
     if (!cos.length) return [] as A[];
     const jobs = rows(await supabase.from('jobs').select('id').in('company_id', cos)).map((x) => x.id as string);
     if (!jobs.length) return [] as A[];
-    return rows(await supabase.from('applications').select('id,status,note,created_at,applicant:profiles(id,full_name,headline),job:jobs(title,company_id)').in('job_id', jobs).order('created_at', { ascending: false })) as unknown as A[];
+    return rows(await supabase.from('applications').select('id,status,note,resume_path,created_at,applicant:profiles(id,full_name,headline),job:jobs(title,company_id)').in('job_id', jobs).order('created_at', { ascending: false })) as unknown as A[];
   }, [uid]);
   const list = (d.data ?? []).filter((a) => stage === 'all' || a.status === stage);
   async function pay() {
@@ -38,6 +39,7 @@ export default function Employer() {
     if (m) return setErr(m);
     setErr(null); setDone(`Paid ₹${n.toLocaleString('en-IN')} (demo money) to ${payFor!.applicant?.full_name ?? 'the person'}.`); setPayFor(null); setAmt(''); setPayNote('');
   }
+  async function openResume(a: A) { try { await Linking.openURL(await openDoc(a.resume_path!)); } catch (e) { setErr(errorText(e)); } }
   async function move(a: A, to: Stage) { const { error } = await supabase.from('applications').update({ status: to }).eq('id', a.id); if (error) setErr(errorText(error)); else d.reload(); }
   return (
     <Screen header={<Header variant="inner" />} withNav={false}>
@@ -59,6 +61,7 @@ export default function Employer() {
               <Badge label={STAGE_LABEL[a.status]} tone={a.status === 'hired' ? 'gain' : a.status === 'rejected' ? 'loss' : 'blue'} />
             </View>
             {a.note ? <Text style={{ color: c.muted, lineHeight: 19 }}>“{a.note}”</Text> : null}
+            {a.resume_path ? <><Button title="Open resume" size="sm" kind="secondary" onPress={() => openResume(a)} /><Text style={{ color: c.faint, fontSize: 12 }}>The resume is deleted automatically when you mark this person hired or not selected. Save anything you need first.</Text></> : null}
             {a.status !== 'hired' && a.status !== 'rejected' ? (
               <View style={{ flexDirection: 'row', gap: sp.sm }}>
                 <Button title={`Move to ${STAGE_LABEL[STAGES[i + 1]]}`} size="sm" onPress={() => move(a, STAGES[i + 1])} style={{ flex: 1 }} />

@@ -12,6 +12,7 @@
 | `supabase/functions/` | Edge Functions `ai-assistant`, `ai-poster` |
 | `supabase/tests/run.mjs` | 342 database attack and logic tests (PGlite) |
 | `supabase/tests/money.mjs` | Random money test: 5 seeds x 400 actions, three money rules checked after every action |
+| `supabase/tests/resume.mjs` | 32 resume checks: private, open applications only, queued for deletion |
 | `supabase/tests/migrations.mjs` | Migration tests: keeps data, refuses double run and wrong order |
 | `app/e2e/` | Screen tests with a pretend backend (`npm run e2e`) |
 | `scripts/scan-secrets.sh` | Looks for leaked keys before a commit |
