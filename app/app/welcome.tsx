@@ -67,6 +67,7 @@ export default function Welcome() {
       <View style={[section, { paddingTop: wide ? 72 : 40, paddingBottom: wide ? 56 : 32, flexDirection: wide ? 'row' : 'column', gap: wide ? 56 : 32, alignItems: wide ? 'center' : 'stretch' }]}>
         <View style={{ flex: wide ? 1.05 : undefined, gap: sp.lg }}>
           <View style={{ alignSelf: 'flex-start' }}><Badge label="Demo product · simulated money" tone="caution" /></View>
+          <Text style={{ color: c.amethystBright, fontSize: 13, fontWeight: '700', letterSpacing: 2.2, textTransform: 'uppercase' }}>The integrated world of business</Text>
           <Text accessibilityRole="header" style={{ color: c.ink, fontSize: wide ? 52 : 36, lineHeight: wide ? 58 : 42, fontWeight: '800', letterSpacing: -1.2 }}>
             Discover companies.{'\n'}Work, invest and grow.
           </Text>

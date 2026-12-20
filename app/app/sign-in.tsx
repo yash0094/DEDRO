@@ -63,6 +63,7 @@ export default function SignIn() {
         </View>
         <View style={{ gap: 6, marginTop: sp.md }}>
           <Text accessibilityRole="header" style={{ color: c.ink, fontSize: 30, fontWeight: '800', letterSpacing: -0.6 }}>{mode === 'signup' ? 'Create your account' : 'Welcome to DEDRO'}</Text>
+          <Text style={{ color: c.amethystBright, fontSize: 12, fontWeight: '700', letterSpacing: 2, textTransform: 'uppercase' }}>The integrated world of business</Text>
           <Text style={{ color: c.muted, fontSize: 15, lineHeight: 21 }}>Discover companies. Work, invest and grow.</Text>
         </View>
         <Segmented value={mode} onChange={(m) => { setMode(m); setErr(null); setInfo(null); }} options={[['signin', 'Sign in'], ['signup', 'Create account'], ['guest', 'Guest']]} />
