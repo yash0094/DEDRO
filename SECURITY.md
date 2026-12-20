@@ -61,3 +61,8 @@ Everything is enforced by the database (row-level security + triggers), not only
 - Ideas (PART 6h): anyone signed in (not guests) can pitch. New ideas always start Open; only an admin can shortlist (never their own) and admins can only change the status, not the words. Creators can close or reopen.
 - Interest in an idea: only the creator sees who is interested and their note; everyone else sees a count. You cannot show interest in your own or a closed idea, or on behalf of someone else. The creator is notified.
 - Support accepts Partnership and Business collaboration enquiries in addition to questions, issues and feedback.
+
+## App lock (added Dec 2026)
+- Phones only: DEDRO opens only after the phone's fingerprint, face, PIN, pattern or password (expo-local-authentication, using the phone's own unlock screen). It locks again after 30 seconds in the background.
+- On by default when the phone has a screen lock; turning it on or off in Security also needs the fingerprint or PIN. Saved on the device.
+- This protects the app on an unlocked phone. It is not a replacement for signing in, and it does not exist on the website.

@@ -1,7 +1,8 @@
-import { router } from 'expo-router';
-import { useState } from 'react';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import { Header } from '../../src/components/Header';
+import { MeetupsSection } from '../../src/components/MeetupsSection';
 import { Badge, Button, Card, Empty, ErrorText, ListRow, PageTitle, Screen, Segmented, Shimmer } from '../../src/components/ui';
 import { useAuth } from '../../src/lib/auth';
 import { download } from '../../src/lib/download';
@@ -14,7 +15,9 @@ type E = { id: string; title: string; starts_at: string; venue: string; online: 
 /** Events tab: upcoming as a list or calendar, your bookings, and past events with highlights. DEDRO Special meetups are marked. */
 export default function Events() {
   const { uid } = useAuth();
-  const [view, setView] = useState<'list' | 'calendar' | 'mine' | 'past'>('list');
+  const params = useLocalSearchParams<{ view?: string }>();
+  const [view, setView] = useState<'list' | 'special' | 'calendar' | 'mine' | 'past'>(params.view === 'special' ? 'special' : 'list');
+  useEffect(() => { if (params.view === 'special') setView('special'); }, [params.view]);
   const [month, setMonth] = useState(() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1); });
   const d = useLoad(async () => {
     const now = new Date().toISOString();
@@ -36,9 +39,9 @@ export default function Events() {
         <Button title="Host an event" size="sm" onPress={() => router.push('/event/new')} />
         <Button title="Export my events" size="sm" kind="secondary" disabled={!d.data?.mine.size} onPress={() => download('dedro-events.ics', ics((d.data?.list ?? []).filter((e) => d.data!.mine.has(e.id))), 'text/calendar')} />
       </PageTitle>
-      <Segmented value={view} onChange={setView} options={[['list', 'Upcoming'], ['mine', `My events ${d.data?.mine.size ?? 0}`], ['calendar', 'Calendar'], ['past', 'Past']]} />
+      <Segmented value={view} onChange={setView} options={[['list', 'Upcoming'], ['special', 'DEDRO Special'], ['mine', `My events ${d.data?.mine.size ?? 0}`], ['past', 'Past'], ['calendar', 'Calendar']]} />
       <ErrorText text={d.err} />
-      {!d.data ? <Shimmer width="100%" height={200} radius={12} /> : view === 'calendar' ? (
+      {view === 'special' ? <MeetupsSection /> : !d.data ? <Shimmer width="100%" height={200} radius={12} /> : view === 'calendar' ? (
         <Card style={{ gap: sp.sm }}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <Text onPress={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))} style={{ color: c.muted, fontSize: 18, padding: 6 }} accessibilityLabel="Previous month">‹</Text>

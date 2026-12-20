@@ -28,9 +28,9 @@ const SHARED: NavGroup[] = [
 /** The five things DEDRO is about. First in every view, and the bottom bar. */
 const ESSENTIALS: NavGroup = { title: 'Essentials', items: [
   { label: 'Events', desc: 'Upcoming, booked, past', href: '/events' },
-  { label: 'DEDRO Special', desc: 'Founder meetups by DEDRO', href: '/meetups' },
+  { label: 'DEDRO Special', desc: 'Founder meetups by DEDRO', href: '/events?view=special' },
   { label: 'Ideas', desc: 'Pitch and explore ideas', href: '/ideas' },
-  { label: 'Wallet', desc: 'Balance and history', href: '/wallet' },
+  { label: 'Wallet', desc: 'Balance and history', href: '/portfolio?view=wallet' },
   { label: 'Contact support', desc: 'Questions, issues, partnerships', href: '/support' },
 ] };
 

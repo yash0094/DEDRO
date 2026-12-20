@@ -16,7 +16,7 @@ type Hit = { id: string; kind: Kind; title: string; sub?: string; href: string }
 const KINDS: [Kind | 'all', string][] = [['all', 'All'], ['people', 'People'], ['companies', 'Companies'], ['jobs', 'Jobs'], ['events', 'Events'], ['campaigns', 'Capital'], ['posts', 'Posts'], ['assets', 'Markets'], ['pages', 'Pages']];
 const LABEL: Record<Kind, string> = { people: 'Person', companies: 'Company', jobs: 'Job', events: 'Event', campaigns: 'Raising', posts: 'Post', assets: 'Simulated', pages: 'Page' };
 const TRENDING = ['Seed', 'Fintech', 'Climate', 'Bengaluru', 'Remote', 'Angel', 'Hiring', 'Series A'];
-const ACTIONS: [string, string][] = [['Ask DEDRO AI', '/ai'], ['Create a post', '/compose'], ['Add funds', '/wallet?do=add'], ['Transfer money', '/wallet?do=send'], ['Set a price alert', '/watchlist'], ['Post a job', '/companies'], ['New financial goal', '/goals']];
+const ACTIONS: [string, string][] = [['Ask DEDRO AI', '/ai'], ['Create a post', '/compose'], ['Add funds', '/portfolio?view=wallet&do=add'], ['Transfer money', '/portfolio?view=wallet&do=send'], ['Set a price alert', '/watchlist'], ['Post a job', '/companies'], ['New financial goal', '/goals']];
 const KEY = 'dedro.recentSearches';
 
 export default function Search() {

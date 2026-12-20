@@ -82,7 +82,7 @@ export default function Onboarding() {
       {step === 'role' ? (<>
         <View style={{ gap: 4 }}>
           <Text accessibilityRole="header" style={{ color: c.ink, fontSize: 22, fontWeight: '800' }}>How will you use DEDRO?</Text>
-          <Text style={{ color: c.muted, fontSize: 13.5 }}>Pick one. You can switch any time from the top bar.</Text>
+          <Text style={{ color: c.muted, fontSize: 13.5 }}>Pick one. You can change it later in Settings › Account.</Text>
         </View>
         {MODES.map(([k, l, ds, ic]) => {
           const on = role === k;

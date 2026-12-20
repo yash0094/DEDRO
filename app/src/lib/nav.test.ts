@@ -33,6 +33,6 @@ test('every view reaches KYC, profile and settings', () => {
 
 test('the five essentials come first in every view', () => {
   for (const nav of [NAV_INVESTOR, NAV_FOUNDER, NAV_USER]) {
-    assert.deepEqual(nav[0].items.map((i) => String(i.href)), ['/events', '/meetups', '/ideas', '/wallet', '/support']);
+    assert.deepEqual(nav[0].items.map((i) => String(i.href)), ['/events', '/events?view=special', '/ideas', '/portfolio?view=wallet', '/support']);
   }
 });

@@ -4,6 +4,7 @@ import { cloneElement, useEffect } from 'react';
 import { Platform, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AnimatedSplash } from '../src/components/AnimatedSplash';
+import { AppLock } from '../src/components/AppLock';
 import { Sidebar } from '../src/components/Sidebar';
 import { Loading } from '../src/components/ui';
 import { AuthProvider, useAuth } from '../src/lib/auth';
@@ -82,7 +83,7 @@ export default function Root() {
   return (
     <SafeAreaProvider style={{ backgroundColor: c.obsidian }}>
       <StatusBar style="light" />
-      <AuthProvider><Gate /><AnimatedSplash /></AuthProvider>
+      <AuthProvider><Gate /><AppLock /><AnimatedSplash /></AuthProvider>
     </SafeAreaProvider>
   );
 }

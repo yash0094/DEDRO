@@ -1,9 +1,9 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { Image, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Image, Pressable, ScrollView, Text, View } from 'react-native';
 import { FounderDash, FounderHero, useFounderData } from '../../src/components/FounderDash';
-import { Priorities } from '../../src/components/Priorities';
+import { Priorities, SupportTile } from '../../src/components/Priorities';
 import { Glyph } from '../../src/components/icons';
 import { Header } from '../../src/components/Header';
 import { useMode } from '../../src/lib/mode';
@@ -34,7 +34,6 @@ type Dash = {
   tags: [string, number][];
 };
 
-function greeting() { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; }
 
 export default function Home() {
   const { uid, profile } = useAuth();
@@ -49,7 +48,6 @@ export default function Home() {
   const [order, setOrder] = useState<string[]>(WIDGETS.map((w) => w[0]));
   const [off, setOff] = useState<string[]>([]);
   const [custom, setCustom] = useState(false);
-  const [ask, setAsk] = useState('');
   const [story, setStory] = useState<Story | null>(null);
   const [newStory, setNewStory] = useState(false);
   const [caption, setCaption] = useState('');
@@ -109,11 +107,6 @@ export default function Home() {
   const cash = d?.wallet ?? 0;
   const net = t.current + cash;
   const spark = series(d?.inv ?? []).slice(-12);
-  const attention = d ? [
-    d.messages ? `${d.messages} unread message${d.messages === 1 ? '' : 's'}` : '',
-    d.requests ? `${d.requests} connection request${d.requests === 1 ? '' : 's'}` : '',
-    d.inProgress ? `${d.inProgress} application${d.inProgress === 1 ? '' : 's'} in progress` : '',
-  ].filter(Boolean) : [];
 
   const posts = useMemo(() => {
     const f = feed.data; if (!f) return null;
@@ -154,8 +147,8 @@ export default function Home() {
             <StatTile label="Returns" value={`${t.up ? '+' : '−'}${inrShort(Math.abs(t.gain))}`} tone={t.up ? 'gain' : 'loss'} style={{ minWidth: 0 }} />
           </View>
           <View style={{ flexDirection: 'row', gap: sp.sm, marginTop: sp.md }}>
-            <Button title="Add" size="sm" onPress={() => router.push('/wallet?do=add')} style={{ flex: 1 }} />
-            <Button title="Transfer" size="sm" kind="secondary" onPress={() => router.push('/wallet?do=send')} style={{ flex: 1 }} />
+            <Button title="Add" size="sm" onPress={() => router.push('/portfolio?view=wallet&do=add')} style={{ flex: 1 }} />
+            <Button title="Transfer" size="sm" kind="secondary" onPress={() => router.push('/portfolio?view=wallet&do=send')} style={{ flex: 1 }} />
             <Button title="Details" size="sm" kind="secondary" onPress={() => router.push('/analytics')} style={{ flex: 1 }} />
           </View>
         </Panel>);
@@ -198,36 +191,18 @@ export default function Home() {
 
   return (
     <Screen header={<Header />}>
-      {/* Command centre */}
-      <View style={{ backgroundColor: c.surface2, borderRadius: r.md, borderWidth: 0, borderColor: c.line, padding: sp.lg, gap: sp.md }}>
-        <View style={{ gap: 4 }}>
-          <Text style={{ color: c.faint, fontSize: 12.5, fontWeight: '600' }}>{new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</Text>
-          <Text accessibilityRole="header" style={{ color: c.ink, fontSize: 22, fontWeight: '800', letterSpacing: -0.4 }}>{greeting()}{profile?.full_name ? `, ${profile.full_name.split(' ')[0]}` : ''}</Text>
-          {founder ? <Text style={{ color: c.muted, fontSize: 13.5, lineHeight: 19 }}>Your companies, hiring and fundraising in one place.</Text> : d === null ? <Shimmer width={220} /> : (
-            <Text style={{ color: c.muted, fontSize: 13.5, lineHeight: 19 }}>
-              {attention.length ? <>You have {attention.map((a, i) => <Text key={a}>{i ? (i === attention.length - 1 ? ' and ' : ', ') : ''}<Text style={{ color: c.ink, textDecorationLine: 'underline' }} onPress={() => router.push(a.includes('message') ? '/messages' : a.includes('request') ? '/network' : '/applications')}>{a}</Text></Text>)}.</> : 'You are all caught up.'}
-            </Text>
-          )}
-        </View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: sp.sm, borderRadius: r.sm + 2, borderWidth: 0, borderColor: c.line, backgroundColor: c.input, paddingLeft: sp.md }}>
-          <Glyph name="spark" size={18} color={c.amethystBright} />
-          <TextInput value={ask} onChangeText={setAsk} onSubmitEditing={() => router.push({ pathname: '/ai', params: { q: ask.trim() } })} returnKeyType="send"
-            placeholder="Ask, search or act across DEDRO" placeholderTextColor={c.faint} accessibilityLabel="Ask DEDRO AI" style={{ flex: 1, minHeight: 46, color: c.ink, fontSize: 14.5 }} />
-        </View>
-      </View>
-
       <Priorities />
 
-      <Text accessibilityRole="header" style={{ color: c.ink, fontSize: 16.5, fontWeight: '800', marginTop: sp.sm }}>{founder ? 'Your business' : mode === 'user' ? 'Your money' : 'Your investments'}</Text>
-      {!founder ? (
+      <Text accessibilityRole="header" style={{ color: c.ink, fontSize: 16.5, fontWeight: '800', marginTop: sp.sm }}>Portfolio</Text>
+      {(
         <View style={{ backgroundColor: c.surface, borderRadius: r.md, padding: sp.lg, gap: sp.md }}>
           <Pressable onPress={() => router.push('/portfolio')} accessibilityRole="button" accessibilityLabel="Net worth, open portfolio" style={{ gap: 2 }}>
-            <Text style={{ color: c.faint, fontSize: 12, fontWeight: '700', letterSpacing: 1.2 }}>{mode === 'user' ? 'WALLET AND HOLDINGS · DEMO' : 'NET WORTH · DEMO'}</Text>
+            <Text style={{ color: c.faint, fontSize: 12, fontWeight: '700', letterSpacing: 1.2 }}>NET WORTH · DEMO</Text>
             {!d ? <Shimmer width={160} height={30} /> : <Text style={{ color: c.ink, fontSize: 30, fontWeight: '800', letterSpacing: -0.6, fontVariant: ['tabular-nums'] }}>{inrShort(net)}</Text>}
             <Text style={{ color: t.invested ? (t.up ? c.gain : c.loss) : c.faint, fontSize: 12.5 }}>{t.invested ? `${t.up ? '↗ +' : '↘ −'}${inrShort(Math.abs(t.gain))} (${t.pct}%) on holdings` : 'Holdings plus demo wallet'}</Text>
           </Pressable>
           <View style={{ flexDirection: 'row', gap: sp.sm }}>
-            {([['Cash', d ? (d.wallet === null ? 'Open' : inrShort(cash)) : '…', '/wallet'], ['Inbox', d ? String(d.unread) : '…', '/notifications'], ['Applied', d ? String(d.inProgress) : '…', '/applications']] as const).map(([l, v, h]) => (
+            {([['Cash', d ? (d.wallet === null ? 'Open' : inrShort(cash)) : '…', '/portfolio?view=wallet'], ['Inbox', d ? String(d.unread) : '…', '/notifications'], ['Applied', d ? String(d.inProgress) : '…', '/applications']] as const).map(([l, v, h]) => (
               <Pressable key={l} onPress={() => router.push(h as never)} accessibilityRole="button" accessibilityLabel={`${l}: ${v}`}
                 style={({ pressed }) => ({ flex: 1, borderRadius: r.sm + 2, backgroundColor: pressed ? c.elevated : c.input, paddingVertical: 10, paddingHorizontal: 12, gap: 2 })}>
                 <Text style={{ color: c.faint, fontSize: 11 }}>{l}</Text>
@@ -236,7 +211,7 @@ export default function Home() {
             ))}
           </View>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            {(mode === 'user' ? [['Add', 'plus', '/wallet?do=add'], ['Transfer', 'swap', '/wallet?do=send'], ['Jobs', 'brief', '/careers'], ['Events', 'cal', '/events']] as const : [['Add', 'plus', '/wallet?do=add'], ['Transfer', 'swap', '/wallet?do=send'], ['Deals', 'target', '/deals'], ['Markets', 'trend', '/markets']] as const).map(([l, ic, h]) => (
+            {([['Add', 'plus', '/portfolio?view=wallet&do=add'], ['Transfer', 'swap', '/portfolio?view=wallet&do=send'], ['Wallet', 'wallet', '/portfolio?view=wallet'], ['Investments', 'pie', '/portfolio?view=investments']] as const).map(([l, ic, h]) => (
               <Pressable key={l} onPress={() => router.push(h as never)} accessibilityRole="button" accessibilityLabel={l} style={{ alignItems: 'center', gap: 6, width: 68 }}>
                 {({ pressed }) => (<>
                   <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: pressed ? c.elevated : c.active, alignItems: 'center', justifyContent: 'center' }}><Glyph name={ic} size={20} color={c.amethystBright} /></View>
@@ -246,7 +221,10 @@ export default function Home() {
             ))}
           </View>
         </View>
-      ) : <FounderHero q={fq} />}
+      )}
+      {founder ? <Text accessibilityRole="header" style={{ color: c.ink, fontSize: 16.5, fontWeight: '800', marginTop: sp.sm }}>Your business</Text> : null}
+      {founder ? <FounderHero q={fq} /> : null}
+      <SupportTile />
 
 
       <Text accessibilityRole="header" style={{ color: c.ink, fontSize: 16.5, fontWeight: '800', marginTop: sp.sm }}>Community updates</Text>

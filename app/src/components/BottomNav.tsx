@@ -5,8 +5,8 @@ import { navHidden, showNav } from '../lib/navbar';
 import { bp, c } from '../theme';
 import { Glyph } from './icons';
 
-/** The five DEDRO essentials, the same in every view. Everything else is under More (top right). */
-export const PRIMARY: [string, string, string][] = [['index', 'Home', 'home'], ['events', 'Events', 'cal'], ['meetups', 'Meetups', 'star'], ['ideas', 'Ideas', 'bulb'], ['wallet', 'Wallet', 'wallet']];
+/** The main five, the same in every view. Everything else is under More (top right). */
+export const PRIMARY: [string, string, string][] = [['index', 'Home', 'home'], ['events', 'Events', 'cal'], ['portfolio', 'Portfolio', 'pie'], ['ideas', 'Ideas', 'bulb'], ['profile', 'Profile', 'user']];
 
 /** Floating bottom bar. Slides away on scroll down, back on scroll up. */
 export function BottomNav({ state, navigation }: BottomTabBarProps) {
@@ -22,9 +22,8 @@ export function BottomNav({ state, navigation }: BottomTabBarProps) {
           const route = state.routes.find((r) => r.name === name);
           if (!route) return null;
           const on = current === name;
-          const special = name === 'meetups';
           return (
-            <Pressable key={name} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={special ? 'DEDRO Special meetups' : label}
+            <Pressable key={name} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={label}
               onPress={() => {
                 showNav();
                 const e = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
@@ -32,7 +31,7 @@ export function BottomNav({ state, navigation }: BottomTabBarProps) {
               }}
               style={st.item}>
               <View style={[st.icon, on && { backgroundColor: c.active }]}>
-                <Glyph name={icon} size={21} color={on ? (special ? c.gold : c.amethystBright) : special ? c.gold : c.faint} sw={on ? 2.1 : 1.8} />
+                <Glyph name={icon} size={21} color={on ? c.amethystBright : c.faint} sw={on ? 2.1 : 1.8} />
               </View>
               <Text numberOfLines={1} style={[st.label, on && { color: c.ink }]}>{label}</Text>
             </Pressable>

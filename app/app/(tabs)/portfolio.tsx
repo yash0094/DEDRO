@@ -1,11 +1,12 @@
-import { Redirect, router, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Header } from '../../src/components/Header';
+import { Wallet } from '../../src/components/Wallet';
 import { InvestmentForm } from '../../src/components/InvestmentForm';
 import { Progress } from '../../src/components/kit';
 import { LineChart } from '../../src/components/LineChart';
-import { Badge, Button, Card, Empty, ErrorText, ListRow, Notice, PageTitle, Screen, SectionHeader, Shimmer, StatTile } from '../../src/components/ui';
+import { Badge, Button, Card, Empty, ErrorText, ListRow, Notice, PageTitle, Screen, SectionHeader, Shimmer, StatTile, Segmented } from '../../src/components/ui';
 import { useAuth } from '../../src/lib/auth';
 import { currentValue, inr, series, split, totals, type Investment } from '../../src/lib/calc';
 import { inrShort } from '../../src/lib/format';
@@ -55,15 +56,16 @@ export default function Portfolio() {
   const top = [...inv].sort((a, b) => currentValue(b) - currentValue(a)).slice(0, 5);
   const m = (n: number) => (hide ? '₹ ••••' : inrShort(n));
 
-  // The wallet moved to its own tab; old links (?view=wallet) land there.
-  if (params.view === 'wallet') return <Redirect href={params.do ? `/wallet?do=${encodeURIComponent(params.do)}` : '/wallet'} />;
   return (
-    <Screen header={<Header variant="inner" />}>
-      <PageTitle title="Portfolio" badge="Simulated" subtitle="Your simulated net worth, performance and allocation.">
-        <Button title="Add funds" onPress={() => router.push('/wallet?do=add')} style={{ flex: 1, minWidth: 130 }} />
-        <Button title="Transfer" kind="secondary" onPress={() => router.push('/wallet?do=send')} style={{ flex: 1, minWidth: 130 }} />
+    <Screen header={<Header />}>
+      <PageTitle title="Portfolio" badge="Simulated" subtitle="Net worth, wallet and investments. Demo money only.">
+        <Button title="Add funds" onPress={() => router.push('/portfolio?view=wallet&do=add')} style={{ flex: 1, minWidth: 130 }} />
+        <Button title="Transfer" kind="secondary" onPress={() => router.push('/portfolio?view=wallet&do=send')} style={{ flex: 1, minWidth: 130 }} />
       </PageTitle>
+      <Segmented value={view} onChange={pick} options={[['overview', 'Overview'], ['wallet', 'Wallet'], ['investments', 'Investments']]} />
       <ErrorText text={data.err} />
+
+      {view === 'wallet' ? <Wallet /> : null}
 
 
       {view === 'overview' ? (!data.data ? <Shimmer width="100%" height={260} radius={12} /> : (

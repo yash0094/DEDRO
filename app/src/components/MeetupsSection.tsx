@@ -1,14 +1,13 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Image, Pressable, Text, View } from 'react-native';
-import { Header } from '../../src/components/Header';
-import { Glyph } from '../../src/components/icons';
-import { Button, ErrorText, Notice, Screen, SectionHeader, Shimmer } from '../../src/components/ui';
-import { useAuth } from '../../src/lib/auth';
-import { countdown } from '../../src/lib/parse';
-import { errorText, mediaUrl, supabase } from '../../src/lib/supabase';
-import { rows, useLoad } from '../../src/lib/useLoad';
-import { c, r, sp } from '../../src/theme';
+import { Glyph } from './icons';
+import { Button, ErrorText, Notice, SectionHeader, Shimmer } from './ui';
+import { useAuth } from '../lib/auth';
+import { countdown } from '../lib/parse';
+import { errorText, mediaUrl, supabase } from '../lib/supabase';
+import { rows, useLoad } from '../lib/useLoad';
+import { c, r, sp } from '../theme';
 
 type M = { id: string; title: string; description: string; starts_at: string; venue: string; online: boolean; capacity: number | null; cover_path: string | null; recap: string; recording_url: string };
 const when = (iso: string) => new Date(iso).toLocaleString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
@@ -18,8 +17,8 @@ const WHAT: [string, string, string][] = [
   ['handshake', 'Leave with people', 'Co-founders, mentors, first customers.'],
 ];
 
-/** DEDRO Special: founder meetups organised by DEDRO. Only DEDRO admins can create them (enforced in the database). */
-export default function Meetups() {
+/** DEDRO Special inside Events: founder meetups organised by DEDRO. Only DEDRO admins can create them (enforced in the database). */
+export function MeetupsSection() {
   const { uid, isGuest, profile } = useAuth();
   const [err, setErr] = useState<string | null>(null);
   const d = useLoad(async () => {
@@ -39,13 +38,13 @@ export default function Meetups() {
   const admin = profile?.role === 'admin';
 
   return (
-    <Screen header={<Header />}>
+    <>
       <View style={{ gap: 6 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <Glyph name="star" size={16} color={c.gold} sw={2} />
           <Text style={{ color: c.gold, fontSize: 11.5, fontWeight: '800', letterSpacing: 2.4 }}>DEDRO SPECIAL</Text>
         </View>
-        <Text accessibilityRole="header" style={{ color: c.ink, fontSize: 24, fontWeight: '800', letterSpacing: -0.4 }}>Founder Meetups</Text>
+        <Text accessibilityRole="header" style={{ color: c.ink, fontSize: 20, fontWeight: '800', letterSpacing: -0.3 }}>Founder Meetups</Text>
         <Text style={{ color: c.muted, fontSize: 13.5, lineHeight: 19 }}>Organised by the DEDRO team. Meet founders, entrepreneurs and innovators in person.</Text>
       </View>
       <ErrorText text={err ?? d.err} />
@@ -123,6 +122,6 @@ export default function Meetups() {
 
       {admin ? <Button title="Create a DEDRO meetup" kind="secondary" onPress={() => router.push('/event/new?kind=meetup')} /> : null}
       <Notice text="Only the DEDRO team can create meetups here, so every meetup on this page is official." />
-    </Screen>
+    </>
   );
 }

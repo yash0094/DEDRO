@@ -1,11 +1,12 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
-import { Text } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Switch, Text, View } from 'react-native';
 import { Header } from '../src/components/Header';
 import { Badge, Button, Card, ErrorText, Field, ListRow, Notice, PageTitle, Screen, SectionHeader } from '../src/components/ui';
 import { useAuth } from '../src/lib/auth';
 import { rpcOk, supabase } from '../src/lib/supabase';
 import { c, sp } from '../src/theme';
+import { deviceSecured, lockEnabled, setLockEnabled, supported, unlock } from '../src/lib/applock';
 
 /** Sign-in details, sign out, delete account. Admins also get the admin console here. */
 export default function Security() {
@@ -14,6 +15,12 @@ export default function Security() {
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const email = session?.user.email;
+  const [lock, setLock] = useState<{ on: boolean; secured: boolean } | null>(null);
+  useEffect(() => { if (supported) Promise.all([lockEnabled(), deviceSecured()]).then(([on, secured]) => setLock({ on, secured })); }, []);
+  async function flipLock(v: boolean) {
+    if (!(await unlock(v ? 'Turn on app lock' : 'Turn off app lock'))) return; // changing it needs the fingerprint or PIN too
+    await setLockEnabled(v); setLock((l) => (l ? { ...l, on: v } : l));
+  }
   async function signOut() { await supabase.auth.signOut(); router.replace('/sign-in'); }
   async function del() {
     setBusy(true);
@@ -25,6 +32,17 @@ export default function Security() {
   return (
     <Screen header={<Header variant="inner" />} withNav={false}>
       <PageTitle title="Security" subtitle="Your sign-in and account." />
+      <Card style={{ gap: sp.sm }}>
+        <SectionHeader title="App lock" caption="Open DEDRO only with your fingerprint, face, or phone PIN, pattern or password. Locks again after 30 seconds away." />
+        {!supported ? <Text style={{ color: c.faint, fontSize: 13 }}>Available in the DEDRO phone app.</Text> : !lock ? null : !lock.secured ? (
+          <Notice tone="caution" text="Your phone has no screen lock. Set a fingerprint, PIN, pattern or password in your phone settings, then come back to turn this on." />
+        ) : (
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <Text style={{ color: c.ink, flex: 1, fontWeight: '600' }}>{lock.on ? 'On' : 'Off'}</Text>
+            <Switch value={lock.on} onValueChange={flipLock} trackColor={{ true: c.amethyst, false: c.active }} accessibilityLabel="App lock" />
+          </View>
+        )}
+      </Card>
       <Card style={{ gap: 0 }}>
         <ListRow first title="Signed in as" value={isGuest ? 'Guest' : email ?? 'Google account'} />
         <ListRow title="Sign-in protection" subtitle="Every sign-in passes a Cloudflare bot check" right={<Badge label="On" tone="gain" />} />
