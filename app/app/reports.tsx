@@ -4,6 +4,7 @@ import { ErrorText, Button, Card, ListRow, Notice, PageTitle, Screen } from '../
 import { useAuth } from '../src/lib/auth';
 import { csv, currentValue, totals } from '../src/lib/calc';
 import { download } from '../src/lib/download';
+import { escapeHtml } from '../src/lib/format';
 import { loadEntries, loadInvestments } from '../src/lib/finance';
 import { useLoad } from '../src/lib/useLoad';
 import { sp } from '../src/theme';
@@ -20,13 +21,14 @@ export default function Reports() {
     if (Platform.OS !== 'web' || typeof window === 'undefined') return;
     const t = totals(inv);
     const w = window.open('', '_blank'); if (!w) return;
-    const rowsHtml = inv.map((x) => `<tr><td>${x.name.replace(/</g, '&lt;')}</td><td>${x.category}</td><td style="text-align:right">₹${x.amount.toLocaleString('en-IN')}</td><td style="text-align:right">₹${currentValue(x).toLocaleString('en-IN')}</td></tr>`).join('');
+    const rowsHtml = inv.map((x) => `<tr><td>${escapeHtml(x.name)}</td><td>${escapeHtml(x.category)}</td><td style="text-align:right">₹${x.amount.toLocaleString('en-IN')}</td><td style="text-align:right">₹${currentValue(x).toLocaleString('en-IN')}</td></tr>`).join('');
     w.document.write(`<html><head><title>DEDRO financial summary ${today}</title><style>body{font-family:Arial;padding:32px;color:#111}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #ddd;padding:8px;font-size:13px}th{text-align:left}</style></head><body>
-      <h2>DEDRO financial summary</h2><p>${(profile?.full_name ?? '').replace(/</g, '&lt;')} · ${today} · Demo data, not investment advice.</p>
+      <h2>DEDRO financial summary</h2><p>${escapeHtml(profile?.full_name ?? '')} · ${today} · Demo data, not investment advice.</p>
       <p>Invested ₹${t.invested.toLocaleString('en-IN')} · Current ₹${t.current.toLocaleString('en-IN')} · Return ${t.pct}%</p>
       <table><tr><th>Holding</th><th>Category</th><th style="text-align:right">Invested</th><th style="text-align:right">Value</th></tr>${rowsHtml}</table>
-      <script>window.print()</script></body></html>`);
+      </body></html>`);
     w.document.close();
+    w.focus(); w.print(); // printed from here: the live site's security policy blocks scripts written into a page
   }
   const months = [...new Set(entries.map((e) => e.created_at.slice(0, 7)))].sort().reverse().slice(0, 6);
   return (

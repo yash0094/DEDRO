@@ -25,3 +25,8 @@ test('risk numbers', () => {
   assert.equal(cagr(100, 121, 2), 10);
 });
 test('csv escapes quotes', () => { assert.equal(csv([['a"b', 1]]), '"a""b","1"'); });
+
+test('csv: text that looks like a formula is defused, numbers stay numbers', () => {
+  const out = csv([['=HYPERLINK("http://evil","x")', '+1', '-2', '@SUM(A1)', 'normal', -250.5, '2026-12-20']]);
+  assert.equal(out, `"'=HYPERLINK(""http://evil"",""x"")","'+1","'-2","'@SUM(A1)","normal","-250.5","2026-12-20"`);
+});

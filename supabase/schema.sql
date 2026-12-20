@@ -47,7 +47,7 @@ end $$;
 create table public.profiles (
   id          uuid primary key references auth.users(id) on delete cascade,
   full_name   text not null default '' check (char_length(full_name) <= 80),
-  username    text unique check (username ~ '^[a-z0-9_.]{3,30}$'),
+  username    text unique check (username ~ '^[a-z0-9_.]{3,30}$' and username !~ '^(admin|administrator|dedro|dedro_.*|.*_dedro|support|help|security|official|staff|team|moderator|mod|root|system|null|undefined|api|www|billing|payments?|wallet|kyc)$'),   -- reserved: nobody can pose as staff
   headline    text not null default '' check (char_length(headline) <= 140),
   bio         text not null default '' check (char_length(bio) <= 600),
   location    text not null default '' check (char_length(location) <= 80),
@@ -1952,9 +1952,10 @@ values ('public-media', 'public-media', true, 5242880, array['image/jpeg','image
 on conflict (id) do update set public = true, file_size_limit = 5242880, allowed_mime_types = array['image/jpeg','image/png','image/webp'];
 
 create policy "dedro: upload into your own folder" on storage.objects for insert to authenticated
-  with check (bucket_id = 'public-media' and (storage.foldername(name))[1] = auth.uid()::text);
+  with check (bucket_id = 'public-media' and (storage.foldername(name))[1] = auth.uid()::text and name !~ '\.\.' and not public.is_guest());
 create policy "dedro: replace your own files" on storage.objects for update to authenticated
-  using (bucket_id = 'public-media' and (storage.foldername(name))[1] = auth.uid()::text);
+  using (bucket_id = 'public-media' and (storage.foldername(name))[1] = auth.uid()::text and not public.is_guest())
+  with check (bucket_id = 'public-media' and (storage.foldername(name))[1] = auth.uid()::text and name !~ '\.\.');
 create policy "dedro: delete your own files" on storage.objects for delete to authenticated
   using (bucket_id = 'public-media' and (storage.foldername(name))[1] = auth.uid()::text);
 
@@ -1964,7 +1965,7 @@ values ('private-docs', 'private-docs', false, 10485760, array['application/pdf'
   'application/vnd.openxmlformats-officedocument.presentationml.presentation'])
 on conflict (id) do update set public = false, file_size_limit = 10485760, allowed_mime_types = excluded.allowed_mime_types;
 create policy "dedro: private docs upload to own folder" on storage.objects for insert to authenticated
-  with check (bucket_id = 'private-docs' and (storage.foldername(name))[1] = auth.uid()::text and not public.is_guest());
+  with check (bucket_id = 'private-docs' and (storage.foldername(name))[1] = auth.uid()::text and name !~ '\.\.' and not public.is_guest());
 create policy "dedro: private docs read own or shared" on storage.objects for select to authenticated
   using (bucket_id = 'private-docs' and ((storage.foldername(name))[1] = auth.uid()::text
     or exists (select 1 from public.documents d where d.path = name and d.shared and public.has_interest(d.company_id))));

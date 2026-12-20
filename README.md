@@ -18,6 +18,10 @@ Everything to do with money is simulated. No real payments are taken or sent.
 | `app/src/components/` | Shared UI (design system in `ui.tsx`). |
 | `supabase/schema.sql` | The whole database: tables, security rules, wallet functions, storage rules. |
 | `supabase/tests/run.mjs` | 342 attack and logic tests that run the real schema in PGlite. |
+| `supabase/tests/attacks.mjs` | 43 named attacks (OWASP Top 10 2025) on a throw-away copy of the database. |
+| `app/e2e/security.spec.ts` | 7 website attacks (scripts in text, clickjacking, headers, leaked keys). |
+| `scripts/live-attack.mjs` | Read-only attacks on your own live site and Supabase (run on your computer). |
+| `.github/workflows/ci.yml` | Runs every check on each push; `dependabot.yml` opens security-update pull requests. |
 | `supabase/functions/` | `ai-assistant` and `ai-poster` (Gemini, key kept on the server). |
 
 ## Setup (one time)
@@ -34,8 +38,8 @@ Everything to do with money is simulated. No real payments are taken or sent.
 ## Checks
 
 ```bash
-cd app && npx tsc --noEmit -p . && npm test          # types + 29 unit tests
-cd supabase/tests && npm i @electric-sql/pglite && node run.mjs   # 342 database attack tests
+cd app && npx tsc --noEmit -p . && npm test          # types + 31 unit tests
+cd supabase/tests && npm ci && node run.mjs && node attacks.mjs   # 342 database tests + 43 attacks
 bash scripts/scan-secrets.sh                          # no secrets in git
 ```
 

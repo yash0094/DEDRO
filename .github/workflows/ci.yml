@@ -1,0 +1,51 @@
+# The safety net: runs on every push and pull request. A red cross means "do not deploy this".
+# (Render still deploys from main by itself; look at this check before you trust a new version.)
+name: checks
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "0 4 * * 1"   # every Monday: re-check for newly published security problems
+permissions:
+  contents: read
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  secrets-and-database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: No secrets in the code
+        run: bash scripts/scan-secrets.sh
+      - name: Database rules (342+ checks)
+        working-directory: supabase/tests
+        run: npm ci && node run.mjs
+      - name: Attack suite (43 attacks on the database rules)
+        working-directory: supabase/tests
+        run: node attacks.mjs
+  app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm, cache-dependency-path: app/package-lock.json }
+      - name: Install app packages
+        working-directory: app
+        run: npm ci
+      - name: Type check
+        working-directory: app
+        run: npx tsc --noEmit -p .
+      - name: Unit tests
+        working-directory: app
+        run: npm test
+      - name: Screen and website-attack tests
+        working-directory: app
+        run: npx playwright install --with-deps chromium && npm run e2e
+      - name: Known-vulnerable packages that ship to users (fails only on critical)
+        working-directory: app
+        run: npm audit --omit=dev --audit-level=critical

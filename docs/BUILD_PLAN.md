@@ -17,8 +17,9 @@
 - [x] Docs, checklist, demo script, load-test script
 - [x] Terms gate, demo-money labels, file cleanup on delete, first-week card, receipts
 - [x] Admin wallet reset
-- [x] Screen tests (11 Playwright tests, `npm run e2e`)
-- [x] 342 database tests, 29 unit tests, types clean
+- [x] Screen and website-attack tests (18 Playwright tests, `npm run e2e`)
+- [x] 342 database tests, 43 named attacks, 31 unit tests, types clean
+- [x] CI on every push, Dependabot, Content-Security-Policy, live attack script (see docs/SECURITY_REPORT.md)
 
 ## You do next
 - [ ] Run the new setup SQL in Supabase (schema changed), then sign in again

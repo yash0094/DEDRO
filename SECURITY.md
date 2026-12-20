@@ -83,3 +83,7 @@ Everything is enforced by the database (row-level security + triggers), not only
 - Accepting the Terms is recorded by `accept_terms(version)` only (guests refused, version format checked). `terms_accepted_at` and `terms_version` cannot be edited or cleared directly; tests cover this.
 - Deleting an account first deletes the person's uploaded files through the Storage API (both buckets), then `delete_my_account()` removes any remaining file records under their folder and the login. Files that were shared into other people's folders do not exist: uploads are only allowed into your own folder.
 - Known gap: if the phone goes offline halfway through a deletion, some files may remain until the person retries.
+
+
+## Attack testing (Dec 2026)
+See `docs/SECURITY_REPORT.md`: 43 database attacks, 7 website attacks, a live read-only attack script, CSP header, CI and Dependabot. Run `node supabase/tests/attacks.mjs` and `node scripts/live-attack.mjs`.

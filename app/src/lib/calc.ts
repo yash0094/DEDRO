@@ -66,5 +66,8 @@ export function cagr(start: number, end: number, years: number): number {
 }
 
 export function csv(rows: (string | number)[][]): string {
-  return rows.map((row) => row.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+  // A text cell that starts with = + - @ (or a tab/return) can run as a formula when the file is opened in Excel/Sheets ("CSV injection").
+  // Real numbers are left alone; text gets a leading ' so it stays plain text.
+  const cell = (v: string | number) => { const t = String(v); return typeof v === 'string' && /^[=+\-@\t\r]/.test(t) ? `'${t}` : t; };
+  return rows.map((row) => row.map((v) => `"${cell(v).replace(/"/g, '""')}"`).join(',')).join('\n');
 }

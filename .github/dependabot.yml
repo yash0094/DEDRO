@@ -1,0 +1,15 @@
+# Opens a pull request when a package has a security fix. Review and merge; the checks (ci.yml) run on each one.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /app
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 5
+    groups:
+      expo-sdk: { patterns: ["expo*", "react-native*", "@expo/*", "react", "react-dom"] }   # these must move together
+  - package-ecosystem: npm
+    directory: /supabase/tests
+    schedule: { interval: monthly }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }

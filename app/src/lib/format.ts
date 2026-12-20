@@ -7,3 +7,6 @@ export function inrShort(n: number): string {
   return `${sign}₹${Math.round(a)}`;
 }
 export const signed = (n: number, f: (x: number) => string) => (n > 0 ? '+' : n < 0 ? '−' : '') + f(Math.abs(n)).replace('−', '');
+
+/** Makes text safe to put inside hand-written HTML (the printable report). Escapes & < > " ' so nothing typed by a user can become markup. */
+export const escapeHtml = (s: unknown): string => String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch] as string));
