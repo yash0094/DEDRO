@@ -1,4 +1,5 @@
 import type { Href } from 'expo-router';
+import type { Mode } from './mode';
 
 /**
  * Every DEDRO page, in eight sections. One list drives the menu, the desktop sidebar
@@ -7,78 +8,125 @@ import type { Href } from 'expo-router';
 export type NavItem = { label: string; desc: string; href: Href };
 export type NavGroup = { title: string; items: NavItem[] };
 
-export const NAV: NavGroup[] = [
-  { title: 'Home', items: [
-    { label: 'Dashboard', desc: 'Summary, tiles and shortcuts', href: '/' },
-    { label: 'Feed', desc: 'Stories and posts', href: '/?tab=feed' },
-    { label: 'Discover', desc: 'Search everything', href: '/search' },
-    { label: 'Markets', desc: 'Simulated indices and movers', href: '/markets' },
-    { label: 'Opportunities', desc: 'Roles, events, funding', href: '/opportunities' },
-  ] },
-  { title: 'Finance', items: [
-    { label: 'Portfolio', desc: 'Net worth and allocation', href: '/portfolio' },
-    { label: 'Wallet', desc: 'Demo money', href: '/portfolio?view=wallet' },
-    { label: 'Investments', desc: 'Your positions', href: '/portfolio?view=investments' },
-    { label: 'Holdings', desc: 'By category', href: '/holdings' },
-    { label: 'Transactions', desc: 'Wallet history', href: '/transactions' },
-    { label: 'Watchlist', desc: 'Lists and alerts', href: '/watchlist' },
-    { label: 'Analytics', desc: 'Performance and risk', href: '/analytics' },
-    { label: 'Reports', desc: 'Statements', href: '/reports' },
-    { label: 'Goals', desc: 'Targets', href: '/goals' },
-  ] },
-  { title: 'Business', items: [
-    { label: 'Businesses', desc: 'Company directory', href: '/businesses' },
-    { label: 'Ventures', desc: 'Startups by stage', href: '/ventures' },
-    { label: 'Capital', desc: 'Raising money', href: '/capital' },
-    { label: 'Marketplace', desc: 'Products and services', href: '/marketplace' },
-    { label: 'Careers', desc: 'Open roles', href: '/careers' },
-    { label: 'Partnerships', desc: 'Between companies', href: '/partnerships' },
-    { label: 'Applications', desc: 'Your tracker', href: '/applications' },
-    { label: 'My companies', desc: 'Register, hire, sell', href: '/companies' },
-  ] },
-  { title: 'Network', items: [
-    { label: 'People', desc: 'Connections and requests', href: '/network' },
-    { label: 'Messages', desc: 'Chats', href: '/messages' },
-    { label: 'Communities', desc: 'Groups and threads', href: '/communities' },
-    { label: 'Events', desc: 'Book or host', href: '/events' },
+const SHARED: NavGroup[] = [
+  { title: 'Shared', items: [
     { label: 'Notifications', desc: 'Alerts', href: '/notifications' },
-  ] },
-  { title: 'AI', items: [
-    { label: 'Assistant', desc: 'Chat with saved history', href: '/ai' },
-    { label: 'Research', desc: 'Briefs on a topic', href: '/ai?ws=research' },
-    { label: 'Documents', desc: 'Paste text, get key points', href: '/ai?ws=documents' },
-    { label: 'Finance', desc: 'Ratios and valuation', href: '/ai?ws=finance' },
-    { label: 'Business', desc: 'Plans and pitches', href: '/ai?ws=business' },
-    { label: 'Studio', desc: 'Posters and brand tools', href: '/studio' },
-  ] },
-  { title: 'Learning', items: [
     { label: 'Academy', desc: 'Courses and progress', href: '/academy' },
-    { label: 'Certificates', desc: 'Finished courses', href: '/certificates' },
-  ] },
-  { title: 'Personal', items: [
-    { label: 'Profile', desc: 'Your view and public view', href: '/profile' },
-    { label: 'Membership', desc: 'Plans, never charged', href: '/membership' },
-    { label: 'Verification', desc: 'Simulated checks', href: '/verification' },
+    { label: 'Marketplace', desc: 'Products and services', href: '/marketplace' },
     { label: 'Saved', desc: 'Bookmarks and saved roles', href: '/saved' },
+    { label: 'Search', desc: 'Search everything', href: '/search' },
+    { label: 'Support', desc: 'Help and tickets', href: '/support' },
   ] },
   { title: 'Settings', items: [
     { label: 'Account', desc: 'Profile details', href: '/settings' },
     { label: 'Appearance', desc: 'Motion and sound', href: '/appearance' },
     { label: 'Security', desc: 'Sign out, delete', href: '/security' },
-    { label: 'Support', desc: 'Help and tickets', href: '/support' },
     { label: 'Privacy', desc: 'What we collect', href: '/privacy' },
     { label: 'Terms', desc: 'Rules of use', href: '/terms' },
   ] },
 ];
+
+/** INVESTOR: find, track and allocate capital. */
+export const NAV_INVESTOR: NavGroup[] = [
+  { title: 'Home', items: [
+    { label: 'Dashboard', desc: 'Net worth, cash and markets', href: '/' },
+    { label: 'Feed', desc: 'Stories and posts', href: '/?tab=feed' },
+    { label: 'Markets', desc: 'Simulated indices and movers', href: '/markets' },
+  ] },
+  { title: 'Discover', items: [
+    { label: 'Businesses', desc: 'Company directory', href: '/businesses' },
+    { label: 'Ventures', desc: 'Startups by stage', href: '/ventures' },
+    { label: 'Fundraising', desc: 'Rounds open for interest', href: '/capital' },
+    { label: 'Opportunities', desc: 'Roles, events, funding', href: '/opportunities' },
+  ] },
+  { title: 'Portfolio', items: [
+    { label: 'Overview', desc: 'Net worth and allocation', href: '/portfolio' },
+    { label: 'Investments', desc: 'Your positions', href: '/portfolio?view=investments' },
+    { label: 'Holdings', desc: 'By category', href: '/holdings' },
+    { label: 'Watchlist', desc: 'Lists and alerts', href: '/watchlist' },
+    { label: 'Wallet', desc: 'Demo money', href: '/portfolio?view=wallet' },
+    { label: 'Transactions', desc: 'Wallet history', href: '/transactions' },
+    { label: 'Goals', desc: 'Targets', href: '/goals' },
+  ] },
+  { title: 'Research', items: [
+    { label: 'Analytics', desc: 'Performance and risk', href: '/analytics' },
+    { label: 'Reports', desc: 'Statements', href: '/reports' },
+    { label: 'AI research', desc: 'Briefs on a topic', href: '/ai?ws=research' },
+    { label: 'AI finance', desc: 'Ratios and valuation', href: '/ai?ws=finance' },
+    { label: 'Documents', desc: 'Paste text, get key points', href: '/ai?ws=documents' },
+    { label: 'Assistant', desc: 'Chat with saved history', href: '/ai' },
+  ] },
+  { title: 'Network', items: [
+    { label: 'People', desc: 'Founders and investors', href: '/network' },
+    { label: 'Messages', desc: 'Chats', href: '/messages' },
+    { label: 'Communities', desc: 'Groups and threads', href: '/communities' },
+    { label: 'Events', desc: 'Book events', href: '/events' },
+  ] },
+  { title: 'Investor profile', items: [
+    { label: 'Profile', desc: 'Your view and public view', href: '/profile' },
+    { label: 'Verification', desc: 'Simulated checks', href: '/verification' },
+    { label: 'Membership', desc: 'Plans, never charged', href: '/membership' },
+  ] },
+  ...SHARED,
+];
+
+/** FOUNDER: start, run, hire and finance companies. */
+export const NAV_FOUNDER: NavGroup[] = [
+  { title: 'Home', items: [
+    { label: 'Dashboard', desc: 'Companies, hiring, replies', href: '/' },
+    { label: 'Feed', desc: 'Stories and posts', href: '/?tab=feed' },
+  ] },
+  { title: 'My businesses', items: [
+    { label: 'My companies', desc: 'Manage, hire, sell', href: '/companies' },
+    { label: 'Register a company', desc: 'Start a new workspace', href: '/company/new' },
+    { label: 'Directory', desc: 'Other companies', href: '/businesses' },
+  ] },
+  { title: 'Hiring', items: [
+    { label: 'Hiring', desc: 'Roles and applicants', href: '/employer' },
+    { label: 'Careers', desc: 'Open roles on DEDRO', href: '/careers' },
+  ] },
+  { title: 'Funding', items: [
+    { label: 'Capital', desc: 'Raise and track interest', href: '/capital' },
+    { label: 'Ventures', desc: 'Startups by stage', href: '/ventures' },
+    { label: 'Partnerships', desc: 'Between companies', href: '/partnerships' },
+  ] },
+  { title: 'Grow', items: [
+    { label: 'Studio', desc: 'Posters and brand tools', href: '/studio' },
+    { label: 'AI business', desc: 'Plans and pitches', href: '/ai?ws=business' },
+    { label: 'AI finance', desc: 'Ratios and valuation', href: '/ai?ws=finance' },
+    { label: 'Documents', desc: 'Paste text, get key points', href: '/ai?ws=documents' },
+    { label: 'Assistant', desc: 'Chat with saved history', href: '/ai' },
+    { label: 'Host an event', desc: 'Create an event', href: '/event/new' },
+  ] },
+  { title: 'Network', items: [
+    { label: 'People', desc: 'Team, partners, investors', href: '/network' },
+    { label: 'Messages', desc: 'Chats', href: '/messages' },
+    { label: 'Communities', desc: 'Groups and threads', href: '/communities' },
+    { label: 'Events', desc: 'Book or host', href: '/events' },
+  ] },
+  { title: 'Founder profile', items: [
+    { label: 'Profile', desc: 'Your view and public view', href: '/profile' },
+    { label: 'Verification', desc: 'Simulated checks', href: '/verification' },
+    { label: 'Applications', desc: 'Roles you applied for', href: '/applications' },
+  ] },
+  ...SHARED,
+];
+
+export const navFor = (m: Mode): NavGroup[] => (m === 'founder' ? NAV_FOUNDER : NAV_INVESTOR);
+/** Every page of both modes, for search and for pages that belong to neither list. */
+const seen = new Set<string>();
+export const NAV: NavGroup[] = [...NAV_INVESTOR, ...NAV_FOUNDER.filter((g) => !['Home', 'Network', 'Shared', 'Settings'].includes(g.title))]
+  .map((g) => ({ ...g, items: g.items.filter((i) => { const k = String(i.href); if (seen.has(k)) return false; seen.add(k); return true; }) }))
+  .filter((g) => g.items.length);
 
 export function splitHref(href: string) {
   const [path, q = ''] = href.split('?');
   return { path, query: Object.fromEntries(q.split('&').filter(Boolean).map((kv) => kv.split('=').map(decodeURIComponent) as [string, string])) };
 }
 /** Section and item for the current page; an exact query match wins over a bare path. */
-export function findCurrent(path: string, params: Record<string, unknown>) {
+export function findCurrent(path: string, params: Record<string, unknown>, groups: NavGroup[] = NAV) {
   let best: { group: NavGroup; item: NavItem; score: number } | null = null;
-  for (const group of NAV) for (const item of group.items) {
+  for (const group of groups) for (const item of group.items) {
     const h = splitHref(String(item.href));
     if (h.path !== path) continue;
     const keys = Object.keys(h.query);

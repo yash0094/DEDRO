@@ -1,14 +1,16 @@
 import { router, useGlobalSearchParams, usePathname } from 'expo-router';
 import { useRef } from 'react';
 import { Pressable, ScrollView, Text } from 'react-native';
-import { findCurrent } from '../lib/nav';
+import { findCurrent, NAV } from '../lib/nav';
+import { useNav } from '../lib/mode';
 import { c, MAX_W, r, sp } from '../theme';
 
 /** Under the app bar: the other pages of the section you are in, so you can move sideways without the menu. */
 export function SectionTabs() {
   const path = usePathname();
   const params = useGlobalSearchParams();
-  const cur = findCurrent(path, params);
+  const mine = useNav();
+  const cur = findCurrent(path, params, mine) ?? findCurrent(path, params, NAV);
   const ref = useRef<ScrollView>(null);
   if (!cur) return null;
   return (

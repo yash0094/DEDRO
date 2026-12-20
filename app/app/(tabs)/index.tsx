@@ -231,6 +231,17 @@ export default function Home() {
         <StatTile label="In progress" loading={!d} count={d ? d.inProgress : undefined} format={(n) => String(Math.round(n))} value="" sub="applications" onPress={() => router.push('/applications')} />
       </View> : null}
 
+      {!founder && d && !t.invested ? (
+        <Panel id="i.start" title="Start investing" caption="Demo money only. Nothing real moves.">
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: sp.sm }}>
+            <Button title="Add demo funds" size="sm" onPress={() => router.push('/portfolio?view=wallet&do=add')} />
+            <Button title="Record an investment" size="sm" kind="secondary" onPress={() => router.push('/portfolio?view=investments')} />
+            <Button title="Explore ventures" size="sm" kind="secondary" onPress={() => router.push('/ventures')} />
+            <Button title="Open fundraising" size="sm" kind="secondary" onPress={() => router.push('/capital')} />
+          </View>
+        </Panel>
+      ) : null}
+
       {!founder ? <Ticker /> : null}
 
       {/* Stories */}

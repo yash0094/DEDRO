@@ -3,13 +3,18 @@ import { useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { Header } from '../src/components/Header';
 import { PageTitle, Screen } from '../src/components/ui';
-import { NAV as SERVICES } from '../src/lib/nav';
+import { useMode, useNav } from '../src/lib/mode';
 import { c, r, sp } from '../src/theme';
 
-const SHORTCUTS: [string, string][] = [['Add funds', '/portfolio?view=wallet&do=add'], ['New post', '/compose'], ['Ask AI', '/ai'], ['Saved', '/saved']];
+const SHORTCUTS: Record<'investor' | 'founder', [string, string][]> = {
+  investor: [['Add funds', '/portfolio?view=wallet&do=add'], ['New post', '/compose'], ['Ask AI', '/ai'], ['Saved', '/saved']],
+  founder: [['My companies', '/companies'], ['New post', '/compose'], ['Ask AI', '/ai'], ['Hiring', '/employer']],
+};
 
 /** The DEDRO menu: eight sections that fold open, a search box over every item, and four shortcuts. */
 export default function Services() {
+  const SERVICES = useNav();
+  const mode = useMode();
   const [q, setQ] = useState('');
   const [open, setOpen] = useState<Record<string, boolean>>({ Home: true });
   usePathname();
@@ -19,9 +24,9 @@ export default function Services() {
     .filter((g) => g.items.length);
   return (
     <Screen header={<Header variant="inner" />} withNav={false}>
-      <PageTitle title="Menu" subtitle="Everything in DEDRO, in eight sections." />
+      <PageTitle title="Menu" subtitle={`${mode === 'founder' ? 'Founder' : 'Investor'} menu. Switch view with the arrows icon at the top.`} />
       <View style={{ flexDirection: 'row', gap: sp.sm }}>
-        {SHORTCUTS.map(([l, h]) => (
+        {SHORTCUTS[mode].map(([l, h]) => (
           <Pressable key={l} onPress={() => router.push(h as never)} accessibilityRole="button"
             style={({ pressed }) => ({ flex: 1, minHeight: 48, borderRadius: r.sm + 2, borderWidth: 1, borderColor: c.line, backgroundColor: pressed ? c.elevated : c.surface2, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 })}>
             <Text style={{ color: c.ink, fontSize: 12, fontWeight: '700', textAlign: 'center' }} numberOfLines={1} adjustsFontSizeToFit>{l}</Text>

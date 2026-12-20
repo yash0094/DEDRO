@@ -1,7 +1,8 @@
 import { router, useGlobalSearchParams, usePathname } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import { findCurrent, NAV as SERVICES } from '../lib/nav';
+import { findCurrent, NAV } from '../lib/nav';
+import { useNav } from '../lib/mode';
 import { c, r, sp } from '../theme';
 
 const MAIN: [string, string][] = [['Home', '/'], ['Portfolio', '/portfolio'], ['Profile', '/profile']];
@@ -9,7 +10,9 @@ const MAIN: [string, string][] = [['Home', '/'], ['Portfolio', '/portfolio'], ['
 /** Desktop sidebar (wide screens on the website): the three main pages, then every section, each folding open. */
 export function Sidebar() {
   const path = usePathname();
-  const cur = findCurrent(path, useGlobalSearchParams());
+  const SERVICES = useNav();
+  const gp = useGlobalSearchParams();
+  const cur = findCurrent(path, gp, SERVICES) ?? findCurrent(path, gp, NAV);
   const [open, setOpen] = useState<Record<string, boolean>>({});
   const isOpen = (t: string) => open[t] ?? cur?.group.title === t;
   const item = (label: string, href: string, indent = false) => {
