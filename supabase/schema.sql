@@ -1623,5 +1623,8 @@ create policy "dedro: admins read kyc files" on storage.objects for select to au
 create policy "dedro: private docs delete own" on storage.objects for delete to authenticated
   using (bucket_id = 'private-docs' and (storage.foldername(name))[1] = auth.uid()::text);
 
+-- Tell the Supabase API to pick up the new tables and columns straight away.
+notify pgrst, 'reload schema';
+
 -- Done. Make yourself admin (replace the email):
 --   update public.profiles set role = 'admin' where id = (select id from auth.users where email = 'you@example.com');
