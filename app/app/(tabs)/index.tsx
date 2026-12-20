@@ -3,13 +3,13 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { Image, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { FounderDash, FounderHero, useFounderData } from '../../src/components/FounderDash';
+import { Priorities } from '../../src/components/Priorities';
 import { Glyph } from '../../src/components/icons';
 import { Header } from '../../src/components/Header';
 import { useMode } from '../../src/lib/mode';
 import { ago, Avatar, Sheet } from '../../src/components/kit';
 import { LineChart } from '../../src/components/LineChart';
 import { PostCard, POST_SELECT, type FeedPost } from '../../src/components/PostCard';
-import { Ticker } from '../../src/components/Ticker';
 import { Badge, Button, Chip, Empty, ErrorText, Field, ListRow, Panel, Screen, Segmented, Shimmer, StatTile } from '../../src/components/ui';
 import { useAuth } from '../../src/lib/auth';
 import { series, totals, type Investment } from '../../src/lib/calc';
@@ -42,7 +42,7 @@ export default function Home() {
   const founder = mode === 'founder';
   const fq = useFounderData(founder);
   const params = useLocalSearchParams<{ tab?: string }>();
-  const [tab, setTab] = useState<'dashboard' | 'feed'>(params.tab === 'feed' ? 'feed' : 'dashboard');
+  const [tab, setTab] = useState<'dashboard' | 'feed'>(params.tab === 'dashboard' ? 'dashboard' : 'feed');
   useEffect(() => { if (params.tab === 'feed' || params.tab === 'dashboard') setTab(params.tab); }, [params.tab]);
   const [filter, setFilter] = useState('all');
   const [hidden, setHidden] = useState<string[]>([]);
@@ -154,8 +154,8 @@ export default function Home() {
             <StatTile label="Returns" value={`${t.up ? '+' : '−'}${inrShort(Math.abs(t.gain))}`} tone={t.up ? 'gain' : 'loss'} style={{ minWidth: 0 }} />
           </View>
           <View style={{ flexDirection: 'row', gap: sp.sm, marginTop: sp.md }}>
-            <Button title="Add" size="sm" onPress={() => router.push('/portfolio?view=wallet&do=add')} style={{ flex: 1 }} />
-            <Button title="Transfer" size="sm" kind="secondary" onPress={() => router.push('/portfolio?view=wallet&do=send')} style={{ flex: 1 }} />
+            <Button title="Add" size="sm" onPress={() => router.push('/wallet?do=add')} style={{ flex: 1 }} />
+            <Button title="Transfer" size="sm" kind="secondary" onPress={() => router.push('/wallet?do=send')} style={{ flex: 1 }} />
             <Button title="Details" size="sm" kind="secondary" onPress={() => router.push('/analytics')} style={{ flex: 1 }} />
           </View>
         </Panel>);
@@ -216,6 +216,9 @@ export default function Home() {
         </View>
       </View>
 
+      <Priorities />
+
+      <Text accessibilityRole="header" style={{ color: c.ink, fontSize: 16.5, fontWeight: '800', marginTop: sp.sm }}>{founder ? 'Your business' : mode === 'user' ? 'Your money' : 'Your investments'}</Text>
       {!founder ? (
         <View style={{ backgroundColor: c.surface, borderRadius: r.md, padding: sp.lg, gap: sp.md }}>
           <Pressable onPress={() => router.push('/portfolio')} accessibilityRole="button" accessibilityLabel="Net worth, open portfolio" style={{ gap: 2 }}>
@@ -224,7 +227,7 @@ export default function Home() {
             <Text style={{ color: t.invested ? (t.up ? c.gain : c.loss) : c.faint, fontSize: 12.5 }}>{t.invested ? `${t.up ? '↗ +' : '↘ −'}${inrShort(Math.abs(t.gain))} (${t.pct}%) on holdings` : 'Holdings plus demo wallet'}</Text>
           </Pressable>
           <View style={{ flexDirection: 'row', gap: sp.sm }}>
-            {([['Cash', d ? (d.wallet === null ? 'Open' : inrShort(cash)) : '…', '/portfolio?view=wallet'], ['Inbox', d ? String(d.unread) : '…', '/notifications'], ['Applied', d ? String(d.inProgress) : '…', '/applications']] as const).map(([l, v, h]) => (
+            {([['Cash', d ? (d.wallet === null ? 'Open' : inrShort(cash)) : '…', '/wallet'], ['Inbox', d ? String(d.unread) : '…', '/notifications'], ['Applied', d ? String(d.inProgress) : '…', '/applications']] as const).map(([l, v, h]) => (
               <Pressable key={l} onPress={() => router.push(h as never)} accessibilityRole="button" accessibilityLabel={`${l}: ${v}`}
                 style={({ pressed }) => ({ flex: 1, borderRadius: r.sm + 2, backgroundColor: pressed ? c.elevated : c.input, paddingVertical: 10, paddingHorizontal: 12, gap: 2 })}>
                 <Text style={{ color: c.faint, fontSize: 11 }}>{l}</Text>
@@ -233,7 +236,7 @@ export default function Home() {
             ))}
           </View>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            {(mode === 'user' ? [['Add', 'plus', '/portfolio?view=wallet&do=add'], ['Transfer', 'swap', '/portfolio?view=wallet&do=send'], ['Jobs', 'brief', '/careers'], ['Events', 'cal', '/events']] as const : [['Add', 'plus', '/portfolio?view=wallet&do=add'], ['Transfer', 'swap', '/portfolio?view=wallet&do=send'], ['Deals', 'target', '/deals'], ['Markets', 'trend', '/markets']] as const).map(([l, ic, h]) => (
+            {(mode === 'user' ? [['Add', 'plus', '/wallet?do=add'], ['Transfer', 'swap', '/wallet?do=send'], ['Jobs', 'brief', '/careers'], ['Events', 'cal', '/events']] as const : [['Add', 'plus', '/wallet?do=add'], ['Transfer', 'swap', '/wallet?do=send'], ['Deals', 'target', '/deals'], ['Markets', 'trend', '/markets']] as const).map(([l, ic, h]) => (
               <Pressable key={l} onPress={() => router.push(h as never)} accessibilityRole="button" accessibilityLabel={l} style={{ alignItems: 'center', gap: 6, width: 68 }}>
                 {({ pressed }) => (<>
                   <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: pressed ? c.elevated : c.active, alignItems: 'center', justifyContent: 'center' }}><Glyph name={ic} size={20} color={c.amethystBright} /></View>
@@ -245,20 +248,8 @@ export default function Home() {
         </View>
       ) : <FounderHero q={fq} />}
 
-      {!founder && d && !t.invested ? (
-        <Panel id="i.start" title="Start investing" caption="Demo money only. Nothing real moves.">
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: sp.sm }}>
-            <Button title="Add demo funds" size="sm" onPress={() => router.push('/portfolio?view=wallet&do=add')} />
-            <Button title="Record an investment" size="sm" kind="secondary" onPress={() => router.push('/portfolio?view=investments')} />
-            <Button title="Track a deal" size="sm" kind="secondary" onPress={() => router.push('/deals')} />
-            <Button title="Explore ventures" size="sm" kind="secondary" onPress={() => router.push('/ventures')} />
-            <Button title="Open fundraising" size="sm" kind="secondary" onPress={() => router.push('/capital')} />
-          </View>
-        </Panel>
-      ) : null}
 
-      {!founder ? <Ticker /> : null}
-
+      <Text accessibilityRole="header" style={{ color: c.ink, fontSize: 16.5, fontWeight: '800', marginTop: sp.sm }}>Community updates</Text>
       {/* Stories */}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: sp.lg, paddingVertical: 2 }}>
         <Pressable onPress={() => (myStory ? openStory(myStory) : setNewStory(true))} style={{ width: 66, alignItems: 'center', gap: 6 }} accessibilityLabel="Your story">
@@ -274,7 +265,7 @@ export default function Home() {
       </ScrollView>
 
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: sp.md }}>
-        <Segmented value={tab} onChange={(v) => { setTab(v); router.setParams({ tab: v === 'feed' ? 'feed' : '' }); }} options={[['dashboard', 'Dashboard'], ['feed', 'Feed']]} />
+        <Segmented value={tab} onChange={(v) => { setTab(v); router.setParams({ tab: v === 'dashboard' ? 'dashboard' : '' }); }} options={[['feed', 'Community'], ['dashboard', founder ? 'My business' : 'My dashboard']]} />
         <View style={{ flex: 1 }} />
         {tab === 'dashboard' && !founder ? <Text onPress={() => setCustom(true)} style={{ color: c.amethystBright, fontWeight: '600', fontSize: 13 }}>Customise</Text>
           : <Text onPress={() => router.push('/compose')} style={{ color: c.amethystBright, fontWeight: '700', fontSize: 13 }}>+ New post</Text>}

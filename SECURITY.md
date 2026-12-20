@@ -54,3 +54,10 @@ Everything is enforced by the database (row-level security + triggers), not only
 - Not done: liveness or selfie check, automatic ID checks, retention schedule for KYC files, and the privacy-notice wording a real launch needs (DPDP Act). A KYC that unlocks real investing must use a licensed KYC provider.
 - The old "simulated verification" page now redirects to KYC.
 
+
+## Meetups, ideas and enquiries (added Dec 2026)
+- DEDRO Special founder meetups are events with `kind = 'meetup'`. Only admins (or the SQL editor) can create one or turn an event into one, so members cannot impersonate DEDRO. Hosts, and admins for meetups, can add a recap, an https recording link and a photo from their own folder.
+- Guests cannot book events.
+- Ideas (PART 6h): anyone signed in (not guests) can pitch. New ideas always start Open; only an admin can shortlist (never their own) and admins can only change the status, not the words. Creators can close or reopen.
+- Interest in an idea: only the creator sees who is interested and their note; everyone else sees a count. You cannot show interest in your own or a closed idea, or on behalf of someone else. The creator is notified.
+- Support accepts Partnership and Business collaboration enquiries in addition to questions, issues and feedback.

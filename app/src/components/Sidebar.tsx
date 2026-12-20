@@ -6,8 +6,7 @@ import { useNav } from '../lib/mode';
 import { c, r, sp } from '../theme';
 import { Glyph, iconFor } from './icons';
 
-const MAIN: [string, string][] = [['Home', '/'], ['Portfolio', '/portfolio'], ['Profile', '/profile']];
-// Icons for the three main pages.
+const MAIN: [string, string][] = [['Home', '/'], ['Events', '/events'], ['DEDRO Special', '/meetups'], ['Ideas', '/ideas'], ['Wallet', '/wallet'], ['Contact support', '/support'], ['Profile', '/profile']];
 
 /** Desktop sidebar (wide screens on the website): the three main pages, then every section, each folding open. */
 export function Sidebar() {
@@ -33,7 +32,7 @@ export function Sidebar() {
       <ScrollView contentContainerStyle={{ padding: sp.md, gap: 2, paddingTop: 72 }}>
         {MAIN.map(([l, h]) => item(l, h))}
         <View style={{ height: sp.md }} />
-        {SERVICES.map((g) => (
+        {SERVICES.filter((g) => g.title !== 'Essentials').map((g) => (
           <View key={g.title} style={{ gap: 2 }}>
             <Pressable onPress={() => setOpen((o) => ({ ...o, [g.title]: !isOpen(g.title) }))} accessibilityRole="button" accessibilityState={{ expanded: isOpen(g.title) }}
               style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 32, paddingHorizontal: sp.md }}>

@@ -55,7 +55,7 @@ export function Header({ variant = 'home', title, crown = false }: { variant?: '
             <Glyph name="bell" size={21} />
             {unread ? <View style={st.badge}><Text style={{ color: c.obsidian, fontSize: 9, fontWeight: '800' }}>{unread > 9 ? '9+' : unread}</Text></View> : null}
           </IconBtn>
-          <IconBtn label="Menu, all services" onPress={() => router.push('/menu')}><Glyph name="grid" size={20} /></IconBtn>
+          <IconBtn label="More, everything on DEDRO" onPress={() => router.push('/menu')}><Glyph name="grid" size={20} /></IconBtn>
         </View>
       </View>
       <Sheet open={pick} onClose={() => setPick(false)} title="Switch view" subtitle="Changes your Home, menu and bottom bar. Same account, same data.">

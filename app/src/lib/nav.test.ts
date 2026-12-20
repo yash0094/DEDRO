@@ -7,7 +7,7 @@ test('no two menu items open the same page', () => {
   assert.equal(new Set(all).size, all.length);
 });
 test('query match wins over the bare path', () => {
-  assert.equal(findCurrent('/portfolio', { view: 'wallet' })?.item.label, 'Wallet');
+  assert.equal(findCurrent('/portfolio', { view: 'investments' })?.item.label, 'Investments');
   assert.equal(findCurrent('/portfolio', {})?.item.label, 'Overview');
   assert.equal(findCurrent('/ai', { ws: 'finance' })?.group.title, 'Research');
   assert.equal(findCurrent('/ai', { ws: 'business' }, NAV_FOUNDER)?.group.title, 'Grow');
@@ -28,5 +28,11 @@ test('every view reaches KYC, profile and settings', () => {
   for (const nav of [NAV_INVESTOR, NAV_FOUNDER, NAV_USER]) {
     const all = nav.flatMap((g) => g.items.map((i) => String(i.href)));
     for (const h of ['/kyc', '/profile', '/settings', '/support']) assert.ok(all.includes(h), h);
+  }
+});
+
+test('the five essentials come first in every view', () => {
+  for (const nav of [NAV_INVESTOR, NAV_FOUNDER, NAV_USER]) {
+    assert.deepEqual(nav[0].items.map((i) => String(i.href)), ['/events', '/meetups', '/ideas', '/wallet', '/support']);
   }
 });

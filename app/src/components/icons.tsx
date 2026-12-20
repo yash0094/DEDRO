@@ -33,6 +33,7 @@ const G: Record<string, El[]> = {
   trend: [{ d: 'M3.5 17l5.5-5.5 3.5 3.5 7-7.5M15 7.5h5.5V13' }],
   swap: [{ d: 'M4 8h13M13.5 4.5L17 8l-3.5 3.5M20 16H7M10.5 12.5L7 16l3.5 3.5' }],
   chevron: [{ d: 'M6 9l6 6 6-6' }],
+  next: [{ d: 'M9 6l6 6-6 6' }],
   heart: [{ d: 'M12 19.5s-7-4.3-7-9.6A3.9 3.9 0 0112 8a3.9 3.9 0 017 1.9c0 5.3-7 9.6-7 9.6z' }],
   help: [{ cx: 12, cy: 12, r: 8.5 }, { d: 'M9.8 9.6A2.3 2.3 0 0112 8c1.3 0 2.3.9 2.3 2.1 0 1.7-2.3 1.9-2.3 3.4M12 16.6v.1' }],
   cart: [{ d: 'M3.5 4.5h2.2l2 10h10l1.8-7.5H7' }, { cx: 9.5, cy: 19, r: 1.2 }, { cx: 17, cy: 19, r: 1.2 }],
@@ -42,6 +43,7 @@ const G: Record<string, El[]> = {
   mail: [{ x: 3.5, y: 5.5, w: 17, h: 13, rx: 2 }, { d: 'M4 7l8 6 8-6' }],
   list: [{ d: 'M8 6.5h12M8 12h12M8 17.5h12M4 6.5h.01M4 12h.01M4 17.5h.01' }],
   lock: [{ x: 5, y: 10.5, w: 14, h: 9.5, rx: 2 }, { d: 'M8 10.5V8a4 4 0 018 0v2.5' }],
+  bulb: [{ d: 'M9 18h6M10 21h4M12 3a6 6 0 00-3.6 10.8c.7.6 1.1 1.4 1.1 2.2h5c0-.8.4-1.6 1.1-2.2A6 6 0 0012 3z' }],
   info: [{ cx: 12, cy: 12, r: 8.5 }, { d: 'M12 11v5.5M12 7.8v.1' }],
   inbox: [{ d: 'M4 13l2.5-7.5h11L20 13v5.5a1.5 1.5 0 01-1.5 1.5h-13A1.5 1.5 0 014 18.5zM4 13h4.5l1 2h5l1-2H20' }],
   eye: [{ d: 'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z' }, { cx: 12, cy: 12, r: 2.8 }],
@@ -61,6 +63,7 @@ export function Glyph({ name, size = 22, color = c.muted, sw = 1.8 }: { name: st
 
 // Which icon an item gets: first by its label, then by its section, else a plain grid.
 const BY_LABEL: [RegExp, string][] = [
+  [/special|meetup/i, 'star'], [/idea|pitch/i, 'bulb'], [/support|contact|help/i, 'help'], [/^events?$/i, 'cal'], [/^wallet$|money/i, 'wallet'],
   [/update/i, 'mail'], [/profile/i, 'user'], [/marketplace|shop/i, 'cart'], [/^(home|dashboard)$/i, 'home'], [/\bai\b|assistant|studio/i, 'spark'],
   [/feed|post|stories/i, 'chat'], [/market|stock|trend/i, 'trend'], [/discover|opportunit|search|directory/i, 'compass'],
   [/watch/i, 'eye'], [/wallet/i, 'wallet'], [/transaction|history/i, 'list'], [/analytic|report/i, 'trend'], [/verif/i, 'shield'], [/message/i, 'mail'],
@@ -71,7 +74,7 @@ const BY_LABEL: [RegExp, string][] = [
   [/saved|bookmark/i, 'bookmark'], [/notif/i, 'bell'], [/verif|security/i, 'shield'], [/setting|account|appearance/i, 'gear'],
   [/privacy|terms/i, 'lock'], [/member|premium/i, 'star'],
 ];
-const BY_GROUP: Record<string, string> = { Home: 'home', Discover: 'compass', 'Deal flow': 'target', Portfolio: 'pie', Research: 'book', Network: 'users', 'Investor profile': 'user',
+const BY_GROUP: Record<string, string> = { Essentials: 'star', Home: 'home', 'Work and learn': 'brief', Discover: 'compass', 'Deal flow': 'target', Portfolio: 'pie', Research: 'book', Network: 'users', 'Investor profile': 'user',
   'My businesses': 'building', Operations: 'list', Hiring: 'brief', Funding: 'coins', Grow: 'rocket', 'Founder profile': 'user', Shared: 'grid', Settings: 'gear' };
 /** The icon that matches a label, or null when nothing fits (so callers can show no icon instead of a random one). */
 export function iconMatch(label: string): string | null {

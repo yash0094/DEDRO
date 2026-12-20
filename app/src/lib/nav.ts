@@ -15,7 +15,6 @@ const SHARED: NavGroup[] = [
     { label: 'Marketplace', desc: 'Products and services', href: '/marketplace' },
     { label: 'Saved', desc: 'Bookmarks and saved roles', href: '/saved' },
     { label: 'Search', desc: 'Search everything', href: '/search' },
-    { label: 'Support', desc: 'Help and tickets', href: '/support' },
   ] },
   { title: 'Settings', items: [
     { label: 'Account', desc: 'Profile details', href: '/settings' },
@@ -26,11 +25,21 @@ const SHARED: NavGroup[] = [
   ] },
 ];
 
+/** The five things DEDRO is about. First in every view, and the bottom bar. */
+const ESSENTIALS: NavGroup = { title: 'Essentials', items: [
+  { label: 'Events', desc: 'Upcoming, booked, past', href: '/events' },
+  { label: 'DEDRO Special', desc: 'Founder meetups by DEDRO', href: '/meetups' },
+  { label: 'Ideas', desc: 'Pitch and explore ideas', href: '/ideas' },
+  { label: 'Wallet', desc: 'Balance and history', href: '/wallet' },
+  { label: 'Contact support', desc: 'Questions, issues, partnerships', href: '/support' },
+] };
+
 /** INVESTOR: find, track and allocate capital. */
 export const NAV_INVESTOR: NavGroup[] = [
+  ESSENTIALS,
   { title: 'Home', items: [
-    { label: 'Dashboard', desc: 'Net worth, cash and markets', href: '/' },
-    { label: 'Feed', desc: 'Stories and posts', href: '/?tab=feed' },
+    { label: 'Home', desc: 'Events, meetups, ideas, community', href: '/' },
+    { label: 'My dashboard', desc: 'Net worth, cash and markets', href: '/?tab=dashboard' },
     { label: 'Markets', desc: 'Simulated indices and movers', href: '/markets' },
   ] },
   { title: 'Discover', items: [
@@ -48,7 +57,6 @@ export const NAV_INVESTOR: NavGroup[] = [
     { label: 'Investments', desc: 'Your positions', href: '/portfolio?view=investments' },
     { label: 'Holdings', desc: 'By category', href: '/holdings' },
     { label: 'Watchlist', desc: 'Lists and alerts', href: '/watchlist' },
-    { label: 'Wallet', desc: 'Demo money', href: '/portfolio?view=wallet' },
     { label: 'Transactions', desc: 'Wallet history', href: '/transactions' },
     { label: 'Goals', desc: 'Targets', href: '/goals' },
   ] },
@@ -64,7 +72,6 @@ export const NAV_INVESTOR: NavGroup[] = [
     { label: 'People', desc: 'Founders and investors', href: '/network' },
     { label: 'Messages', desc: 'Chats', href: '/messages' },
     { label: 'Communities', desc: 'Groups and threads', href: '/communities' },
-    { label: 'Events', desc: 'Book events', href: '/events' },
   ] },
   { title: 'Investor profile', items: [
     { label: 'Investor profile', desc: 'Thesis, ticket, visibility', href: '/investor-profile' },
@@ -77,9 +84,10 @@ export const NAV_INVESTOR: NavGroup[] = [
 
 /** FOUNDER: start, run, hire and finance companies. */
 export const NAV_FOUNDER: NavGroup[] = [
+  ESSENTIALS,
   { title: 'Home', items: [
-    { label: 'Dashboard', desc: 'Companies, hiring, replies', href: '/' },
-    { label: 'Feed', desc: 'Stories and posts', href: '/?tab=feed' },
+    { label: 'Home', desc: 'Events, meetups, ideas, community', href: '/' },
+    { label: 'My dashboard', desc: 'Companies, hiring, replies', href: '/?tab=dashboard' },
   ] },
   { title: 'My businesses', items: [
     { label: 'My companies', desc: 'Manage, hire, sell', href: '/companies' },
@@ -118,7 +126,6 @@ export const NAV_FOUNDER: NavGroup[] = [
     { label: 'People', desc: 'Team, partners, investors', href: '/network' },
     { label: 'Messages', desc: 'Chats', href: '/messages' },
     { label: 'Communities', desc: 'Groups and threads', href: '/communities' },
-    { label: 'Events', desc: 'Book or host', href: '/events' },
   ] },
   { title: 'Founder profile', items: [
     { label: 'Profile', desc: 'Your view and public view', href: '/profile' },
@@ -130,9 +137,10 @@ export const NAV_FOUNDER: NavGroup[] = [
 
 /** USER: explore, work, learn, meet people. */
 export const NAV_USER: NavGroup[] = [
+  ESSENTIALS,
   { title: 'Home', items: [
-    { label: 'Dashboard', desc: 'Your day on DEDRO', href: '/' },
-    { label: 'Feed', desc: 'Stories and posts', href: '/?tab=feed' },
+    { label: 'Home', desc: 'Events, meetups, ideas, community', href: '/' },
+    { label: 'My dashboard', desc: 'Your day on DEDRO', href: '/?tab=dashboard' },
   ] },
   { title: 'Discover', items: [
     { label: 'Businesses', desc: 'Company directory', href: '/businesses' },
@@ -146,8 +154,7 @@ export const NAV_USER: NavGroup[] = [
     { label: 'Academy', desc: 'Courses and progress', href: '/academy' },
     { label: 'Certificates', desc: 'What you completed', href: '/certificates' },
   ] },
-  { title: 'Wallet', items: [
-    { label: 'Wallet', desc: 'Demo money', href: '/portfolio?view=wallet' },
+  { title: 'Money', items: [
     { label: 'Transactions', desc: 'Wallet history', href: '/transactions' },
     { label: 'Goals', desc: 'Targets', href: '/goals' },
   ] },
@@ -155,7 +162,6 @@ export const NAV_USER: NavGroup[] = [
     { label: 'People', desc: 'Founders, investors, members', href: '/network' },
     { label: 'Messages', desc: 'Chats', href: '/messages' },
     { label: 'Communities', desc: 'Groups and threads', href: '/communities' },
-    { label: 'Events', desc: 'Book events', href: '/events' },
   ] },
   { title: 'My profile', items: [
     { label: 'Profile', desc: 'Your view and public view', href: '/profile' },
@@ -168,7 +174,7 @@ export const NAV_USER: NavGroup[] = [
 export const navFor = (m: Mode): NavGroup[] => (m === 'founder' ? NAV_FOUNDER : m === 'user' ? NAV_USER : NAV_INVESTOR);
 /** Every page of both modes, for search and for pages that belong to neither list. */
 const seen = new Set<string>();
-export const NAV: NavGroup[] = [...NAV_INVESTOR, ...[...NAV_FOUNDER, ...NAV_USER].filter((g) => !['Home', 'Network', 'Shared', 'Settings'].includes(g.title))]
+export const NAV: NavGroup[] = [...NAV_INVESTOR, ...[...NAV_FOUNDER, ...NAV_USER].filter((g) => !['Essentials', 'Home', 'Network', 'Shared', 'Settings'].includes(g.title))]
   .map((g) => ({ ...g, items: g.items.filter((i) => { const k = String(i.href); if (seen.has(k)) return false; seen.add(k); return true; }) }))
   .filter((g) => g.items.length);
 

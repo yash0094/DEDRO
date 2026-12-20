@@ -20,3 +20,11 @@ export function adult(iso: string, today = new Date()) {
   const t = new Date(Date.UTC(today.getUTCFullYear() - 18, today.getUTCMonth(), today.getUTCDate()));
   return d.getTime() <= t.getTime();
 }
+
+/** Short 'In 5 days' style label for a start time. */
+export function countdown(iso: string, now = Date.now()) {
+  const ms = new Date(iso).getTime() - now;
+  if (ms <= 0) return 'Happening now';
+  const days = Math.floor(ms / 864e5), hours = Math.floor((ms % 864e5) / 36e5);
+  return days > 1 ? `In ${days} days` : days === 1 ? `Tomorrow · in ${24 + hours} hours` : hours >= 1 ? `In ${hours} hour${hours === 1 ? '' : 's'}` : 'Starting soon';
+}

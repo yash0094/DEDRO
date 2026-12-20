@@ -1,12 +1,16 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Switch, Text, View } from 'react-native';
 import { Header } from '../../src/components/Header';
 import { Button, ErrorText, Field, PageTitle, Screen } from '../../src/components/ui';
 import { errorText, supabase } from '../../src/lib/supabase';
+import { useAuth } from '../../src/lib/auth';
 import { c } from '../../src/theme';
 
 export default function NewEvent() {
+  const { profile } = useAuth();
+  const admin = profile?.role === 'admin';
+  const [meetup, setMeetup] = useState(useLocalSearchParams<{ kind?: string }>().kind === 'meetup');
   const [f, setF] = useState({ title: '', description: '', date: '', time: '18:00', venue: '', capacity: '' });
   const [online, setOnline] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -14,13 +18,14 @@ export default function NewEvent() {
   async function save() {
     const when = new Date(`${f.date}T${f.time}:00`);
     if (isNaN(when.getTime()) || when < new Date()) return setErr('Enter a future date (YYYY-MM-DD) and time (HH:MM).');
-    const { data, error } = await supabase.from('events').insert({ title: f.title.trim(), description: f.description.trim(), starts_at: when.toISOString(), venue: f.venue.trim(), online, capacity: f.capacity ? Number(f.capacity) : null }).select('id').single();
+    const { data, error } = await supabase.from('events').insert({ title: f.title.trim(), description: f.description.trim(), starts_at: when.toISOString(), venue: f.venue.trim(), online, kind: admin && meetup ? 'meetup' : 'event', capacity: f.capacity ? Number(f.capacity) : null }).select('id').single();
     if (error) return setErr(errorText(error));
     router.replace(`/event/${data.id}`);
   }
   return (
     <Screen header={<Header variant="inner" />} withNav={false}>
-      <PageTitle title="Host an event" />
+      <PageTitle title={admin && meetup ? 'New DEDRO meetup' : 'Host an event'} />
+      {admin ? <View style={{ flexDirection: 'row', alignItems: 'center' }}><Text style={{ color: c.ink, flex: 1 }}>DEDRO Special founder meetup (admins only)</Text><Switch value={meetup} onValueChange={setMeetup} trackColor={{ true: c.gold, false: c.active }} /></View> : null}
       <Field label="Title" value={f.title} onChangeText={set('title')} maxLength={120} />
       <Field label="Details" value={f.description} onChangeText={set('description')} multiline maxLength={2000} />
       <Field label="Date" value={f.date} onChangeText={set('date')} placeholder="YYYY-MM-DD" />

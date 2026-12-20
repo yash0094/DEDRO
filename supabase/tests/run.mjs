@@ -356,6 +356,44 @@ await as('admin', () => q(`insert into public.kyc_requests (legal_name, dob, id_
 await as('admin', () => q(`update public.kyc_requests set status='approved' where user_id=auth.uid()`));
 ok('an admin cannot approve their own KYC', (await val(`select status from public.kyc_requests where user_id='${U.admin}'`)) === 'pending' && (await val(`select kyc_verified from public.profiles where id='${U.admin}'`)) === false);
 
+
+// DEDRO Special meetups, event recaps, ideas, enquiries
+await blocked('member creates a DEDRO meetup', () => as('a', () => q(`insert into public.events (title, starts_at, kind) values ('Fake DEDRO meetup', now() + interval '3 days', 'meetup')`)));
+const ev2 = await as('a', () => val(`insert into public.events (title, starts_at) values ('My pitch night', now() + interval '3 days') returning id`));
+await blocked('member turns their event into a DEDRO meetup', () => as('a', () => q(`update public.events set kind='meetup' where id='${ev2}'`)));
+await blocked('event photo from someone else folder', () => as('a', () => q(`update public.events set cover_path='${U.b}/photo.jpg' where id='${ev2}'`)));
+await blocked('recording link that is not https', () => as('a', () => q(`update public.events set recording_url='http://x.test/v' where id='${ev2}'`)));
+await as('a', () => q(`update public.events set recap='Great night', recording_url='https://video.test/r1', cover_path='${U.a}/meet.jpg' where id='${ev2}'`));
+ok('host adds recap, recording and photo', (await val(`select recap from public.events where id='${ev2}'`)) === 'Great night');
+const mt = await as('admin', () => val(`insert into public.events (title, starts_at, kind, venue) values ('DEDRO Founder Meetup #1', now() + interval '10 days', 'meetup', 'Bengaluru') returning id`));
+ok('admin creates a DEDRO meetup', !!mt);
+ok('another user cannot edit the meetup', (await as('b', () => q(`update public.events set title='Hacked' where id='${mt}' returning id`))).length === 0);
+await as('b', () => q(`insert into public.registrations (event_id) values ('${mt}')`));
+ok('member registers for the meetup', (await as('b', () => q(`select * from public.registrations where event_id='${mt}'`))).length === 1);
+await blocked('guest registers for an event', () => as('g', () => q(`insert into public.registrations (event_id) values ('${mt}')`)));
+
+const idea1 = await as('a', () => val(`insert into public.ideas (title, problem, solution, category, needs, status) values ('Cafe club app', 'Members cannot find quiet work cafes', 'An app that lists cafes by quiet hours', 'Consumer', '{Mentorship,Funding}', 'shortlisted') returning id`));
+ok('new ideas always start open', (await val(`select status from public.ideas where id='${idea1}'`)) === 'open');
+await blocked('idea with a too-short problem', () => as('a', () => q(`insert into public.ideas (title, problem, solution) values ('Short one', 'tiny', 'Something long enough here')`)));
+await blocked('guest pitches an idea', () => as('g', () => q(`insert into public.ideas (title, problem, solution) values ('Guest idea x', 'A real problem statement', 'A real solution statement')`)));
+await blocked('creator shortlists their own idea', () => as('a', () => q(`update public.ideas set status='shortlisted' where id='${idea1}'`)));
+ok('others can read ideas', (await as('c', () => q(`select id from public.ideas`))).length === 1);
+ok('others cannot edit an idea', (await as('b', () => q(`update public.ideas set title='Hacked idea' where id='${idea1}' returning id`))).length === 0);
+await blocked('creator shows interest in own idea', () => as('a', () => q(`insert into public.idea_interests (idea_id) values ('${idea1}')`)));
+await as('b', () => q(`insert into public.idea_interests (idea_id, note) values ('${idea1}', 'I can mentor')`));
+ok('creator is notified of interest', (await val(`select count(*) from public.notifications where user_id='${U.a}' and title like 'Someone is interested%'`)) == 1);
+ok('creator sees who is interested', (await as('a', () => q(`select user_id from public.idea_interests`))).length === 1);
+ok('a third person cannot see who is interested', (await as('c', () => q(`select * from public.idea_interests`))).length === 0);
+ok('anyone sees the interest count', Number((await as('c', () => q(`select n from public.idea_interest_counts() where idea_id='${idea1}'`)))[0].n) === 1);
+await blocked('show interest on behalf of someone else', () => as('c', () => q(`insert into public.idea_interests (idea_id, user_id) values ('${idea1}', '${U.b}')`)));
+await blocked('admin rewrites someone else idea', () => as('admin', () => q(`update public.ideas set title='Admin rewrote it' where id='${idea1}'`)));
+await as('admin', () => q(`update public.ideas set status='shortlisted' where id='${idea1}'`));
+ok('admin shortlists an idea', (await val(`select status from public.ideas where id='${idea1}'`)) === 'shortlisted');
+await as('a', () => q(`update public.ideas set status='closed' where id='${idea1}'`));
+await blocked('interest in a closed idea', () => as('c', () => q(`insert into public.idea_interests (idea_id) values ('${idea1}')`)));
+await as('b', () => q(`insert into public.support_tickets (kind, message) values ('partnership', 'We would like to partner on meetups')`));
+ok('partnership enquiry accepted', (await as('b', () => q(`select kind from public.support_tickets where kind='partnership'`))).length === 1);
+
 // Storage
 await blocked('upload into another person folder', () => as('b', () => q(`insert into storage.objects (bucket_id, name) values ('public-media', '${U.a}/x.png')`)));
 await as('b', () => q(`insert into storage.objects (bucket_id, name) values ('public-media', '${U.b}/me.png')`));

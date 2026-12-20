@@ -1,19 +1,24 @@
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Switch, Text, View } from 'react-native';
+import { Image, Linking, Switch, Text, View } from 'react-native';
 import { Header } from '../../src/components/Header';
-import { Button, Card, Empty, ErrorText, Notice, PageTitle, Screen, SectionHeader, Shimmer, StatTile } from '../../src/components/ui';
+import { Sheet } from '../../src/components/kit';
+import { Badge, Button, Card, Empty, ErrorText, Field, Notice, PageTitle, Screen, SectionHeader, Shimmer, StatTile } from '../../src/components/ui';
 import { useAuth } from '../../src/lib/auth';
 import { download } from '../../src/lib/download';
 import { ics } from '../../src/lib/ics';
-import { errorText, supabase } from '../../src/lib/supabase';
+import { errorText, mediaUrl, supabase } from '../../src/lib/supabase';
+import { pickImage } from '../../src/lib/upload';
 import { useLoad } from '../../src/lib/useLoad';
-import { c, sp } from '../../src/theme';
+import { c, r, sp } from '../../src/theme';
 
+/** One event: details, booking with reminder, calendar file. Hosts (and admins for DEDRO meetups) add highlights after it. */
 export default function EventPage() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { uid } = useAuth();
+  const { uid, profile, isGuest } = useAuth();
   const [err, setErr] = useState<string | null>(null);
+  const [edit, setEdit] = useState(false);
+  const [h, setH] = useState({ recap: '', url: '', photo: null as string | null });
   const d = useLoad(async () => {
     const [e, me, seats] = await Promise.all([
       supabase.from('events').select('*').eq('id', id).maybeSingle(),
@@ -27,29 +32,58 @@ export default function EventPage() {
   const { e, me, seats } = d.data;
   if (!e) return <Screen header={<Header variant="inner" />} withNav={false}><Empty title="Event not found" body="It may have been removed." /></Screen>;
   const full = e.capacity && seats >= e.capacity;
-  const act = async (p: PromiseLike<{ error: unknown }>) => { const { error } = await p; if (error) setErr(errorText(error)); else d.reload(); };
+  const over = new Date(e.starts_at).getTime() < Date.now();
+  const meetup = e.kind === 'meetup';
+  const canEdit = e.created_by === uid || (meetup && profile?.role === 'admin');
+  const act = async (p: PromiseLike<{ error: unknown }>) => { const { error } = await p; if (error) setErr(errorText(error)); else { setErr(null); d.reload(); } };
+  const openEdit = () => { setH({ recap: e.recap ?? '', url: e.recording_url ?? '', photo: e.cover_path ?? null }); setErr(null); setEdit(true); };
+  const photo = async () => { try { const p = await pickImage(uid, [16, 9]); if (p) setH((o) => ({ ...o, photo: p })); } catch (x) { setErr(errorText(x)); } };
+  const saveHighlights = async () => {
+    const url = h.url.trim();
+    if (url && !/^https:\/\/\S{3,}$/.test(url)) return setErr('The recording link must start with https://');
+    const { error } = await supabase.from('events').update({ recap: h.recap.trim(), recording_url: url, cover_path: h.photo }).eq('id', id);
+    if (error) return setErr(errorText(error));
+    setEdit(false); d.reload();
+  };
   return (
     <Screen header={<Header variant="inner" />} withNav={false}>
-      <PageTitle title={e.title} subtitle={new Date(e.starts_at).toLocaleString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' })} />
+      {e.cover_path ? <Image source={{ uri: mediaUrl(e.cover_path) }} accessibilityLabel={`${e.title} photo`} style={{ width: '100%', aspectRatio: 16 / 9, borderRadius: r.md, backgroundColor: c.active }} /> : null}
+      {meetup ? <View style={{ alignSelf: 'flex-start' }}><Badge label="DEDRO Special · Founder meetup" tone="caution" /></View> : null}
+      <PageTitle title={e.title} icon={false} subtitle={new Date(e.starts_at).toLocaleString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' })} />
       <View style={{ flexDirection: 'row', gap: sp.sm }}>
         <StatTile label="Where" value={e.online ? 'Online' : e.venue || 'TBA'} style={{ minWidth: 0 }} />
-        <StatTile label="Booked" value={e.capacity ? `${seats} / ${e.capacity}` : String(seats)} style={{ minWidth: 0 }} />
+        <StatTile label={over ? 'Went' : 'Booked'} value={e.capacity ? `${seats} / ${e.capacity}` : String(seats)} style={{ minWidth: 0 }} />
       </View>
       <Card><SectionHeader title="About" /><Text style={{ color: c.muted, lineHeight: 21 }}>{e.description || 'No details yet.'}</Text></Card>
+      {e.recap || e.recording_url ? (
+        <Card style={{ gap: sp.sm }}>
+          <SectionHeader title="Highlights" />
+          {e.recap ? <Text style={{ color: c.muted, lineHeight: 21 }}>{e.recap}</Text> : null}
+          {e.recording_url ? <Button title="Watch the recording" kind="secondary" onPress={() => Linking.openURL(e.recording_url).catch(() => setErr('Could not open the link.'))} /> : null}
+        </Card>
+      ) : null}
       <ErrorText text={err} />
-      {me ? (
+      {over ? null : me ? (
         <Card style={{ gap: sp.sm }}>
           <SectionHeader title="You are booked" />
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <Text style={{ color: c.ink, flex: 1 }}>Remind me before it starts</Text>
-            <Switch value={me.remind} onValueChange={(v) => act(supabase.from('registrations').update({ remind: v }).eq('event_id', id).eq('user_id', uid))} trackColor={{ true: c.amethyst, false: c.line }} />
+            <Switch value={me.remind} onValueChange={(v) => act(supabase.from('registrations').update({ remind: v }).eq('event_id', id).eq('user_id', uid))} trackColor={{ true: c.amethyst, false: c.active }} />
           </View>
           <Button title="Add to my calendar" kind="secondary" onPress={() => download(`${e.title}.ics`, ics([e]), 'text/calendar')} />
           <Button title="Cancel booking" kind="danger" onPress={() => act(supabase.from('registrations').delete().eq('event_id', id).eq('user_id', uid))} />
         </Card>
-      ) : <Button title={full ? 'Full' : 'Book a place'} disabled={!!full} onPress={() => act(supabase.from('registrations').insert({ event_id: id }))} />}
-      {e.created_by === uid ? <Button title="Delete event" kind="danger" onPress={() => act(supabase.from('events').delete().eq('id', id))} /> : null}
-      <Notice text="Booking is free in the demo. Reminders are saved with your booking." />
+      ) : isGuest ? <Notice text="Sign in with an account to book." /> : <Button title={full ? 'Full' : meetup ? 'Register for this meetup' : 'Book a place'} disabled={!!full} onPress={() => act(supabase.from('registrations').insert({ event_id: id }))} />}
+      {canEdit ? <Button title={e.recap || e.recording_url || e.cover_path ? 'Edit highlights' : 'Add highlights (photo, recap, recording)'} kind="secondary" onPress={openEdit} /> : null}
+      {e.created_by === uid ? <Button title="Delete event" kind="danger" onPress={async () => { const { error } = await supabase.from('events').delete().eq('id', id); if (error) setErr(errorText(error)); else router.back(); }} /> : null}
+      <Notice text="Booking is free. Reminders are saved with your booking." />
+      <Sheet open={edit} onClose={() => setEdit(false)} title="Highlights" subtitle="Shown on the event and, for DEDRO meetups, under Previous meetups.">
+        <Button title={h.photo ? 'Change photo' : 'Add a photo'} kind="secondary" onPress={photo} />
+        <Field label="Recap" value={h.recap} onChangeText={(x) => setH({ ...h, recap: x })} multiline maxLength={2000} placeholder="Who came, what was pitched, what happened next" />
+        <Field label="Recording link (optional)" value={h.url} onChangeText={(x) => setH({ ...h, url: x })} autoCapitalize="none" placeholder="https://" maxLength={300} />
+        <ErrorText text={err} />
+        <Button title="Save" onPress={saveHighlights} />
+      </Sheet>
     </Screen>
   );
 }

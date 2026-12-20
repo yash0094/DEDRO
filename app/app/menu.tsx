@@ -8,12 +8,12 @@ import { modeLabel, useMode, useNav } from '../src/lib/mode';
 import { c, r, sp } from '../src/theme';
 
 const SHORTCUTS: Record<'user' | 'investor' | 'founder', [string, string, string][]> = {
-  user: [['Careers', '/careers', 'brief'], ['New post', '/compose', 'pencil'], ['Ask AI', '/ai', 'spark'], ['Saved', '/saved', 'bookmark']],
-  investor: [['Add funds', '/portfolio?view=wallet&do=add', 'wallet'], ['New post', '/compose', 'pencil'], ['Ask AI', '/ai', 'spark'], ['Saved', '/saved', 'bookmark']],
-  founder: [['Companies', '/companies', 'building'], ['New post', '/compose', 'pencil'], ['Ask AI', '/ai', 'spark'], ['Hiring', '/employer', 'brief']],
+  user: [['Profile', '/profile', 'user'], ['Discover', '/hub', 'compass'], ['New post', '/compose', 'pencil'], ['Ask AI', '/ai', 'spark']],
+  investor: [['Profile', '/profile', 'user'], ['Portfolio', '/portfolio', 'pie'], ['Deals', '/deals', 'target'], ['Ask AI', '/ai', 'spark']],
+  founder: [['Profile', '/profile', 'user'], ['Business', '/hub', 'building'], ['Update', '/updates', 'mail'], ['Ask AI', '/ai', 'spark']],
 };
 
-/** The DEDRO menu: quick actions, a search box, then every section as a grid of icon tiles. */
+/** More: shortcuts, Contact support, a search box, then every section as a grid of icon tiles. */
 export default function Services() {
   const SERVICES = useNav();
   const mode = useMode();
@@ -25,7 +25,7 @@ export default function Services() {
     .filter((g) => g.items.length);
   return (
     <Screen header={<Header variant="inner" />} withNav={false}>
-      <PageTitle title="Menu" subtitle={`${modeLabel(mode)} view`} />
+      <PageTitle title="More" icon="grid" subtitle={`Everything on DEDRO · ${modeLabel(mode)} view`} />
       <View style={{ flexDirection: 'row', gap: sp.sm }}>
         {SHORTCUTS[mode].map(([l, h, ic]) => (
           <Pressable key={l} onPress={() => router.push(h as never)} accessibilityRole="button" accessibilityLabel={l}
@@ -35,6 +35,15 @@ export default function Services() {
           </Pressable>
         ))}
       </View>
+      <Pressable onPress={() => router.push('/support')} accessibilityRole="button" accessibilityLabel="Contact DEDRO support"
+        style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: sp.md, padding: sp.md, borderRadius: r.md, backgroundColor: pressed ? c.elevated : c.surface })}>
+        <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: c.active, alignItems: 'center', justifyContent: 'center' }}><Glyph name="help" size={21} color={c.amethystBright} /></View>
+        <View style={{ flex: 1 }}>
+          <Text style={{ color: c.ink, fontWeight: '800', fontSize: 14.5 }}>Contact DEDRO support</Text>
+          <Text style={{ color: c.faint, fontSize: 12 }}>Questions, issues, partnerships. We reply in the app.</Text>
+        </View>
+        <Glyph name="next" size={16} color={c.faint} />
+      </Pressable>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 46, borderRadius: r.md, backgroundColor: c.input, paddingHorizontal: 14 }}>
         <Glyph name="search" size={18} color={c.faint} />
         <TextInput value={q} onChangeText={setQ} placeholder="Search the menu" placeholderTextColor={c.faint} accessibilityLabel="Search the menu"

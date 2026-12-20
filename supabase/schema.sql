@@ -645,13 +645,28 @@ create table public.events (
   venue       text not null default '' check (char_length(venue) <= 120),
   online      boolean not null default false,
   capacity    int check (capacity between 1 and 100000),
+  kind        text not null default 'event' check (kind in ('event','meetup')),  -- 'meetup' = DEDRO Special, admins only
+  cover_path  text check (cover_path is null or char_length(cover_path) between 10 and 300),
+  recap       text not null default '' check (char_length(recap) <= 2000),     -- highlights after the event
+  recording_url text not null default '' check (recording_url = '' or (recording_url ~ '^https://[^\s]{3,}$' and char_length(recording_url) <= 300)),
   created_at  timestamptz not null default now()
 );
 create index on public.events (starts_at);
+create function public.guard_event() returns trigger
+language plpgsql set search_path = public as $$
+begin
+  -- Only DEDRO admins can create or mark a DEDRO Special founder meetup, so nobody can impersonate one.
+  if not public.is_trusted() and (new.kind = 'meetup') and (tg_op = 'INSERT' or old.kind <> 'meetup') then raise exception 'only DEDRO can create founder meetups'; end if;
+  if not public.is_trusted() and tg_op = 'UPDATE' and old.kind = 'meetup' and new.kind <> 'meetup' then raise exception 'not allowed'; end if;
+  if new.cover_path is not null and (tg_op = 'INSERT' or new.cover_path is distinct from old.cover_path)
+     and left(new.cover_path, 37) <> auth.uid()::text || '/' and not public.is_trusted() then raise exception 'photo must be in your own folder'; end if;
+  return new;
+end $$;
+create trigger events_guard before insert or update on public.events for each row execute function public.guard_event();
 alter table public.events enable row level security;
 create policy "read events" on public.events for select to authenticated using (true);
 create policy "host an event" on public.events for insert to authenticated with check (created_by = auth.uid() and not public.is_guest());
-create policy "host edits" on public.events for update to authenticated using (created_by = auth.uid()) with check (created_by = auth.uid());
+create policy "host edits" on public.events for update to authenticated using (created_by = auth.uid() or (kind = 'meetup' and public.is_admin())) with check (created_by = auth.uid() or (kind = 'meetup' and public.is_admin()));
 create policy "host or admin deletes" on public.events for delete to authenticated using (created_by = auth.uid() or public.is_admin());
 
 create table public.registrations (
@@ -679,6 +694,7 @@ create policy "own registrations" on public.registrations for select to authenti
 create policy "register" on public.registrations for insert to authenticated with check (user_id = auth.uid());
 create policy "change reminder" on public.registrations for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
 create policy "cancel" on public.registrations for delete to authenticated using (user_id = auth.uid());
+create policy "guests cannot book" on public.registrations as restrictive for insert to authenticated with check (not public.is_guest());
 
 create function public.event_seats(p uuid) returns bigint
 language sql stable security definer set search_path = public as $$ select count(*) from public.registrations where event_id = p $$;
@@ -944,7 +960,7 @@ grant execute on function public.set_plan(text) to authenticated;
 create table public.support_tickets (
   id         uuid primary key default gen_random_uuid(),
   user_id    uuid not null references public.profiles(id) on delete cascade default auth.uid(),
-  kind       text not null check (kind in ('question','feedback','problem')),
+  kind       text not null check (kind in ('question','feedback','problem','partnership','business')),
   message    text not null check (char_length(message) between 5 and 2000),
   status     text not null default 'open' check (status in ('open','answered','closed')),
   reply      text not null default '' check (char_length(reply) <= 2000),
@@ -1491,6 +1507,82 @@ create policy "resubmit or review"  on public.kyc_requests for update to authent
   using ((user_id = auth.uid() and status <> 'approved' and not public.is_guest()) or (public.is_admin() and user_id <> auth.uid()))
   with check (user_id = auth.uid() or public.is_admin());
 create policy "withdraw own kyc"    on public.kyc_requests for delete to authenticated using (user_id = auth.uid() and status <> 'approved');
+
+-- -----------------------------------------------------------------------------
+-- PART 6h. IDEA PITCHING
+-- Anyone signed in (not guests) can pitch an idea and show interest in others' ideas.
+-- Only the creator sees who is interested. DEDRO admins can shortlist; creators can close or reopen.
+-- -----------------------------------------------------------------------------
+create table public.ideas (
+  id uuid primary key default gen_random_uuid(),
+  created_by uuid not null default auth.uid() references public.profiles(id) on delete cascade,
+  title text not null check (char_length(btrim(title)) between 5 and 120),
+  problem text not null check (char_length(btrim(problem)) between 10 and 1500),
+  solution text not null check (char_length(btrim(solution)) between 10 and 1500),
+  details text not null default '' check (char_length(details) <= 2000),
+  category text not null default 'Other' check (char_length(category) between 2 and 40),
+  needs text[] not null default '{}' check (cardinality(needs) <= 6),
+  status text not null default 'open' check (status in ('open','shortlisted','closed')),
+  created_at timestamptz not null default now()
+);
+create index ideas_recent on public.ideas (created_at desc);
+create table public.idea_interests (
+  idea_id uuid not null references public.ideas(id) on delete cascade,
+  user_id uuid not null default auth.uid() references public.profiles(id) on delete cascade,
+  note text not null default '' check (char_length(note) <= 300),
+  created_at timestamptz not null default now(),
+  primary key (idea_id, user_id)
+);
+create function public.guard_idea() returns trigger
+language plpgsql set search_path = public as $$
+begin
+  if public.is_trusted() and not public.is_admin() then return new; end if;               -- SQL editor / server
+  if tg_op = 'INSERT' then new.status := 'open'; new.created_at := now(); return new; end if;
+  if new.created_by <> old.created_by or new.created_at <> old.created_at then raise exception 'not allowed'; end if;
+  if public.is_admin() and old.created_by <> auth.uid() then                              -- reviewer: status only
+    if (new.title, new.problem, new.solution, new.details, new.category, new.needs) is distinct from (old.title, old.problem, old.solution, old.details, old.category, old.needs)
+    then raise exception 'admins can only change the status'; end if;
+    return new;
+  end if;
+  if new.status = 'shortlisted' and old.status <> 'shortlisted' then raise exception 'only DEDRO can shortlist'; end if;
+  return new;
+end $$;
+create trigger ideas_guard before insert or update on public.ideas for each row execute function public.guard_idea();
+create trigger ideas_rate before insert on public.ideas for each row execute function public.rate_limit('created_by', '10', '1 day');
+
+create function public.guard_interest() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare o uuid; st text; t text;
+begin
+  select created_by, status, title into o, st, t from public.ideas where id = new.idea_id;
+  if o = new.user_id then raise exception 'this is your own idea'; end if;
+  if st = 'closed' then raise exception 'this idea is closed'; end if;
+  perform public.notify(o, 'community', 'Someone is interested in your idea', left(t, 120), '/idea/' || new.idea_id);
+  return new;
+end $$;
+create trigger idea_interests_guard before insert on public.idea_interests for each row execute function public.guard_interest();
+create trigger idea_interests_rate before insert on public.idea_interests for each row execute function public.rate_limit('user_id', '60', '1 day');
+
+create function public.idea_owner(p uuid) returns uuid
+language sql stable security definer set search_path = public as $$ select created_by from public.ideas where id = p $$;
+revoke all on function public.idea_owner(uuid) from public, anon;
+grant execute on function public.idea_owner(uuid) to authenticated;
+-- Interest counts for every idea (numbers only, never who).
+create function public.idea_interest_counts() returns table (idea_id uuid, n bigint)
+language sql stable security definer set search_path = public as $$ select idea_id, count(*) from public.idea_interests group by idea_id $$;
+revoke all on function public.idea_interest_counts() from public, anon;
+grant execute on function public.idea_interest_counts() to authenticated;
+
+alter table public.ideas enable row level security;
+alter table public.idea_interests enable row level security;
+create policy "read ideas"        on public.ideas for select to authenticated using (true);
+create policy "hide blocked ideas" on public.ideas as restrictive for select to authenticated using (created_by = auth.uid() or not public.either_blocked(created_by));
+create policy "pitch an idea"     on public.ideas for insert to authenticated with check (created_by = auth.uid() and not public.is_guest());
+create policy "edit own idea or review" on public.ideas for update to authenticated using (created_by = auth.uid() or public.is_admin()) with check (created_by = auth.uid() or public.is_admin());
+create policy "delete own idea or moderate" on public.ideas for delete to authenticated using (created_by = auth.uid() or public.is_admin());
+create policy "see own interest or interest in my idea" on public.idea_interests for select to authenticated using (user_id = auth.uid() or public.idea_owner(idea_id) = auth.uid());
+create policy "show interest"     on public.idea_interests for insert to authenticated with check (user_id = auth.uid() and not public.is_guest());
+create policy "withdraw interest" on public.idea_interests for delete to authenticated using (user_id = auth.uid());
 
 -- -----------------------------------------------------------------------------
 -- PART 7. GRANTS AND STORAGE
