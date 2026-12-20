@@ -1368,6 +1368,65 @@ create trigger cap_rate   before insert on public.cap_holders for each row execu
 create trigger legal_rate before insert on public.legal_items for each row execute function public.rate_limit('created_by', '100', '1 hour');
 
 -- -----------------------------------------------------------------------------
+-- PART 6f. INVESTOR UPDATES and DOCUMENT CENTRE
+-- Readable by the company owner, and by investors who registered interest in that company's fundraising.
+-- Documents are private files (bucket private-docs) and are shared per file, only if the owner ticks "shared".
+-- -----------------------------------------------------------------------------
+create function public.has_interest(p uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.campaign_interests i join public.campaigns c on c.id = i.campaign_id
+                 where c.company_id = p and i.user_id = auth.uid());
+$$;
+revoke all on function public.has_interest(uuid) from public, anon;
+grant execute on function public.has_interest(uuid) to authenticated;
+
+create table public.company_updates (
+  id uuid primary key default gen_random_uuid(),
+  company_id uuid not null references public.companies(id) on delete cascade,
+  created_by uuid not null default auth.uid() references public.profiles(id) on delete cascade,
+  title text not null check (char_length(title) between 3 and 120),
+  body text not null default '' check (char_length(body) <= 4000),
+  income_rupees numeric(14,2) check (income_rupees is null or (income_rupees >= 0 and income_rupees < 100000000000)),
+  expense_rupees numeric(14,2) check (expense_rupees is null or (expense_rupees >= 0 and expense_rupees < 100000000000)),
+  created_at timestamptz not null default now()
+);
+create index company_updates_company on public.company_updates (company_id, created_at desc);
+create trigger company_updates_guard before update on public.company_updates for each row execute function public.guard_company_row();
+
+create table public.documents (
+  id uuid primary key default gen_random_uuid(),
+  company_id uuid not null references public.companies(id) on delete cascade,
+  created_by uuid not null default auth.uid() references public.profiles(id) on delete cascade,
+  title text not null check (char_length(title) between 1 and 120),
+  kind text not null default 'other' check (kind in ('financial','legal','pitch','other')),
+  path text not null unique check (char_length(path) between 10 and 300),
+  size_bytes bigint not null check (size_bytes > 0 and size_bytes <= 10485760),
+  shared boolean not null default false,
+  created_at timestamptz not null default now()
+);
+create index documents_company on public.documents (company_id);
+create function public.guard_document() returns trigger
+language plpgsql as $$ begin
+  if tg_op = 'INSERT' and left(new.path, 37) <> new.created_by::text || '/' then raise exception 'file must be in your own folder'; end if;
+  if tg_op = 'UPDATE' and (new.path <> old.path or new.company_id <> old.company_id or new.size_bytes <> old.size_bytes) then raise exception 'not allowed'; end if;
+  return new;
+end $$;
+create trigger documents_guard before insert or update on public.documents for each row execute function public.guard_document();
+
+alter table public.company_updates enable row level security;
+alter table public.documents enable row level security;
+create policy "read updates"        on public.company_updates for select to authenticated using (public.owns_company(company_id) or public.has_interest(company_id));
+create policy "owner posts updates" on public.company_updates for insert to authenticated with check (public.owns_company(company_id) and created_by = auth.uid() and not public.is_guest());
+create policy "owner edits updates" on public.company_updates for update to authenticated using (public.owns_company(company_id)) with check (public.owns_company(company_id));
+create policy "owner deletes updates" on public.company_updates for delete to authenticated using (public.owns_company(company_id));
+create policy "read documents"      on public.documents for select to authenticated using (public.owns_company(company_id) or (shared and public.has_interest(company_id)));
+create policy "owner adds documents" on public.documents for insert to authenticated with check (public.owns_company(company_id) and created_by = auth.uid() and not public.is_guest());
+create policy "owner edits documents" on public.documents for update to authenticated using (public.owns_company(company_id)) with check (public.owns_company(company_id));
+create policy "owner deletes documents" on public.documents for delete to authenticated using (public.owns_company(company_id));
+create trigger updates_rate   before insert on public.company_updates for each row execute function public.rate_limit('created_by', '30', '1 hour');
+create trigger documents_rate before insert on public.documents       for each row execute function public.rate_limit('created_by', '60', '1 hour');
+
+-- -----------------------------------------------------------------------------
 -- PART 7. GRANTS AND STORAGE
 -- -----------------------------------------------------------------------------
 -- Helper functions used inside policies must not be callable to learn things about other people.
@@ -1390,6 +1449,19 @@ create policy "dedro: replace your own files" on storage.objects for update to a
   using (bucket_id = 'public-media' and (storage.foldername(name))[1] = auth.uid()::text);
 create policy "dedro: delete your own files" on storage.objects for delete to authenticated
   using (bucket_id = 'public-media' and (storage.foldername(name))[1] = auth.uid()::text);
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('private-docs', 'private-docs', false, 10485760, array['application/pdf','image/jpeg','image/png','image/webp','text/plain','text/csv',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  'application/vnd.openxmlformats-officedocument.presentationml.presentation'])
+on conflict (id) do update set public = false, file_size_limit = 10485760, allowed_mime_types = excluded.allowed_mime_types;
+create policy "dedro: private docs upload to own folder" on storage.objects for insert to authenticated
+  with check (bucket_id = 'private-docs' and (storage.foldername(name))[1] = auth.uid()::text and not public.is_guest());
+create policy "dedro: private docs read own or shared" on storage.objects for select to authenticated
+  using (bucket_id = 'private-docs' and ((storage.foldername(name))[1] = auth.uid()::text
+    or exists (select 1 from public.documents d where d.path = name and d.shared and public.has_interest(d.company_id))));
+create policy "dedro: private docs delete own" on storage.objects for delete to authenticated
+  using (bucket_id = 'private-docs' and (storage.foldername(name))[1] = auth.uid()::text);
 
 -- Done. Make yourself admin (replace the email):
 --   update public.profiles set role = 'admin' where id = (select id from auth.users where email = 'you@example.com');

@@ -286,10 +286,45 @@ await as('b', () => q(`insert into public.blocks (blocked_id) values ('${U.a}')`
 ok('a blocked investor is hidden from the blocker', (await as('b', () => q(`select user_id from public.investor_profiles`))).length === 0);
 await as('b', () => q(`delete from public.blocks where blocked_id='${U.a}'`));
 
+
+// Investor updates and the document centre
+const up = await as('a', () => val(`insert into public.company_updates (company_id, title, body, income_rupees, expense_rupees) values ('${coA}', 'Q4 update', 'We shipped.', 8000, 1200) returning id`));
+ok('owner posts an update', !!up);
+ok('interested investor reads the update', (await as('b', () => q(`select id from public.company_updates`))).length === 1);
+ok('a stranger without interest cannot read updates', (await as('c', () => q(`select id from public.company_updates`))).length === 0);
+ok('anon cannot read updates', await as('anon', async () => { try { return (await q(`select * from public.company_updates`)).length === 0; } catch { return true; } }));
+await blocked('post an update for a company you do not own', () => as('b', () => q(`insert into public.company_updates (company_id, title) values ('${coA}', 'fake news')`)));
+await blocked('guest posts an update', () => as('g', () => q(`insert into public.company_updates (company_id, title) values ('${coA}', 'fake news')`)));
+await blocked('negative financial snapshot', () => as('a', () => q(`update public.company_updates set income_rupees=-1 where id='${up}'`)));
+ok('an investor cannot edit or delete an update', (await as('b', () => q(`update public.company_updates set title='pwn' where id='${up}' returning id`))).length === 0 && (await as('b', () => q(`delete from public.company_updates where id='${up}' returning id`))).length === 0);
+await blocked('move an update to another company', () => as('a', () => q(`update public.company_updates set company_id='${coB}' where id='${up}'`)));
+
+const fpath = `${U.a}/${'1'.repeat(8)}-plan.pdf`, spath = `${U.a}/${'2'.repeat(8)}-deck.pdf`;
+await as('a', () => q(`insert into storage.objects (bucket_id, name) values ('private-docs', '${fpath}'), ('private-docs', '${spath}')`));
+const d1 = await as('a', () => val(`insert into public.documents (company_id, title, kind, path, size_bytes) values ('${coA}', 'Business plan', 'financial', '${fpath}', 1000) returning id`));
+const d2 = await as('a', () => val(`insert into public.documents (company_id, title, kind, path, size_bytes, shared) values ('${coA}', 'Pitch deck', 'pitch', '${spath}', 2000, true) returning id`));
+ok('owner sees both documents', (await as('a', () => q(`select id from public.documents`))).length === 2);
+ok('interested investor sees only the shared document', await as('b', async () => { const r = await q(`select id from public.documents`); return r.length === 1 && r[0].id === d2; }));
+ok('stranger sees no documents', (await as('c', () => q(`select id from public.documents`))).length === 0);
+ok('interested investor can read the shared file', await as('b', async () => (await q(`select name from storage.objects where bucket_id='private-docs'`)).map((x) => x.name).join() === spath));
+ok('stranger cannot read any private file', (await as('c', () => q(`select name from storage.objects where bucket_id='private-docs'`))).length === 0);
+ok('owner reads both files', (await as('a', () => q(`select name from storage.objects where bucket_id='private-docs'`))).length === 2);
+await as('a', () => q(`update public.documents set shared=false where id='${d2}'`));
+ok('unsharing hides the file again', (await as('b', () => q(`select name from storage.objects where bucket_id='private-docs'`))).length === 0);
+await blocked('document in a company you do not own', () => as('b', () => q(`insert into public.documents (company_id, title, path, size_bytes) values ('${coA}', 'x', '${U.b}/xxxxxxxx-x.pdf', 5)`)));
+await blocked('document pointing into someone else folder', () => as('a', () => q(`insert into public.documents (company_id, title, path, size_bytes) values ('${coA}', 'x', '${U.b}/xxxxxxxx-x.pdf', 5)`)));
+await blocked('file bigger than 10 MB', () => as('a', () => q(`insert into public.documents (company_id, title, path, size_bytes) values ('${coA}', 'x', '${U.a}/xxxxxxxx-big.pdf', 10485761)`)));
+await blocked('repoint a document at another path', () => as('a', () => q(`update public.documents set path='${U.b}/zzzzzzzz-y.pdf' where id='${d1}'`)));
+ok('investor cannot edit or delete a document', (await as('b', () => q(`update public.documents set shared=true where id='${d1}' returning id`))).length === 0 && (await as('b', () => q(`delete from public.documents where id='${d1}' returning id`))).length === 0);
+await blocked('upload a private file into another folder', () => as('b', () => q(`insert into storage.objects (bucket_id, name) values ('private-docs', '${U.a}/hack.pdf')`)));
+await blocked('guest uploads a private file', () => as('g', () => q(`insert into storage.objects (bucket_id, name) values ('private-docs', '${U.g}/x.pdf')`)));
+ok('private bucket is not public', (await val(`select public from storage.buckets where id='private-docs'`)) === false);
+ok('other users cannot delete a private file', (await as('b', () => q(`delete from storage.objects where bucket_id='private-docs' and name='${fpath}' returning id`))).length === 0);
+
 // Storage
 await blocked('upload into another person folder', () => as('b', () => q(`insert into storage.objects (bucket_id, name) values ('public-media', '${U.a}/x.png')`)));
 await as('b', () => q(`insert into storage.objects (bucket_id, name) values ('public-media', '${U.b}/me.png')`));
-ok('upload into own folder works', (await val(`select count(*) from storage.objects`)) == 1);
+ok('upload into own folder works', (await val(`select count(*) from storage.objects where bucket_id='public-media'`)) == 1);
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

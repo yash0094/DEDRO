@@ -41,6 +41,7 @@ export const NAV_INVESTOR: NavGroup[] = [
   ] },
   { title: 'Deal flow', items: [
     { label: 'Deals', desc: 'Pipeline, diligence, compare', href: '/deals' },
+    { label: 'Company updates', desc: 'From companies you follow', href: '/updates' },
   ] },
   { title: 'Portfolio', items: [
     { label: 'Overview', desc: 'Net worth and allocation', href: '/portfolio' },
@@ -92,6 +93,7 @@ export const NAV_FOUNDER: NavGroup[] = [
     { label: 'Projects', desc: 'Tasks and projects', href: '/work' },
     { label: 'Cap table', desc: 'Ownership and new rounds', href: '/cap' },
     { label: 'Legal', desc: 'Contracts and renewals', href: '/legal' },
+    { label: 'Documents', desc: 'Private files, share with investors', href: '/documents' },
   ] },
   { title: 'Hiring', items: [
     { label: 'Hiring', desc: 'Roles and applicants', href: '/employer' },
@@ -101,6 +103,7 @@ export const NAV_FOUNDER: NavGroup[] = [
     { label: 'Capital', desc: 'Raise and track interest', href: '/capital' },
     { label: 'Ventures', desc: 'Startups by stage', href: '/ventures' },
     { label: 'Find investors', desc: 'Investors open to founders', href: '/investors' },
+    { label: 'Investor updates', desc: 'Send progress to investors', href: '/updates' },
     { label: 'Partnerships', desc: 'Between companies', href: '/partnerships' },
   ] },
   { title: 'Grow', items: [

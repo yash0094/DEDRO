@@ -27,7 +27,7 @@ Everything is enforced by the database (row-level security + triggers), not only
 - Reports and an admin console; companies stay pending until an admin approves; notifications written only by the database; account deletion (`delete_my_account`).
 
 ## Known limits
-1. Private resume/pitch-deck storage from v1 is not in v2 (applications are text only for now).
+1. Resume uploads for job applications are not in v2 (applications are text only). Company documents now use a private bucket (see below).
 2. Uploaded files are not removed from Storage when an account is deleted.
 3. No terms-acceptance gate yet (terms page exists).
 4. Images are not re-encoded server side; only type and size are checked.
@@ -39,3 +39,8 @@ Everything is enforced by the database (row-level security + triggers), not only
 - Deals and diligence checks are private to the investor who made them.
 - Investor profiles are hidden until the investor switches on "Visible to founders". Blocked users are hidden from the blocker.
 - All of it is bookkeeping notes. No payments, invoicing, tax filing, share registers or legal advice. Employee records, payroll and attendance are deliberately not built.
+
+## Investor updates and document centre (added Dec 2026)
+- Updates (PART 6f): written only by the company owner (not guests). Readable by the owner and by investors with a registered interest in that company's fundraising. Strangers and anonymous users read nothing.
+- Documents: stored in the **private** bucket `private-docs` (not public, 10 MB, PDF/Office/text/image types only). Upload is allowed only into your own folder; a file is readable by its owner, or by an interested investor only while the owner has ticked Share. Opening uses a 60-second signed link.
+- Not built: view tracking, watermarks, NDA gating, per-investor permissions (Carta and AngelList have these). Files are not scanned for viruses. Deleting an account does not remove stored files yet.
