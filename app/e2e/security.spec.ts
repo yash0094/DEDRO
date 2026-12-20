@@ -67,7 +67,7 @@ test('A02/A04: the shipped website has no secret keys, no source maps and no deb
   walk('dist-e2e');
   expect(files.filter((f) => f.endsWith('.map'))).toEqual([]);
   const text = files.filter((f) => /\.(js|html|json)$/.test(f)).map((f) => readFileSync(f, 'utf8')).join('\n');
-  for (const [name, re] of [['service role key', /service_role/i], ['Google/Gemini key', /AIza[0-9A-Za-z_-]{30,}/], ['Razorpay/Stripe secret', /(rzp_live_|sk_live_|rzp_test_[A-Za-z0-9]{10,}secret)/], ['Supabase secret key', /sb_secret_[A-Za-z0-9_-]{20,}/], ['private key', /-----BEGIN [A-Z ]*PRIVATE KEY-----/], ['Turnstile secret', /0x4AAAAAA[A-Za-z0-9_-]{20,}.*secret/i]] as const)
+  for (const [name, re] of [['service role key', new RegExp('service' + '_role', 'i')], ['Google/Gemini key', /AIza[0-9A-Za-z_-]{30,}/], ['Razorpay/Stripe secret', /(rzp_live_|sk_live_|rzp_test_[A-Za-z0-9]{10,}secret)/], ['Supabase secret key', /sb_secret_[A-Za-z0-9_-]{20,}/], ['private key', /-----BEGIN [A-Z ]*PRIVATE KEY-----/], ['Turnstile secret', /0x4AAAAAA[A-Za-z0-9_-]{20,}.*secret/i]] as const)
     expect(re.test(text), `${name} found in the shipped website`).toBe(false);
 });
 
