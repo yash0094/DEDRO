@@ -7,7 +7,7 @@ import { Badge, Button, Card, Empty, ErrorText, Field, Notice, PageTitle, Screen
 import { useAuth } from '../../src/lib/auth';
 import { download } from '../../src/lib/download';
 import { ics } from '../../src/lib/ics';
-import { errorText, mediaUrl, supabase } from '../../src/lib/supabase';
+import { errorText, mediaUrl, rpcOk, supabase } from '../../src/lib/supabase';
 import { pickImage } from '../../src/lib/upload';
 import { useLoad } from '../../src/lib/useLoad';
 import { c, r, sp } from '../../src/theme';
@@ -18,15 +18,17 @@ export default function EventPage() {
   const { uid, profile, isGuest } = useAuth();
   const [err, setErr] = useState<string | null>(null);
   const [edit, setEdit] = useState(false);
+  const [confirm, setConfirm] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [h, setH] = useState({ recap: '', url: '', photo: null as string | null });
   const d = useLoad(async () => {
     const [e, me, seats] = await Promise.all([
       supabase.from('events').select('*').eq('id', id).maybeSingle(),
-      supabase.from('registrations').select('remind').eq('event_id', id).eq('user_id', uid).maybeSingle(),
+      supabase.from('registrations').select('remind,ticket_code,paid_paise').eq('event_id', id).eq('user_id', uid).maybeSingle(),
       supabase.rpc('event_seats', { p: id }),
     ]);
     if (e.error) throw e.error;
-    return { e: e.data, me: me.data as { remind: boolean } | null, seats: Number(seats.data ?? 0) };
+    return { e: e.data, me: me.data as { remind: boolean; ticket_code: string | null; paid_paise: number } | null, seats: Number(seats.data ?? 0) };
   }, [id, uid]);
   if (!d.data) return <Screen header={<Header variant="inner" />} withNav={false}><ErrorText text={d.err} /><Shimmer width="100%" height={200} radius={12} /></Screen>;
   const { e, me, seats } = d.data;
@@ -36,6 +38,12 @@ export default function EventPage() {
   const meetup = e.kind === 'meetup';
   const canEdit = e.created_by === uid || (meetup && profile?.role === 'admin');
   const act = async (p: PromiseLike<{ error: unknown }>) => { const { error } = await p; if (error) setErr(errorText(error)); else { setErr(null); d.reload(); } };
+  const price = Number(e.price_rupees ?? 0);
+  const book = async () => {
+    if (price > 0 && !confirm) { setConfirm(true); return; }
+    setBusy(true); const m = await rpcOk('book_event', { p_event: id }); setBusy(false); setConfirm(false);
+    if (m) setErr(m); else { setErr(null); d.reload(); }
+  };
   const openEdit = () => { setH({ recap: e.recap ?? '', url: e.recording_url ?? '', photo: e.cover_path ?? null }); setErr(null); setEdit(true); };
   const photo = async () => { try { const p = await pickImage(uid, [16, 9]); if (p) setH((o) => ({ ...o, photo: p })); } catch (x) { setErr(errorText(x)); } };
   const saveHighlights = async () => {
@@ -52,6 +60,7 @@ export default function EventPage() {
       <PageTitle title={e.title} icon={false} subtitle={new Date(e.starts_at).toLocaleString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' })} />
       <View style={{ flexDirection: 'row', gap: sp.sm }}>
         <StatTile label="Where" value={e.online ? 'Online' : e.venue || 'TBA'} style={{ minWidth: 0 }} />
+        <StatTile label="Ticket" value={price > 0 ? `₹${price.toLocaleString('en-IN')}` : 'Free'} style={{ minWidth: 0 }} />
         <StatTile label={over ? 'Went' : 'Booked'} value={e.capacity ? `${seats} / ${e.capacity}` : String(seats)} style={{ minWidth: 0 }} />
       </View>
       <Card><SectionHeader title="About" /><Text style={{ color: c.muted, lineHeight: 21 }}>{e.description || 'No details yet.'}</Text></Card>
@@ -65,18 +74,18 @@ export default function EventPage() {
       <ErrorText text={err} />
       {over ? null : me ? (
         <Card style={{ gap: sp.sm }}>
-          <SectionHeader title="You are booked" />
+          <SectionHeader title="You are booked" caption={me.ticket_code ? `Ticket ${me.ticket_code}${me.paid_paise > 0 ? ` · paid ₹${(me.paid_paise / 100).toLocaleString('en-IN')} (demo money)` : ''}` : undefined} />
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <Text style={{ color: c.ink, flex: 1 }}>Remind me before it starts</Text>
             <Switch value={me.remind} onValueChange={(v) => act(supabase.from('registrations').update({ remind: v }).eq('event_id', id).eq('user_id', uid))} trackColor={{ true: c.amethyst, false: c.active }} />
           </View>
           <Button title="Add to my calendar" kind="secondary" onPress={() => download(`${e.title}.ics`, ics([e]), 'text/calendar')} />
-          <Button title="Cancel booking" kind="danger" onPress={() => act(supabase.from('registrations').delete().eq('event_id', id).eq('user_id', uid))} />
+          {me.paid_paise > 0 ? <Text style={{ color: c.faint, fontSize: 12.5 }}>Paid tickets are not cancelled. If the host cancels the event, you are refunded automatically.</Text> : <Button title="Cancel booking" kind="danger" onPress={() => act(supabase.from('registrations').delete().eq('event_id', id).eq('user_id', uid))} />}
         </Card>
-      ) : isGuest ? <Notice text="Sign in with an account to book." /> : <Button title={full ? 'Full' : meetup ? 'Register for this meetup' : 'Book a place'} disabled={!!full} onPress={() => act(supabase.from('registrations').insert({ event_id: id }))} />}
+      ) : isGuest ? <Notice text="Sign in with an account to book." /> : <Button title={full ? 'Full' : price > 0 ? (confirm ? `Confirm: pay ₹${price.toLocaleString('en-IN')} from my wallet` : `Buy a ticket · ₹${price.toLocaleString('en-IN')}`) : meetup ? 'Register for this meetup' : 'Book a place'} busy={busy} disabled={!!full} onPress={book} />}
       {canEdit ? <Button title={e.recap || e.recording_url || e.cover_path ? 'Edit highlights' : 'Add highlights (photo, recap, recording)'} kind="secondary" onPress={openEdit} /> : null}
       {e.created_by === uid ? <Button title="Delete event" kind="danger" onPress={async () => { const { error } = await supabase.from('events').delete().eq('id', id); if (error) setErr(errorText(error)); else router.back(); }} /> : null}
-      <Notice text="Booking is free. Reminders are saved with your booking." />
+      <Notice text={price > 0 ? 'Tickets are paid with demo wallet money (no real payment). The host receives it straight away. Add demo money in Portfolio › Wallet.' : 'Booking is free. Reminders are saved with your booking.'} />
       <Sheet open={edit} onClose={() => setEdit(false)} title="Highlights" subtitle="Shown on the event and, for DEDRO meetups, under Previous meetups.">
         <Button title={h.photo ? 'Change photo' : 'Add a photo'} kind="secondary" onPress={photo} />
         <Field label="Recap" value={h.recap} onChangeText={(x) => setH({ ...h, recap: x })} multiline maxLength={2000} placeholder="Who came, what was pitched, what happened next" />

@@ -94,7 +94,7 @@ export default function Manage() {
 
       {tab === 'capital' ? (
         <Card style={{ gap: 0 }}>
-          <SectionHeader title="Fundraising" caption="Investors register interest. No money moves through DEDRO." />
+          <SectionHeader title="Fundraising" caption="Investors pledge demo money, held until you close the round." />
           <View style={{ height: sp.sm }} />
           {d.data.camps.map((x, i) => <ListRow key={x.id} first={i === 0} title={x.title} subtitle={`Target ₹${Number(x.target_rupees).toLocaleString('en-IN')} · closes ${x.closes_on}`} onPress={() => router.push(`/campaign/${x.id}`)}
             right={<Button title={x.status === 'open' ? 'Close' : 'Reopen'} size="sm" kind="secondary" onPress={() => run(supabase.from('campaigns').update({ status: x.status === 'open' ? 'closed' : 'open' }).eq('id', x.id), false)} />} />)}
@@ -138,7 +138,7 @@ export default function Manage() {
         <ErrorText text={err} />
         <Button title="Create listing" disabled={lst.title.trim().length < 3} onPress={() => run(supabase.from('listings').insert({ ...lst, company_id: id }))} />
       </Sheet>
-      <Sheet open={sheet === 'capital'} onClose={() => setSheet(null)} title="Start fundraising" subtitle="Investors register interest only. DEDRO is not a regulated intermediary.">
+      <Sheet open={sheet === 'capital'} onClose={() => setSheet(null)} title="Start fundraising" subtitle="Investors pledge demo money, held until you close the round. DEDRO is not a regulated intermediary.">
         <Field label="Round name" value={camp.title} onChangeText={(v) => setCamp({ ...camp, title: v })} maxLength={100} placeholder="e.g. Seed round" />
         <Field label="Summary" value={camp.summary} onChangeText={(v) => setCamp({ ...camp, summary: v })} multiline maxLength={1500} />
         <Field label="Target (₹)" value={camp.target_rupees} onChangeText={(v) => setCamp({ ...camp, target_rupees: v })} keyboardType="number-pad" />

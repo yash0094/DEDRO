@@ -3,9 +3,10 @@ import { useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { Header } from '../src/components/Header';
 import { ago } from '../src/components/kit';
-import { Badge, Button, Card, Chip, Empty, ErrorText, PageTitle, Screen, Shimmer } from '../src/components/ui';
+import { Badge, Button, Card, Chip, Empty, ErrorText, Field, Notice, PageTitle, Screen, Shimmer } from '../src/components/ui';
 import { useAuth } from '../src/lib/auth';
-import { errorText, supabase } from '../src/lib/supabase';
+import { errorText, rpcOk, supabase } from '../src/lib/supabase';
+import { Sheet } from '../src/components/kit';
 import { STAGES, STAGE_LABEL, type Stage } from '../src/lib/stages';
 import { rows, useLoad } from '../src/lib/useLoad';
 import { c, sp } from '../src/theme';
@@ -17,6 +18,11 @@ export default function Employer() {
   const { uid } = useAuth();
   const [stage, setStage] = useState<Stage | 'all'>('all');
   const [err, setErr] = useState<string | null>(null);
+  const [payFor, setPayFor] = useState<A | null>(null);
+  const [amt, setAmt] = useState('');
+  const [payNote, setPayNote] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState<string | null>(null);
   const d = useLoad(async () => {
     const cos = rows(await supabase.from('companies').select('id').eq('owner_id', uid)).map((x) => x.id as string);
     if (!cos.length) return [] as A[];
@@ -25,6 +31,13 @@ export default function Employer() {
     return rows(await supabase.from('applications').select('id,status,note,created_at,applicant:profiles(id,full_name,headline),job:jobs(title,company_id)').in('job_id', jobs).order('created_at', { ascending: false })) as unknown as A[];
   }, [uid]);
   const list = (d.data ?? []).filter((a) => stage === 'all' || a.status === stage);
+  async function pay() {
+    const n = Math.floor(Number(amt.replace(/[^0-9]/g, '')) || 0);
+    if (n < 100) return setErr('The smallest payment is ₹100.');
+    setBusy(true); const m = await rpcOk('pay_applicant', { p_application: payFor!.id, p_rupees: n, p_note: payNote.trim() }); setBusy(false);
+    if (m) return setErr(m);
+    setErr(null); setDone(`Paid ₹${n.toLocaleString('en-IN')} (demo money) to ${payFor!.applicant?.full_name ?? 'the person'}.`); setPayFor(null); setAmt(''); setPayNote('');
+  }
   async function move(a: A, to: Stage) { const { error } = await supabase.from('applications').update({ status: to }).eq('id', a.id); if (error) setErr(errorText(error)); else d.reload(); }
   return (
     <Screen header={<Header variant="inner" />} withNav={false}>
@@ -53,9 +66,17 @@ export default function Employer() {
                 {a.applicant ? <Button title="Message" size="sm" kind="secondary" onPress={() => router.push(`/person/${a.applicant!.id}`)} /> : null}
               </View>
             ) : null}
+            {a.status === 'hired' ? <Button title="Pay from my wallet" size="sm" onPress={() => { setErr(null); setDone(null); setPayFor(a); }} /> : null}
           </Card>
         );
       })}
+      {done ? <Notice text={done} /> : null}
+      <Sheet open={!!payFor} onClose={() => setPayFor(null)} title={`Pay ${payFor?.applicant?.full_name ?? ''}`} subtitle="Demo money from your wallet. Up to ₹1,00,000 at a time.">
+        <Field label="Amount (₹)" value={amt} onChangeText={setAmt} keyboardType="number-pad" />
+        <Field label="For (optional)" value={payNote} onChangeText={setPayNote} maxLength={140} placeholder="First month, project fee…" />
+        <ErrorText text={err} />
+        <Button title="Pay now" busy={busy} disabled={!amt} onPress={pay} />
+      </Sheet>
     </Screen>
   );
 }

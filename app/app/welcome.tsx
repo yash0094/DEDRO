@@ -13,7 +13,7 @@ import { bp, c, MAX_W, num, r, sp } from '../src/theme';
  */
 const FEATURES: [string, string, string][] = [
   ['Finance', 'Portfolio, wallet and analytics', 'Record investments, track allocation and returns, and practise with a demo wallet that follows real wallet limits.'],
-  ['Business', 'Companies, ventures and capital', 'Browse approved companies, follow startups by stage, and register interest in fundraising campaigns.'],
+  ['Business', 'Companies, ventures and capital', 'Browse approved companies, follow startups by stage, and pledge demo money to fundraising rounds.'],
   ['Careers', 'Roles with a clear pipeline', 'Apply in a tap and follow every application through six stages. Companies hire from the same screen.'],
   ['Network', 'People, messages and communities', 'Connect with people, chat with your connections, join communities and book events.'],
   ['AI', 'An assistant with workspaces', 'Research briefs, document summaries, finance and business help, with your chats saved on your device.'],

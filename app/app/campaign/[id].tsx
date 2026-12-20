@@ -8,7 +8,7 @@ import { View } from 'react-native';
 import { useAuth } from '../../src/lib/auth';
 import { loadCampaigns } from '../../src/lib/campaigns';
 import { inrShort } from '../../src/lib/format';
-import { errorText, supabase } from '../../src/lib/supabase';
+import { errorText, rpcOk, supabase } from '../../src/lib/supabase';
 import { useLoad } from '../../src/lib/useLoad';
 import { c, sp } from '../../src/theme';
 
@@ -18,18 +18,27 @@ export default function CampaignPage() {
   const [amount, setAmount] = useState('');
   const [note, setNote] = useState('');
   const [err, setErr] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
   const d = useLoad(async () => {
-    const [list, mine] = await Promise.all([loadCampaigns({ id: String(id) }), supabase.from('campaign_interests').select('amount_rupees').eq('campaign_id', id).eq('user_id', uid).maybeSingle()]);
-    return { x: list[0] ?? null, mine: mine.data as { amount_rupees: number } | null };
+    const [list, mine] = await Promise.all([loadCampaigns({ id: String(id) }), supabase.from('campaign_interests').select('amount_rupees,settled').eq('campaign_id', id).eq('user_id', uid).maybeSingle()]);
+    const x = list[0] ?? null;
+    const own = x ? await supabase.from('companies').select('id').eq('id', x.company_id).eq('owner_id', uid).maybeSingle() : null;
+    return { x, mine: mine.data as { amount_rupees: number; settled: 'held' | 'released' | 'refunded' } | null, isOwner: !!own?.data };
   }, [id, uid]);
   if (!d.data) return <Screen header={<Header variant="inner" />} withNav={false}><ErrorText text={d.err} /><Shimmer width="100%" height={200} radius={12} /></Screen>;
-  const { x, mine } = d.data;
+  const { x, mine, isOwner } = d.data;
   if (!x) return <Screen header={<Header variant="inner" />} withNav={false}><Empty title="Round not found" body="It may have been removed." /></Screen>;
   const n = Math.floor(Number(amount.replace(/[^0-9]/g, '')) || 0);
   async function register() {
     if (n < x!.min_ticket) return setErr(`The minimum is ₹${x!.min_ticket.toLocaleString('en-IN')}.`);
-    const { error } = await supabase.from('campaign_interests').insert({ campaign_id: id, amount_rupees: n, note: note.trim() });
-    if (error) setErr(errorText(error)); else d.reload();
+    setBusy(true); const m = await rpcOk('pledge_campaign', { p_campaign: id, p_rupees: n, p_note: note.trim() }); setBusy(false);
+    if (m) setErr(m); else { setErr(null); setAmount(''); setNote(''); d.reload(); }
+  }
+  async function withdraw() { setBusy(true); const m = await rpcOk('withdraw_pledge', { p_campaign: id }); setBusy(false); if (m) setErr(m); else { setErr(null); d.reload(); } }
+  async function closeRound() {
+    setBusy(true); const { data, error } = await supabase.rpc('close_campaign', { p_campaign: id }); setBusy(false);
+    if (error) return setErr(errorText(error));
+    if (data === 'ok' || data === 'ok_refunded') { setErr(null); d.reload(); } else setErr(errorText(String(data)));
   }
   return (
     <Screen header={<Header variant="inner" />} withNav={false}>
@@ -47,17 +56,25 @@ export default function CampaignPage() {
       <Card><SectionHeader title="About this round" /><Text style={{ color: c.muted, lineHeight: 21 }}>{x.summary || 'No summary.'}</Text></Card>
       {mine ? (
         <Card style={{ gap: sp.sm }}>
-          <SectionHeader title="Your interest" />
-          <Text style={{ color: c.ink, fontWeight: '700' }}>₹{Number(mine.amount_rupees).toLocaleString('en-IN')}</Text>
-          <Button title="Withdraw interest" kind="danger" size="sm" onPress={async () => { await supabase.from('campaign_interests').delete().eq('campaign_id', id).eq('user_id', uid); d.reload(); }} />
+          <SectionHeader title="Your pledge" caption={mine.settled === 'held' ? 'Held safely until the company closes the round' : mine.settled === 'released' ? 'Paid to the company' : 'Refunded to your wallet'} />
+          <Text style={{ color: c.ink, fontWeight: '700' }}>₹{Number(mine.amount_rupees).toLocaleString('en-IN')} <Text style={{ color: c.faint, fontWeight: '500' }}>(demo money)</Text></Text>
+          <ErrorText text={err} />
+          {mine.settled === 'held' && x.status === 'open' ? <Button title="Withdraw and get a refund" kind="danger" size="sm" busy={busy} onPress={withdraw} /> : null}
         </Card>
       ) : x.status === 'open' && !isGuest ? (
         <Card style={{ gap: sp.sm }}>
-          <SectionHeader title="Register interest" caption="The company sees your name, amount and note. No money moves." />
-          <Field label="Amount you would consider (₹)" value={amount} onChangeText={setAmount} keyboardType="number-pad" />
+          <SectionHeader title="Pledge demo money" caption="Your pledge is held from your wallet. The company sees your name, amount and note. If the round reaches its target and the company closes it, the money goes to them; otherwise it comes back to you." />
+          <Field label="Amount (₹)" value={amount} onChangeText={setAmount} keyboardType="number-pad" />
           <Field label="Note (optional)" value={note} onChangeText={setNote} multiline maxLength={600} />
           <ErrorText text={err} />
-          <Button title="Register interest" disabled={!n} onPress={register} />
+          <Button title="Pledge from my wallet" busy={busy} disabled={!n} onPress={register} />
+        </Card>
+      ) : null}
+      {isOwner && x.status === 'open' ? (
+        <Card style={{ gap: sp.sm }}>
+          <SectionHeader title="Close this round" caption="If the target is reached, all held pledges are paid to your wallet. If not, every investor is refunded." />
+          <ErrorText text={err} />
+          <Button title="Close round" kind="secondary" busy={busy} onPress={closeRound} />
         </Card>
       ) : null}
       <Notice tone="caution" text="Investing in startups is risky; you can lose all your money. DEDRO is not a regulated intermediary and gives no investment advice." />

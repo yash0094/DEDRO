@@ -12,7 +12,7 @@ create table auth.users (id uuid primary key, email text, raw_user_meta_data jso
 create function auth.jwt() returns jsonb language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb $$;
 create function auth.uid() returns uuid language sql stable as $$ select nullif(auth.jwt() ->> 'sub', '')::uuid $$;
 create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
-create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text, name text);
+create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text, name text, metadata jsonb);
 alter table storage.objects enable row level security;
 create function storage.foldername(name text) returns text[] language sql immutable as $$ select (string_to_array(name, '/'))[1:array_length(string_to_array(name, '/'), 1) - 1] $$;
 grant usage on schema auth, storage, public to anon, authenticated;
@@ -128,9 +128,10 @@ await blocked('bad watchlist symbol', () => as('a', () => q(`insert into public.
 
 // Capital, marketplace, partnerships
 const camp = await as('a', () => val(`insert into public.campaigns (company_id, title, target_rupees, closes_on) values ('${coA}', 'Seed round', 5000000, '2027-03-01') returning id`));
-await as('b', () => q(`insert into public.campaign_interests (campaign_id, amount_rupees) values ('${camp}', 250000)`));
+await as('b', () => q(`select public.wallet_add(100000)`));
+ok('pledge holds demo money', (await as('b', () => val(`select public.pledge_campaign('${camp}', 25000, 'in')`))) === 'ok');
 ok('other investors cannot see who pledged', (await as('c', () => q(`select * from public.campaign_interests`))).length === 0);
-ok('company sees interest; progress adds up', (await as('a', () => q(`select * from public.campaign_interests`))).length === 1 && (await as('c', () => val(`select interested from public.campaign_progress('${camp}')`))) == 250000);
+ok('company sees interest; progress adds up', (await as('a', () => q(`select * from public.campaign_interests`))).length === 1 && (await as('c', () => val(`select interested from public.campaign_progress('${camp}')`))) == 25000);
 const listing = await as('a', () => val(`insert into public.listings (company_id, title) values ('${coA}', 'Bookkeeping') returning id`));
 const enq = await as('b', () => val(`insert into public.enquiries (listing_id, message, reply) values ('${listing}', 'Price?', 'self reply') returning id`));
 ok('enquiry reply cannot be faked by asker', (await val(`select reply from public.enquiries where id='${enq}'`)) === '');
@@ -142,8 +143,8 @@ ok('receiver accepts partnership', (await val(`select status from public.partner
 
 // Events and communities
 const ev = await as('a', () => val(`insert into public.events (title, starts_at, capacity) values ('Meetup', now() + interval '2 days', 1) returning id`));
-await as('b', () => q(`insert into public.registrations (event_id) values ('${ev}')`));
-await blocked('register for a full event', () => as('c', () => q(`insert into public.registrations (event_id) values ('${ev}')`)));
+ok('book a free place', (await as('b', () => val(`select public.book_event('${ev}')`))) === 'ok');
+ok('register for a full event', (await as('c', () => val(`select public.book_event('${ev}')`))) === 'event_full');
 const com = await as('a', () => val(`insert into public.communities (name) values ('Founders Circle') returning id`));
 await blocked('post in a community without joining', () => as('b', () => q(`insert into public.threads (community_id, body) values ('${com}', 'hi')`)));
 
@@ -368,9 +369,10 @@ ok('host adds recap, recording and photo', (await val(`select recap from public.
 const mt = await as('admin', () => val(`insert into public.events (title, starts_at, kind, venue) values ('DEDRO Founder Meetup #1', now() + interval '10 days', 'meetup', 'Bengaluru') returning id`));
 ok('admin creates a DEDRO meetup', !!mt);
 ok('another user cannot edit the meetup', (await as('b', () => q(`update public.events set title='Hacked' where id='${mt}' returning id`))).length === 0);
-await as('b', () => q(`insert into public.registrations (event_id) values ('${mt}')`));
+ok('book the meetup', (await as('b', () => val(`select public.book_event('${mt}')`))) === 'ok');
 ok('member registers for the meetup', (await as('b', () => q(`select * from public.registrations where event_id='${mt}'`))).length === 1);
-await blocked('guest registers for an event', () => as('g', () => q(`insert into public.registrations (event_id) values ('${mt}')`)));
+ok('guest registers for an event', (await as('g', () => val(`select public.book_event('${mt}')`))) === 'sign_in_required');
+await blocked('direct insert into registrations', () => as('c', () => q(`insert into public.registrations (event_id) values ('${mt}')`)));
 
 const idea1 = await as('a', () => val(`insert into public.ideas (title, problem, solution, category, needs, status) values ('Cafe club app', 'Members cannot find quiet work cafes', 'An app that lists cafes by quiet hours', 'Consumer', '{Mentorship,Funding}', 'shortlisted') returning id`));
 ok('new ideas always start open', (await val(`select status from public.ideas where id='${idea1}'`)) === 'open');
@@ -393,6 +395,160 @@ await as('a', () => q(`update public.ideas set status='closed' where id='${idea1
 await blocked('interest in a closed idea', () => as('c', () => q(`insert into public.idea_interests (idea_id) values ('${idea1}')`)));
 await as('b', () => q(`insert into public.support_tickets (kind, message) values ('partnership', 'We would like to partner on meetups')`));
 ok('partnership enquiry accepted', (await as('b', () => q(`select kind from public.support_tickets where kind='partnership'`))).length === 1);
+
+// ===== Demo-money payments (tickets, pledges, Work & Earn) =====
+const bal = async (u) => Number(await val(`select coalesce((select balance_paise from public.wallets where user_id='${U[u]}'), -1)`));
+const inSystem = async () => Number(await val(`select (select coalesce(sum(balance_paise),0) from public.wallets) + (select coalesce(sum(paid_paise),0) from public.campaign_interests where settled='held')`));
+const added = async () => Number(await val(`select coalesce(sum(amount_paise),0) from public.wallet_entries where kind in ('add','withdraw')`));
+const future = (d = 10) => new Date(Date.now() + d * 86400000).toISOString();
+ok('start: money in the system equals money added', (await inSystem()) === (await added()));
+
+// Tickets
+await as('c', () => q(`select public.wallet_add(1)`)).catch(() => {});   // c has no wallet yet: nothing happens
+await blocked('paid event needs the host to have a wallet', () => as('c', () => q(`insert into public.events (title, starts_at, price_rupees) values ('No wallet event', '${future()}', 100)`)));
+await blocked('price above the limit', () => as('a', () => q(`insert into public.events (title, starts_at, price_rupees) values ('Too dear', '${future()}', 500000)`)));
+await blocked('negative price', () => as('a', () => q(`insert into public.events (title, starts_at, price_rupees) values ('Negative', '${future()}', -5)`)));
+const paidEv = await as('a', () => val(`insert into public.events (title, starts_at, price_rupees, capacity) values ('Paid summit', '${future()}', 500, 2) returning id`));
+await as('b', () => q(`select public.wallet_add(100000)`));
+const b0 = await bal('b'), a0 = await bal('a');
+ok('buy a ticket', (await as('b', () => val(`select public.book_event('${paidEv}')`))) === 'ok');
+ok('buyer paid, host received', (await bal('b')) === b0 - 50000 && (await bal('a')) === a0 + 50000);
+ok('ticket issued once with a code and the price', (await val(`select count(*) from public.registrations where event_id='${paidEv}' and user_id='${U.b}' and paid_paise=50000 and char_length(ticket_code)=8`)) == 1);
+ok('cannot buy a second ticket', (await as('b', () => val(`select public.book_event('${paidEv}')`))) === 'already_booked' && (await bal('b')) === b0 - 50000);
+ok('wallet shows ticket and ticket sale entries', (await val(`select count(*) from public.wallet_entries where kind='ticket' and user_id='${U.b}'`)) == 1 && (await val(`select count(*) from public.wallet_entries where kind='ticket_sale' and user_id='${U.a}'`)) == 1);
+ok('host is told about the sale', (await val(`select count(*) from public.notifications where user_id='${U.a}' and title like 'Ticket sold%'`)) == 1);
+ok('no wallet cannot buy', (await as('c', () => val(`select public.book_event('${paidEv}')`))) === 'no_wallet');
+ok('guest cannot buy', (await as('g', () => val(`select public.book_event('${paidEv}')`))) === 'sign_in_required');
+ok('host cannot buy own ticket', (await as('a', () => val(`select public.book_event('${paidEv}')`))) === 'own_event');
+await blocked('book by direct insert (free ride)', () => as('c', () => q(`insert into public.registrations (event_id, paid_paise, ticket_code) values ('${paidEv}', 0, 'FREE1234')`)));
+await as('b', () => q(`update public.registrations set paid_paise = 0, ticket_code = 'HACKED12', remind = false where event_id='${paidEv}'`));
+ok('buyer cannot rewrite the ticket (reminder still changes)', (await val(`select count(*) from public.registrations where event_id='${paidEv}' and paid_paise=50000 and ticket_code <> 'HACKED12' and remind = false`)) == 1);
+ok('buyer cannot cancel a paid ticket directly', (await as('b', () => q(`delete from public.registrations where event_id='${paidEv}' returning user_id`))).length === 0);
+const gala = await as('a', () => val(`insert into public.events (title, starts_at, price_rupees) values ('Gala', '${future()}', 100000) returning id`));
+await db.exec(`update public.wallets set balance_paise = 100 where user_id='${U.b}'`); const bSave = b0 - 50000;
+ok('not enough balance', (await as('b', () => val(`select public.book_event('${gala}')`))) === 'not_enough');
+await db.exec(`update public.wallets set balance_paise = ${bSave} where user_id='${U.b}'`);
+const pastEv = await as('a', () => val(`insert into public.events (title, starts_at, price_rupees) values ('Old', now() - interval '1 day', 100) returning id`));
+ok('past event cannot be booked', (await as('b', () => val(`select public.book_event('${pastEv}')`))) === 'event_over');
+// Admin freezes b
+ok('non-admin cannot freeze', (await as('a', () => val(`select public.admin_set_frozen('${U.b}', true, 'x')`))) === 'not allowed');
+await blocked('non-admin lists wallets', () => as('a', () => q(`select * from public.admin_wallets()`)));
+await blocked('non-admin reads another wallet history', () => as('a', () => q(`select * from public.admin_wallet_entries('${U.b}')`)));
+ok('admin freezes a wallet and it is logged', (await as('admin', () => val(`select public.admin_set_frozen('${U.b}', true, 'Demo review')`))) === 'ok' && (await val(`select count(*) from public.admin_log where action='freeze_wallet'`)) == 1);
+ok('user is told', (await val(`select count(*) from public.notifications where user_id='${U.b}' and title='Your wallet was frozen'`)) == 1);
+const gala2 = await as('a', () => val(`insert into public.events (title, starts_at, price_rupees) values ('Workshop', '${future()}', 100) returning id`));
+ok('frozen wallet cannot buy', (await as('b', () => val(`select public.book_event('${gala2}')`))) === 'frozen');
+ok('frozen wallet cannot send', (await as('b', () => val(`select public.wallet_send('user_a', 1, '')`))) === 'frozen');
+ok('admin sees wallets and history', (await as('admin', () => q(`select * from public.admin_wallets()`))).length >= 2 && (await as('admin', () => q(`select * from public.admin_wallet_entries('${U.b}')`))).length >= 2);
+ok('only admins read the admin log', (await as('b', () => q(`select * from public.admin_log`))).length === 0 && (await as('admin', () => q(`select * from public.admin_log`))).length >= 1);
+ok('admin unfreezes', (await as('admin', () => val(`select public.admin_set_frozen('${U.b}', false, '')`))) === 'ok');
+ok('unfrozen wallet buys again', (await as('b', () => val(`select public.book_event('${gala2}')`))) === 'ok');
+// Capacity (2 seats on the paid summit; b has one)
+await as('c', () => q(`select public.wallet_open('User C')`)); await as('c', () => q(`select public.wallet_add(10000)`));
+ok('second seat sold', (await as('c', () => val(`select public.book_event('${paidEv}')`))) === 'ok');
+await as('admin', () => q(`select public.wallet_open('Admin')`)); await as('admin', () => q(`select public.wallet_add(10000)`));
+ok('full event refuses a paid ticket and keeps the money', await (async () => { const before = await bal('admin'); const r = await as('admin', () => val(`select public.book_event('${paidEv}')`)); return r === 'event_full' && (await bal('admin')) === before; })());
+// Host cancels a future paid event: everyone is refunded
+const bBefore = await bal('b'), cBefore = await bal('c');
+await as('a', () => q(`delete from public.events where id='${paidEv}'`));
+ok('cancelled event refunds every ticket', (await bal('b')) === bBefore + 50000 && (await bal('c')) === cBefore + 50000 && (await val(`select count(*) from public.wallet_entries where kind='refund'`)) == 2);
+// Host who cannot refund cannot delete
+await as('c', () => q(`select public.wallet_add(1)`));
+const poor = await as('a', () => val(`insert into public.events (title, starts_at, price_rupees) values ('Poor host', '${future()}', 100) returning id`));
+await as('c', () => val(`select public.book_event('${poor}')`));
+const aSave = await bal('a'); await db.exec(`update public.wallets set balance_paise = 0 where user_id='${U.a}'`);
+await blocked('host cannot delete when they cannot refund', () => as('a', () => q(`delete from public.events where id='${poor}'`)));
+ok('tickets stay valid after the refused delete', (await val(`select count(*) from public.registrations where event_id='${poor}'`)) == 1);
+await db.exec(`update public.wallets set balance_paise = ${aSave} where user_id='${U.a}'`);
+await as('a', () => q(`delete from public.events where id='${poor}'`));
+
+// Funding pledges (the earlier pledge by b of 25,000 is still held)
+ok('own company cannot pledge to itself', (await as('a', () => val(`select public.pledge_campaign('${camp}', 20000, '')`))) === 'own_campaign');
+ok('guest cannot pledge', (await as('g', () => val(`select public.pledge_campaign('${camp}', 20000, '')`))) === 'sign_in_required');
+ok('below the minimum', (await as('c', () => val(`select public.pledge_campaign('${camp}', 5, '')`))) === 'bad_amount');
+ok('cannot pledge twice', (await as('b', () => val(`select public.pledge_campaign('${camp}', 20000, '')`))) === 'already_pledged');
+ok('pledging more than you have', (await as('c', () => val(`select public.pledge_campaign('${camp}', 100000000, '')`))) === 'not_enough');
+ok('pledge cannot be deleted directly', (await as('b', () => q(`delete from public.campaign_interests returning user_id`))).length === 0 && (await val(`select count(*) from public.campaign_interests where user_id='${U.b}'`)) == 1);
+await blocked('pledge cannot be inserted directly', () => as('c', () => q(`insert into public.campaign_interests (campaign_id, amount_rupees, paid_paise) values ('${camp}', 10000, 0)`)));
+await blocked('owner closes a round by editing the status', () => as('a', () => q(`update public.campaigns set status='closed' where id='${camp}'`)));
+await blocked('owner changes the target under held money', () => as('a', () => q(`update public.campaigns set target_rupees=10000 where id='${camp}'`)));
+ok('only the owner closes a round', (await as('c', () => val(`select public.close_campaign('${camp}')`))) === 'not allowed');
+const bP = await bal('b');
+ok('withdraw refunds the held money', (await as('b', () => val(`select public.withdraw_pledge('${camp}')`))) === 'ok' && (await bal('b')) === bP + 2500000);
+ok('pledge again then close below target refunds', (await as('b', () => val(`select public.pledge_campaign('${camp}', 25000, 'again')`))) === 'ok' && (await as('a', () => val(`select public.close_campaign('${camp}')`))) === 'ok_refunded' && (await bal('b')) === bP + 2500000 && (await val(`select settled from public.campaign_interests where user_id='${U.b}' and campaign_id='${camp}'`)) === 'refunded');
+ok('closed round takes no pledge', (await as('c', () => val(`select public.pledge_campaign('${camp}', 20000, '')`))) === 'round_closed');
+ok('refunded pledge is not counted', (await as('c', () => val(`select interested from public.campaign_progress('${camp}')`))) == 0);
+const camp2 = await as('a', () => val(`insert into public.campaigns (company_id, title, target_rupees, closes_on) values ('${coA}', 'Bridge', 10000, '${new Date(Date.now() + 40 * 86400000).toISOString().slice(0, 10)}') returning id`));
+const aBefore = await bal('a');
+ok('pledge to a small round', (await as('b', () => val(`select public.pledge_campaign('${camp2}', 10000, '')`))) === 'ok');
+ok('round that reached its target is full', (await as('c', () => val(`select public.pledge_campaign('${camp2}', 10000, '')`))) === 'round_full');
+ok('closing at target pays the company', (await as('a', () => val(`select public.close_campaign('${camp2}')`))) === 'ok' && (await bal('a')) === aBefore + 1000000 && (await val(`select settled from public.campaign_interests where campaign_id='${camp2}'`)) === 'released');
+ok('released money cannot be withdrawn', (await as('b', () => val(`select public.withdraw_pledge('${camp2}')`))) === 'round_closed');
+const camp3 = await as('a', () => val(`insert into public.campaigns (company_id, title, target_rupees, closes_on) values ('${coA}', 'Removed', 5000000, '${new Date(Date.now() + 40 * 86400000).toISOString().slice(0, 10)}') returning id`));
+const bQ = await bal('b'); await as('b', () => val(`select public.pledge_campaign('${camp3}', 10000, '')`));
+await as('a', () => q(`delete from public.campaigns where id='${camp3}'`));
+ok('removing a round refunds what is held', (await bal('b')) === bQ);
+const campOld = await as('a', () => val(`insert into public.campaigns (company_id, title, target_rupees, closes_on) values ('${coA}', 'Late', 50000, current_date) returning id`));
+await db.exec(`update public.campaigns set closes_on = current_date - 1 where id='${campOld}'`);
+ok('a round past its date takes no pledge', (await as('b', () => val(`select public.pledge_campaign('${campOld}', 10000, '')`))) === 'round_closed');
+
+// Work & Earn
+ok('cannot pay someone who is not hired yet', (await as('a', () => val(`select public.pay_applicant('${app}', 1000, '')`))) === 'not_hired');
+await as('a', () => q(`update public.applications set status='hired' where id='${app}'`));
+ok('applicant cannot pay themselves', (await as('b', () => val(`select public.pay_applicant('${app}', 1000, '')`))) === 'not allowed');
+ok('a stranger cannot pay', (await as('c', () => val(`select public.pay_applicant('${app}', 1000, '')`))) === 'not allowed');
+ok('guest cannot pay', (await as('g', () => val(`select public.pay_applicant('${app}', 1000, '')`))) === 'sign_in_required');
+ok('amount limits', (await as('a', () => val(`select public.pay_applicant('${app}', 500000, '')`))) === 'bad_amount' && (await as('a', () => val(`select public.pay_applicant('${app}', 0, '')`))) === 'bad_amount');
+const bW = await bal('b'), aW = await bal('a');
+ok('company pays the hired person', (await as('a', () => val(`select public.pay_applicant('${app}', 1500, 'First month')`))) === 'ok' && (await bal('b')) === bW + 150000 && (await bal('a')) === aW - 150000);
+ok('both sides see the payment; the person is told', (await as('b', () => q(`select * from public.work_payments`))).length === 1 && (await as('c', () => q(`select * from public.work_payments`))).length === 0 && (await val(`select count(*) from public.notifications where user_id='${U.b}' and title like 'You were paid%'`)) == 1);
+await blocked('payment rows cannot be written directly', () => as('a', () => q(`insert into public.work_payments (application_id, payer_id, payee_id, amount_paise) values ('${app}', '${U.a}', '${U.b}', 10000)`)));
+await db.exec(`insert into public.work_payments (application_id, payer_id, payee_id, amount_paise) values ('${app}', '${U.a}', '${U.b}', 9990000), ('${app}', '${U.a}', '${U.b}', 9990000), ('${app}', '${U.a}', '${U.b}', 9990000), ('${app}', '${U.a}', '${U.b}', 9990000), ('${app}', '${U.a}', '${U.b}', 9990000)`);
+ok('total pay per person is capped', (await as('a', () => val(`select public.pay_applicant('${app}', 2000, '')`))) === 'pay_limit');
+
+// Community owner moderates
+const modC = await as('a', () => val(`insert into public.communities (name) values ('Moderated') returning id`));
+await as('b', () => q(`insert into public.community_members (community_id) values ('${modC}')`)); await as('c', () => q(`insert into public.community_members (community_id) values ('${modC}')`));
+const th = await as('b', () => val(`insert into public.threads (community_id, body) values ('${modC}', 'Spam post') returning id`));
+ok('another member cannot delete it', (await as('c', () => q(`delete from public.threads where id='${th}' returning id`))).length === 0);
+ok('community owner can delete a post', (await as('a', () => q(`delete from public.threads where id='${th}' returning id`))).length === 1);
+
+// Storage warning numbers
+const usage = await as('admin', () => val(`select public.admin_usage()`));
+ok('admin sees storage and database use', usage && typeof usage.db_bytes === 'number' && usage.storage_limit === 1073741824 && usage.db_limit === 524288000);
+await blocked('non-admin reads usage', () => as('b', () => q(`select public.admin_usage()`)));
+
+// Guests are read-only on every table
+ok('every table has the guest rule (except three)', (await val(`select count(*) from pg_tables t where schemaname='public' and tablename not in ('profiles','notifications','support_tickets') and (select count(*) from pg_policies p where p.schemaname='public' and p.tablename=t.tablename and p.policyname like 'guests are read-only%') < 3`)) == 0);
+for (const [t, cols] of [['follows', `(user_id) values ('${U.a}')`], ['bookmarks', `(post_id) values (gen_random_uuid())`], ['reactions', `(post_id, kind) values (gen_random_uuid(), 'like')`], ['watchlist', `(symbol) values ('INFY')`], ['goals', `(name, target) values ('x', 1)`]]) {
+  await blocked(`guest writes to ${t}`, () => as('g', () => q(`insert into public.${t} ${cols}`)));
+}
+
+// Nothing is created or destroyed: money in wallets and held equals money added minus withdrawn
+ok('money is conserved after everything', (await inSystem()) === (await added()));
+ok('nobody calls the internal money functions', await (async () => { for (const f of [`wallet_move('${U.a}','${U.b}',100,'x','y','z')`, `wallet_hold('${U.a}',100,'x','y','z')`, `wallet_credit('${U.a}',100,'x','y','z')`]) { try { await as('a', () => q(`select public.${f}`)); return false; } catch {} } return true; })());
+
+// ===== 100 people at once: last 10 seats, money must stay exact =====
+{
+  const N = 100, ids = Array.from({ length: N }, (_, i) => `00000000-0000-0000-0001-${String(i).padStart(12, '0')}`);
+  for (const id of ids) await db.query(`insert into auth.users (id, email, raw_user_meta_data) values ($1, $2, '{}')`, [id, `load${id.slice(-4)}@x.test`]);
+  await db.exec(`insert into public.wallets (user_id, balance_paise, holder_name) select id, 200000, 'Load ' || right(id::text, 4) from public.profiles where id::text like '00000000-0000-0000-0001-%'`);
+  const before = await inSystem() + 0;
+  const hot = await as('a', () => val(`insert into public.events (title, starts_at, price_rupees, capacity) values ('Sold-out night', '${future()}', 1000, 10) returning id`));
+  const aBal = await bal('a');
+  let sold = 0, full = 0;
+  const results = await Promise.all(ids.map((id) => db.transaction(async (tx) => {
+    await tx.exec(`set role authenticated; select set_config('request.jwt.claims', '${JSON.stringify({ sub: id, role: 'authenticated', is_anonymous: false })}', true)`);
+    const r = (await tx.query(`select public.book_event('${hot}') as r`)).rows[0].r;
+    await tx.exec('reset role'); return r;
+  })));
+  for (const r of results) { if (r === 'ok') sold++; else if (r === 'event_full') full++; }
+  ok('exactly 10 of 100 got a seat, the other 90 were told it is full', sold === 10 && full === 90);
+  ok('host received exactly 10 tickets of money', (await bal('a')) === aBal + 10 * 100000);
+  ok('losers kept their money', (await val(`select count(*) from public.wallets where user_id::text like '00000000-0000-0000-0001-%' and balance_paise = 200000`)) == 90);
+  ok('no overbooking', (await val(`select count(*) from public.registrations where event_id='${hot}'`)) == 10);
+  ok('money is conserved after the rush', (await inSystem()) === before + 0);
+}
 
 // Storage
 await blocked('upload into another person folder', () => as('b', () => q(`insert into storage.objects (bucket_id, name) values ('public-media', '${U.a}/x.png')`)));

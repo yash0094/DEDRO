@@ -2,8 +2,9 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Linking, Text, View } from 'react-native';
 import { Header } from '../src/components/Header';
-import { ago } from '../src/components/kit';
-import { Badge, Button, Card, Empty, ErrorText, Field, ListRow, PageTitle, Screen, Segmented, Shimmer, StatTile } from '../src/components/ui';
+import { ago, Sheet } from '../src/components/kit';
+import { Badge, Button, Card, Empty, ErrorText, Field, ListRow, Notice, PageTitle, Screen, Segmented, Shimmer, StatTile } from '../src/components/ui';
+import { KIND_LABEL, type EntryKind } from '../src/lib/walletKinds';
 import { useAuth } from '../src/lib/auth';
 import { errorText, supabase } from '../src/lib/supabase';
 import { openDoc } from '../src/lib/docs';
@@ -11,22 +12,52 @@ import { ID_LABELS } from '../src/components/KycForm';
 import { rows, useLoad } from '../src/lib/useLoad';
 import { c, sp } from '../src/theme';
 
+type WalletRow = { user_id: string; holder_name: string; username: string | null; balance_paise: number; frozen: boolean; created_at: string };
+type Usage = { db_bytes: number; storage_bytes: number; db_limit: number; storage_limit: number; members: number };
+const mb = (b: number) => (b / 1048576).toFixed(b < 10485760 ? 1 : 0) + ' MB';
+
+/** Warns when the free plan is nearly full (80% or more), before uploads or saves start failing. */
+function StorageWarning({ u }: { u: Usage }) {
+  const dbPct = u.db_bytes / u.db_limit, stPct = u.storage_bytes / u.storage_limit;
+  const worst = Math.max(dbPct, stPct);
+  const text = `Database ${mb(u.db_bytes)} of ${mb(u.db_limit)} (${Math.round(dbPct * 100)}%) · Files ${mb(u.storage_bytes)} of ${mb(u.storage_limit)} (${Math.round(stPct * 100)}%)`;
+  if (worst < 0.8) return <Text style={{ color: c.faint, fontSize: 12.5 }}>{text}</Text>;
+  return <Notice tone="caution" text={`${worst >= 0.95 ? 'Almost full' : 'Filling up'}: ${text}. Free up space or move to a bigger plan before it fills.`} />;
+}
+
+function WalletEntries({ userId }: { userId?: string }) {
+  const e = useLoad(async () => {
+    if (!userId) return [];
+    const r = await supabase.rpc('admin_wallet_entries', { p_user: userId });
+    if (r.error) throw r.error;
+    return (r.data ?? []) as { id: number; kind: EntryKind; amount_paise: number; counterparty: string; note: string; created_at: string }[];
+  }, [userId]);
+  if (!e.data) return <><ErrorText text={e.err} /><Shimmer width="100%" height={80} radius={12} /></>;
+  if (e.data.length === 0) return <Text style={{ color: c.faint }}>No entries.</Text>;
+  return <>{e.data.map((x, i) => <ListRow key={x.id} first={i === 0} lead={x.amount_paise > 0 ? '↓' : '↑'} title={`${KIND_LABEL[x.kind] ?? x.kind}${x.counterparty ? ' · ' + x.counterparty : ''}`} subtitle={`${ago(x.created_at)}${x.note ? ' · ' + x.note : ''}`} value={`${x.amount_paise > 0 ? '+' : '−'}₹${(Math.abs(x.amount_paise) / 100).toLocaleString('en-IN')}`} />)}</>;
+}
+
 /** Admin console: approve companies, handle reports, answer support. The database only lets admins do these. */
 export default function Admin() {
   const { profile, uid } = useAuth();
-  const [tab, setTab] = useState<'companies' | 'kyc' | 'reports' | 'tickets'>('companies');
+  const [tab, setTab] = useState<'companies' | 'kyc' | 'wallets' | 'reports' | 'tickets'>('companies');
+  const [look, setLook] = useState<WalletRow | null>(null);
+  const [fz, setFz] = useState<WalletRow | null>(null);
+  const [freezeWhy, setFreezeWhy] = useState('');
   const [note, setNote] = useState<Record<string, string>>({});
   const [reply, setReply] = useState<Record<string, string>>({});
   const [err, setErr] = useState<string | null>(null);
   const d = useLoad(async () => {
-    const [cos, reps, tks, users, kyc] = await Promise.all([
+    const [cos, reps, tks, users, wal, use, kyc] = await Promise.all([
       supabase.from('companies').select('id,name,industry,city,status,verified,created_at').neq('status', 'approved').order('created_at'),
       supabase.from('reports').select('*').eq('status', 'open').order('created_at'),
       supabase.from('support_tickets').select('*').neq('status', 'closed').order('created_at'),
       supabase.from('profiles').select('id', { count: 'exact', head: true }),
+      supabase.rpc('admin_wallets'),
+      supabase.rpc('admin_usage'),
       supabase.from('kyc_requests').select('user_id,legal_name,dob,id_type,doc_path,status,submitted_at,person:profiles!kyc_requests_user_id_fkey(full_name,username)').eq('status', 'pending').order('submitted_at'),
     ]);
-    return { cos: rows(cos) as { id: string; name: string; industry: string; city: string; status: string; created_at: string }[],
+    return { wallets: (wal.data ?? []) as WalletRow[], usage: (use.data ?? null) as Usage | null, cos: rows(cos) as { id: string; name: string; industry: string; city: string; status: string; created_at: string }[],
       reps: rows(reps) as { id: string; target_type: string; target_id: string; reason: string; created_at: string }[],
       tks: rows(tks) as { id: string; kind: string; message: string; status: string; created_at: string }[], users: users.count ?? 0,
       kyc: rows(kyc) as unknown as { user_id: string; legal_name: string; dob: string; id_type: string; doc_path: string; submitted_at: string; person: { full_name: string; username: string | null } | null }[] };
@@ -40,7 +71,8 @@ export default function Admin() {
         <StatTile label="Members" value={String(d.data?.users ?? '—')} /><StatTile label="Companies waiting" value={String(d.data?.cos.filter((x) => x.status === 'pending').length ?? '—')} />
         <StatTile label="KYC to review" value={String(d.data?.kyc.length ?? '—')} /><StatTile label="Open reports" value={String(d.data?.reps.length ?? '—')} /><StatTile label="Open tickets" value={String(d.data?.tks.length ?? '—')} />
       </View>
-      <Segmented value={tab} onChange={setTab} options={[['companies', 'Companies'], ['kyc', 'KYC'], ['reports', 'Reports'], ['tickets', 'Support']]} />
+      {d.data?.usage ? <StorageWarning u={d.data.usage} /> : null}
+      <Segmented value={tab} onChange={setTab} options={[['companies', 'Companies'], ['kyc', 'KYC'], ['wallets', 'Wallets'], ['reports', 'Reports'], ['tickets', 'Support']]} />
       <ErrorText text={err || d.err} />
       {!d.data ? <Shimmer width="100%" height={160} radius={12} /> : tab === 'companies' ? (d.data.cos.length === 0 ? <Empty title="Nothing to review" body="New companies appear here." /> : d.data.cos.map((x) => (
         <Card key={x.id} style={{ gap: sp.sm }}>
@@ -65,6 +97,20 @@ export default function Admin() {
               <Button title="Reject" size="sm" kind="danger" disabled={!(note[x.user_id] ?? '').trim()} onPress={() => act(supabase.from('kyc_requests').update({ status: 'rejected', review_note: (note[x.user_id] ?? '').trim() }).eq('user_id', x.user_id))} />
             </View>)}
         </Card>
+      ))) : tab === 'wallets' ? (d.data.wallets.length === 0 ? <Empty title="No wallets yet" body="Wallets appear when people open one." icon="wallet" /> : d.data.wallets.map((w) => (
+        <Card key={w.user_id} style={{ gap: sp.sm }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: sp.sm }}>
+            <View style={{ flex: 1 }}>
+              <Text style={{ color: c.ink, fontWeight: '700' }}>{w.holder_name}{w.username ? ` · @${w.username}` : ''}</Text>
+              <Text style={{ color: c.faint, fontSize: 12.5 }}>₹{(w.balance_paise / 100).toLocaleString('en-IN')} · opened {ago(w.created_at)}</Text>
+            </View>
+            {w.frozen ? <Badge label="Frozen" tone="loss" /> : null}
+          </View>
+          <View style={{ flexDirection: 'row', gap: sp.sm }}>
+            <Button title="View entries" size="sm" kind="secondary" onPress={() => { setErr(null); setLook(w); }} />
+            <Button title={w.frozen ? 'Unfreeze' : 'Freeze'} size="sm" kind={w.frozen ? 'primary' : 'danger'} onPress={() => { setErr(null); setFreezeWhy(''); setFz(w); }} />
+          </View>
+        </Card>
       ))) : tab === 'reports' ? (d.data.reps.length === 0 ? <Empty title="No open reports" body="Reports from members appear here." /> : d.data.reps.map((x) => (
         <Card key={x.id} style={{ gap: sp.sm }}>
           <Text style={{ color: c.ink, fontWeight: '700' }}>{x.target_type} · {ago(x.created_at)}</Text>
@@ -86,6 +132,19 @@ export default function Admin() {
           </View>
         </Card>
       ))}
+      <Sheet open={!!look} onClose={() => setLook(null)} title={look ? look.holder_name : ''} subtitle="Last 100 wallet entries (demo money)">
+        <WalletEntries userId={look?.user_id} />
+      </Sheet>
+      <Sheet open={!!fz} onClose={() => setFz(null)} title={fz?.frozen ? 'Unfreeze this wallet?' : 'Freeze this wallet?'} subtitle="A frozen wallet cannot add, send, withdraw, buy tickets or pledge. The person is told.">
+        <Field label="Reason (shown to the person)" value={freezeWhy} onChangeText={setFreezeWhy} maxLength={300} />
+        <ErrorText text={err} />
+        <Button title={fz?.frozen ? 'Unfreeze' : 'Freeze wallet'} kind={fz?.frozen ? 'primary' : 'danger'} onPress={async () => {
+          const { data, error } = await supabase.rpc('admin_set_frozen', { p_user: fz!.user_id, p_frozen: !fz!.frozen, p_reason: freezeWhy.trim() });
+          if (error) return setErr(errorText(error));
+          if (data !== 'ok') return setErr(errorText(String(data)));
+          setErr(null); setFz(null); d.reload();
+        }} />
+      </Sheet>
       <ListRow first title="Make someone an admin" subtitle="Run in Supabase SQL editor: update public.profiles set role = 'admin' where id = '…';" />
     </Screen>
   );

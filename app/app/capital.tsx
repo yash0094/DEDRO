@@ -9,7 +9,7 @@ import { inrShort } from '../src/lib/format';
 import { useLoad } from '../src/lib/useLoad';
 import { c, sp } from '../src/theme';
 
-/** Companies raising money. Investors register interest; DEDRO moves no money and is not a regulated intermediary. */
+/** Companies raising money. Investors pledge demo wallet money; it is held until the company closes the round. DEDRO is not a regulated intermediary. */
 export default function Capital() {
   const [status, setStatus] = useState<'open' | 'closed'>('open');
   const d = useLoad(() => loadCampaigns({ status }), [status]);

@@ -1,0 +1,32 @@
+# Load test: 100 people at once
+
+## What was run and what it proves
+
+| Test | Where | Result | What it proves | What it does NOT prove |
+|---|---|---|---|---|
+| 100 people race for the last 10 seats of a paid event | `supabase/tests/run.mjs` (PGlite) | Exactly 10 seats sold, 90 told "full", host got exactly 10 tickets of money, no overbooking, money conserved | The booking and money logic is correct under a rush | Real server speed. PGlite runs one query at a time, so this checks correctness, not throughput |
+| 100 people reading the app at once | `scripts/loadtest.mjs` against your real Supabase | **Not run yet.** It needs your Supabase address and the public key, and this workspace cannot reach Supabase | (When you run it) how fast the real database answers 100 people | Writes (booking, posting). These are covered by the logic test above |
+
+## How to run the real one (2 minutes)
+
+1. Supabase › Authentication: *Anonymous sign-ins* must be on (it already is for guests).
+2. In a terminal:
+   ```bash
+   cd app
+   SUPABASE_URL=https://zjcppkxbucjyitfaeeil.supabase.co SUPABASE_ANON_KEY=<the public anon key> node ../scripts/loadtest.mjs 100 5
+   ```
+   (100 people, 5 rounds each, 5 screens per round = 2,500 requests.) Only the **public** anon key is used. Never use the service_role key.
+3. Read the table it prints. Pass = under 1% errors and p95 under 1.5 seconds.
+4. Clean up the guest it created (the script prints the SQL).
+
+## Reading the numbers
+
+- **p50** is the typical wait. **p95** means 95 of 100 requests were faster than this. **p99** is the slow tail.
+- On the Supabase free plan expect roughly 100 to 300 ms per read from India when quiet. If p95 goes above 1.5 s, the database is the limit: add indexes, cut the page size, or move to a paid plan.
+- Free plan limits that matter: 500 MB database, 1 GB files, limited database connections. Admin › the banner warns at 80% full.
+
+## Record your result here
+
+| Date | People | Requests | req/s | p50 ms | p95 ms | Errors | Verdict |
+|---|---|---|---|---|---|---|---|
+| | | | | | | | |

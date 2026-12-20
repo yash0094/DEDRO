@@ -27,6 +27,11 @@ const CODES: Record<string, string> = {
   user_not_found: 'No one has that username.', not_yourself: 'You cannot send money to yourself.',
   job_closed: 'This role is no longer open.', not_connected: 'You can only message your connections.',
   event_full: 'This event is full.', event_over: 'This event has already started.',
+  already_booked: 'You already have a ticket for this event.', own_event: 'You are hosting this event, so you do not need a ticket.', not_found: 'That could not be found.',
+  use_book_event: 'Please book from the event page.', cannot_refund_tickets: 'Tickets were sold, and the refunds could not be paid from your wallet. Add demo money and try again.',
+  own_campaign: 'You cannot pledge to your own round.', round_closed: 'This round is closed.', round_full: 'This round has already reached its target.', already_pledged: 'You have already pledged to this round.',
+  use_close_campaign: 'Close the round with the Close round button.', round_has_pledges: 'Money is already held in this round, so the target cannot change.',
+  not_hired: 'You can only pay someone after you mark them as hired.', pay_limit: 'You have reached the pay limit for this person (₹5,00,000).',
   bad_plan: 'Unknown plan.', rate_limited: 'You are doing that too fast. Please wait a while and try again.', 'not allowed': 'You are not allowed to do that.',
 };
 export function errorText(e: unknown): string {

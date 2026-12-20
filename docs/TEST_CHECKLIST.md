@@ -1,0 +1,74 @@
+# Button checklist (test every button on a real phone)
+
+Tick each box. If something fails, write the screen name and what happened, and send it to me. Do it once as a **guest**, once as a **normal user**, once as the **admin**.
+First run the setup SQL in Supabase (`ADMIN_EMAIL=... bash scripts/make-setup-sql.sh`; it resets the data), then sign in again.
+
+## 0. First open
+- [ ] Opening animation shows logo, DEDRO and the tagline, then closes by itself
+- [ ] Welcome screen: Continue as guest / Sign in / Create account all open
+- [ ] Sign in with Google works (needs the bot check to pass)
+- [ ] New account goes to the 3 choices: User / Investor / Founder, then their questions, then KYC (Skip works)
+- [ ] After choosing, the app lock asks to use fingerprint or phone PIN (phone only)
+
+## 1. Bottom bar (the same in every view)
+- [ ] Home, Events, Portfolio, Ideas, Profile each open and highlight
+- [ ] More (grid icon, top right) opens the menu; every tile opens a screen; back button returns
+
+## 2. Home
+- [ ] Stories row, "Share an update" box, "Pitch idea" button
+- [ ] Filter chips change the posts; Like, Comment, Save, Share buttons work
+- [ ] Post a text update; it appears; delete it
+- [ ] "My dashboard" shows the old top sections (events, portfolio, support, founder widgets)
+
+## 3. Events (and DEDRO Special)
+- [ ] Tabs: Upcoming, DEDRO Special, My events, Past, Calendar
+- [ ] Host a **free** event; book it from a second account; reminder switch; Add to calendar; Cancel booking
+- [ ] Host a **paid** event (₹100) with an open wallet: another account sees "Buy a ticket · ₹100", taps twice (confirm), gets a ticket code
+- [ ] Buyer wallet drops by ₹100, host wallet rises by ₹100, both show in Wallet › Activity (filter "Tickets")
+- [ ] Buyer sees no Cancel button on a paid ticket
+- [ ] Host deletes the paid event before it starts: buyer is refunded
+- [ ] Only the admin can create a DEDRO Special meetup (a normal user has no toggle)
+- [ ] Guest sees "Sign in to book"
+
+## 4. Portfolio and Wallet
+- [ ] Overview / Wallet / Investments switch
+- [ ] Open wallet, Add money, Transfer (to a username), Withdraw; limits message appears when exceeded
+- [ ] Activity filters: All, Added, Sent, Received, Withdrawn, Tickets, Funding, Work
+- [ ] All transactions screen and Download CSV
+- [ ] A frozen wallet (admin froze it) shows "Frozen" and refuses every action
+
+## 5. Funding rounds (demo money)
+- [ ] Founder: create a round (Company › Fundraising). Investor: Capital › open the round
+- [ ] Pledge ₹10,000: wallet drops, Your pledge shows "Held"
+- [ ] Withdraw and get a refund works
+- [ ] Founder presses Close round: target reached = money arrives in founder wallet; not reached = investors refunded
+- [ ] You cannot pledge to your own round; guests cannot pledge
+
+## 6. Work & Earn
+- [ ] Post a job (Company › Careers), another account applies, founder moves them through the stages to Hired
+- [ ] Hired card shows "Pay from my wallet"; pay ₹1,500; the person's wallet shows "Work earnings" and they get a notification
+- [ ] Paying someone who is not hired is refused
+
+## 7. Ideas
+- [ ] Pitch an idea; Interested button; owner sees the interested people
+
+## 8. Communities
+- [ ] Join, post a thread, reply, delete your own post
+- [ ] As the community owner, the "Remove (moderator)" link appears on other people's posts and works
+
+## 9. Profile, Settings, Security
+- [ ] Edit profile and photo; KYC page; badge shows after the admin approves
+- [ ] Settings › "I use DEDRO as" switches User / Investor / Founder
+- [ ] Security: app lock switch; lock after 30 seconds in the background; fingerprint and PIN both work
+- [ ] Privacy and Terms pages open; Delete my account asks to confirm
+
+## 10. Support
+- [ ] Contact support: each enquiry type sends; admin sees it and replies
+
+## 11. Admin
+- [ ] Companies: Approve, Approve and verify, Reject
+- [ ] KYC: open the document, Approve, Reject
+- [ ] **Wallets**: list shows balances; View entries; Freeze with a reason; person is notified; Unfreeze
+- [ ] The storage banner shows database and file use (turns amber at 80%)
+- [ ] Reports: Open post, Delete post, Mark resolved; Support: reply, close
+- [ ] A normal user opening /admin sees "Admins only"

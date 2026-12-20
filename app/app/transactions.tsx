@@ -7,22 +7,23 @@ import { useAuth } from '../src/lib/auth';
 import { csv } from '../src/lib/calc';
 import { download } from '../src/lib/download';
 import { loadEntries, type Entry } from '../src/lib/finance';
+import { GROUPS, inGroup, KIND_LABEL, type Group } from '../src/lib/walletKinds';
 import { useLoad } from '../src/lib/useLoad';
 import { c, r, sp } from '../src/theme';
 
-const LABEL: Record<Entry['kind'], string> = { add: 'Added', send: 'Sent', receive: 'Received', withdraw: 'Withdrawn' };
+const LABEL = KIND_LABEL;
 const rs = (p: number) => '₹' + (Math.abs(p) / 100).toLocaleString('en-IN', { maximumFractionDigits: 2 });
 
 /** Every wallet movement: search, filter by type, a custom date range, detail and CSV download. */
 export default function Transactions() {
   const { uid } = useAuth();
   const [q, setQ] = useState('');
-  const [kind, setKind] = useState<'all' | Entry['kind']>('all');
+  const [kind, setKind] = useState<Group>('all');
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
   const [open, setOpen] = useState<Entry | null>(null);
   const d = useLoad(() => loadEntries(uid), [uid]);
-  const list = (d.data ?? []).filter((x) => (kind === 'all' || x.kind === kind) && (!from || x.created_at.slice(0, 10) >= from) && (!to || x.created_at.slice(0, 10) <= to)
+  const list = (d.data ?? []).filter((x) => inGroup(x.kind, kind) && (!from || x.created_at.slice(0, 10) >= from) && (!to || x.created_at.slice(0, 10) <= to)
     && (!q.trim() || `${x.counterparty} ${x.note}`.toLowerCase().includes(q.trim().toLowerCase())));
   const inflow = list.filter((x) => x.amount_paise > 0).reduce((s, x) => s + x.amount_paise, 0);
   const outflow = list.filter((x) => x.amount_paise < 0).reduce((s, x) => s + x.amount_paise, 0);
@@ -35,7 +36,7 @@ export default function Transactions() {
       </PageTitle>
       <TextInput value={q} onChangeText={setQ} placeholder="Search by person or note" placeholderTextColor={c.faint} accessibilityLabel="Search transactions"
         style={{ minHeight: 46, borderRadius: r.sm + 2, borderWidth: 0, borderColor: c.line, backgroundColor: c.input, color: c.ink, paddingHorizontal: 14, fontSize: 15 }} />
-      <Pills value={kind} onChange={setKind} options={[['all', 'All'], ['add', 'Added'], ['send', 'Sent'], ['receive', 'Received'], ['withdraw', 'Withdrawn']]} />
+      <Pills value={kind} onChange={setKind} options={GROUPS} />
       <View style={{ flexDirection: 'row', gap: sp.sm }}>
         <View style={{ flex: 1 }}><Field label="From" value={from} onChangeText={setFrom} placeholder="YYYY-MM-DD" /></View>
         <View style={{ flex: 1 }}><Field label="To" value={to} onChangeText={setTo} placeholder="YYYY-MM-DD" /></View>

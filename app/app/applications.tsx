@@ -15,12 +15,12 @@ export default function Applications() {
   const d = useLoad(async () => {
     const [ap, ci, rg] = await Promise.all([
       supabase.from('applications').select('id,status,created_at,job:jobs(id,title,company:companies(name))').eq('applicant_id', uid).order('updated_at', { ascending: false }),
-      supabase.from('campaign_interests').select('campaign_id,amount_rupees,created_at,campaign:campaigns(title,status)').eq('user_id', uid),
+      supabase.from('campaign_interests').select('campaign_id,amount_rupees,settled,created_at,campaign:campaigns(title,status)').eq('user_id', uid),
       supabase.from('registrations').select('event_id,created_at,event:events(title,starts_at)').eq('user_id', uid),
     ]);
     return {
       jobs: rows(ap) as unknown as { id: string; status: Stage; created_at: string; job: { id: string; title: string; company: { name: string } | null } | null }[],
-      funding: rows(ci) as unknown as { campaign_id: string; amount_rupees: number; created_at: string; campaign: { title: string; status: string } | null }[],
+      funding: rows(ci) as unknown as { campaign_id: string; amount_rupees: number; settled: string; created_at: string; campaign: { title: string; status: string } | null }[],
       events: rows(rg) as unknown as { event_id: string; created_at: string; event: { title: string; starts_at: string } | null }[],
     };
   }, [uid]);
@@ -29,7 +29,7 @@ export default function Applications() {
     <Screen header={<Header variant="inner" />} withNav={false}>
       <PageTitle title="Applications" subtitle={`${total} in progress or done`}><Button title="Find roles" size="sm" kind="secondary" onPress={() => router.push('/careers')} /></PageTitle>
       <ErrorText text={d.err} />
-      {!d.data ? <Shimmer width="100%" height={160} radius={12} /> : total === 0 ? <Empty title="Nothing yet" body="Roles you apply to, funding you register interest in and events you book appear here." /> : (
+      {!d.data ? <Shimmer width="100%" height={160} radius={12} /> : total === 0 ? <Empty title="Nothing yet" body="Roles you apply to, funding you pledge to and events you book appear here." /> : (
         <>
           {d.data.jobs.length ? <SectionHeader title="Roles" /> : null}
           {d.data.jobs.map((a) => (
@@ -42,12 +42,12 @@ export default function Applications() {
               {a.status !== 'hired' && a.status !== 'rejected' ? <Text onPress={async () => { await supabase.from('applications').delete().eq('id', a.id); d.reload(); }} style={{ color: c.loss, fontSize: 12.5, fontWeight: '600' }}>Withdraw</Text> : null}
             </Card>
           ))}
-          {d.data.funding.length ? <SectionHeader title="Funding interest" /> : null}
+          {d.data.funding.length ? <SectionHeader title="Funding pledges" /> : null}
           {d.data.funding.map((f) => (
             <Card key={f.campaign_id} style={{ gap: 6 }}>
               <Text style={{ color: c.ink, fontWeight: '700' }} onPress={() => router.push(`/campaign/${f.campaign_id}`)}>{f.campaign?.title}</Text>
-              <Text style={{ color: c.faint, fontSize: 12.5 }}>₹{Number(f.amount_rupees).toLocaleString('en-IN')} interest · {ago(f.created_at)} · {f.campaign?.status}</Text>
-              <Text onPress={async () => { await supabase.from('campaign_interests').delete().eq('campaign_id', f.campaign_id).eq('user_id', uid); d.reload(); }} style={{ color: c.loss, fontSize: 12.5, fontWeight: '600' }}>Withdraw</Text>
+              <Text style={{ color: c.faint, fontSize: 12.5 }}>₹{Number(f.amount_rupees).toLocaleString('en-IN')} pledged · {ago(f.created_at)} · {f.settled === 'held' ? 'held' : f.settled === 'released' ? 'paid to company' : 'refunded'}</Text>
+              {f.settled === 'held' && f.campaign?.status === 'open' ? <Text onPress={async () => { await supabase.rpc('withdraw_pledge', { p_campaign: f.campaign_id }); d.reload(); }} style={{ color: c.loss, fontSize: 12.5, fontWeight: '600' }}>Withdraw and refund</Text> : null}
             </Card>
           ))}
           {d.data.events.length ? <SectionHeader title="Events" /> : null}

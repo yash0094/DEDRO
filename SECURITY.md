@@ -66,3 +66,15 @@ Everything is enforced by the database (row-level security + triggers), not only
 - Phones only: DEDRO opens only after the phone's fingerprint, face, PIN, pattern or password (expo-local-authentication, using the phone's own unlock screen). It locks again after 30 seconds in the background.
 - On by default when the phone has a screen lock; turning it on or off in Security also needs the fingerprint or PIN. Saved on the device.
 - This protects the app on an unlocked phone. It is not a replacement for signing in, and it does not exist on the website.
+
+## Demo money, escrow and admin controls (added Dec 2026)
+- **No real money.** Every rupee is simulated. Real payments need a licensed provider and are not built.
+- All money moves through three internal functions (`wallet_move`, `wallet_hold`, `wallet_credit`). They are revoked from everyone, so nobody can call them from the app. They lock both wallets in a fixed order (no deadlocks), refuse frozen wallets, insufficient balance and over-cap receivers, and write both ledger lines in one transaction. Tests prove total money is conserved.
+- Public money functions (`book_event`, `pledge_campaign`, `withdraw_pledge`, `close_campaign`, `pay_applicant`) require sign-in, are revoked from guests and the public role, and re-check ownership inside the database. The app cannot skip them: there is no insert policy on tickets or pledges.
+- Tickets: paid fields are frozen after purchase; buyers cannot delete a paid ticket; a host deleting a future event refunds every ticket automatically or the delete is blocked.
+- Pledges are escrow: held until the owner (or admin) closes the round. Target reached = released to the owner; otherwise everyone is refunded. Target and minimum cannot change while money is held; deleting a round refunds first.
+- Work & Earn: only the company owner, only for a hired applicant, ₹100 to ₹1,00,000 per payment and ₹5,00,000 per application.
+- Admin: can freeze or unfreeze a wallet with a reason; every action is written to `admin_log` and the person is notified. Admins can read wallet balances and entries (not move money). `admin_usage` reports database and file size for the 80% warning.
+- Guests (anonymous sign-ins) are read-only on every public table through restrictive policies (PART 6z), not just in the app.
+- Community owners and admins can remove posts in their community.
+- Known limits: pledge release fails if the owner's wallet is at its cap; no investor KYC gate on pledges; the 100-user test in the database suite checks logic, not server speed (`scripts/loadtest.mjs` measures that on the real server).

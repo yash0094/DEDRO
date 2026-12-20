@@ -13,11 +13,11 @@ Everything to do with money is simulated. No real payments are taken or sent.
 | Folder | What it is |
 |---|---|
 | `app/` | The Expo app (Expo Router, TypeScript). Same code for web and Android. |
-| `app/app/` | One file per screen (58 screens). |
+| `app/app/` | One file per screen (77 files incl. layouts). |
 | `app/src/lib/` | Logic: auth, Supabase client, market simulation, finance maths, navigation. Has unit tests. |
 | `app/src/components/` | Shared UI (design system in `ui.tsx`). |
 | `supabase/schema.sql` | The whole database: tables, security rules, wallet functions, storage rules. |
-| `supabase/tests/run.mjs` | 82 attack tests that run the real schema in PGlite. |
+| `supabase/tests/run.mjs` | 317 attack and logic tests that run the real schema in PGlite. |
 | `supabase/functions/` | `ai-assistant` and `ai-poster` (Gemini, key kept on the server). |
 
 ## Setup (one time)
@@ -34,8 +34,8 @@ Everything to do with money is simulated. No real payments are taken or sent.
 ## Checks
 
 ```bash
-cd app && npx tsc --noEmit -p . && npm test          # types + 14 unit tests
-cd supabase/tests && npm i @electric-sql/pglite && node run.mjs   # 82 database attack tests
+cd app && npx tsc --noEmit -p . && npm test          # types + 29 unit tests
+cd supabase/tests && npm i @electric-sql/pglite && node run.mjs   # 317 database attack tests
 bash scripts/scan-secrets.sh                          # no secrets in git
 ```
 
@@ -52,3 +52,6 @@ cd app && eas build -p android --profile preview
 - Every table has row-level security. Wallet balances change only through database functions (`wallet_add`, `wallet_send`, `wallet_withdraw`) with limits.
 - New companies start as *pending* and only an admin can approve or verify them.
 - Messages only between connected people. Notifications are written only by the database.
+
+## More docs
+See `docs/INDEX.md` (map), `docs/CHANGES.md` (what changed), `docs/TEST_CHECKLIST.md`, `docs/LOAD_TEST.md`, `docs/DEMO_SCRIPT.md`. Setup SQL: `ADMIN_EMAIL=you@example.com bash scripts/make-setup-sql.sh`.

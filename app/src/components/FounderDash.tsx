@@ -32,7 +32,7 @@ export function useFounderData(on: boolean) {
     const lids = (rows(lst) as { id: string }[]).map((x) => x.id);
     const [apps, ints, enq] = await Promise.all([
       jobRows.length ? supabase.from('applications').select('id', { count: 'exact', head: true }).in('job_id', jobRows.map((x) => x.id)).eq('status', 'applied') : Promise.resolve({ count: 0, data: null, error: null }),
-      campRows.length ? supabase.from('campaign_interests').select('campaign_id,amount_rupees').in('campaign_id', campRows.map((x) => x.id)) : Promise.resolve({ data: [], error: null }),
+      campRows.length ? supabase.from('campaign_interests').select('campaign_id,amount_rupees').neq('settled', 'refunded').in('campaign_id', campRows.map((x) => x.id)) : Promise.resolve({ data: [], error: null }),
       lids.length ? supabase.from('enquiries').select('id', { count: 'exact', head: true }).in('listing_id', lids).eq('reply', '') : Promise.resolve({ count: 0, data: null, error: null }),
     ]);
     const interest = ((ints as { data: { campaign_id: string; amount_rupees: number }[] | null }).data ?? []);
@@ -64,7 +64,7 @@ export function FounderHero({ q }: { q: Q }) {
       <Pressable onPress={() => router.push('/capital')} accessibilityRole="button" accessibilityLabel="Interest registered, open capital" style={{ gap: 2 }}>
         <Text style={{ color: c.faint, fontSize: 12, fontWeight: '700', letterSpacing: 1.2 }} numberOfLines={1}>{first ? first.name.toUpperCase() : 'FOUNDER'} · INTEREST REGISTERED</Text>
         {!d ? <Shimmer width={160} height={30} /> : <Text style={{ color: c.ink, fontSize: 30, fontWeight: '800', letterSpacing: -0.6, fontVariant: ['tabular-nums'] }}>{inrShort(d.raised)}</Text>}
-        <Text style={{ color: c.faint, fontSize: 12.5 }}>{d ? `${d.camps.length} round${d.camps.length === 1 ? '' : 's'} · investors register interest, no money moves` : ' '}</Text>
+        <Text style={{ color: c.faint, fontSize: 12.5 }}>{d ? `${d.camps.length} round${d.camps.length === 1 ? '' : 's'} · investors pledge demo money, held until you close the round` : ' '}</Text>
       </Pressable>
       {d && d.cos.length === 0 ? (
         <Button title="Register your company" onPress={() => router.push('/company/new')} />
@@ -118,7 +118,7 @@ export function FounderDash({ q }: { q: Q }) {
             onPress={() => manage(x.id)} />))}
       </Panel>
 
-      <Panel id="f.fund" title="Fundraising" caption="Investors register interest. DEDRO moves no money." action="Capital" onAction={() => router.push('/capital')}>
+      <Panel id="f.fund" title="Fundraising" caption="Investors pledge demo money, held until you close the round." action="Capital" onAction={() => router.push('/capital')}>
         {!d ? <Shimmer width="100%" height={50} radius={10} /> : d.camps.length === 0 ? <Text style={{ color: c.faint }}>No rounds yet. Start one from your company page.</Text> : d.camps.slice(0, 3).map((x) => (
           <View key={x.id} style={{ gap: 6, paddingVertical: 6 }}>
             <Text style={{ color: c.ink, fontWeight: '700' }}>{x.title} <Text style={{ color: c.faint, fontWeight: '500' }}>· {x.status}</Text></Text>

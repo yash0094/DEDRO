@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import { useAuth } from '../lib/auth';
 import { rpcOk, supabase } from '../lib/supabase';
+import { GROUPS, inGroup, KIND_LABEL, type EntryKind, type Group } from '../lib/walletKinds';
 import { rows, useLoad } from '../lib/useLoad';
 import { c, num, sp } from '../theme';
 import { dayTime, Pills, Progress, Sheet } from './kit';
@@ -10,10 +11,10 @@ import { Badge, Button, Card, Empty, ErrorText, Field, ListRow, Notice, SectionH
 
 type Status = { open: boolean; balance?: number; holder?: string; frozen?: boolean; added_month?: number; sent_today?: number;
   limits: { add_once: number; add_month: number; send_day: number; balance_max: number; withdraw_once: number } };
-type Entry = { id: number; kind: 'add' | 'send' | 'receive' | 'withdraw'; amount_paise: number; balance_after: number; counterparty: string; note: string; created_at: string };
+type Entry = { id: number; kind: EntryKind; amount_paise: number; balance_after: number; counterparty: string; note: string; created_at: string };
 type Action = 'add' | 'send' | 'withdraw';
 const rs = (paise: number) => '₹' + (Math.abs(paise) / 100).toLocaleString('en-IN', { maximumFractionDigits: 2 });
-const LABEL: Record<Entry['kind'], string> = { add: 'Added money', send: 'Sent', receive: 'Received', withdraw: 'To your bank' };
+const LABEL = KIND_LABEL;
 
 /** Demo wallet. Every action goes through a database function that checks limits; this screen only asks and shows. */
 export function Wallet() {
@@ -33,7 +34,7 @@ export function Wallet() {
   const [name, setName] = useState(profile?.full_name ?? '');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
-  const [filter, setFilter] = useState<'all' | Entry['kind']>('all');
+  const [filter, setFilter] = useState<Group>('all');
   const [hide, setHide] = useState(false);
 
   useEffect(() => { if (params.do === 'add' || params.do === 'send' || params.do === 'withdraw') open(params.do); }, [params.do]);
@@ -76,7 +77,7 @@ export function Wallet() {
 
   const L = st.limits;
   const quick = act === 'add' ? [10000, 50000, 100000] : act === 'withdraw' ? [5000, 25000, 100000] : [1000, 10000, 50000];
-  const shown = w.data.entries.filter((x) => filter === 'all' || x.kind === filter);
+  const shown = w.data.entries.filter((x) => inGroup(x.kind, filter));
   return (
     <>
       <View style={{ backgroundColor: c.surface2, borderRadius: 12, borderWidth: 0, borderColor: c.line, borderTopColor: c.amethyst, borderTopWidth: 0, padding: sp.lg, gap: sp.sm }}>
@@ -108,9 +109,9 @@ export function Wallet() {
 
       <Card style={{ gap: sp.sm }}>
         <SectionHeader title="Activity" caption={`${shown.length} of ${w.data.entries.length}`} action="All transactions" onAction={() => router.push('/transactions')} />
-        <Pills value={filter} onChange={setFilter} options={[['all', 'All'], ['add', 'Added'], ['send', 'Sent'], ['receive', 'Received'], ['withdraw', 'Withdrawn']]} />
+        <Pills value={filter} onChange={setFilter} options={GROUPS} />
         {shown.length === 0 ? <Text style={{ color: c.faint, paddingVertical: sp.md }}>No activity yet. Add demo money to start.</Text> : shown.slice(0, 12).map((x, i) => (
-          <ListRow key={x.id} first={i === 0} lead={x.kind === 'receive' || x.kind === 'add' ? '↓' : '↑'} title={`${LABEL[x.kind]}${x.counterparty ? ' · ' + x.counterparty : ''}`}
+          <ListRow key={x.id} first={i === 0} lead={x.amount_paise > 0 ? '↓' : '↑'} title={`${LABEL[x.kind]}${x.counterparty ? ' · ' + x.counterparty : ''}`}
             subtitle={`${dayTime(x.created_at)}${x.note ? ' · ' + x.note : ''}`} value={`${x.amount_paise > 0 ? '+' : '−'}${rs(x.amount_paise)}`} tone={x.amount_paise > 0 ? 'gain' : undefined} />
         ))}
       </Card>

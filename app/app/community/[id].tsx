@@ -14,7 +14,7 @@ type T = { id: string; parent_id: string | null; author_id: string; title: strin
 /** One community: start discussions and reply in threads. Only members can post. */
 export default function Community() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { uid } = useAuth();
+  const { uid, profile } = useAuth();
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
   const [reply, setReply] = useState<Record<string, string>>({});
@@ -41,7 +41,7 @@ export default function Community() {
         <Text style={{ color: c.ink, fontWeight: '700', fontSize: 13.5 }} onPress={() => router.push(`/person/${x.author_id}`)}>{x.author?.full_name ?? 'Member'} <Text style={{ color: c.faint, fontWeight: '500' }}>· {ago(x.created_at)}</Text></Text>
         {x.title ? <Text style={{ color: c.ink, fontWeight: '800', fontSize: 15 }}>{x.title}</Text> : null}
         <Text style={{ color: c.muted, lineHeight: 20 }}>{x.body}</Text>
-        {x.author_id === uid ? <Text onPress={async () => { await supabase.from('threads').delete().eq('id', x.id); d.reload(); }} style={{ color: c.faint, fontSize: 12 }}>Delete</Text> : null}
+        {x.author_id === uid || d.data!.cm!.created_by === uid || profile?.role === 'admin' ? <Text onPress={async () => { await supabase.from('threads').delete().eq('id', x.id); d.reload(); }} style={{ color: c.faint, fontSize: 12 }}>{x.author_id === uid ? 'Delete' : 'Remove (moderator)'}</Text> : null}
       </View>
     </View>
   );

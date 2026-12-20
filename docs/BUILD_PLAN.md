@@ -1,0 +1,30 @@
+# Build plan
+
+## Done
+- [x] v2 rewrite on Supabase + Render
+- [x] Three kinds of user (User / Investor / Founder) with KYC role
+- [x] Community feed home, five-tab bar, More menu
+- [x] App lock (fingerprint / phone PIN)
+- [x] Phone location
+- [x] Privacy and Terms (draft)
+- [x] Wallet freeze + admin Wallets view
+- [x] Event tickets (demo money)
+- [x] Funding pledges as escrow (demo money)
+- [x] Work & Earn payments (demo money)
+- [x] Guests read-only in the database
+- [x] Admin storage warning
+- [x] Community owner can remove posts
+- [x] Docs, checklist, demo script, load-test script
+- [x] 317 database tests, 29 unit tests, types clean
+
+## You do next
+- [ ] Run the new setup SQL in Supabase (schema changed), then sign in again
+- [ ] Walk through `docs/TEST_CHECKLIST.md` on your phone
+- [ ] Run `scripts/loadtest.mjs` and write the result in `docs/LOAD_TEST.md`
+- [ ] Android build (last): `git pull --no-rebase --no-edit`, then `cd app && eas build -p android --profile preview`
+
+## Later (after mid-January 2027)
+- [ ] Lawyer-checked Privacy and Terms, plus a "I accept" gate
+- [ ] Real payments (payment provider, KYC for investors)
+- [ ] Delete uploaded files when an account is deleted
+- [ ] Resume upload

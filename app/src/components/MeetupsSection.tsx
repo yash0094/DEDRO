@@ -5,7 +5,7 @@ import { Glyph } from './icons';
 import { Button, ErrorText, Notice, SectionHeader, Shimmer } from './ui';
 import { useAuth } from '../lib/auth';
 import { countdown } from '../lib/parse';
-import { errorText, mediaUrl, supabase } from '../lib/supabase';
+import { errorText, mediaUrl, rpcOk, supabase } from '../lib/supabase';
 import { rows, useLoad } from '../lib/useLoad';
 import { c, r, sp } from '../theme';
 
@@ -32,8 +32,8 @@ export function MeetupsSection() {
   }, [uid]);
   const next = d.data?.up[0];
   const register = async (id: string) => {
-    const { error } = await supabase.from('registrations').insert({ event_id: id });
-    if (error) setErr(errorText(error)); else { setErr(null); d.reload(); }
+    const m = await rpcOk('book_event', { p_event: id });
+    if (m) setErr(m); else { setErr(null); d.reload(); }
   };
   const admin = profile?.role === 'admin';
 

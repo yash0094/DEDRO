@@ -330,6 +330,8 @@ create table public.campaign_interests (
   campaign_id   uuid not null references public.campaigns(id) on delete cascade,
   user_id       uuid not null references public.profiles(id) on delete cascade default auth.uid(),
   amount_rupees bigint not null check (amount_rupees between 1000 and 100000000),
+  paid_paise    bigint not null default 0 check (paid_paise >= 0),   -- demo money held for this round (escrow)
+  settled       text not null default 'held' check (settled in ('held','released','refunded')),
   note          text not null default '' check (char_length(note) <= 600),
   created_at    timestamptz not null default now(),
   primary key (campaign_id, user_id)
@@ -339,13 +341,12 @@ language sql stable security definer set search_path = public as $$ select compa
 alter table public.campaign_interests enable row level security;
 create policy "investor or company reads interest" on public.campaign_interests for select to authenticated
   using (user_id = auth.uid() or public.owns_company(public.campaign_company(campaign_id)));
-create policy "register interest" on public.campaign_interests for insert to authenticated with check (user_id = auth.uid() and not public.is_guest());
-create policy "withdraw interest" on public.campaign_interests for delete to authenticated using (user_id = auth.uid());
+-- No insert/delete policies: money is pledged and taken back only through pledge_campaign() and withdraw_pledge().
 
 -- Progress bar numbers without exposing who pledged.
 create function public.campaign_progress(p uuid) returns table (interested bigint, investors bigint)
 language sql stable security definer set search_path = public as $$
-  select coalesce(sum(amount_rupees), 0)::bigint, count(*)::bigint from public.campaign_interests where campaign_id = p;
+  select coalesce(sum(amount_rupees), 0)::bigint, count(*)::bigint from public.campaign_interests where campaign_id = p and settled <> 'refunded';
 $$;
 revoke all on function public.campaign_progress(uuid) from public, anon;
 grant execute on function public.campaign_progress(uuid) to authenticated;
@@ -633,7 +634,8 @@ create index on public.threads (community_id, created_at desc);
 alter table public.threads enable row level security;
 create policy "read discussions" on public.threads for select to authenticated using (true);
 create policy "members post" on public.threads for insert to authenticated with check (author_id = auth.uid() and public.is_member(community_id));
-create policy "authors delete" on public.threads for delete to authenticated using (author_id = auth.uid() or public.is_admin());
+create policy "authors delete" on public.threads for delete to authenticated
+  using (author_id = auth.uid() or public.is_admin() or exists (select 1 from public.communities c where c.id = community_id and c.created_by = auth.uid()));  -- the community's owner moderates
 
 -- Events
 create table public.events (
@@ -645,6 +647,7 @@ create table public.events (
   venue       text not null default '' check (char_length(venue) <= 120),
   online      boolean not null default false,
   capacity    int check (capacity between 1 and 100000),
+  price_rupees int not null default 0 check (price_rupees between 0 and 100000),  -- 0 = free; tickets are bought with demo wallet money
   kind        text not null default 'event' check (kind in ('event','meetup')),  -- 'meetup' = DEDRO Special, admins only
   cover_path  text check (cover_path is null or char_length(cover_path) between 10 and 300),
   recap       text not null default '' check (char_length(recap) <= 2000),     -- highlights after the event
@@ -658,6 +661,7 @@ begin
   -- Only DEDRO admins can create or mark a DEDRO Special founder meetup, so nobody can impersonate one.
   if not public.is_trusted() and (new.kind = 'meetup') and (tg_op = 'INSERT' or old.kind <> 'meetup') then raise exception 'only DEDRO can create founder meetups'; end if;
   if not public.is_trusted() and tg_op = 'UPDATE' and old.kind = 'meetup' and new.kind <> 'meetup' then raise exception 'not allowed'; end if;
+  if new.price_rupees > 0 and not exists (select 1 from public.wallets where user_id = new.created_by) then raise exception 'no_wallet'; end if;
   if new.cover_path is not null and (tg_op = 'INSERT' or new.cover_path is distinct from old.cover_path)
      and left(new.cover_path, 37) <> auth.uid()::text || '/' and not public.is_trusted() then raise exception 'photo must be in your own folder'; end if;
   return new;
@@ -673,6 +677,8 @@ create table public.registrations (
   event_id   uuid not null references public.events(id) on delete cascade,
   user_id    uuid not null references public.profiles(id) on delete cascade default auth.uid(),
   remind     boolean not null default true,
+  paid_paise bigint not null default 0 check (paid_paise >= 0),   -- demo money paid for the ticket (set only by book_event)
+  ticket_code text,                                                 -- issued once, with the booking
   created_at timestamptz not null default now(),
   primary key (event_id, user_id)
 );
@@ -680,6 +686,12 @@ create function public.guard_registration() returns trigger
 language plpgsql security definer set search_path = public as $$
 declare cap int; taken int; t timestamptz;
 begin
+  if tg_op = 'UPDATE' then
+    -- only the reminder switch can change; the ticket and what was paid are fixed
+    new.event_id := old.event_id; new.user_id := old.user_id; new.paid_paise := old.paid_paise; new.ticket_code := old.ticket_code; new.created_at := old.created_at;
+    return new;
+  end if;
+  if current_setting('dedro.booking', true) is distinct from 'on' then raise exception 'use_book_event'; end if;
   select capacity, starts_at into cap, t from public.events where id = new.event_id for update;
   if t < now() then raise exception 'event_over'; end if;
   if cap is not null then
@@ -688,13 +700,13 @@ begin
   end if;
   return new;
 end $$;
-create trigger registrations_guard before insert on public.registrations for each row execute function public.guard_registration();
+create trigger registrations_guard before insert or update on public.registrations for each row execute function public.guard_registration();
 alter table public.registrations enable row level security;
 create policy "own registrations" on public.registrations for select to authenticated using (user_id = auth.uid());
-create policy "register" on public.registrations for insert to authenticated with check (user_id = auth.uid());
+-- No insert policy: places are booked only through book_event(), which takes the money and issues the ticket.
 create policy "change reminder" on public.registrations for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
 create policy "cancel" on public.registrations for delete to authenticated using (user_id = auth.uid());
-create policy "guests cannot book" on public.registrations as restrictive for insert to authenticated with check (not public.is_guest());
+create policy "paid tickets are not cancelled here" on public.registrations as restrictive for delete to authenticated using (paid_paise = 0);
 
 create function public.event_seats(p uuid) returns bigint
 language sql stable security definer set search_path = public as $$ select count(*) from public.registrations where event_id = p $$;
@@ -714,7 +726,7 @@ create table public.wallets (
 create table public.wallet_entries (
   id            bigint generated always as identity primary key,
   user_id       uuid not null references public.profiles(id) on delete cascade,
-  kind          text not null check (kind in ('add','send','receive','withdraw')),
+  kind          text not null check (kind in ('add','send','receive','withdraw','ticket','ticket_sale','refund','reversal','pledge','pledge_in','pay','earn')),
   amount_paise  bigint not null,
   balance_after bigint not null,
   counterparty  text not null default '',
@@ -827,6 +839,289 @@ end $$;
 
 do $$ declare f text; begin
   foreach f in array array['wallet_open(text)','wallet_add(bigint)','wallet_withdraw(bigint)','wallet_send(text,bigint,text)','wallet_status()'] loop
+    execute format('revoke all on function public.%s from public, anon', f);
+    execute format('grant execute on function public.%s to authenticated', f);
+  end loop;
+end $$;
+
+-- -----------------------------------------------------------------------------
+-- PART 5b. DEMO-MONEY PAYMENTS: event tickets, funding pledges, Work & Earn pay
+-- All of it moves only demo wallet money, and only through the functions below.
+-- wallet_move / wallet_hold / wallet_credit are internal: nobody can call them directly.
+-- -----------------------------------------------------------------------------
+-- Move money from one wallet to another. Both wallets are locked in a fixed order.
+create function public.wallet_move(p_from uuid, p_to uuid, p_paise bigint, p_from_kind text, p_to_kind text, p_note text) returns text
+language plpgsql security definer set search_path = public as $$
+declare a public.wallets; b public.wallets; first uuid; second uuid; l jsonb := public.wallet_limits();
+begin
+  if p_paise is null or p_paise < 100 or p_from is null or p_to is null or p_from = p_to then return 'bad_amount'; end if;
+  first := least(p_from, p_to); second := greatest(p_from, p_to);
+  perform 1 from public.wallets where user_id = first for update;
+  perform 1 from public.wallets where user_id = second for update;
+  select * into a from public.wallets where user_id = p_from;
+  select * into b from public.wallets where user_id = p_to;
+  if a.user_id is null then return 'no_wallet'; end if;
+  if b.user_id is null then return 'receiver_no_wallet'; end if;
+  if a.frozen or b.frozen then return 'frozen'; end if;
+  if a.balance_paise < p_paise then return 'not_enough'; end if;
+  if b.balance_paise + p_paise > (l->>'balance_max')::bigint * 100 then return 'receiver_full'; end if;
+  update public.wallets set balance_paise = balance_paise - p_paise where user_id = p_from;
+  update public.wallets set balance_paise = balance_paise + p_paise where user_id = p_to;
+  insert into public.wallet_entries (user_id, kind, amount_paise, balance_after, counterparty, note)
+    values (p_from, p_from_kind, -p_paise, a.balance_paise - p_paise, b.holder_name, left(coalesce(p_note, ''), 140)),
+           (p_to,   p_to_kind,   p_paise,  b.balance_paise + p_paise, a.holder_name, left(coalesce(p_note, ''), 140));
+  return 'ok';
+end $$;
+
+-- Take money out of a wallet and hold it (the round's escrow lives on the pledge row).
+create function public.wallet_hold(p_user uuid, p_paise bigint, p_kind text, p_who text, p_note text) returns text
+language plpgsql security definer set search_path = public as $$
+declare w public.wallets;
+begin
+  if p_paise is null or p_paise < 100 then return 'bad_amount'; end if;
+  select * into w from public.wallets where user_id = p_user for update;
+  if not found then return 'no_wallet'; end if;
+  if w.frozen then return 'frozen'; end if;
+  if w.balance_paise < p_paise then return 'not_enough'; end if;
+  update public.wallets set balance_paise = balance_paise - p_paise where user_id = p_user;
+  insert into public.wallet_entries (user_id, kind, amount_paise, balance_after, counterparty, note)
+    values (p_user, p_kind, -p_paise, w.balance_paise - p_paise, left(p_who, 80), left(coalesce(p_note, ''), 140));
+  return 'ok';
+end $$;
+
+-- Put money into a wallet (paying out held money). Errors roll the whole action back.
+create function public.wallet_credit(p_user uuid, p_paise bigint, p_kind text, p_who text, p_note text) returns void
+language plpgsql security definer set search_path = public as $$
+declare w public.wallets; l jsonb := public.wallet_limits();
+begin
+  select * into w from public.wallets where user_id = p_user for update;
+  if not found then raise exception 'receiver_no_wallet'; end if;
+  if w.frozen then raise exception 'frozen'; end if;
+  if w.balance_paise + p_paise > (l->>'balance_max')::bigint * 100 then raise exception 'receiver_full'; end if;
+  update public.wallets set balance_paise = balance_paise + p_paise where user_id = p_user;
+  insert into public.wallet_entries (user_id, kind, amount_paise, balance_after, counterparty, note)
+    values (p_user, p_kind, p_paise, w.balance_paise + p_paise, left(p_who, 80), left(coalesce(p_note, ''), 140));
+end $$;
+revoke all on function public.wallet_move(uuid, uuid, bigint, text, text, text), public.wallet_hold(uuid, bigint, text, text, text),
+  public.wallet_credit(uuid, bigint, text, text, text) from public, anon, authenticated;
+
+-- ---- Event tickets ----
+create function public.book_event(p_event uuid) returns text
+language plpgsql security definer set search_path = public as $$
+declare e public.events; taken int; paise bigint; r text; code text;
+begin
+  if auth.uid() is null or public.is_guest() then return 'sign_in_required'; end if;
+  select * into e from public.events where id = p_event for update;       -- one booking at a time per event
+  if not found then return 'not_found'; end if;
+  if e.starts_at < now() then return 'event_over'; end if;
+  if exists (select 1 from public.registrations where event_id = p_event and user_id = auth.uid()) then return 'already_booked'; end if;
+  if e.capacity is not null then
+    select count(*) into taken from public.registrations where event_id = p_event;
+    if taken >= e.capacity then return 'event_full'; end if;
+  end if;
+  paise := e.price_rupees::bigint * 100;
+  if paise > 0 then
+    if e.created_by = auth.uid() then return 'own_event'; end if;
+    r := public.wallet_move(auth.uid(), e.created_by, paise, 'ticket', 'ticket_sale', e.title);
+    if r <> 'ok' then return r; end if;
+  end if;
+  code := upper(substr(md5(gen_random_uuid()::text), 1, 8));
+  perform set_config('dedro.booking', 'on', true);
+  insert into public.registrations (event_id, user_id, paid_paise, ticket_code) values (p_event, auth.uid(), paise, code);
+  perform set_config('dedro.booking', 'off', true);
+  if paise > 0 then perform public.notify(e.created_by, 'finance', 'Ticket sold: ' || e.title, '₹' || e.price_rupees || ' (demo money) added to your wallet', '/event/' || p_event); end if;
+  return 'ok';
+end $$;
+
+-- If a host deletes a future event, every ticket is refunded first. If the host cannot refund, the delete is refused.
+create function public.refund_event_tickets() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare r record; res text;
+begin
+  if old.starts_at > now() then
+    for r in select user_id, paid_paise from public.registrations where event_id = old.id and paid_paise > 0 loop
+      res := public.wallet_move(old.created_by, r.user_id, r.paid_paise, 'reversal', 'refund', 'Event cancelled: ' || old.title);
+      if res <> 'ok' then raise exception 'cannot_refund_tickets'; end if;
+    end loop;
+  end if;
+  return old;
+end $$;
+create trigger events_refund before delete on public.events for each row execute function public.refund_event_tickets();
+
+-- ---- Funding rounds: pledges are held until the owner closes the round ----
+create function public.pledge_campaign(p_campaign uuid, p_rupees bigint, p_note text default '') returns text
+language plpgsql security definer set search_path = public as $$
+declare c public.campaigns; owner uuid; cname text; raised bigint; r text;
+begin
+  if auth.uid() is null or public.is_guest() then return 'sign_in_required'; end if;
+  select * into c from public.campaigns where id = p_campaign for update;
+  if not found then return 'not_found'; end if;
+  select co.owner_id, co.name into owner, cname from public.companies co where co.id = c.company_id and co.status = 'approved';
+  if owner is null then return 'not_found'; end if;
+  if owner = auth.uid() then return 'own_campaign'; end if;
+  if c.status <> 'open' or c.closes_on < current_date then return 'round_closed'; end if;
+  if p_rupees is null or p_rupees < c.min_ticket or p_rupees > 100000000 then return 'bad_amount'; end if;
+  if exists (select 1 from public.campaign_interests where campaign_id = p_campaign and user_id = auth.uid()) then return 'already_pledged'; end if;
+  select coalesce(sum(amount_rupees), 0) into raised from public.campaign_interests where campaign_id = p_campaign and settled = 'held';
+  if raised >= c.target_rupees then return 'round_full'; end if;
+  r := public.wallet_hold(auth.uid(), p_rupees * 100, 'pledge', cname, 'Held for the round: ' || c.title);
+  if r <> 'ok' then return r; end if;
+  insert into public.campaign_interests (campaign_id, user_id, amount_rupees, paid_paise, note)
+    values (p_campaign, auth.uid(), p_rupees, p_rupees * 100, left(coalesce(p_note, ''), 600));
+  perform public.notify(owner, 'business', 'New pledge for ' || c.title, '₹' || p_rupees || ' (demo money) is held until you close the round', '/campaign/' || p_campaign);
+  return 'ok';
+end $$;
+
+create function public.withdraw_pledge(p_campaign uuid) returns text
+language plpgsql security definer set search_path = public as $$
+declare c public.campaigns; p public.campaign_interests;
+begin
+  if auth.uid() is null or public.is_guest() then return 'sign_in_required'; end if;
+  select * into c from public.campaigns where id = p_campaign for update;
+  select * into p from public.campaign_interests where campaign_id = p_campaign and user_id = auth.uid() for update;
+  if p.user_id is null then return 'not_found'; end if;
+  if p.settled <> 'held' or c.status <> 'open' then return 'round_closed'; end if;
+  perform public.wallet_credit(auth.uid(), p.paid_paise, 'refund', 'Pledge withdrawn', c.title);
+  delete from public.campaign_interests where campaign_id = p_campaign and user_id = auth.uid();
+  return 'ok';
+end $$;
+
+-- Close a round. Target reached: the held money goes to the company owner. Not reached: everyone is refunded.
+create function public.close_campaign(p_campaign uuid) returns text
+language plpgsql security definer set search_path = public as $$
+declare c public.campaigns; owner uuid; cname text; total bigint; p record; reached boolean;
+begin
+  if auth.uid() is null or public.is_guest() then return 'sign_in_required'; end if;
+  select * into c from public.campaigns where id = p_campaign for update;
+  if not found then return 'not_found'; end if;
+  select co.owner_id, co.name into owner, cname from public.companies co where co.id = c.company_id;
+  if owner is distinct from auth.uid() and not public.is_admin() then return 'not allowed'; end if;
+  if c.status <> 'open' then return 'round_closed'; end if;
+  select coalesce(sum(paid_paise), 0) into total from public.campaign_interests where campaign_id = p_campaign and settled = 'held';
+  reached := total >= c.target_rupees * 100;
+  perform set_config('dedro.pledge', 'on', true);
+  for p in select * from public.campaign_interests where campaign_id = p_campaign and settled = 'held' order by created_at loop
+    if reached then
+      perform public.wallet_credit(owner, p.paid_paise, 'pledge_in', 'Investor', c.title);
+      update public.campaign_interests set settled = 'released' where campaign_id = p_campaign and user_id = p.user_id;
+    else
+      perform public.wallet_credit(p.user_id, p.paid_paise, 'refund', cname, 'Round closed below target: ' || c.title);
+      update public.campaign_interests set settled = 'refunded' where campaign_id = p_campaign and user_id = p.user_id;
+    end if;
+  end loop;
+  update public.campaigns set status = 'closed' where id = p_campaign;
+  perform set_config('dedro.pledge', 'off', true);
+  return case when reached then 'ok' else 'ok_refunded' end;
+end $$;
+
+-- Owners cannot flip a round's status or its numbers around held money; deleting a round refunds what is held.
+create function public.guard_campaign() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare p record;
+begin
+  if tg_op = 'DELETE' then
+    for p in select user_id, paid_paise from public.campaign_interests where campaign_id = old.id and settled = 'held' loop
+      perform public.wallet_credit(p.user_id, p.paid_paise, 'refund', 'Round removed', old.title);
+    end loop;
+    return old;
+  end if;
+  if new.status is distinct from old.status and current_setting('dedro.pledge', true) is distinct from 'on' then raise exception 'use_close_campaign'; end if;
+  if (new.target_rupees is distinct from old.target_rupees or new.min_ticket is distinct from old.min_ticket)
+     and exists (select 1 from public.campaign_interests where campaign_id = old.id and settled = 'held') then raise exception 'round_has_pledges'; end if;
+  return new;
+end $$;
+create trigger campaigns_guard before update or delete on public.campaigns for each row execute function public.guard_campaign();
+
+-- ---- Work & Earn: a hiring company pays a person it has hired ----
+create table public.work_payments (
+  id             bigint generated always as identity primary key,
+  application_id uuid not null references public.applications(id) on delete cascade,
+  payer_id       uuid not null references public.profiles(id) on delete cascade,
+  payee_id       uuid not null references public.profiles(id) on delete cascade,
+  amount_paise   bigint not null check (amount_paise between 10000 and 10000000),
+  note           text not null default '' check (char_length(note) <= 140),
+  created_at     timestamptz not null default now()
+);
+create index on public.work_payments (application_id);
+alter table public.work_payments enable row level security;
+create policy "payer or payee reads" on public.work_payments for select to authenticated using (payer_id = auth.uid() or payee_id = auth.uid());
+-- No write policies: rows are created only by pay_applicant().
+
+create function public.pay_applicant(p_application uuid, p_rupees bigint, p_note text default '') returns text
+language plpgsql security definer set search_path = public as $$
+declare a public.applications; j public.jobs; paid bigint; r text; cname text;
+begin
+  if auth.uid() is null or public.is_guest() then return 'sign_in_required'; end if;
+  select * into a from public.applications where id = p_application for update;
+  if not found then return 'not_found'; end if;
+  select * into j from public.jobs where id = a.job_id;
+  if not public.owns_company(j.company_id) then return 'not allowed'; end if;
+  if a.status <> 'hired' then return 'not_hired'; end if;
+  if a.applicant_id = auth.uid() then return 'not_yourself'; end if;
+  if p_rupees is null or p_rupees < 100 or p_rupees > 100000 then return 'bad_amount'; end if;
+  select coalesce(sum(amount_paise), 0) into paid from public.work_payments where application_id = p_application;
+  if paid + p_rupees * 100 > 50000000 then return 'pay_limit'; end if;
+  r := public.wallet_move(auth.uid(), a.applicant_id, p_rupees * 100, 'pay', 'earn', coalesce(nullif(btrim(p_note), ''), j.title));
+  if r <> 'ok' then return r; end if;
+  insert into public.work_payments (application_id, payer_id, payee_id, amount_paise, note)
+    values (p_application, auth.uid(), a.applicant_id, p_rupees * 100, left(coalesce(p_note, ''), 140));
+  select name into cname from public.companies where id = j.company_id;
+  perform public.notify(a.applicant_id, 'careers', 'You were paid ₹' || p_rupees || ' (demo money)', coalesce(cname, '') || ' · ' || j.title, '/portfolio?view=wallet');
+  return 'ok';
+end $$;
+
+-- ---- Admin tools: wallets, freeze, storage ----
+create table public.admin_log (
+  id         bigint generated always as identity primary key,
+  admin_id   uuid references public.profiles(id) on delete set null,
+  action     text not null check (char_length(action) between 2 and 40),
+  target     text not null default '' check (char_length(target) <= 80),
+  detail     text not null default '' check (char_length(detail) <= 300),
+  created_at timestamptz not null default now()
+);
+alter table public.admin_log enable row level security;
+create policy "admins read the log" on public.admin_log for select to authenticated using (public.is_admin());
+
+create function public.admin_wallets() returns table (user_id uuid, holder_name text, username text, balance_paise bigint, frozen boolean, created_at timestamptz)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'not allowed'; end if;
+  return query select w.user_id, w.holder_name, p.username, w.balance_paise, w.frozen, w.created_at
+    from public.wallets w join public.profiles p on p.id = w.user_id order by w.frozen desc, w.balance_paise desc limit 200;
+end $$;
+
+create function public.admin_wallet_entries(p_user uuid) returns setof public.wallet_entries
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'not allowed'; end if;
+  return query select * from public.wallet_entries where user_id = p_user order by created_at desc limit 100;
+end $$;
+
+create function public.admin_set_frozen(p_user uuid, p_frozen boolean, p_reason text default '') returns text
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then return 'not allowed'; end if;
+  update public.wallets set frozen = p_frozen where user_id = p_user;
+  if not found then return 'no_wallet'; end if;
+  insert into public.admin_log (admin_id, action, target, detail) values (auth.uid(), case when p_frozen then 'freeze_wallet' else 'unfreeze_wallet' end, p_user::text, left(coalesce(p_reason, ''), 300));
+  perform public.notify(p_user, 'account', case when p_frozen then 'Your wallet was frozen' else 'Your wallet is active again' end, coalesce(nullif(btrim(p_reason), ''), 'Contact support if you have questions.'), '/support');
+  return 'ok';
+end $$;
+
+-- Database and file storage used, against the free-plan limits (500 MB database, 1 GB files).
+create function public.admin_usage() returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'not allowed'; end if;
+  return jsonb_build_object('db_bytes', pg_database_size(current_database()),
+    'storage_bytes', coalesce((select sum((metadata->>'size')::bigint) from storage.objects), 0),
+    'db_limit', 524288000, 'storage_limit', 1073741824,
+    'members', (select count(*) from public.profiles));
+end $$;
+
+do $$ declare f text; begin
+  foreach f in array array['book_event(uuid)','pledge_campaign(uuid,bigint,text)','withdraw_pledge(uuid)','close_campaign(uuid)','pay_applicant(uuid,bigint,text)',
+      'admin_wallets()','admin_wallet_entries(uuid)','admin_set_frozen(uuid,boolean,text)','admin_usage()'] loop
     execute format('revoke all on function public.%s from public, anon', f);
     execute format('grant execute on function public.%s to authenticated', f);
   end loop;
@@ -1583,6 +1878,19 @@ create policy "delete own idea or moderate" on public.ideas for delete to authen
 create policy "see own interest or interest in my idea" on public.idea_interests for select to authenticated using (user_id = auth.uid() or public.idea_owner(idea_id) = auth.uid());
 create policy "show interest"     on public.idea_interests for insert to authenticated with check (user_id = auth.uid() and not public.is_guest());
 create policy "withdraw interest" on public.idea_interests for delete to authenticated using (user_id = auth.uid());
+
+-- -----------------------------------------------------------------------------
+-- PART 6z. GUESTS ARE READ-ONLY on every table
+-- One restrictive rule per table, so a table added later cannot be forgotten. Guests are anonymous sign-ins.
+-- Exempt: profiles (set up by the signup trigger), notifications (marking read), support_tickets (guests may ask for help).
+-- -----------------------------------------------------------------------------
+do $$ declare t text; begin
+  for t in select tablename from pg_tables where schemaname = 'public' and tablename not in ('profiles', 'notifications', 'support_tickets') loop
+    execute format('create policy "guests are read-only (insert)" on public.%I as restrictive for insert to authenticated with check (not public.is_guest())', t);
+    execute format('create policy "guests are read-only (update)" on public.%I as restrictive for update to authenticated using (not public.is_guest())', t);
+    execute format('create policy "guests are read-only (delete)" on public.%I as restrictive for delete to authenticated using (not public.is_guest())', t);
+  end loop;
+end $$;
 
 -- -----------------------------------------------------------------------------
 -- PART 7. GRANTS AND STORAGE

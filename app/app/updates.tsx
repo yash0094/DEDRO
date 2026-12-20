@@ -57,7 +57,7 @@ export default function Updates() {
       <ErrorText text={err ?? d.err ?? mine.err} />
       {founder ? <Button title="Write an update" onPress={() => { setErr(null); setSheet(true); }} /> : null}
       {!d.data && !d.err ? <Shimmer width="100%" height={100} radius={12} /> : items.length === 0 ? (
-        <Empty title={founder ? 'No updates yet' : 'Nothing yet'} body={founder ? 'Share progress with investors every month. It builds trust.' : 'Register interest in a company’s fundraising and its updates appear here.'}
+        <Empty title={founder ? 'No updates yet' : 'Nothing yet'} body={founder ? 'Share progress with investors every month. It builds trust.' : 'Pledge to a company’s fundraising round and its updates appear here.'}
           action={founder ? undefined : <Button title="Browse capital" size="sm" onPress={() => router.push('/capital')} />} />
       ) : (
         <Card>{items.map((x, i) => (
