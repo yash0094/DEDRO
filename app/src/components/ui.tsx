@@ -126,7 +126,7 @@ export function StatTile({ label, value, sub, tone, onPress, style, loading, cou
       {sub ? <Text style={[{ color: tone === 'gain' ? c.gain : tone === 'loss' ? c.loss : c.faint, fontSize: 11.5 }, num as TextStyle]} numberOfLines={1}>{sub}</Text> : null}
     </>
   );
-  const base: ViewStyle = { flex: 1, minWidth: 140, backgroundColor: tint + '1F', borderRadius: r.md, borderWidth: 1, borderColor: tint + '55', padding: sp.md + 2, gap: 4 };
+  const base: ViewStyle = { flex: 1, minWidth: 140, backgroundColor: tint + '1F', borderRadius: r.md, borderWidth: 0, borderColor: tint + '55', padding: sp.md + 2, gap: 4 };
   return onPress
     ? <Pressable onPress={onPress} accessibilityRole="button" style={(s0) => [base, ((s0 as { hovered?: boolean }).hovered || s0.pressed) && { borderColor: tint }, style]}>{body}</Pressable>
     : <View style={[base, style]}>{body}</View>;
@@ -210,7 +210,7 @@ export function ListRow({ title, subtitle, value, tone, lead, onPress, first, ri
       {onPress && !right ? <Text style={{ color: c.faint, fontSize: 16 }}>›</Text> : null}
     </>
   );
-  const base: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: sp.md, paddingVertical: sp.md, borderTopWidth: first ? 0 : 1, borderTopColor: c.lineSubtle, minHeight: 52 };
+  const base: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: sp.md, paddingVertical: sp.md, borderTopWidth: 0, borderTopColor: c.lineSubtle, minHeight: 52 };
   return onPress
     ? <Pressable onPress={onPress} accessibilityRole="button" style={(s0) => [base, s0.pressed && { opacity: 0.7 }, (s0 as { hovered?: boolean }).hovered && { backgroundColor: 'rgba(255,255,255,0.02)' }]}>{body}</Pressable>
     : <View style={base}>{body}</View>;
@@ -219,7 +219,7 @@ export function ListRow({ title, subtitle, value, tone, lead, onPress, first, ri
 export function Badge({ label, tone = 'neutral' }: { label: string; tone?: 'neutral' | 'blue' | 'gain' | 'loss' | 'caution' }) {
   const col = { neutral: c.muted, blue: c.ice, gain: c.gain, loss: c.loss, caution: c.caution }[tone];
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: r.xs, borderWidth: 1, borderColor: c.line, backgroundColor: c.input, paddingHorizontal: 7, paddingVertical: 2 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: r.xs, borderWidth: 0, borderColor: c.line, backgroundColor: c.input, paddingHorizontal: 7, paddingVertical: 2 }}>
       {tone !== 'neutral' ? <View style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: col }} /> : null}
       <Text style={{ color: col, fontSize: 11, fontWeight: '700' }}>{label}</Text>
     </View>
@@ -229,7 +229,7 @@ export function Badge({ label, tone = 'neutral' }: { label: string; tone?: 'neut
 /** Tabs that switch a view in place (Overview / Wallet / Investments). */
 export function Segmented<T extends string>({ value, options, onChange }: { value: T; options: [T, string][]; onChange: (v: T) => void }) {
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 4, padding: 3, backgroundColor: c.input, borderRadius: r.md, borderWidth: 1, borderColor: c.lineSubtle }} style={{ flexGrow: 0, alignSelf: 'flex-start', maxWidth: '100%' }}>
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 4, padding: 3, backgroundColor: c.input, borderRadius: r.md, borderWidth: 0, borderColor: c.lineSubtle }} style={{ flexGrow: 0, alignSelf: 'flex-start', maxWidth: '100%' }}>
       {options.map(([k, l]) => (
         <Pressable key={k} onPress={() => onChange(k)} accessibilityRole="tab" accessibilityState={{ selected: value === k }}
           style={{ paddingHorizontal: 14, minHeight: 34, justifyContent: 'center', borderRadius: r.sm, backgroundColor: value === k ? c.active : 'transparent' }}>
@@ -243,7 +243,7 @@ export function Segmented<T extends string>({ value, options, onChange }: { valu
 export function Empty({ title, body, action }: { title: string; body: string; action?: ReactNode }) {
   return (
     <Card style={{ alignItems: 'center', paddingVertical: sp.xxl, gap: sp.sm }}>
-      <View style={{ width: 40, height: 40, borderRadius: r.md, borderWidth: 1, borderColor: c.line, backgroundColor: c.input, alignItems: 'center', justifyContent: 'center' }}>
+      <View style={{ width: 40, height: 40, borderRadius: r.md, borderWidth: 0, borderColor: c.line, backgroundColor: c.input, alignItems: 'center', justifyContent: 'center' }}>
         <Text style={{ color: c.faint, fontSize: 18 }}>○</Text>
       </View>
       <Text style={{ color: c.ink, fontSize: 15.5, fontWeight: '700', textAlign: 'center' }}>{title}</Text>
@@ -264,7 +264,7 @@ export function Chip({ label, active, onPress }: { label: string; active?: boole
 /** Thin labelled strip: tells people something is simulated, a demo, or needs attention. */
 export function Notice({ text, tone = 'neutral' }: { text: string; tone?: 'neutral' | 'caution' }) {
   return (
-    <View style={{ flexDirection: 'row', gap: sp.sm, alignItems: 'flex-start', borderRadius: r.sm, borderWidth: 1, borderColor: tone === 'caution' ? 'rgba(214,184,106,0.35)' : c.lineSubtle, backgroundColor: c.input, padding: sp.md }}>
+    <View style={{ flexDirection: 'row', gap: sp.sm, alignItems: 'flex-start', borderRadius: r.sm, borderWidth: 0, borderColor: tone === 'caution' ? 'rgba(214,184,106,0.35)' : c.lineSubtle, backgroundColor: c.input, padding: sp.md }}>
       <Text style={{ color: tone === 'caution' ? c.caution : c.faint, fontSize: 12 }}>ⓘ</Text>
       <Text style={{ color: c.faint, fontSize: 12, lineHeight: 17, flex: 1 }}>{text}</Text>
     </View>
@@ -277,20 +277,20 @@ export function Loading() {
 
 export function ErrorText({ text }: { text: string | null }) {
   return text ? (
-    <View accessibilityRole="alert" style={{ borderRadius: r.sm, borderWidth: 1, borderColor: 'rgba(228,124,133,0.4)', backgroundColor: 'rgba(228,124,133,0.07)', padding: sp.md }}>
+    <View accessibilityRole="alert" style={{ borderRadius: r.sm, borderWidth: 0, borderColor: 'rgba(228,124,133,0.4)', backgroundColor: 'rgba(228,124,133,0.07)', padding: sp.md }}>
       <Text style={{ color: c.loss, lineHeight: 19 }}>{text}</Text>
     </View>
   ) : null;
 }
 
 export const st = StyleSheet.create({
-  btn: { minHeight: 44, borderRadius: r.sm + 2, borderWidth: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: sp.lg + 2 },
+  btn: { minHeight: 44, borderRadius: r.sm + 2, borderWidth: 0, alignItems: 'center', justifyContent: 'center', paddingHorizontal: sp.lg + 2 },
   btnText: { color: c.ink, fontWeight: '700', fontSize: 14.5, letterSpacing: -0.2 },
   label: { color: c.muted, fontSize: 12.5, fontWeight: '600' },
   hint: { color: c.faint, fontSize: 11.5 },
-  input: { minHeight: 46, borderRadius: r.sm + 2, borderWidth: 1, borderColor: c.line, backgroundColor: c.input, color: c.ink, paddingHorizontal: sp.md + 2, fontSize: 15 },
-  card: { backgroundColor: c.surface, borderRadius: r.md, borderWidth: 1, borderColor: c.lineSubtle, padding: sp.lg, gap: sp.md },
-  chip: { paddingHorizontal: sp.md + 2, minHeight: 34, justifyContent: 'center', borderRadius: r.pill, borderWidth: 1, borderColor: c.line, backgroundColor: c.surface },
+  input: { minHeight: 46, borderRadius: r.sm + 2, borderWidth: 0, borderColor: c.line, backgroundColor: c.input, color: c.ink, paddingHorizontal: sp.md + 2, fontSize: 15 },
+  card: { backgroundColor: c.surface, borderRadius: r.md, borderWidth: 0, borderColor: c.lineSubtle, padding: sp.lg, gap: sp.md },
+  chip: { paddingHorizontal: sp.md + 2, minHeight: 34, justifyContent: 'center', borderRadius: r.pill, borderWidth: 0, borderColor: c.line, backgroundColor: c.surface },
   h2: { color: c.ink, fontSize: 16.5, lineHeight: 22, fontWeight: '700', letterSpacing: -0.1 },
   pageTitle: { color: c.ink, fontSize: 28, lineHeight: 34, fontWeight: '800', letterSpacing: -0.5 },
   link: { color: c.amethystBright, fontWeight: '600', fontSize: 13.5 },

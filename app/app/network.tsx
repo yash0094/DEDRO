@@ -51,7 +51,7 @@ export default function Network() {
     <Screen header={<Header variant="inner" />} withNav={false}>
       <PageTitle title="People" subtitle="Connections, requests and people you may know." />
       <TextInput value={q} onChangeText={search} placeholder="Find people by name or username" placeholderTextColor={c.faint} accessibilityLabel="Find people"
-        style={{ minHeight: 46, borderRadius: r.sm + 2, borderWidth: 1, borderColor: c.line, backgroundColor: c.input, color: c.ink, paddingHorizontal: 14, fontSize: 15 }} />
+        style={{ minHeight: 46, borderRadius: r.sm + 2, borderWidth: 0, borderColor: c.line, backgroundColor: c.input, color: c.ink, paddingHorizontal: 14, fontSize: 15 }} />
       <ErrorText text={err || d.err} />
       {found ? (
         <Card style={{ gap: 0, paddingVertical: sp.sm }}>

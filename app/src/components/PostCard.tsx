@@ -65,7 +65,7 @@ export function PostCard({ post, bookmarked, onChanged, onHide }: { post: FeedPo
   };
 
   return (
-    <View style={{ backgroundColor: c.surface, borderRadius: r.md, borderWidth: 1, borderColor: c.lineSubtle, padding: sp.lg, gap: sp.md }}>
+    <View style={{ backgroundColor: c.surface, borderRadius: r.md, borderWidth: 0, borderColor: c.lineSubtle, padding: sp.lg, gap: sp.md }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: sp.md }}>
         <Pressable onPress={() => router.push(post.company_id ? `/company/${post.company_id}` : `/person/${post.author_id}`)}>
           <Avatar name={name} path={post.company?.logo_path ?? post.author?.avatar_path} size={42} />
@@ -89,7 +89,7 @@ export function PostCard({ post, bookmarked, onChanged, onHide }: { post: FeedPo
         <Text onPress={() => router.push(`/post/${post.id}`)} style={{ color: c.faint, fontSize: 12.5 }}>{comments} comment{comments === 1 ? '' : 's'}</Text>
       </View>
       {picker ? (
-        <View style={{ flexDirection: 'row', gap: 6, backgroundColor: c.input, borderRadius: r.md, padding: 6, alignSelf: 'flex-start', borderWidth: 1, borderColor: c.line }}>
+        <View style={{ flexDirection: 'row', gap: 6, backgroundColor: c.input, borderRadius: r.md, padding: 6, alignSelf: 'flex-start', borderWidth: 0, borderColor: c.line }}>
           {KINDS.map(([k, e, l]) => (
             <Pressable key={k} onPress={() => react(k)} accessibilityLabel={l} style={{ paddingHorizontal: 10, paddingVertical: 6, borderRadius: r.sm, backgroundColor: mine === k ? c.active : 'transparent' }}>
               <Text style={{ fontSize: 18 }}>{e}</Text>
@@ -97,7 +97,7 @@ export function PostCard({ post, bookmarked, onChanged, onHide }: { post: FeedPo
           ))}
         </View>
       ) : null}
-      <View style={{ flexDirection: 'row', borderTopWidth: 1, borderTopColor: c.lineSubtle, paddingTop: sp.sm }}>
+      <View style={{ flexDirection: 'row', borderTopWidth: 0, borderTopColor: c.lineSubtle, paddingTop: sp.sm }}>
         {[
           [mine ? KINDS.find((k) => k[0] === mine)![1] + ' ' + KINDS.find((k) => k[0] === mine)![2] : 'React', () => (mine ? react(null) : setPicker((v) => !v)), () => setPicker(true)],
           ['Comment', () => router.push(`/post/${post.id}`)],

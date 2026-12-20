@@ -76,7 +76,7 @@ export default function Manage() {
                 <Button title="Delete" size="sm" kind="danger" onPress={() => run(supabase.from('listings').delete().eq('id', x.id), false)} />
               </View>
               {x.enquiries.map((q) => (
-                <View key={q.id} style={{ gap: 6, borderTopWidth: 1, borderTopColor: c.lineSubtle, paddingTop: sp.sm }}>
+                <View key={q.id} style={{ gap: 6, borderTopWidth: 0, borderTopColor: c.lineSubtle, paddingTop: sp.sm }}>
                   <Text style={{ color: c.muted }}>“{q.message}”</Text>
                   {q.reply ? <Text style={{ color: c.gain }}>You replied: {q.reply}</Text> : (
                     <>

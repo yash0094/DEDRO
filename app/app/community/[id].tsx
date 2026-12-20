@@ -61,7 +61,7 @@ export default function Community() {
       {top.length === 0 ? <Empty title="No discussions yet" body="Start the first one." /> : top.map((x) => (
         <Card key={x.id} style={{ gap: sp.md }}>
           <Item x={x} />
-          {replies(x.id).map((y) => <View key={y.id} style={{ paddingLeft: sp.xl, borderLeftWidth: 2, borderLeftColor: c.lineSubtle, marginLeft: 14 }}><Item x={y} /></View>)}
+          {replies(x.id).map((y) => <View key={y.id} style={{ paddingLeft: sp.xl, borderLeftWidth: 0, borderLeftColor: c.lineSubtle, marginLeft: 14 }}><Item x={y} /></View>)}
           {d.data!.member ? (
             <View style={{ flexDirection: 'row', gap: sp.sm, alignItems: 'flex-end' }}>
               <View style={{ flex: 1 }}><Field label="Reply" value={reply[x.id] ?? ''} onChangeText={(v) => setReply({ ...reply, [x.id]: v })} maxLength={3000} /></View>

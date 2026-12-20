@@ -25,9 +25,9 @@ export default function Holdings() {
       <ErrorText text={d.err} />
       {!d.data ? <Shimmer width="100%" height={200} radius={12} /> : inv.length === 0 ? <Empty title="No holdings" body="Record an investment from Portfolio › Investments." /> : view === 'table' ? (
         <Card style={{ gap: 0 }}>
-          <View style={{ flexDirection: 'row', paddingBottom: sp.sm, borderBottomWidth: 1, borderBottomColor: c.line }}>{head('Name', 2)}{head('Invested', 1, true)}{head('Value', 1, true)}{head('Return', 1, true)}</View>
+          <View style={{ flexDirection: 'row', paddingBottom: sp.sm, borderBottomWidth: 0, borderBottomColor: c.line }}>{head('Name', 2)}{head('Invested', 1, true)}{head('Value', 1, true)}{head('Return', 1, true)}</View>
           {inv.map((x) => { const t = totals([x]); return (
-            <View key={x.id} style={{ flexDirection: 'row', paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: c.lineSubtle }}>
+            <View key={x.id} style={{ flexDirection: 'row', paddingVertical: 12, borderBottomWidth: 0, borderBottomColor: c.lineSubtle }}>
               <Text onPress={() => router.push(`/investment/${x.id}`)} style={{ flex: 2, color: c.ink, fontWeight: '600' }} numberOfLines={1}>{x.name}<Text style={{ color: c.faint, fontWeight: '400' }}>{'\n'}{x.category}</Text></Text>
               <Text style={[{ flex: 1, color: c.muted, textAlign: 'right' }, num]}>{inrShort(t.invested)}</Text>
               <Text style={[{ flex: 1, color: c.ink, textAlign: 'right', fontWeight: '700' }, num]}>{inrShort(t.current)}</Text>

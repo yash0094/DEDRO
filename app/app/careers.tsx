@@ -40,7 +40,7 @@ export default function Careers() {
         <Button title="I'm hiring" size="sm" kind="secondary" onPress={() => router.push('/companies')} />
       </PageTitle>
       <TextInput value={q} onChangeText={setQ} placeholder="Search roles, companies, cities" placeholderTextColor={c.faint} accessibilityLabel="Search roles"
-        style={{ minHeight: 46, borderRadius: r.sm + 2, borderWidth: 1, borderColor: c.line, backgroundColor: c.input, color: c.ink, paddingHorizontal: 14, fontSize: 15 }} />
+        style={{ minHeight: 46, borderRadius: r.sm + 2, borderWidth: 0, borderColor: c.line, backgroundColor: c.input, color: c.ink, paddingHorizontal: 14, fontSize: 15 }} />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: sp.sm }}>
         {[['all', 'Any mode'], ['remote', 'Remote'], ['hybrid', 'Hybrid'], ['onsite', 'Onsite']].map(([k, l]) => <Chip key={k} label={l} active={mode === k} onPress={() => setMode(k)} />)}
       </View>

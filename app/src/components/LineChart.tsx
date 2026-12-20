@@ -81,7 +81,7 @@ export function LineChart({ points, height = 240, compact = false }: { points: P
         </Svg>
       )}
       {h && hover !== null ? (
-        <View pointerEvents="none" style={{ position: 'absolute', top: 4, left: Math.min(Math.max(pad.l, x(hover) - 60), Math.max(pad.l, w - 128)), width: 120, backgroundColor: c.elevated, borderRadius: 8, borderWidth: 1, borderColor: c.line, padding: 8 }}>
+        <View pointerEvents="none" style={{ position: 'absolute', top: 4, left: Math.min(Math.max(pad.l, x(hover) - 60), Math.max(pad.l, w - 128)), width: 120, backgroundColor: c.elevated, borderRadius: 8, borderWidth: 0, borderColor: c.line, padding: 8 }}>
           <Text style={{ color: c.faint, fontSize: 11 }}>{label(h.month)}</Text>
           <Text style={[{ color: c.ink, fontWeight: '800', fontSize: 13.5 }, num]}>{inr(h.value)}</Text>
         </View>

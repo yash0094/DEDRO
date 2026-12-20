@@ -28,15 +28,15 @@ export default function Services() {
       <View style={{ flexDirection: 'row', gap: sp.sm }}>
         {SHORTCUTS[mode].map(([l, h]) => (
           <Pressable key={l} onPress={() => router.push(h as never)} accessibilityRole="button"
-            style={({ pressed }) => ({ flex: 1, minHeight: 48, borderRadius: r.sm + 2, borderWidth: 1, borderColor: c.line, backgroundColor: pressed ? c.elevated : c.surface2, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 })}>
+            style={({ pressed }) => ({ flex: 1, minHeight: 48, borderRadius: r.sm + 2, borderWidth: 0, borderColor: c.line, backgroundColor: pressed ? c.elevated : c.surface2, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 })}>
             <Text style={{ color: c.ink, fontSize: 12, fontWeight: '700', textAlign: 'center' }} numberOfLines={1} adjustsFontSizeToFit>{l}</Text>
           </Pressable>
         ))}
       </View>
       <TextInput value={q} onChangeText={setQ} placeholder="Search the menu" placeholderTextColor={c.faint} accessibilityLabel="Search the menu"
-        style={{ minHeight: 46, borderRadius: r.sm + 2, borderWidth: 1, borderColor: c.line, backgroundColor: c.input, color: c.ink, paddingHorizontal: 14, fontSize: 15 }} />
+        style={{ minHeight: 46, borderRadius: r.sm + 2, borderWidth: 0, borderColor: c.line, backgroundColor: c.input, color: c.ink, paddingHorizontal: 14, fontSize: 15 }} />
       {groups.length === 0 ? <Text style={{ color: c.faint }}>Nothing matches “{q.trim()}”.</Text> : null}
-      <View style={{ backgroundColor: c.surface, borderRadius: r.md, borderWidth: 1, borderColor: c.lineSubtle, overflow: 'hidden' }}>
+      <View style={{ backgroundColor: c.surface, borderRadius: r.md, borderWidth: 0, borderColor: c.lineSubtle, overflow: 'hidden' }}>
         {groups.map((g, gi) => {
           const isOpen = !!needle || !!open[g.title];
           return (
@@ -51,7 +51,7 @@ export default function Services() {
                 <View style={{ paddingHorizontal: sp.md, paddingBottom: sp.md, flexDirection: 'row', flexWrap: 'wrap', gap: sp.sm }}>
                   {g.items.map((it) => (
                     <Pressable key={g.title + it.label} onPress={() => router.push(it.href)} accessibilityRole="link"
-                      style={({ pressed }) => ({ flexBasis: 150, flexGrow: 1, minHeight: 64, padding: sp.md, gap: 3, borderRadius: r.sm + 2, borderWidth: 1, borderColor: c.lineSubtle, backgroundColor: pressed ? c.elevated : c.input })}>
+                      style={({ pressed }) => ({ flexBasis: 150, flexGrow: 1, minHeight: 64, padding: sp.md, gap: 3, borderRadius: r.sm + 2, borderWidth: 0, borderColor: c.lineSubtle, backgroundColor: pressed ? c.elevated : c.input })}>
                       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                         <Text style={{ color: c.ink, fontWeight: '700', fontSize: 13.5, flexShrink: 1 }} numberOfLines={1}>{it.label}</Text>
                         

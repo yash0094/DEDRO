@@ -21,7 +21,7 @@ export default function Hub() {
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: sp.sm }}>
             {g.items.map((it) => (
               <Pressable key={it.label} onPress={() => router.push(it.href)} accessibilityRole="link"
-                style={({ pressed }) => ({ flexBasis: 150, flexGrow: 1, minHeight: 72, padding: sp.md, gap: 3, borderRadius: r.md, borderWidth: 1, borderColor: c.lineSubtle, backgroundColor: pressed ? c.elevated : c.surface })}>
+                style={({ pressed }) => ({ flexBasis: 150, flexGrow: 1, minHeight: 72, padding: sp.md, gap: 3, borderRadius: r.md, borderWidth: 0, borderColor: c.lineSubtle, backgroundColor: pressed ? c.elevated : c.surface })}>
                 <Text style={{ color: c.ink, fontWeight: '700', fontSize: 14 }} numberOfLines={1}>{it.label}</Text>
                 <Text style={{ color: c.faint, fontSize: 12, lineHeight: 16 }} numberOfLines={2}>{it.desc}</Text>
               </Pressable>

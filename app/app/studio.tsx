@@ -46,7 +46,7 @@ export default function Studio() {
             <SectionHeader title="Palette" caption={`Headings ${kit.heading} · body ${kit.body}`} action="New colours" onAction={() => setHue(Math.floor(Math.random() * 360))} />
             <View style={{ flexDirection: 'row', gap: sp.sm }}>
               {(['primary', 'secondary', 'accent', 'dark', 'light'] as const).map((k) => (
-                <View key={k} style={{ flex: 1, gap: 4 }}><View style={{ height: 56, borderRadius: r.sm, backgroundColor: kit[k], borderWidth: 1, borderColor: c.line }} /><Text style={{ color: c.faint, fontSize: 10.5 }}>{k}</Text><Text style={{ color: c.muted, fontSize: 10.5 }} selectable>{kit[k]}</Text></View>
+                <View key={k} style={{ flex: 1, gap: 4 }}><View style={{ height: 56, borderRadius: r.sm, backgroundColor: kit[k], borderWidth: 0, borderColor: c.line }} /><Text style={{ color: c.faint, fontSize: 10.5 }}>{k}</Text><Text style={{ color: c.muted, fontSize: 10.5 }} selectable>{kit[k]}</Text></View>
               ))}
             </View>
             <Button title="Export CSS variables" kind="secondary" size="sm" onPress={() => download(`${name || 'brand'}-kit.css`, kitCss(kit), 'text/css')} />

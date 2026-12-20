@@ -105,7 +105,7 @@ export default function Deals() {
                   <Text style={{ width: 84 }} />{picked.map((x) => <Text key={x.id} style={{ flex: 1, color: c.ink, fontWeight: '800', fontSize: 13 }} numberOfLines={2}>{x.name}</Text>)}
                 </View>
                 {ROWS.map(([l, fn]) => (
-                  <View key={l} style={{ flexDirection: 'row', paddingVertical: 8, borderTopWidth: 1, borderTopColor: c.lineSubtle }}>
+                  <View key={l} style={{ flexDirection: 'row', paddingVertical: 8, borderTopWidth: 0, borderTopColor: c.lineSubtle }}>
                     <Text style={{ width: 84, color: c.faint, fontSize: 12.5 }}>{l}</Text>
                     {picked.map((x) => <Text key={x.id} style={{ flex: 1, color: c.ink, fontSize: 13 }}>{fn(x)}</Text>)}
                   </View>))}

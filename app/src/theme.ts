@@ -8,9 +8,9 @@ export const c = {
   elevated: '#1B2C5C',        // hover / elevated
   active: '#243A73',          // selected
   input: '#0A1230',           // input wells
-  line: '#27407A',            // border
-  lineSubtle: '#1B2D5E',
-  lineStrong: '#3A5598',
+  line: 'transparent',        // borders and divider lines are switched off app-wide
+  lineSubtle: 'transparent',
+  lineStrong: 'transparent',
   amethyst: '#87CEEB',        // primary violet
   amethystBright: '#B8E2F7',  // light violet
   amethystDeep: '#4A9BC7',    // deep violet

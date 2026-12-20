@@ -26,7 +26,7 @@ export function Sidebar() {
     );
   };
   return (
-    <View style={{ width: 236, backgroundColor: c.midnight, borderRightWidth: 1, borderRightColor: c.lineSubtle }}>
+    <View style={{ width: 236, backgroundColor: c.midnight, borderRightWidth: 0, borderRightColor: c.lineSubtle }}>
       <ScrollView contentContainerStyle={{ padding: sp.md, gap: 2, paddingTop: 72 }}>
         {MAIN.map(([l, h]) => item(l, h))}
         <View style={{ height: 1, backgroundColor: c.lineSubtle, marginVertical: sp.md }} />

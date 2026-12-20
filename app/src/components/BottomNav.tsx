@@ -53,7 +53,7 @@ export function BottomNav({ state, navigation }: BottomTabBarProps) {
 const st = StyleSheet.create({
   wrap: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
   bar: {
-    flexDirection: 'row', backgroundColor: 'rgba(13,20,34,0.96)', borderRadius: r.lg + 2, borderWidth: 1, borderColor: c.line,
+    flexDirection: 'row', backgroundColor: 'rgba(13,20,34,0.96)', borderRadius: r.lg + 2, borderWidth: 0, borderColor: c.line,
     padding: 5, gap: 4, width: '90%', maxWidth: 400, elevation: 12, shadowColor: '#000', shadowOpacity: 0.5, shadowRadius: 18, shadowOffset: { width: 0, height: 8 },
   },
   item: { flex: 1, minHeight: 48, borderRadius: r.md + 2, alignItems: 'center', justifyContent: 'center', gap: 2 },

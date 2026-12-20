@@ -23,9 +23,9 @@ export function Sheet({ open, onClose, title, subtitle, children }: { open: bool
   return (
     <Modal transparent visible={open} animationType={wide ? 'fade' : 'slide'} onRequestClose={onClose}>
       <Pressable onPress={onClose} accessibilityLabel="Close" style={{ flex: 1, backgroundColor: 'rgba(4,7,12,0.72)', justifyContent: wide ? 'center' : 'flex-end', alignItems: 'center' }}>
-        <Pressable onPress={() => {}} style={{ width: '100%', maxWidth: wide ? 520 : undefined, maxHeight: '88%', backgroundColor: c.midnight, borderColor: c.line, borderWidth: 1,
+        <Pressable onPress={() => {}} style={{ width: '100%', maxWidth: wide ? 520 : undefined, maxHeight: '88%', backgroundColor: c.midnight, borderColor: c.line, borderWidth: 0,
           borderTopLeftRadius: r.lg + 4, borderTopRightRadius: r.lg + 4, borderBottomLeftRadius: wide ? r.lg + 4 : 0, borderBottomRightRadius: wide ? r.lg + 4 : 0, paddingBottom: insets.bottom + sp.md }}>
-          {!wide ? <View style={{ alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: c.line, marginTop: 8 }} /> : null}
+          {!wide ? <View style={{ alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: c.faint, marginTop: 8 }} /> : null}
           <View style={{ flexDirection: 'row', alignItems: 'flex-start', padding: sp.lg, paddingBottom: sp.sm, gap: sp.md }}>
             <View style={{ flex: 1, gap: 2 }}>
               <Text style={{ color: c.ink, fontSize: 18, fontWeight: '800' }}>{title}</Text>
@@ -46,7 +46,7 @@ export function Pills<T extends string | number>({ options, value, onChange }: {
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: sp.sm }}>
       {options.map(([v, l]) => (
         <Pressable key={String(v)} onPress={() => onChange(v)} accessibilityRole="button" accessibilityState={{ selected: value === v }}
-          style={{ paddingHorizontal: 12, minHeight: 34, justifyContent: 'center', borderRadius: r.sm, borderWidth: 1, borderColor: value === v ? c.amethyst : c.line, backgroundColor: value === v ? c.active : c.surface }}>
+          style={{ paddingHorizontal: 12, minHeight: 34, justifyContent: 'center', borderRadius: r.sm, borderWidth: 0, borderColor: value === v ? c.amethyst : c.line, backgroundColor: value === v ? c.active : c.surface }}>
           <Text style={{ color: value === v ? c.ink : c.muted, fontWeight: '600', fontSize: 13 }}>{l}</Text>
         </Pressable>
       ))}

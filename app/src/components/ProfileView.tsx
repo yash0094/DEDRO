@@ -32,7 +32,7 @@ export function ProfileView({ p, exp, posts, stats, own, actions, activity, book
 
   return (
     <>
-      <View style={{ backgroundColor: c.surface, borderRadius: r.md, borderWidth: 1, borderColor: c.lineSubtle, overflow: 'hidden' }}>
+      <View style={{ backgroundColor: c.surface, borderRadius: r.md, borderWidth: 0, borderColor: c.lineSubtle, overflow: 'hidden' }}>
         <View style={{ height: 120, backgroundColor: c.midnight }}>
           {p.cover_path ? <Image source={{ uri: mediaUrl(p.cover_path) }} style={{ width: '100%', height: 120 }} /> : (
             <Svg width="100%" height="120" viewBox="0 0 400 120" preserveAspectRatio="none">
@@ -40,11 +40,11 @@ export function ProfileView({ p, exp, posts, stats, own, actions, activity, book
               <Path d="M0 96 L60 80 L110 86 L170 60 L230 66 L290 40 L340 46 L400 22" stroke={c.amethyst} strokeWidth={2} fill="none" opacity={0.8} />
             </Svg>
           )}
-          {own && !pub ? <Pressable onPress={() => router.push('/settings')} style={{ position: 'absolute', right: 12, top: 12, backgroundColor: 'rgba(8,12,20,0.75)', borderRadius: r.sm, borderWidth: 1, borderColor: c.line, paddingHorizontal: 10, paddingVertical: 6 }}>
+          {own && !pub ? <Pressable onPress={() => router.push('/settings')} style={{ position: 'absolute', right: 12, top: 12, backgroundColor: 'rgba(8,12,20,0.75)', borderRadius: r.sm, borderWidth: 0, borderColor: c.line, paddingHorizontal: 10, paddingVertical: 6 }}>
             <Text style={{ color: c.ink, fontWeight: '700', fontSize: 12 }}>Edit cover</Text></Pressable> : null}
         </View>
         <View style={{ padding: sp.lg, gap: sp.md }}>
-          <View style={{ marginTop: -62, alignSelf: 'flex-start', borderWidth: 3, borderColor: c.surface, borderRadius: 30 }}><Avatar name={p.full_name} path={p.avatar_path} size={92} /></View>
+          <View style={{ marginTop: -62, alignSelf: 'flex-start', borderRadius: 30 }}><Avatar name={p.full_name} path={p.avatar_path} size={92} /></View>
           {own ? <Segmented value={pub ? 'public' : 'mine'} onChange={(v) => setPub(v === 'public')} options={[['mine', 'Your view'], ['public', 'Public view']]} /> : null}
           {own && !pub ? (
             <View style={{ flexDirection: 'row', gap: sp.sm }}>

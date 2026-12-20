@@ -32,7 +32,7 @@ export default function Communities() {
     <Screen header={<Header variant="inner" />} withNav={false}>
       <PageTitle title="Communities" subtitle="Join groups and talk in threads.">{!isGuest ? <Button title="Create a community" size="sm" onPress={() => setMake(true)} /> : null}</PageTitle>
       <TextInput value={q} onChangeText={setQ} placeholder="Search communities" placeholderTextColor={c.faint} accessibilityLabel="Search communities"
-        style={{ minHeight: 46, borderRadius: r.sm + 2, borderWidth: 1, borderColor: c.line, backgroundColor: c.input, color: c.ink, paddingHorizontal: 14, fontSize: 15 }} />
+        style={{ minHeight: 46, borderRadius: r.sm + 2, borderWidth: 0, borderColor: c.line, backgroundColor: c.input, color: c.ink, paddingHorizontal: 14, fontSize: 15 }} />
       <ErrorText text={err || d.err} />
       {!d.data ? <Shimmer width="100%" height={160} radius={12} /> : shown.length === 0 ? <Empty title="No communities yet" body="Start one for your college, city or industry." /> : (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: sp.md }}>

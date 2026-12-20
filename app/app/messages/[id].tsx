@@ -41,7 +41,7 @@ export default function Thread() {
   return (
     <View style={{ flex: 1, backgroundColor: c.obsidian }}>
       <View style={{ paddingTop: insets.top, backgroundColor: c.midnight }}><Header variant="inner" /></View>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: sp.md, padding: sp.lg, borderBottomWidth: 1, borderBottomColor: c.lineSubtle, width: '100%', maxWidth: MAX_W, alignSelf: 'center' }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: sp.md, padding: sp.lg, borderBottomWidth: 0, borderBottomColor: c.lineSubtle, width: '100%', maxWidth: MAX_W, alignSelf: 'center' }}>
         <Avatar name={d.data?.p?.full_name ?? '?'} path={d.data?.p?.avatar_path} size={38} />
         <View style={{ flex: 1 }}><Text style={{ color: c.ink, fontWeight: '800', fontSize: 16 }}>{d.data?.p?.full_name ?? 'Conversation'}</Text><Text style={{ color: c.faint, fontSize: 12 }} numberOfLines={1}>{d.data?.p?.headline}</Text></View>
       </View>
@@ -50,7 +50,7 @@ export default function Thread() {
           const me = m.sender_id === uid;
           return (
             <View key={m.id} style={{ alignSelf: me ? 'flex-end' : 'flex-start', maxWidth: '82%', gap: 2 }}>
-              <View style={{ backgroundColor: me ? c.amethystDeep : c.surface, borderRadius: r.md, borderWidth: 1, borderColor: me ? c.amethyst : c.lineSubtle, padding: 12 }}>
+              <View style={{ backgroundColor: me ? c.amethystDeep : c.surface, borderRadius: r.md, borderWidth: 0, borderColor: me ? c.amethyst : c.lineSubtle, padding: 12 }}>
                 <Text style={{ color: c.ink, lineHeight: 20 }}>{m.body}</Text>
               </View>
               <Text style={{ color: c.faint, fontSize: 10.5, alignSelf: me ? 'flex-end' : 'flex-start' }}>{dayTime(m.created_at)}{me ? (m.read_at ? ' · Seen' : ' · Sent') : ''}</Text>
@@ -60,9 +60,9 @@ export default function Thread() {
         {d.data && d.data.list.length === 0 ? <Text style={{ color: c.faint, textAlign: 'center', marginTop: sp.xl }}>No messages yet. Say hello.</Text> : null}
       </ScrollView>
       <ErrorText text={err || d.err} />
-      <View style={{ flexDirection: 'row', gap: sp.sm, padding: sp.md, paddingBottom: insets.bottom + sp.md, borderTopWidth: 1, borderTopColor: c.lineSubtle, backgroundColor: c.midnight }}>
+      <View style={{ flexDirection: 'row', gap: sp.sm, padding: sp.md, paddingBottom: insets.bottom + sp.md, borderTopWidth: 0, borderTopColor: c.lineSubtle, backgroundColor: c.midnight }}>
         <TextInput value={text} onChangeText={setText} placeholder="Write a message" placeholderTextColor={c.faint} multiline maxLength={2000} onSubmitEditing={send} accessibilityLabel="Message"
-          style={{ flex: 1, minHeight: 44, maxHeight: 120, borderRadius: r.sm + 2, borderWidth: 1, borderColor: c.line, backgroundColor: c.input, color: c.ink, paddingHorizontal: 12, paddingVertical: 10, fontSize: 15 }} />
+          style={{ flex: 1, minHeight: 44, maxHeight: 120, borderRadius: r.sm + 2, borderWidth: 0, borderColor: c.line, backgroundColor: c.input, color: c.ink, paddingHorizontal: 12, paddingVertical: 10, fontSize: 15 }} />
         <Button title="Send" onPress={send} disabled={!text.trim()} />
       </View>
     </View>

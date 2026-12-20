@@ -54,7 +54,7 @@ export default function Businesses() {
         <Button title="Register a company" size="sm" onPress={() => router.push('/company/new')} />
       </PageTitle>
       <TextInput value={q} onChangeText={setQ} placeholder="Search companies" placeholderTextColor={c.faint} accessibilityLabel="Search companies"
-        style={{ minHeight: 46, borderRadius: r.sm + 2, borderWidth: 1, borderColor: c.line, backgroundColor: c.input, color: c.ink, paddingHorizontal: 14, fontSize: 15 }} />
+        style={{ minHeight: 46, borderRadius: r.sm + 2, borderWidth: 0, borderColor: c.line, backgroundColor: c.input, color: c.ink, paddingHorizontal: 14, fontSize: 15 }} />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: sp.sm }}>
         <Chip label={locating ? 'Finding you…' : me ? 'Near me ✓' : 'Near me'} active={!!me} onPress={nearMe} />
         <Chip label="Verified only" active={verified} onPress={() => setVerified(!verified)} />

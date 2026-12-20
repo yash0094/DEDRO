@@ -32,7 +32,7 @@ export function Ticker() {
   );
   return (
     <Pressable onPress={() => router.push('/markets')} accessibilityRole="button" accessibilityLabel="Simulated markets"
-      style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: c.surface, borderRadius: 12, borderWidth: 1, borderColor: c.lineSubtle, paddingHorizontal: 12, paddingVertical: 9, overflow: 'hidden' }}>
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: c.surface, borderRadius: 12, borderWidth: 0, borderColor: c.lineSubtle, paddingHorizontal: 12, paddingVertical: 9, overflow: 'hidden' }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
         <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: c.caution }} />
         <Text style={{ color: c.faint, fontSize: 11.5 }}>Simulated</Text>

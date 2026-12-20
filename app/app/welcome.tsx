@@ -53,7 +53,7 @@ export default function Welcome() {
   return (
     <ScrollView ref={scroller} style={{ flex: 1, backgroundColor: c.obsidian }} contentContainerStyle={{ paddingBottom: insets.bottom + sp.xxl }}>
       {/* Top bar */}
-      <View style={{ paddingTop: insets.top, backgroundColor: c.midnight, borderBottomWidth: 1, borderBottomColor: c.lineSubtle }}>
+      <View style={{ paddingTop: insets.top, backgroundColor: c.midnight, borderBottomWidth: 0, borderBottomColor: c.lineSubtle }}>
         <View style={[section, { height: 60, flexDirection: 'row', alignItems: 'center', gap: sp.md }]}>
           <LogoMark size={30} />
           <Text style={{ color: c.ink, fontSize: 15, fontWeight: '800', letterSpacing: 4.5 }}>DEDRO</Text>
@@ -82,7 +82,7 @@ export default function Welcome() {
         </View>
 
         {/* Product preview: illustration with fictional numbers */}
-        <View style={{ flex: wide ? 1 : undefined, backgroundColor: c.surface, borderRadius: r.lg, borderWidth: 1, borderColor: c.line, padding: sp.lg, gap: sp.md }}>
+        <View style={{ flex: wide ? 1 : undefined, backgroundColor: c.surface, borderRadius: r.lg, borderWidth: 0, borderColor: c.line, padding: sp.lg, gap: sp.md }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
             <Text style={{ color: c.faint, fontSize: 12, fontWeight: '600' }}>{new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</Text>
             <Badge label="Illustration" />
@@ -90,20 +90,20 @@ export default function Welcome() {
           <Text style={{ color: c.ink, fontSize: 22, fontWeight: '800' }}>Good evening, Aarav</Text>
           <View style={{ flexDirection: 'row', gap: sp.sm }}>
             {[['Net worth', '₹68.2 L', '+0.05% today'], ['Cash', '₹8.43 L', 'Demo wallet']].map(([l, v, s]) => (
-              <View key={l} style={{ flex: 1, backgroundColor: c.input, borderRadius: r.md, borderWidth: 1, borderColor: c.lineSubtle, padding: sp.md, gap: 3 }}>
+              <View key={l} style={{ flex: 1, backgroundColor: c.input, borderRadius: r.md, borderWidth: 0, borderColor: c.lineSubtle, padding: sp.md, gap: 3 }}>
                 <Text style={{ color: c.faint, fontSize: 11.5 }}>{l}</Text>
                 <Text style={[{ color: c.ink, fontSize: 19, fontWeight: '800' }, num]}>{v}</Text>
                 <Text style={{ color: l === 'Net worth' ? c.gain : c.faint, fontSize: 11 }}>{s}</Text>
               </View>
             ))}
           </View>
-          <View style={{ height: 90, backgroundColor: c.input, borderRadius: r.md, borderWidth: 1, borderColor: c.lineSubtle, overflow: 'hidden', flexDirection: 'row', alignItems: 'flex-end', paddingHorizontal: 10, gap: 5, paddingBottom: 10 }}>
+          <View style={{ height: 90, backgroundColor: c.input, borderRadius: r.md, borderWidth: 0, borderColor: c.lineSubtle, overflow: 'hidden', flexDirection: 'row', alignItems: 'flex-end', paddingHorizontal: 10, gap: 5, paddingBottom: 10 }}>
             {[28, 34, 30, 42, 38, 50, 46, 58, 55, 64, 60, 72].map((h, i) => (
               <View key={i} style={{ flex: 1, height: h, borderRadius: 3, backgroundColor: i === 11 ? c.amethystBright : c.amethystDeep }} />
             ))}
           </View>
           {[['Orbit Mobility', 'Raising seed · Bengaluru'], ['Product analyst', 'Atlas Innovations · Hybrid']].map(([t, s]) => (
-            <View key={t} style={{ flexDirection: 'row', alignItems: 'center', gap: sp.md, borderTopWidth: 1, borderTopColor: c.lineSubtle, paddingTop: sp.md }}>
+            <View key={t} style={{ flexDirection: 'row', alignItems: 'center', gap: sp.md, borderTopWidth: 0, borderTopColor: c.lineSubtle, paddingTop: sp.md }}>
               <View style={{ width: 32, height: 32, borderRadius: r.sm, backgroundColor: c.active, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: c.ice, fontWeight: '700', fontSize: 12 }}>{t.slice(0, 2).toUpperCase()}</Text></View>
               <View style={{ flex: 1 }}><Text style={{ color: c.ink, fontWeight: '600', fontSize: 13.5 }}>{t}</Text><Text style={{ color: c.faint, fontSize: 12 }}>{s}</Text></View>
             </View>
@@ -113,7 +113,7 @@ export default function Welcome() {
       </View>
 
       {/* Trust strip */}
-      <View style={{ borderTopWidth: 1, borderBottomWidth: 1, borderColor: c.lineSubtle, backgroundColor: c.midnight }}>
+      <View style={{ borderTopWidth: 0, borderBottomWidth: 0, borderColor: c.lineSubtle, backgroundColor: c.midnight }}>
         <View style={[section, { paddingVertical: sp.lg, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: sp.lg }]}>
           {['Admin-approved companies', 'Database-level security', 'Simulated money only', 'Web and Android'].map((t) => (
             <Text key={t} style={{ color: c.muted, fontSize: 13, fontWeight: '600' }}>✓  {t}</Text>
@@ -129,7 +129,7 @@ export default function Welcome() {
         </View>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: sp.lg }}>
           {FEATURES.map(([k, t, d]) => (
-            <View key={k} style={{ flexBasis: wide ? '31%' : mid ? '47%' : '100%', flexGrow: 1, backgroundColor: c.surface, borderRadius: r.md, borderWidth: 1, borderColor: c.lineSubtle, padding: sp.xl - 4, gap: sp.sm }}>
+            <View key={k} style={{ flexBasis: wide ? '31%' : mid ? '47%' : '100%', flexGrow: 1, backgroundColor: c.surface, borderRadius: r.md, borderWidth: 0, borderColor: c.lineSubtle, padding: sp.xl - 4, gap: sp.sm }}>
               <Text style={{ color: c.amethystBright, fontSize: 12, fontWeight: '800', letterSpacing: 1 }}>{k.toUpperCase()}</Text>
               <Text style={{ color: c.ink, fontSize: 17, fontWeight: '700', lineHeight: 23 }}>{t}</Text>
               <Text style={{ color: c.muted, fontSize: 14, lineHeight: 21 }}>{d}</Text>
@@ -143,7 +143,7 @@ export default function Welcome() {
         <Text style={{ color: c.ink, fontSize: wide ? 34 : 26, fontWeight: '800', letterSpacing: -0.6 }}>How it works</Text>
         <View style={{ flexDirection: mid ? 'row' : 'column', gap: sp.lg }}>
           {STEPS.map(([t, d], i) => (
-            <View key={t} style={{ flex: 1, gap: sp.sm, borderTopWidth: 2, borderTopColor: i === 0 ? c.amethyst : c.line, paddingTop: sp.lg }}>
+            <View key={t} style={{ flex: 1, gap: sp.sm, borderTopWidth: 0, borderTopColor: i === 0 ? c.amethyst : c.line, paddingTop: sp.lg }}>
               <Text style={[{ color: c.faint, fontSize: 13, fontWeight: '800' }, num]}>0{i + 1}</Text>
               <Text style={{ color: c.ink, fontSize: 17, fontWeight: '700' }}>{t}</Text>
               <Text style={{ color: c.muted, fontSize: 14, lineHeight: 21 }}>{d}</Text>
@@ -154,7 +154,7 @@ export default function Welcome() {
 
       {/* Security */}
       <View style={[section, { paddingTop: 64 }]}>
-        <View style={{ backgroundColor: c.surface, borderRadius: r.lg, borderWidth: 1, borderColor: c.line, padding: wide ? sp.xxl : sp.xl - 4, gap: sp.xl, flexDirection: wide ? 'row' : 'column' }}>
+        <View style={{ backgroundColor: c.surface, borderRadius: r.lg, borderWidth: 0, borderColor: c.line, padding: wide ? sp.xxl : sp.xl - 4, gap: sp.xl, flexDirection: wide ? 'row' : 'column' }}>
           <View style={{ flex: wide ? 0.8 : undefined, gap: sp.sm }}>
             <Text style={{ color: c.amethystBright, fontSize: 12.5, fontWeight: '800', letterSpacing: 1.5 }}>SECURITY</Text>
             <Text style={{ color: c.ink, fontSize: wide ? 30 : 24, fontWeight: '800', letterSpacing: -0.5 }}>Safe by design, not by promise</Text>
@@ -162,7 +162,7 @@ export default function Welcome() {
           </View>
           <View style={{ flex: wide ? 1.2 : undefined, flexDirection: 'row', flexWrap: 'wrap', gap: sp.md }}>
             {SECURITY.map(([t, d]) => (
-              <View key={t} style={{ flexBasis: mid ? '47%' : '100%', flexGrow: 1, backgroundColor: c.input, borderRadius: r.md, borderWidth: 1, borderColor: c.lineSubtle, padding: sp.lg, gap: 6 }}>
+              <View key={t} style={{ flexBasis: mid ? '47%' : '100%', flexGrow: 1, backgroundColor: c.input, borderRadius: r.md, borderWidth: 0, borderColor: c.lineSubtle, padding: sp.lg, gap: 6 }}>
                 <Text style={{ color: c.ink, fontWeight: '700', fontSize: 14.5 }}>{t}</Text>
                 <Text style={{ color: c.faint, fontSize: 13, lineHeight: 19 }}>{d}</Text>
               </View>
@@ -174,10 +174,10 @@ export default function Welcome() {
       {/* FAQ */}
       <View style={[section, { paddingTop: 64, gap: sp.lg, maxWidth: 820 }]}>
         <Text style={{ color: c.ink, fontSize: wide ? 34 : 26, fontWeight: '800', letterSpacing: -0.6 }}>Questions</Text>
-        <View style={{ borderTopWidth: 1, borderTopColor: c.lineSubtle }}>
+        <View style={{ borderTopWidth: 0, borderTopColor: c.lineSubtle }}>
           {FAQ.map(([q, a], i) => (
             <Pressable key={q} onPress={() => setOpen(open === i ? null : i)} accessibilityRole="button" accessibilityState={{ expanded: open === i }}
-              style={{ borderBottomWidth: 1, borderBottomColor: c.lineSubtle, paddingVertical: sp.lg, gap: sp.sm }}>
+              style={{ borderBottomWidth: 0, borderBottomColor: c.lineSubtle, paddingVertical: sp.lg, gap: sp.sm }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: sp.md }}>
                 <Text style={{ color: c.ink, fontWeight: '700', fontSize: 15.5, flex: 1 }}>{q}</Text>
                 <Text style={{ color: c.faint, fontSize: 18 }}>{open === i ? '−' : '+'}</Text>
@@ -190,7 +190,7 @@ export default function Welcome() {
 
       {/* Call to action */}
       <View style={[section, { paddingTop: 64 }]}>
-        <View style={{ borderRadius: r.lg, borderWidth: 1, borderColor: c.amethystDeep, backgroundColor: c.surface2, padding: wide ? 48 : sp.xl, alignItems: 'center', gap: sp.lg }}>
+        <View style={{ borderRadius: r.lg, borderWidth: 0, borderColor: c.amethystDeep, backgroundColor: c.surface2, padding: wide ? 48 : sp.xl, alignItems: 'center', gap: sp.lg }}>
           <Text style={{ color: c.ink, fontSize: wide ? 32 : 24, fontWeight: '800', textAlign: 'center', letterSpacing: -0.5 }}>Start exploring DEDRO</Text>
           <Text style={{ color: c.muted, fontSize: 15, textAlign: 'center', maxWidth: 480 }}>Free to join. Your account works on the website and the Android app.</Text>
           <Button title="Get started" onPress={go} style={{ minWidth: 220 }} />
@@ -199,7 +199,7 @@ export default function Welcome() {
 
       {/* Footer */}
       <View style={[section, { paddingTop: 48, gap: sp.md }]}>
-        <View style={{ flexDirection: mid ? 'row' : 'column', justifyContent: 'space-between', gap: sp.lg, borderTopWidth: 1, borderTopColor: c.lineSubtle, paddingTop: sp.xl }}>
+        <View style={{ flexDirection: mid ? 'row' : 'column', justifyContent: 'space-between', gap: sp.lg, borderTopWidth: 0, borderTopColor: c.lineSubtle, paddingTop: sp.xl }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: sp.sm }}>
             <LogoMark size={24} />
             <Text style={{ color: c.muted, fontWeight: '800', letterSpacing: 3.5, fontSize: 13 }}>DEDRO</Text>

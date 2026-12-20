@@ -199,7 +199,7 @@ export default function Home() {
   return (
     <Screen header={<Header />}>
       {/* Command centre */}
-      <View style={{ backgroundColor: c.surface2, borderRadius: r.md, borderWidth: 1, borderColor: c.line, padding: sp.lg, gap: sp.md }}>
+      <View style={{ backgroundColor: c.surface2, borderRadius: r.md, borderWidth: 0, borderColor: c.line, padding: sp.lg, gap: sp.md }}>
         <View style={{ gap: 4 }}>
           <Text style={{ color: c.faint, fontSize: 12.5, fontWeight: '600' }}>{new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</Text>
           <Text accessibilityRole="header" style={{ color: c.ink, fontSize: 26, fontWeight: '800', letterSpacing: -0.5 }}>{greeting()}{profile?.full_name ? `, ${profile.full_name.split(' ')[0]}` : ''}</Text>
@@ -210,14 +210,14 @@ export default function Home() {
             </Text>
           )}
         </View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: sp.sm, borderRadius: r.sm + 2, borderWidth: 1, borderColor: c.line, backgroundColor: c.input, paddingLeft: sp.md }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: sp.sm, borderRadius: r.sm + 2, borderWidth: 0, borderColor: c.line, backgroundColor: c.input, paddingLeft: sp.md }}>
           <Text style={{ color: c.amethystBright, fontSize: 15 }}>✦</Text>
           <TextInput value={ask} onChangeText={setAsk} onSubmitEditing={() => router.push({ pathname: '/ai', params: { q: ask.trim() } })} returnKeyType="send"
             placeholder="Ask, search or act across DEDRO" placeholderTextColor={c.faint} accessibilityLabel="Ask DEDRO AI" style={{ flex: 1, minHeight: 46, color: c.ink, fontSize: 14.5 }} />
         </View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: sp.sm }}>
           {(founder ? FCHIPS : CHIPS).map((x) => (
-            <Pressable key={x} onPress={() => router.push({ pathname: '/ai', params: { q: x } })} style={{ borderRadius: r.sm, borderWidth: 1, borderColor: c.line, paddingHorizontal: 11, paddingVertical: 7 }}>
+            <Pressable key={x} onPress={() => router.push({ pathname: '/ai', params: { q: x } })} style={{ borderRadius: r.sm, borderWidth: 0, borderColor: c.line, paddingHorizontal: 11, paddingVertical: 7 }}>
               <Text style={{ color: c.muted, fontSize: 12.5, fontWeight: '600' }}>{x}  →</Text>
             </Pressable>
           ))}
@@ -248,12 +248,12 @@ export default function Home() {
       {/* Stories */}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: sp.lg, paddingVertical: 2 }}>
         <Pressable onPress={() => (myStory ? openStory(myStory) : setNewStory(true))} style={{ width: 66, alignItems: 'center', gap: 6 }} accessibilityLabel="Your story">
-          <View style={{ padding: 2, borderRadius: 22, borderWidth: 2, borderColor: myStory ? c.amethyst : c.line }}><Avatar name={profile?.full_name ?? 'Me'} path={profile?.avatar_path} size={56} /></View>
+          <View style={{ padding: 2, borderRadius: 22, borderWidth: 0, borderColor: myStory ? c.amethyst : c.line }}><Avatar name={profile?.full_name ?? 'Me'} path={profile?.avatar_path} size={56} /></View>
           <Text style={{ color: c.muted, fontSize: 11.5 }} numberOfLines={1}>{myStory ? 'Your story' : '+ Add story'}</Text>
         </Pressable>
         {storyList.map((s) => (
           <Pressable key={s.id} onPress={() => openStory(s)} style={{ width: 66, alignItems: 'center', gap: 6 }} accessibilityLabel={`Story by ${s.author?.full_name}`}>
-            <View style={{ padding: 2, borderRadius: 22, borderWidth: 2, borderColor: seen.includes(s.id) ? c.line : c.amethystBright }}><Avatar name={s.author?.full_name ?? '?'} path={s.author?.avatar_path} size={56} /></View>
+            <View style={{ padding: 2, borderRadius: 22, borderWidth: 0, borderColor: seen.includes(s.id) ? c.line : c.amethystBright }}><Avatar name={s.author?.full_name ?? '?'} path={s.author?.avatar_path} size={56} /></View>
             <Text style={{ color: c.muted, fontSize: 11.5 }} numberOfLines={1}>{s.author?.full_name?.split(' ')[0] ?? 'Member'}</Text>
           </Pressable>
         ))}
@@ -269,7 +269,7 @@ export default function Home() {
 
       {tab === 'dashboard' ? (founder ? <FounderDash /> : order.filter((k) => !off.includes(k)).map(widget)) : (
         <>
-          <Pressable onPress={() => router.push('/compose')} style={{ flexDirection: 'row', alignItems: 'center', gap: sp.md, backgroundColor: c.surface, borderRadius: r.md, borderWidth: 1, borderColor: c.lineSubtle, padding: sp.md }}>
+          <Pressable onPress={() => router.push('/compose')} style={{ flexDirection: 'row', alignItems: 'center', gap: sp.md, backgroundColor: c.surface, borderRadius: r.md, borderWidth: 0, borderColor: c.lineSubtle, padding: sp.md }}>
             <Avatar name={profile?.full_name ?? 'Me'} path={profile?.avatar_path} size={36} />
             <Text style={{ color: c.faint, flex: 1 }}>Share an update, result or opportunity…</Text>
           </Pressable>

@@ -79,7 +79,7 @@ export function Wallet() {
   const shown = w.data.entries.filter((x) => filter === 'all' || x.kind === filter);
   return (
     <>
-      <View style={{ backgroundColor: c.surface2, borderRadius: 12, borderWidth: 1, borderColor: c.line, borderTopColor: c.amethyst, borderTopWidth: 2, padding: sp.lg, gap: sp.sm }}>
+      <View style={{ backgroundColor: c.surface2, borderRadius: 12, borderWidth: 0, borderColor: c.line, borderTopColor: c.amethyst, borderTopWidth: 0, padding: sp.lg, gap: sp.sm }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
           <Text style={{ color: c.muted, fontSize: 12, fontWeight: '800', letterSpacing: 2 }}>DEDRO WALLET</Text>
           <Badge label="Demo money" tone="caution" />

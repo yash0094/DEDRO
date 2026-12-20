@@ -96,14 +96,14 @@ export default function Ai() {
           <Text style={{ color: c.muted, lineHeight: 20 }}>{W.intro}</Text>
           {W.starters.map((st) => (
             <Pressable key={st} onPress={() => (st.endsWith(':') ? setQ(st + ' ') : ask(st))} accessibilityRole="button"
-              style={({ pressed }) => ({ backgroundColor: pressed ? c.elevated : c.input, borderRadius: r.sm + 2, borderWidth: 1, borderColor: c.lineSubtle, padding: 12, flexDirection: 'row', gap: 8 })}>
+              style={({ pressed }) => ({ backgroundColor: pressed ? c.elevated : c.input, borderRadius: r.sm + 2, borderWidth: 0, borderColor: c.lineSubtle, padding: 12, flexDirection: 'row', gap: 8 })}>
               <Text style={{ color: c.ink, flex: 1 }}>{st}</Text><Text style={{ color: c.faint }}>→</Text>
             </Pressable>
           ))}
         </Card>
       ) : null}
       {msgs.map((m, i) => (
-        <View key={i} style={{ alignSelf: m.role === 'user' ? 'flex-end' : 'flex-start', maxWidth: '90%', backgroundColor: m.role === 'user' ? c.amethystDeep : c.surface, borderWidth: 1, borderColor: m.role === 'user' ? c.amethyst : c.lineSubtle, borderRadius: r.md, padding: 14 }}>
+        <View key={i} style={{ alignSelf: m.role === 'user' ? 'flex-end' : 'flex-start', maxWidth: '90%', backgroundColor: m.role === 'user' ? c.amethystDeep : c.surface, borderWidth: 0, borderColor: m.role === 'user' ? c.amethyst : c.lineSubtle, borderRadius: r.md, padding: 14 }}>
           <Text style={{ color: m.role === 'user' ? c.ink : c.muted, lineHeight: 21 }} selectable>{m.role === 'assistant' ? bold(m.content) : m.content}</Text>
         </View>
       ))}
@@ -118,7 +118,7 @@ export default function Ai() {
       <Notice text="Answers are general information from Gemini, not financial advice. 20 questions a day. Chats are saved on this device only." />
 
       <Sheet open={showHistory} onClose={() => setShowHistory(false)} title="Saved conversations" subtitle="On this device only">
-        <TextInput value={find} onChangeText={setFind} placeholder="Search chats" placeholderTextColor={c.faint} style={{ minHeight: 44, borderRadius: r.sm + 2, borderWidth: 1, borderColor: c.line, backgroundColor: c.input, color: c.ink, paddingHorizontal: 12 }} />
+        <TextInput value={find} onChangeText={setFind} placeholder="Search chats" placeholderTextColor={c.faint} style={{ minHeight: 44, borderRadius: r.sm + 2, borderWidth: 0, borderColor: c.line, backgroundColor: c.input, color: c.ink, paddingHorizontal: 12 }} />
         {shownHistory.length === 0 ? <Text style={{ color: c.faint }}>No saved chats.</Text> : shownHistory.map((h, i) => (
           <ListRow key={h.id} first={i === 0} title={h.title} subtitle={`${WS[h.ws as Ws]?.label ?? 'Assistant'} · ${new Date(h.at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}`}
             onPress={() => { setMsgs(h.msgs); setChatId(h.id); setWs((Object.keys(WS) as Ws[]).includes(h.ws as Ws) ? (h.ws as Ws) : 'general'); setShowHistory(false); }}

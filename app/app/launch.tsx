@@ -45,7 +45,7 @@ export default function Launch() {
           {FORMATION.map(([k, l]) => (
             <Pressable key={k} onPress={() => tick(k)} accessibilityRole="checkbox" accessibilityState={{ checked: done.includes(k) }}
               style={{ flexDirection: 'row', gap: sp.md, alignItems: 'center', minHeight: 48, paddingVertical: 6 }}>
-              <View style={{ width: 22, height: 22, borderRadius: r.sm, borderWidth: 1.5, borderColor: done.includes(k) ? c.amethyst : c.line, backgroundColor: done.includes(k) ? c.amethyst : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
+              <View style={{ width: 22, height: 22, borderRadius: r.sm, borderWidth: 0, borderColor: done.includes(k) ? c.amethyst : c.line, backgroundColor: done.includes(k) ? c.amethyst : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
                 {done.includes(k) ? <Text style={{ color: c.obsidian, fontWeight: '900' }}>✓</Text> : null}</View>
               <Text style={{ color: done.includes(k) ? c.faint : c.ink, flex: 1, lineHeight: 20 }}>{l}</Text>
             </Pressable>))}

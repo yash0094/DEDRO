@@ -44,7 +44,7 @@ export function Header({ variant = 'home', title, crown = false }: { variant?: '
       .then(({ count }) => setUnread(count ?? 0));
   }, [uid]));
   return (
-    <View style={{ borderBottomWidth: 1, borderBottomColor: c.lineSubtle }}>
+    <View style={{ borderBottomWidth: 0, borderBottomColor: c.lineSubtle }}>
       <View style={st.bar}>
         <Pressable onPress={() => router.navigate('/')} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }} accessibilityLabel="DEDRO home" accessibilityRole="button">
           <LogoMark size={28} />
@@ -68,7 +68,7 @@ export function Header({ variant = 'home', title, crown = false }: { variant?: '
       <Sheet open={pick} onClose={() => setPick(false)} title="Switch view" subtitle="Changes your Home dashboard. Saved on this device.">
         {([['investor', 'Investor', 'Portfolio, wallet, markets, opportunities and people.'], ['founder', 'Founder', 'Your companies, hiring, fundraising and replies waiting for you.']] as const).map(([k, l, ds]) => (
           <Pressable key={k} onPress={() => choose(k)} accessibilityRole="button" accessibilityLabel={`${l} view`}
-            style={{ borderRadius: 12, borderWidth: 1.5, borderColor: mode === k ? c.amethyst : c.line, backgroundColor: mode === k ? c.active : c.surface, padding: sp.md, gap: 2 }}>
+            style={{ borderRadius: 12, borderWidth: 0, borderColor: mode === k ? c.amethyst : c.line, backgroundColor: mode === k ? c.active : c.surface, padding: sp.md, gap: 2 }}>
             <Text style={{ color: c.ink, fontWeight: '800', fontSize: 16 }}>{l}{mode === k ? '  ✓' : ''}</Text>
             <Text style={{ color: c.muted, fontSize: 13 }}>{ds}</Text>
           </Pressable>))}
@@ -86,9 +86,9 @@ export function Header({ variant = 'home', title, crown = false }: { variant?: '
 const st = StyleSheet.create({
   bar: { height: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: sp.lg - 2, width: '100%', maxWidth: MAX_W + 64, alignSelf: 'center' },
   brand: { color: c.ink, fontSize: 15, fontWeight: '800', letterSpacing: 4.5 },
-  demo: { borderWidth: 1, borderColor: c.line, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 1 },
+  demo: { borderWidth: 0, borderColor: c.line, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 1 },
   icon: { width: 38, height: 38, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
-  badge: { position: 'absolute', top: 3, right: 2, minWidth: 16, height: 16, borderRadius: 8, paddingHorizontal: 3, backgroundColor: c.amethyst, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: c.midnight },
+  badge: { position: 'absolute', top: 3, right: 2, minWidth: 16, height: 16, borderRadius: 8, paddingHorizontal: 3, backgroundColor: c.amethyst, alignItems: 'center', justifyContent: 'center', borderWidth: 0, borderColor: c.midnight },
   modeTag: { position: 'absolute', bottom: 3, right: 2, width: 14, height: 14, borderRadius: 7, backgroundColor: c.amethyst, alignItems: 'center', justifyContent: 'center' },
   titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: sp.md, paddingHorizontal: sp.lg, paddingBottom: sp.md, width: '100%', maxWidth: MAX_W + 64, alignSelf: 'center' },
   title: { color: c.ink, fontSize: 22, fontWeight: '800', letterSpacing: -0.3, flex: 1 },

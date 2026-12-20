@@ -34,7 +34,7 @@ export default function Transactions() {
         <Button title="Download CSV" size="sm" kind="secondary" disabled={!list.length} onPress={exportCsv} />
       </PageTitle>
       <TextInput value={q} onChangeText={setQ} placeholder="Search by person or note" placeholderTextColor={c.faint} accessibilityLabel="Search transactions"
-        style={{ minHeight: 46, borderRadius: r.sm + 2, borderWidth: 1, borderColor: c.line, backgroundColor: c.input, color: c.ink, paddingHorizontal: 14, fontSize: 15 }} />
+        style={{ minHeight: 46, borderRadius: r.sm + 2, borderWidth: 0, borderColor: c.line, backgroundColor: c.input, color: c.ink, paddingHorizontal: 14, fontSize: 15 }} />
       <Pills value={kind} onChange={setKind} options={[['all', 'All'], ['add', 'Added'], ['send', 'Sent'], ['receive', 'Received'], ['withdraw', 'Withdrawn']]} />
       <View style={{ flexDirection: 'row', gap: sp.sm }}>
         <View style={{ flex: 1 }}><Field label="From" value={from} onChangeText={setFrom} placeholder="YYYY-MM-DD" /></View>

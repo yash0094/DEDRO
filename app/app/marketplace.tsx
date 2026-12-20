@@ -27,7 +27,7 @@ export default function Marketplace() {
     <Screen header={<Header variant="inner" />} withNav={false}>
       <PageTitle title="Marketplace" subtitle="Products and services from companies on DEDRO."><Button title="Sell something" size="sm" kind="secondary" onPress={() => router.push('/companies')} /></PageTitle>
       <TextInput value={q} onChangeText={setQ} placeholder="Search listings" placeholderTextColor={c.faint} accessibilityLabel="Search listings"
-        style={{ minHeight: 46, borderRadius: r.sm + 2, borderWidth: 1, borderColor: c.line, backgroundColor: c.input, color: c.ink, paddingHorizontal: 14, fontSize: 15 }} />
+        style={{ minHeight: 46, borderRadius: r.sm + 2, borderWidth: 0, borderColor: c.line, backgroundColor: c.input, color: c.ink, paddingHorizontal: 14, fontSize: 15 }} />
       <View style={{ flexDirection: 'row', gap: sp.sm }}>{[['all', 'All'], ['Service', 'Services'], ['Product', 'Products']].map(([k, l]) => <Chip key={k} label={l} active={cat === k} onPress={() => setCat(k)} />)}</View>
       <ErrorText text={d.err} />
       {!d.data ? <Shimmer width="100%" height={200} radius={12} /> : shown.length === 0 ? <Empty title="No listings yet" body="Companies add products and services from their owner tools." /> : (

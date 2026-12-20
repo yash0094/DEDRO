@@ -64,7 +64,7 @@ export default function Search() {
     <Screen header={<Header variant="inner" />} withNav={false}>
       <TextInput value={q} onChangeText={setQ} autoFocus placeholder="Search DEDRO or ask AI" placeholderTextColor={c.faint} returnKeyType="search"
         onSubmitEditing={() => term.length >= 2 && remember(term)} accessibilityLabel="Search DEDRO"
-        style={{ minHeight: 50, borderRadius: r.md, borderWidth: 1, borderColor: c.amethyst, backgroundColor: c.input, color: c.ink, paddingHorizontal: 16, fontSize: 16 }} />
+        style={{ minHeight: 50, borderRadius: r.md, borderWidth: 0, borderColor: c.amethyst, backgroundColor: c.input, color: c.ink, paddingHorizontal: 16, fontSize: 16 }} />
       {term.length >= 2 ? (
         <>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: sp.sm }}>
