@@ -80,6 +80,7 @@ First run the setup SQL in Supabase (`ADMIN_EMAIL=... bash scripts/make-setup-sq
 - [ ] Companies: Approve, Approve and verify, Reject
 - [ ] KYC: open the document, Approve, Reject
 - [ ] **Wallets**: list shows balances; View entries; Freeze with a reason; person is notified; Unfreeze
+- [ ] Reset to ₹0: needs a reason and a second tap; balance becomes 0; the person gets a notification and a "Reversal" line; cannot reset your own wallet
 - [ ] The storage banner shows database and file use (turns amber at 80%)
 - [ ] Reports: Open post, Delete post, Mark resolved; Support: reply, close
 - [ ] A normal user opening /admin sees "Admins only"

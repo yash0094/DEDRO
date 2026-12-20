@@ -8,7 +8,7 @@
 | `supabase/schema.sql` | The whole database in one file. Resets everything when run |
 | `supabase/seed-ideas.sql` | Starter ideas and communities |
 | `supabase/functions/` | Edge Functions `ai-assistant`, `ai-poster` |
-| `supabase/tests/run.mjs` | 329 database attack and logic tests (PGlite) |
+| `supabase/tests/run.mjs` | 342 database attack and logic tests (PGlite) |
 | `scripts/scan-secrets.sh` | Looks for leaked keys before a commit |
 | `scripts/make-setup-sql.sh` | Builds the one-paste setup SQL with your admin email |
 | `scripts/loadtest.mjs` | Read load test against the real Supabase |

@@ -16,7 +16,8 @@
 - [x] Community owner can remove posts
 - [x] Docs, checklist, demo script, load-test script
 - [x] Terms gate, demo-money labels, file cleanup on delete, first-week card, receipts
-- [x] 329 database tests, 29 unit tests, types clean
+- [x] Admin wallet reset
+- [x] 342 database tests, 29 unit tests, types clean
 
 ## You do next
 - [ ] Run the new setup SQL in Supabase (schema changed), then sign in again
@@ -27,7 +28,7 @@
 ## Later (after mid-January 2027)
 - [ ] Lawyer-checked Privacy and Terms (then bump `TERMS_VERSION`)
 - [ ] Real payments (payment provider, KYC for investors)
-- [ ] Push notifications (needs a new Android build)
-- [ ] Investor KYC before pledging
+- [ ] Push notifications (add during the Android build)
+- [ ] Investor KYC (only when real money starts)
 - [ ] Tap-through tests (Playwright) for sign-in, ticket, pledge
 - [ ] Resume upload

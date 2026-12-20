@@ -74,7 +74,7 @@ Everything is enforced by the database (row-level security + triggers), not only
 - Tickets: paid fields are frozen after purchase; buyers cannot delete a paid ticket; a host deleting a future event refunds every ticket automatically or the delete is blocked.
 - Pledges are escrow: held until the owner (or admin) closes the round. Target reached = released to the owner; otherwise everyone is refunded. Target and minimum cannot change while money is held; deleting a round refunds first.
 - Work & Earn: only the company owner, only for a hired applicant, ₹100 to ₹1,00,000 per payment and ₹5,00,000 per application.
-- Admin: can freeze or unfreeze a wallet with a reason; every action is written to `admin_log` and the person is notified. Admins can read wallet balances and entries (not move money). `admin_usage` reports database and file size for the 80% warning.
+- Admin: can freeze or unfreeze a wallet with a reason; every action is written to `admin_log` and the person is notified. Admins can read wallet balances and entries, freeze a wallet, or reset a demo wallet to zero (reason required, logged, never their own); they cannot move money to themselves. `admin_usage` reports database and file size for the 80% warning.
 - Guests (anonymous sign-ins) are read-only on every public table through restrictive policies (PART 6z), not just in the app.
 - Community owners and admins can remove posts in their community.
 - Known limits: pledge release fails if the owner's wallet is at its cap; no investor KYC gate on pledges; the 100-user test in the database suite checks logic, not server speed (`scripts/loadtest.mjs` measures that on the real server).

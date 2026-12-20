@@ -47,3 +47,7 @@
 | DB tests 317 to 329 | `supabase/tests/run.mjs` |
 
 Not built yet (need your decision or a new Android build): push notifications, resume upload, investor-KYC gate on pledges, admin wallet reset tool, tap-through automated tests.
+
+## Admin wallet reset (20 Dec 2026)
+- `admin_reset_wallet(user, reason)`: admin only, reason required, not on your own wallet, sets a demo wallet to ₹0 with a "reversal" line, logged in `admin_log`, person notified. Pledges that are held are not touched. Button "Reset to ₹0" in Admin › Wallets (needs a second tap to confirm). DB tests now 342.
+- Decisions from the owner: push notifications at the Android build; investor KYC only when real money starts.

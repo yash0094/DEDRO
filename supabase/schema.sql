@@ -1112,6 +1112,27 @@ begin
   return 'ok';
 end $$;
 
+-- Admin: set a stuck DEMO wallet back to zero. Needs a written reason, cannot be used on your own wallet, is logged and the person is told.
+-- The removed demo money is recorded as a "reversal" line in their activity. Money held in funding pledges is not touched (it settles as normal).
+create function public.admin_reset_wallet(p_user uuid, p_reason text) returns text
+language plpgsql security definer set search_path = public as $$
+declare w public.wallets;
+begin
+  if not public.is_admin() then return 'not allowed'; end if;
+  if p_user = auth.uid() then return 'own_wallet'; end if;
+  if char_length(btrim(coalesce(p_reason, ''))) < 3 then return 'reason_required'; end if;
+  select * into w from public.wallets where user_id = p_user for update;
+  if not found then return 'no_wallet'; end if;
+  if w.balance_paise > 0 then
+    update public.wallets set balance_paise = 0 where user_id = p_user;
+    insert into public.wallet_entries (user_id, kind, amount_paise, balance_after, counterparty, note)
+      values (p_user, 'reversal', -w.balance_paise, 0, 'DEDRO admin', left(btrim(p_reason), 140));
+  end if;
+  insert into public.admin_log (admin_id, action, target, detail) values (auth.uid(), 'reset_wallet', p_user::text, left(btrim(p_reason), 240) || ' (was ' || w.balance_paise || ' paise)');
+  perform public.notify(p_user, 'account', 'Your demo wallet was reset', left(btrim(p_reason), 200), '/support');
+  return 'ok';
+end $$;
+
 -- Database and file storage used, against the free-plan limits (500 MB database, 1 GB files).
 create function public.admin_usage() returns jsonb
 language plpgsql stable security definer set search_path = public as $$
@@ -1125,7 +1146,7 @@ end $$;
 
 do $$ declare f text; begin
   foreach f in array array['book_event(uuid)','pledge_campaign(uuid,bigint,text)','withdraw_pledge(uuid)','close_campaign(uuid)','pay_applicant(uuid,bigint,text)',
-      'admin_wallets()','admin_wallet_entries(uuid)','admin_set_frozen(uuid,boolean,text)','admin_usage()'] loop
+      'admin_wallets()','admin_wallet_entries(uuid)','admin_set_frozen(uuid,boolean,text)','admin_reset_wallet(uuid,text)','admin_usage()'] loop
     execute format('revoke all on function public.%s from public, anon', f);
     execute format('grant execute on function public.%s to authenticated', f);
   end loop;

@@ -44,6 +44,9 @@ export default function Admin() {
   const [look, setLook] = useState<WalletRow | null>(null);
   const [fz, setFz] = useState<WalletRow | null>(null);
   const [freezeWhy, setFreezeWhy] = useState('');
+  const [rs0, setRs0] = useState<WalletRow | null>(null);
+  const [rsWhy, setRsWhy] = useState('');
+  const [rsSure, setRsSure] = useState(false);
   const [note, setNote] = useState<Record<string, string>>({});
   const [reply, setReply] = useState<Record<string, string>>({});
   const [err, setErr] = useState<string | null>(null);
@@ -109,6 +112,7 @@ export default function Admin() {
           <View style={{ flexDirection: 'row', gap: sp.sm }}>
             <Button title="View entries" size="sm" kind="secondary" onPress={() => { setErr(null); setLook(w); }} />
             <Button title={w.frozen ? 'Unfreeze' : 'Freeze'} size="sm" kind={w.frozen ? 'primary' : 'danger'} onPress={() => { setErr(null); setFreezeWhy(''); setFz(w); }} />
+            <Button title="Reset to ₹0" size="sm" kind="danger" onPress={() => { setErr(null); setRsWhy(''); setRsSure(false); setRs0(w); }} />
           </View>
         </Card>
       ))) : tab === 'reports' ? (d.data.reps.length === 0 ? <Empty title="No open reports" body="Reports from members appear here." /> : d.data.reps.map((x) => (
@@ -143,6 +147,17 @@ export default function Admin() {
           if (error) return setErr(errorText(error));
           if (data !== 'ok') return setErr(errorText(String(data)));
           setErr(null); setFz(null); d.reload();
+        }} />
+      </Sheet>
+      <Sheet open={!!rs0} onClose={() => setRs0(null)} title="Reset this demo wallet to ₹0?" subtitle={rs0 ? `${rs0.holder_name} has ₹${(rs0.balance_paise / 100).toLocaleString('en-IN')}. The money is removed and shown in their activity as a reversal. Money held in funding pledges is not touched. The person is told.` : ''}>
+        <Field label="Reason (shown to the person)" value={rsWhy} onChangeText={(t) => { setRsWhy(t); setRsSure(false); }} maxLength={240} />
+        <ErrorText text={err} />
+        <Button title={rsSure ? 'Tap again to confirm the reset' : 'Reset wallet'} kind="danger" disabled={rsWhy.trim().length < 3} onPress={async () => {
+          if (!rsSure) { setRsSure(true); return; }
+          const { data, error } = await supabase.rpc('admin_reset_wallet', { p_user: rs0!.user_id, p_reason: rsWhy.trim() });
+          if (error) return setErr(errorText(error));
+          if (data !== 'ok') { setRsSure(false); return setErr(errorText(String(data))); }
+          setErr(null); setRs0(null); d.reload();
         }} />
       </Sheet>
       <ListRow first title="Make someone an admin" subtitle="Run in Supabase SQL editor: update public.profiles set role = 'admin' where id = '…';" />

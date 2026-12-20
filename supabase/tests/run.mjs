@@ -571,6 +571,30 @@ ok('delete_my_account works', (await as('dd', () => val(`select public.delete_my
 ok('deleted person file records are gone', (await val(`select count(*) from storage.objects where name like '${U.dd}/%'`)) == 0);
 ok('other people file records stay', (await val(`select count(*) from storage.objects`)) == before - 2);
 
+// ===== Admin wallet reset =====
+{
+  const target = U.b;
+  await as('b', () => q(`select public.wallet_open('Reset Target')`).catch(() => null));
+  await as('b', () => val(`select public.wallet_add(5000)`)).catch(() => null);
+  const have = Number(await val(`select balance_paise from public.wallets where user_id='${target}'`));
+  ok('target has demo money to reset', have > 0);
+  ok('normal user cannot reset', (await as('a', () => val(`select public.admin_reset_wallet('${target}', 'trying')`))) === 'not allowed');
+  ok('guest cannot reset', (await as('g', () => val(`select public.admin_reset_wallet('${target}', 'trying')`))) === 'not allowed');
+  ok('anon cannot call it', await as('anon', async () => { try { await q(`select public.admin_reset_wallet('${target}', 'x')`); return false; } catch { return true; } }));
+  ok('reason is required', (await as('admin', () => val(`select public.admin_reset_wallet('${target}', ' ')`))) === 'reason_required');
+  ok('admin cannot reset own wallet', (await as('admin', () => val(`select public.admin_reset_wallet('${U.admin}', 'self')`))) === 'own_wallet');
+  await db.query(`insert into auth.users (id, email, raw_user_meta_data) values ('00000000-0000-0000-0000-0000000000f1', 'nowallet@x.test', '{}')`);
+  ok('no wallet is reported', (await as('admin', () => val(`select public.admin_reset_wallet('00000000-0000-0000-0000-0000000000f1', 'no wallet here')`))) === 'no_wallet');
+  const logs0 = Number(await val(`select count(*) from public.admin_log where action='reset_wallet'`));
+  ok('admin reset works', (await as('admin', () => val(`select public.admin_reset_wallet('${target}', 'Stuck during demo')`))) === 'ok');
+  ok('balance is now zero', Number(await val(`select balance_paise from public.wallets where user_id='${target}'`)) === 0);
+  ok('reversal line written', Number(await val(`select amount_paise from public.wallet_entries where user_id='${target}' and kind='reversal' order by id desc limit 1`)) === -have);
+  ok('reset is logged', Number(await val(`select count(*) from public.admin_log where action='reset_wallet'`)) === logs0 + 1);
+  ok('person is notified', Number(await val(`select count(*) from public.notifications where user_id='${target}' and title='Your demo wallet was reset'`)) >= 1);
+  ok('resetting a zero wallet is fine and adds no reversal', (await as('admin', () => val(`select public.admin_reset_wallet('${target}', 'Again')`))) === 'ok'
+    && Number(await val(`select count(*) from public.wallet_entries where user_id='${target}' and kind='reversal' and amount_paise = -${have}`)) === 1);
+}
+
 // Storage
 await blocked('upload into another person folder', () => as('b', () => q(`insert into storage.objects (bucket_id, name) values ('public-media', '${U.a}/x.png')`)));
 await as('b', () => q(`insert into storage.objects (bucket_id, name) values ('public-media', '${U.b}/me.png')`));
