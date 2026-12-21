@@ -1,0 +1,70 @@
+record_type,record,verification_status,sources,date_precision,location,needs_manual_check,feed_post
+event,syook-funding-series-a-2021-08-24,multiple_sources,2,day,stated by the source,no,waiting for approval
+event,teachmint-funding-series-a-2021-05-04,multiple_sources,2,day,stated by the source,no,waiting for approval
+event,appsforbharat-funding-series-a-2021-09-02,single_source,1,day,stated by the source,no,waiting for approval
+event,appsforbharat-funding-seed-2021-04,single_source,1,month,stated by the source,no,waiting for approval
+event,siply-funding-pre-series-a-2021-10-25,single_source,1,day,stated by the source,no,waiting for approval
+event,skit-funding-series-b-2021-09-01,multiple_sources,2,day,stated by the source,no,waiting for approval
+event,ripplr-funding-x-2021-12,multiple_sources,2,month,stated by the source,no,waiting for approval
+event,increff-funding-series-b-2022-02-20,multiple_sources,2,day,stated by the source,no,waiting for approval
+event,zluri-funding-series-a-2022-01,single_source,1,month,stated by the source,no,waiting for approval
+event,100ms-funding-series-a-2022-03,single_source,1,month,stated by the source,no,waiting for approval
+event,teal-funding-x-2022-04,single_source,1,month,stated by the source,no,waiting for approval
+event,bombay-play-funding-series-a-2022-04,single_source,1,month,stated by the source,no,waiting for approval
+event,fyllo-funding-x-2022,multiple_sources,2,year,stated by the source,no,waiting for approval
+event,spintly-funding-pre-series-a-2022-11-11,single_source,1,day,stated by the source,no,waiting for approval
+event,entropik-funding-series-b-2023-02-08,single_source,1,day,stated by the source,no,waiting for approval
+event,ripplr-funding-series-b-2023-05-10,multiple_sources,2,day,stated by the source,no,waiting for approval
+event,zluri-funding-series-b-2023-07-13,multiple_sources,2,day,stated by the source,no,waiting for approval
+event,arteria-technologies-funding-series-b-2025-07-11,single_source,1,day,stated by the source,no,waiting for approval
+event,transbnk-funding-series-b-2025,single_source,1,year,needs a source,Bengaluru link needs a source,no
+event,mitigata-funding-series-b-2026-06,single_source,1,month,stated by the source,no,waiting for approval
+event,runable-funding-series-a-2026-08,multiple_sources,2,month,stated by the source,no,waiting for approval
+event,ringg-ai-funding-series-a-undated,single_source,1,unknown,stated by the source,date not confirmed,no
+event,scrut-automation-funding-x-undated,single_source,1,unknown,stated by the source,date not confirmed,no
+event,salesken-funding-series-b-undated,single_source,1,unknown,stated by the source,date not confirmed,no
+event,vunet-systems-funding-series-b-undated,single_source,1,unknown,stated by the source,date not confirmed,no
+event,simplismart-funding-series-b-undated,single_source,1,unknown,stated by the source,date not confirmed,no
+event,beatoven-ai-funding-pre-series-a-2024-03-18,single_source,1,day,stated by the source,no,waiting for approval
+event,nurix-ai-funding-seed-and-series-a-2024-09-24,single_source,1,day,stated by the source,no,waiting for approval
+event,gnani-ai-funding-series-a-2024-07,single_source,1,month,stated by the source,no,waiting for approval
+event,gnani-ai-funding-series-b-2026,disputed,1,year,stated by the source,sources do not agree,no
+event,simplismart-funding-series-a-2024,single_source,1,year,stated by the source,no,waiting for approval
+event,bitespeed-funding-pre-series-a-2024-11,single_source,1,month,stated by the source,no,waiting for approval
+event,beyond-appliances-funding-seed-2024-11,single_source,1,month,stated by the source,no,waiting for approval
+event,beyond-appliances-funding-series-a-undated,single_source,1,unknown,stated by the source,date not confirmed,no
+event,calligo-technologies-funding-pre-series-a-2025-04-08,single_source,1,day,stated by the source,no,waiting for approval
+event,boba-bhai-funding-x-2026-03-11,single_source,1,day,stated by the source,no,waiting for approval
+event,namma-yatri-funding-pre-series-a-extension-2026-03-11,single_source,1,day,stated by the source,no,waiting for approval
+event,kapture-cx-funding-series-a-2023,single_source,1,year,stated by the source,no,waiting for approval
+event,kapture-cx-funding-pre-series-b-undated,single_source,1,unknown,stated by the source,date not confirmed,no
+event,moengage-funding-series-f-extension-2025-12,single_source,1,month,stated by the source,no,waiting for approval
+event,moengage-acquisition-x-2026-06,single_source,1,month,stated by the source,no,waiting for approval
+event,cautio-acquisition-x-2025-12-23,single_source,1,day,stated by the source,no,waiting for approval
+event,akira-insights-acquisition-x-2024-12,single_source,1,month,stated by the source,no,waiting for approval
+event,asksid-acquisition-x-2022-04-20,single_source,1,day,stated by the source,no,waiting for approval
+event,munitalks-acquisition-x-2024-07-13,multiple_sources,2,day,stated by the source,no,waiting for approval
+event,zenduty-acquisition-x-2025,single_source,1,year,stated by the source,no,waiting for approval
+event,zluri-acquisition-x-undated,single_source,1,unknown,stated by the source,date not confirmed,no
+event,mycaptain-acquisition-x-undated,single_source,1,unknown,stated by the source,date not confirmed,no
+event,jumbotail-acquisition-x-undated,single_source,1,unknown,stated by the source,date not confirmed,no
+event,rehook-ai-acquisition-x-undated,single_source,1,unknown,stated by the source,date not confirmed,no
+event,finalrun-acquisition-x-undated,single_source,1,unknown,stated by the source,date not confirmed,no
+event,swiggy-business-milestone-stock-market-listing-2024-11-13,multiple_sources,2,day,needs a source,Bengaluru link needs a source,no
+event,ola-electric-business-milestone-stock-market-listing-2024-08,multiple_sources,2,month,needs a source,Bengaluru link needs a source,no
+event,ather-energy-business-milestone-stock-market-listing-2025-05-06,multiple_sources,2,day,stated by the source,no,waiting for approval
+event,groww-business-milestone-stock-market-listing-2025-11-12,multiple_sources,2,day,stated by the source,no,waiting for approval
+event,meesho-business-milestone-stock-market-listing-2025-12,multiple_sources,2,month,stated by the source,no,waiting for approval
+event,capillary-technologies-business-milestone-stock-market-listing-2025-11-21,multiple_sources,2,day,stated by the source,no,waiting for approval
+event,bluestone-business-milestone-stock-market-listing-2025,multiple_sources,2,year,stated by the source,no,waiting for approval
+event,wakefit-business-milestone-stock-market-listing-2025-12,single_source,1,month,stated by the source,no,waiting for approval
+event,shadowfax-technologies-business-milestone-approval-to-list-undated,single_source,1,unknown,stated by the source,date not confirmed,no
+event,neuropixel-ai-closure-x-undated,multiple_sources,2,unknown,stated by the source,date not confirmed,no
+event,ans-commerce-closure-x-2025-02,single_source,1,month,stated by the source,no,waiting for approval
+event,altigreen-closure-x-2025-06,disputed,1,month,stated by the source,sources do not agree,no
+event,beepkart-closure-x-2025,multiple_sources,2,year,stated by the source,no,waiting for approval
+event,blip-closure-x-2025-07,single_source,1,month,stated by the source,no,waiting for approval
+event,niro-closure-x-2025,single_source,1,year,stated by the source,no,waiting for approval
+event,toplyne-closure-x-2024-10-11,single_source,1,day,stated by the source,no,waiting for approval
+event,mypickup-closure-x-2025,single_source,1,year,stated by the source,no,waiting for approval
+event,koo-closure-x-2024-07-03,single_source,1,day,needs a source,Bengaluru link needs a source,no

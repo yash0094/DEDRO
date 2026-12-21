@@ -1,0 +1,692 @@
+[
+ {
+  "record_type": "event",
+  "record": "syook-funding-series-a-2021-08-24",
+  "verification_status": "multiple_sources",
+  "sources": 2,
+  "date_precision": "day",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "teachmint-funding-series-a-2021-05-04",
+  "verification_status": "multiple_sources",
+  "sources": 2,
+  "date_precision": "day",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "appsforbharat-funding-series-a-2021-09-02",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "appsforbharat-funding-seed-2021-04",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "month",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "siply-funding-pre-series-a-2021-10-25",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "skit-funding-series-b-2021-09-01",
+  "verification_status": "multiple_sources",
+  "sources": 2,
+  "date_precision": "day",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "ripplr-funding-x-2021-12",
+  "verification_status": "multiple_sources",
+  "sources": 2,
+  "date_precision": "month",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "increff-funding-series-b-2022-02-20",
+  "verification_status": "multiple_sources",
+  "sources": 2,
+  "date_precision": "day",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "zluri-funding-series-a-2022-01",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "month",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "100ms-funding-series-a-2022-03",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "month",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "teal-funding-x-2022-04",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "month",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "bombay-play-funding-series-a-2022-04",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "month",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "fyllo-funding-x-2022",
+  "verification_status": "multiple_sources",
+  "sources": 2,
+  "date_precision": "year",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "spintly-funding-pre-series-a-2022-11-11",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "entropik-funding-series-b-2023-02-08",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "ripplr-funding-series-b-2023-05-10",
+  "verification_status": "multiple_sources",
+  "sources": 2,
+  "date_precision": "day",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "zluri-funding-series-b-2023-07-13",
+  "verification_status": "multiple_sources",
+  "sources": 2,
+  "date_precision": "day",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "arteria-technologies-funding-series-b-2025-07-11",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "transbnk-funding-series-b-2025",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "year",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "mitigata-funding-series-b-2026-06",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "month",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "runable-funding-series-a-2026-08",
+  "verification_status": "multiple_sources",
+  "sources": 2,
+  "date_precision": "month",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "ringg-ai-funding-series-a-undated",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "unknown",
+  "location": "stated by the source",
+  "needs_manual_check": "date not confirmed",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "scrut-automation-funding-x-undated",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "unknown",
+  "location": "stated by the source",
+  "needs_manual_check": "date not confirmed",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "salesken-funding-series-b-undated",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "unknown",
+  "location": "stated by the source",
+  "needs_manual_check": "date not confirmed",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "vunet-systems-funding-series-b-undated",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "unknown",
+  "location": "stated by the source",
+  "needs_manual_check": "date not confirmed",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "simplismart-funding-series-b-undated",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "unknown",
+  "location": "stated by the source",
+  "needs_manual_check": "date not confirmed",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "beatoven-ai-funding-pre-series-a-2024-03-18",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "nurix-ai-funding-seed-and-series-a-2024-09-24",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "gnani-ai-funding-series-a-2024-07",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "month",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "gnani-ai-funding-series-b-2026",
+  "verification_status": "disputed",
+  "sources": 1,
+  "date_precision": "year",
+  "location": "stated by the source",
+  "needs_manual_check": "sources do not agree",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "simplismart-funding-series-a-2024",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "year",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "bitespeed-funding-pre-series-a-2024-11",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "month",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "beyond-appliances-funding-seed-2024-11",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "month",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "beyond-appliances-funding-series-a-undated",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "unknown",
+  "location": "stated by the source",
+  "needs_manual_check": "date not confirmed",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "calligo-technologies-funding-pre-series-a-2025-04-08",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "boba-bhai-funding-x-2026-03-11",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "namma-yatri-funding-pre-series-a-extension-2026-03-11",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "kapture-cx-funding-series-a-2023",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "year",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "kapture-cx-funding-pre-series-b-undated",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "unknown",
+  "location": "stated by the source",
+  "needs_manual_check": "date not confirmed",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "moengage-funding-series-f-extension-2025-12",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "month",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "moengage-acquisition-x-2026-06",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "month",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "cautio-acquisition-x-2025-12-23",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "akira-insights-acquisition-x-2024-12",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "month",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "asksid-acquisition-x-2022-04-20",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "munitalks-acquisition-x-2024-07-13",
+  "verification_status": "multiple_sources",
+  "sources": 2,
+  "date_precision": "day",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "zenduty-acquisition-x-2025",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "year",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "zluri-acquisition-x-undated",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "unknown",
+  "location": "stated by the source",
+  "needs_manual_check": "date not confirmed",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "mycaptain-acquisition-x-undated",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "unknown",
+  "location": "stated by the source",
+  "needs_manual_check": "date not confirmed",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "jumbotail-acquisition-x-undated",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "unknown",
+  "location": "stated by the source",
+  "needs_manual_check": "date not confirmed",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "rehook-ai-acquisition-x-undated",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "unknown",
+  "location": "stated by the source",
+  "needs_manual_check": "date not confirmed",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "finalrun-acquisition-x-undated",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "unknown",
+  "location": "stated by the source",
+  "needs_manual_check": "date not confirmed",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "swiggy-business-milestone-stock-market-listing-2024-11-13",
+  "verification_status": "multiple_sources",
+  "sources": 2,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "ola-electric-business-milestone-stock-market-listing-2024-08",
+  "verification_status": "multiple_sources",
+  "sources": 2,
+  "date_precision": "month",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "ather-energy-business-milestone-stock-market-listing-2025-05-06",
+  "verification_status": "multiple_sources",
+  "sources": 2,
+  "date_precision": "day",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "groww-business-milestone-stock-market-listing-2025-11-12",
+  "verification_status": "multiple_sources",
+  "sources": 2,
+  "date_precision": "day",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "meesho-business-milestone-stock-market-listing-2025-12",
+  "verification_status": "multiple_sources",
+  "sources": 2,
+  "date_precision": "month",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "capillary-technologies-business-milestone-stock-market-listing-2025-11-21",
+  "verification_status": "multiple_sources",
+  "sources": 2,
+  "date_precision": "day",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "bluestone-business-milestone-stock-market-listing-2025",
+  "verification_status": "multiple_sources",
+  "sources": 2,
+  "date_precision": "year",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "wakefit-business-milestone-stock-market-listing-2025-12",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "month",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "shadowfax-technologies-business-milestone-approval-to-list-undated",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "unknown",
+  "location": "stated by the source",
+  "needs_manual_check": "date not confirmed",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "neuropixel-ai-closure-x-undated",
+  "verification_status": "multiple_sources",
+  "sources": 2,
+  "date_precision": "unknown",
+  "location": "stated by the source",
+  "needs_manual_check": "date not confirmed",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "ans-commerce-closure-x-2025-02",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "month",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "altigreen-closure-x-2025-06",
+  "verification_status": "disputed",
+  "sources": 1,
+  "date_precision": "month",
+  "location": "stated by the source",
+  "needs_manual_check": "sources do not agree",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "beepkart-closure-x-2025",
+  "verification_status": "multiple_sources",
+  "sources": 2,
+  "date_precision": "year",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "blip-closure-x-2025-07",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "month",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "niro-closure-x-2025",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "year",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "toplyne-closure-x-2024-10-11",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "mypickup-closure-x-2025",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "year",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "koo-closure-x-2024-07-03",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ }
+]

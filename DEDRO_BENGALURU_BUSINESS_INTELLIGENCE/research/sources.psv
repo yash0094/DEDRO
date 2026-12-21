@@ -1,0 +1,33 @@
+# name | type | address | publisher | licence | licence address | commercial reuse (yes, no, unclear) | attribution | limits | what happened
+Company Master Data by Registrar of Companies | government | https://www.data.gov.in/resource/registrars-companies-roc-wise-company-master-data | Ministry of Corporate Affairs on data.gov.in | Government Open Data License India (GODL), under NDSAP | https://data.gov.in/sites/default/files/Gazette_Notification_OGDL.pdf | yes | yes | Name the provider and licence. The licence leaves out personal information | NOT COLLECTED: the site does not let automated tools open the catalogue and the page offers no direct file here. The page says the data runs only to 3 Nov 2023. A person can download it: see the admin guide
+DPIIT recognised start-ups catalogue | government | https://data.gov.in/catalog/startup-recognized-dpiit | DPIIT on data.gov.in | Government Open Data License India (GODL) | https://data.gov.in/sites/default/files/Gazette_Notification_OGDL.pdf | yes | yes | State totals, not a list of Bengaluru companies | NOT COLLECTED: the site does not let automated tools open it
+MCA monthly information bulletins | government | https://www.mca.gov.in/content/mca/global/en/data-and-reports/reports/monthly-information-bulletin.html | Ministry of Corporate Affairs | Not stated | | unclear | yes | | Opened, but the list of bulletins was empty in the copy we could read
+Press Information Bureau | government | https://pib.gov.in/ | Government of India | Not stated on the pages read | | unclear | yes | Facts and figures with a link | Used for official start-up numbers
+Lok Sabha digital library | government | https://eparlib.sansad.in/ | Parliament of India | Not stated on the pages read | | unclear | yes | Facts and figures with a link | Used for the official Bengaluru district number
+Karnataka Digital Economy Mission | government | https://karnatakadigital.in/innovation-and-startup/ | KDEM, Government of Karnataka | Not stated | | unclear | yes | Ask before copying more than single figures | Read; most figures have no date, so only the dated one is used
+Startup Genome, Bengaluru page | research | https://startupgenome.com/ecosystems/Bengaluru-Karnataka | Startup Genome | All rights reserved | | unclear | yes | Single figures with a link. Do not copy the report | Used for yearly statistics
+Tracxn India Tech report 2025 | research | https://tracxn.com/ | Tracxn | Commercial database, all rights reserved | | no | yes | Only the figure from the public page. Its database needs a licence | Used for one share figure
+Dealroom news feed | database | https://app.dealroom.co/ | Dealroom | Commercial database, all rights reserved | | no | yes | Only the public headline fact. Its database needs a licence | Used for one record
+Entrepreneur India | news | https://india.entrepreneur.com/ | Entrepreneur Media | All rights reserved | | unclear | yes | Facts in our own words with a link. No copying of text or pictures | Used
+Entrepreneur | news | https://www.entrepreneur.com/ | Entrepreneur Media | All rights reserved | | unclear | yes | Facts in our own words with a link | Used
+YourStory | news | https://yourstory.com/ | YourStory Media | All rights reserved | | unclear | yes | Facts in our own words with a link | Used
+Inc42 | news | https://inc42.com/ | Inc42 Media | All rights reserved | | unclear | yes | Facts in our own words with a link. Part of the site needs a subscription: not used | Used
+Entrackr | news | https://entrackr.com/ | Entrackr | All rights reserved | | unclear | yes | Facts in our own words with a link | Used
+TechCrunch | news | https://techcrunch.com/ | TechCrunch | All rights reserved | | unclear | yes | Facts in our own words with a link | Used
+NextBillion | news | https://nextbillion.net/ | NextBillion | All rights reserved | | unclear | yes | Facts in our own words with a link | Used
+Analytics India Magazine | news | https://analyticsindiamag.com/ | AIM | All rights reserved | | unclear | yes | Facts in our own words with a link | Used
+Techloy | news | https://www.techloy.com/ | Techloy | All rights reserved | | unclear | yes | Facts in our own words with a link | Used
+Outlook Start-Up | news | https://startup2.outlookindia.com/ | Outlook Group | All rights reserved | | unclear | yes | Facts in our own words with a link | Used
+Outlook Business | news | https://outlookbusiness.com/ | Outlook Group | All rights reserved | | unclear | yes | Facts in our own words with a link | Used
+Business Today | news | https://www.businesstoday.in/ | Living Media | All rights reserved | | unclear | yes | Facts in our own words with a link | Used
+Business Standard | news | https://www.business-standard.com/ | Business Standard | All rights reserved | | unclear | yes | Facts in our own words with a link | Used
+Deccan Herald | news | https://www.deccanherald.com/ | The Printers Mysore | All rights reserved | | unclear | yes | Facts in our own words with a link | Used
+The Print | news | https://theprint.in/ | Printline Media | All rights reserved; press releases by ANI | | unclear | yes | Facts in our own words with a link | Used
+Free Press Journal | news | https://www.freepressjournal.in/ | Indian National Press | All rights reserved | | unclear | yes | Facts in our own words with a link | Used
+FinSMEs | news | https://finsmes.com/ | FinSMEs | All rights reserved | | unclear | yes | Facts in our own words with a link | Used
+DealStreetAsia | news | https://www.dealstreetasia.com/ | DealStreetAsia | All rights reserved | | unclear | yes | Facts in our own words with a link. Most of the site needs a subscription: not used | Used
+Indian Retailer | news | https://www.indianretailer.com/ | Franchise India | All rights reserved | | unclear | yes | Facts in our own words with a link | Used
+Inshorts | news | https://inshorts.com/ | Inshorts | All rights reserved | | unclear | yes | Facts in our own words with a link | Used
+American Bazaar | news | https://americanbazaaronline.com/ | American Bazaar | All rights reserved | | unclear | yes | Facts in our own words with a link | Used
+Indian Startup News | news | https://indianstartupnews.com/ | Indian Startup News | All rights reserved | | unclear | yes | Facts in our own words with a link | Used
+People Matters | news | https://www.peoplematters.in/ | People Matters | All rights reserved | | unclear | yes | Single figures with a link | Used

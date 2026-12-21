@@ -33,6 +33,7 @@ const CODES: Record<string, string> = {
   use_close_campaign: 'Close the round with the Close round button.', round_has_pledges: 'Money is already held in this round, so the target cannot change.',
   not_hired: 'You can only pay someone after you mark them as hired.', pay_limit: 'You have reached the pay limit for this person (₹5,00,000).',
   bad_plan: 'Unknown plan.', same_plan: 'You already have this plan.', renew_later: 'You can renew in the last week of your plan.',
+  bi_not_verified: 'This needs better evidence first: its sources are missing, disagree or are out of date.', bi_no_location: 'Its link to Bengaluru is not confirmed yet. Correct the company first.', bi_company_not_approved: 'Approve the post with the Approve button, so its company is checked too.',
   money_paused: 'Demo money is paused by DEDRO for now. Nothing was taken. Please try again later.',
   own_role: 'You cannot change your own account here. Ask another admin.', no_change: 'That is already the case.', is_admin: 'Remove the admin role first, then pause the account.',
   cannot_be_admin: 'Guests, test members and paused accounts cannot be admins.', not_a_member: 'That person has not joined this community.', already_owner: 'The owner already moderates this community.',

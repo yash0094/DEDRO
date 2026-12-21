@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Linking, Text, View } from 'react-native';
 import { AdminContent, AdminLog, AdminPeople, MoneySwitch } from '../src/components/AdminTools';
+import { AdminBusiness } from '../src/components/AdminBusiness';
 import { Header } from '../src/components/Header';
 import { ago, Sheet } from '../src/components/kit';
 import { Badge, Button, Card, Empty, ErrorText, Field, ListRow, Notice, PageTitle, Screen, Segmented, Shimmer, StatTile } from '../src/components/ui';
@@ -45,7 +46,7 @@ function WalletEntries({ userId }: { userId?: string }) {
 /** Admin console: approve companies, handle reports, answer support. The database only lets admins do these. */
 export default function Admin() {
   const { profile, uid } = useAuth();
-  const [tab, setTab] = useState<'companies' | 'kyc' | 'wallets' | 'reports' | 'tickets' | 'time' | 'people' | 'content' | 'log'>('companies');
+  const [tab, setTab] = useState<'companies' | 'kyc' | 'wallets' | 'reports' | 'tickets' | 'time' | 'people' | 'content' | 'log' | 'business'>('companies');
   const [look, setLook] = useState<WalletRow | null>(null);
   const [fz, setFz] = useState<WalletRow | null>(null);
   const [freezeWhy, setFreezeWhy] = useState('');
@@ -84,9 +85,9 @@ export default function Admin() {
         <StatTile label="KYC to review" value={String(d.data?.kyc.length ?? '—')} /><StatTile label="Open reports" value={String(d.data?.reps.length ?? '—')} /><StatTile label="Open tickets" value={String(d.data?.tks.length ?? '—')} />
       </View>
       {d.data?.usage ? <StorageWarning u={d.data.usage} /> : null}
-      <Segmented value={tab} onChange={setTab} options={[['companies', 'Companies'], ['kyc', 'KYC'], ['wallets', 'Wallets'], ['reports', 'Reports'], ['tickets', 'Support'], ['people', 'People'], ['content', 'Live content'], ['log', 'Activity log'], ['time', 'Screen time']]} />
+      <Segmented value={tab} onChange={setTab} options={[['companies', 'Companies'], ['kyc', 'KYC'], ['wallets', 'Wallets'], ['reports', 'Reports'], ['tickets', 'Support'], ['people', 'People'], ['content', 'Live content'], ['business', 'Business data'], ['log', 'Activity log'], ['time', 'Screen time']]} />
       <ErrorText text={err || d.err} />
-      {tab === 'people' ? <AdminPeople uid={uid} /> : tab === 'content' ? <AdminContent /> : tab === 'log' ? <AdminLog /> : !d.data ? <Shimmer width="100%" height={160} radius={12} /> : tab === 'companies' ? (d.data.cos.length === 0 ? <Empty title="Nothing to review" body="New companies appear here." /> : d.data.cos.map((x) => (
+      {tab === 'people' ? <AdminPeople uid={uid} /> : tab === 'content' ? <AdminContent /> : tab === 'log' ? <AdminLog /> : tab === 'business' ? <AdminBusiness /> : !d.data ? <Shimmer width="100%" height={160} radius={12} /> : tab === 'companies' ? (d.data.cos.length === 0 ? <Empty title="Nothing to review" body="New companies appear here." /> : d.data.cos.map((x) => (
         <Card key={x.id} style={{ gap: sp.sm }}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}><Text style={{ color: c.ink, fontWeight: '800', flex: 1 }} onPress={() => router.push(`/company/${x.id}`)}>{x.name}</Text><Badge label={x.status} tone={x.status === 'pending' ? 'caution' : 'loss'} /></View>
           <Text style={{ color: c.faint, fontSize: 12.5 }}>{x.industry} · {x.city} · {ago(x.created_at)}</Text>
