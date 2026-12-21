@@ -8,6 +8,6 @@ export default defineConfig({
   retries: 0,
   workers: 1,
   reporter: [['list']],
-  use: { baseURL: 'http://127.0.0.1:8099', viewport: { width: 390, height: 844 }, launchOptions: { executablePath: process.env.CHROME_PATH || undefined, args: ['--no-sandbox'] } },
+  use: { baseURL: 'http://127.0.0.1:8099', viewport: { width: 390, height: 844 }, launchOptions: { executablePath: process.env.CHROME_PATH || undefined, args: ['--no-sandbox', '--disable-background-networking', '--disable-component-update', '--disable-sync', '--no-first-run'] } },
   webServer: { command: 'node e2e/serve.mjs dist-e2e 8099', url: 'http://127.0.0.1:8099', reuseExistingServer: true, timeout: 30000 },
 });

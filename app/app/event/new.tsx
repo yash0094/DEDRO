@@ -25,12 +25,12 @@ export default function NewEvent() {
   return (
     <Screen header={<Header variant="inner" />} withNav={false}>
       <PageTitle title={admin && meetup ? 'New DEDRO meetup' : 'Host an event'} />
-      {admin ? <View style={{ flexDirection: 'row', alignItems: 'center' }}><Text style={{ color: c.ink, flex: 1 }}>DEDRO Special founder meetup (admins only)</Text><Switch value={meetup} onValueChange={setMeetup} trackColor={{ true: c.gold, false: c.active }} /></View> : null}
+      {admin ? <View style={{ flexDirection: 'row', alignItems: 'center' }}><Text style={{ color: c.ink, flex: 1 }}>DEDRO Special founder meetup (admins only)</Text><Switch accessibilityLabel="DEDRO Special founder meetup" value={meetup} onValueChange={setMeetup} trackColor={{ true: c.gold, false: c.active }} /></View> : null}
       <Field label="Title" value={f.title} onChangeText={set('title')} maxLength={120} />
       <Field label="Details" value={f.description} onChangeText={set('description')} multiline maxLength={2000} />
       <Field label="Date" value={f.date} onChangeText={set('date')} placeholder="YYYY-MM-DD" />
       <Field label="Time" value={f.time} onChangeText={set('time')} placeholder="HH:MM (24-hour)" />
-      <View style={{ flexDirection: 'row', alignItems: 'center' }}><Text style={{ color: c.ink, flex: 1 }}>Online event</Text><Switch value={online} onValueChange={setOnline} trackColor={{ true: c.amethyst, false: c.line }} /></View>
+      <View style={{ flexDirection: 'row', alignItems: 'center' }}><Text style={{ color: c.ink, flex: 1 }}>Online event</Text><Switch accessibilityLabel="Online event" value={online} onValueChange={setOnline} trackColor={{ true: c.amethyst, false: c.line }} /></View>
       {!online ? <Field label="Venue" value={f.venue} onChangeText={set('venue')} maxLength={120} /> : null}
       <Field label="Capacity (optional)" value={f.capacity} onChangeText={set('capacity')} keyboardType="number-pad" />
       <Field label="Ticket price in ₹ (leave empty for free)" value={f.price} onChangeText={set('price')} keyboardType="number-pad" />

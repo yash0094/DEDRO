@@ -51,6 +51,15 @@ export default function SignIn() {
     if (error) { setBusy(false); setErr(/not enabled/.test(error.message) ? 'Google sign-in is not switched on yet.' : errorText(error)); }
   }
 
+  async function forgot() {
+    if (!/\S+@\S+\.\S+/.test(email.trim())) return setErr('Type your email above first, then tap "Forgot password?" again.');
+    setBusy(true); setErr(null); setInfo(null);
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { captchaToken: token ?? undefined, redirectTo: typeof window !== 'undefined' && window.location?.origin ? `${window.location.origin}/reset-password` : undefined });
+    setBusy(false); setToken(null); setResetKey((k) => k + 1);
+    if (error) return setErr(errorText(error));
+    setInfo('If that email has an account, a link to choose a new password is on its way. Look in spam too. The link works once.');   // the same answer for every email, so nobody can test who has an account
+  }
+
   const valid = mode === 'guest' ? name.trim().length >= 2 : /\S+@\S+\.\S+/.test(email.trim()) && password.length >= (mode === 'signup' ? 8 : 1) && (mode === 'signin' || name.trim().length >= 2);
   return (
     <Screen withNav={false}>
@@ -87,6 +96,7 @@ export default function SignIn() {
           {info ? <Notice text={info} /> : null}
           <Captcha onToken={setToken} resetKey={resetKey} />
           <Button title={mode === 'signin' ? 'Sign in' : mode === 'signup' ? 'Create account' : 'Continue as guest'} onPress={go} busy={busy} disabled={!valid || needsCheck} />
+          {mode === 'signin' ? <Text accessibilityRole="button" onPress={() => { if (!busy && !needsCheck) void forgot(); else if (needsCheck) setErr('Finish the bot check first.'); }} style={{ color: c.faint, fontSize: 12.5, textAlign: 'center' }}>Forgot password?</Text> : null}
         </Card>
         <Notice text="Demo product: some companies and all money are simulated. Every account is protected by the same database security rules." />
         <View style={{ flexDirection: 'row', justifyContent: 'center', gap: sp.lg }}>

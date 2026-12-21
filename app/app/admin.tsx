@@ -1,11 +1,13 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Linking, Text, View } from 'react-native';
+import { AdminContent, AdminLog, AdminPeople, MoneySwitch } from '../src/components/AdminTools';
 import { Header } from '../src/components/Header';
 import { ago, Sheet } from '../src/components/kit';
 import { Badge, Button, Card, Empty, ErrorText, Field, ListRow, Notice, PageTitle, Screen, Segmented, Shimmer, StatTile } from '../src/components/ui';
 import { KIND_LABEL, type EntryKind } from '../src/lib/walletKinds';
 import { useAuth } from '../src/lib/auth';
+import { purgeCleanup } from '../src/lib/cleanup';
 import { errorText, supabase } from '../src/lib/supabase';
 import { openDoc } from '../src/lib/docs';
 import { ID_LABELS } from '../src/components/KycForm';
@@ -43,7 +45,7 @@ function WalletEntries({ userId }: { userId?: string }) {
 /** Admin console: approve companies, handle reports, answer support. The database only lets admins do these. */
 export default function Admin() {
   const { profile, uid } = useAuth();
-  const [tab, setTab] = useState<'companies' | 'kyc' | 'wallets' | 'reports' | 'tickets' | 'time'>('companies');
+  const [tab, setTab] = useState<'companies' | 'kyc' | 'wallets' | 'reports' | 'tickets' | 'time' | 'people' | 'content' | 'log'>('companies');
   const [look, setLook] = useState<WalletRow | null>(null);
   const [fz, setFz] = useState<WalletRow | null>(null);
   const [freezeWhy, setFreezeWhy] = useState('');
@@ -54,7 +56,9 @@ export default function Admin() {
   const [reply, setReply] = useState<Record<string, string>>({});
   const [err, setErr] = useState<string | null>(null);
   const [clean, setClean] = useState<'idle' | 'sure' | string>('idle');
+  const isAdmin = profile?.role === 'admin';
   const d = useLoad(async () => {
+    if (!isAdmin) return null;            // the database refuses anyway; this just does not ask
     const [cos, reps, tks, users, wal, use, kyc, tm] = await Promise.all([
       supabase.from('companies').select('id,name,industry,city,status,verified,created_at').neq('status', 'approved').order('created_at'),
       supabase.from('reports').select('*').eq('status', 'open').order('created_at'),
@@ -69,8 +73,8 @@ export default function Admin() {
       reps: rows(reps) as { id: string; target_type: string; target_id: string; reason: string; created_at: string }[],
       tks: rows(tks) as { id: string; kind: string; message: string; status: string; created_at: string }[], users: users.count ?? 0,
       kyc: rows(kyc) as unknown as { user_id: string; legal_name: string; dob: string; id_type: string; doc_path: string; submitted_at: string; person: { full_name: string; username: string | null } | null }[] };
-  }, []);
-  if (profile && profile.role !== 'admin') return <Screen header={<Header variant="inner" />} withNav={false}><Empty title="Admins only" body="This area is for DEDRO administrators." /></Screen>;
+  }, [isAdmin]);
+  if (profile && !isAdmin) return <Screen header={<Header variant="inner" />} withNav={false}><Empty title="Admins only" body="This area is for DEDRO administrators." /></Screen>;
   const act = async (p: PromiseLike<{ error: unknown }>) => { const { error } = await p; if (error) setErr(errorText(error)); else { setErr(null); d.reload(); } };
   return (
     <Screen header={<Header variant="inner" />} withNav={false}>
@@ -80,9 +84,9 @@ export default function Admin() {
         <StatTile label="KYC to review" value={String(d.data?.kyc.length ?? '—')} /><StatTile label="Open reports" value={String(d.data?.reps.length ?? '—')} /><StatTile label="Open tickets" value={String(d.data?.tks.length ?? '—')} />
       </View>
       {d.data?.usage ? <StorageWarning u={d.data.usage} /> : null}
-      <Segmented value={tab} onChange={setTab} options={[['companies', 'Companies'], ['kyc', 'KYC'], ['wallets', 'Wallets'], ['reports', 'Reports'], ['tickets', 'Support'], ['time', 'Screen time']]} />
+      <Segmented value={tab} onChange={setTab} options={[['companies', 'Companies'], ['kyc', 'KYC'], ['wallets', 'Wallets'], ['reports', 'Reports'], ['tickets', 'Support'], ['people', 'People'], ['content', 'Live content'], ['log', 'Activity log'], ['time', 'Screen time']]} />
       <ErrorText text={err || d.err} />
-      {!d.data ? <Shimmer width="100%" height={160} radius={12} /> : tab === 'companies' ? (d.data.cos.length === 0 ? <Empty title="Nothing to review" body="New companies appear here." /> : d.data.cos.map((x) => (
+      {tab === 'people' ? <AdminPeople uid={uid} /> : tab === 'content' ? <AdminContent /> : tab === 'log' ? <AdminLog /> : !d.data ? <Shimmer width="100%" height={160} radius={12} /> : tab === 'companies' ? (d.data.cos.length === 0 ? <Empty title="Nothing to review" body="New companies appear here." /> : d.data.cos.map((x) => (
         <Card key={x.id} style={{ gap: sp.sm }}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}><Text style={{ color: c.ink, fontWeight: '800', flex: 1 }} onPress={() => router.push(`/company/${x.id}`)}>{x.name}</Text><Badge label={x.status} tone={x.status === 'pending' ? 'caution' : 'loss'} /></View>
           <Text style={{ color: c.faint, fontSize: 12.5 }}>{x.industry} · {x.city} · {ago(x.created_at)}</Text>
@@ -105,7 +109,7 @@ export default function Admin() {
               <Button title="Reject" size="sm" kind="danger" disabled={!(note[x.user_id] ?? '').trim()} onPress={() => act(supabase.from('kyc_requests').update({ status: 'rejected', review_note: (note[x.user_id] ?? '').trim() }).eq('user_id', x.user_id))} />
             </View>)}
         </Card>
-      ))) : tab === 'wallets' ? (d.data.wallets.length === 0 ? <Empty title="No wallets yet" body="Wallets appear when people open one." icon="wallet" /> : d.data.wallets.map((w) => (
+      ))) : tab === 'wallets' ? (<><MoneySwitch />{d.data.wallets.length === 0 ? <Empty title="No wallets yet" body="Wallets appear when people open one." icon="wallet" /> : d.data.wallets.map((w) => (
         <Card key={w.user_id} style={{ gap: sp.sm }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: sp.sm }}>
             <View style={{ flex: 1 }}>
@@ -120,14 +124,15 @@ export default function Admin() {
             <Button title="Reset to ₹0" size="sm" kind="danger" onPress={() => { setErr(null); setRsWhy(''); setRsSure(false); setRs0(w); }} />
           </View>
         </Card>
-      ))) : tab === 'reports' ? (d.data.reps.length === 0 ? <Empty title="No open reports" body="Reports from members appear here." /> : d.data.reps.map((x) => (
+      ))}</>) : tab === 'reports' ? (d.data.reps.length === 0 ? <Empty title="No open reports" body="Reports from members appear here." /> : d.data.reps.map((x) => (
         <Card key={x.id} style={{ gap: sp.sm }}>
           <Text style={{ color: c.ink, fontWeight: '700' }}>{x.target_type} · {ago(x.created_at)}</Text>
           <Text style={{ color: c.muted }}>{x.reason}</Text>
           <View style={{ flexDirection: 'row', gap: sp.sm }}>
             {x.target_type === 'post' ? <Button title="Open post" size="sm" kind="secondary" onPress={() => router.push(`/post/${x.target_id}`)} /> : null}
+            {['company', 'profile', 'listing'].includes(x.target_type) ? <Button title={`Open ${x.target_type}`} size="sm" kind="secondary" onPress={() => router.push(`/${x.target_type === 'profile' ? 'person' : x.target_type}/${x.target_id}` as never)} /> : null}
             {x.target_type === 'post' ? <Button title="Release post" size="sm" kind="secondary" onPress={() => act(supabase.rpc('admin_release_post', { p_post: x.target_id }))} /> : null}
-            {x.target_type === 'post' ? <Button title="Delete post" size="sm" kind="danger" onPress={() => act(supabase.from('posts').delete().eq('id', x.target_id))} /> : null}
+            {x.target_type === 'post' ? <Button title="Delete post" size="sm" kind="danger" onPress={async () => { await act(supabase.from('posts').delete().eq('id', x.target_id)); void purgeCleanup(supabase); }} /> : null}
             <Button title="Mark resolved" size="sm" onPress={() => act(supabase.from('reports').update({ status: 'resolved' }).eq('id', x.id))} />
           </View>
         </Card>
@@ -187,11 +192,10 @@ export default function Admin() {
           if (clean !== 'sure') { setClean('sure'); return; }
           const { data, error } = await supabase.rpc('purge_old_data');
           if (error) { setClean('idle'); return setErr(errorText(error)); }
-          const r = data as { old_guest_accounts: number; old_read_notifications: number; old_closed_tickets: number; old_screen_time_days: number };
+          const r = data as { old_guest_accounts: number; old_read_notifications: number; old_closed_tickets: number; old_screen_time_days: number; ended_plans?: number };
           setClean(`Removed: ${r.old_guest_accounts} guest accounts, ${r.old_read_notifications} notifications, ${r.old_closed_tickets} tickets, ${r.old_screen_time_days} screen time days.`); d.reload();
         }} />
       </Card>
-      <ListRow first title="Make someone an admin" subtitle="Run in Supabase SQL editor: update public.profiles set role = 'admin' where id = '…';" />
     </Screen>
   );
 }

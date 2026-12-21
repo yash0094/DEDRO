@@ -17,7 +17,7 @@ export async function makePeople() {
     const id = r.body.user.id; out[who] = { id, token: r.body.access_token };
     const type = who.startsWith('founder') ? 'founder' : who === 'investor' ? 'investor' : 'user';
     await db.query(`update public.profiles set username = $2, account_type = $3, location = 'Bengaluru', headline = $4, role = case when $5 then 'admin' else role end where id = $1`, [id, `stg_${who}`, type, `Staging ${who}`, who === 'admin']);
-    await post('/rest/v1/rpc/accept_terms', { v: '2026-12' }, r.body.access_token); await post('/rest/v1/rpc/confirm_adult', {}, r.body.access_token);
+    await post('/rest/v1/rpc/accept_terms', { v: '2026-12b' }, r.body.access_token); await post('/rest/v1/rpc/confirm_adult', {}, r.body.access_token);
   }
   return out;
 }

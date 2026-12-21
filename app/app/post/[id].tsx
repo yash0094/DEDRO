@@ -4,6 +4,7 @@ import { Text, View } from 'react-native';
 import { Header } from '../../src/components/Header';
 import { ago, Avatar } from '../../src/components/kit';
 import { PostCard, POST_SELECT, type FeedPost } from '../../src/components/PostCard';
+import { TextAction } from '../../src/components/TextAction';
 import { Button, Card, Empty, ErrorText, Field, Screen, SectionHeader, Shimmer } from '../../src/components/ui';
 import { useAuth } from '../../src/lib/auth';
 import { errorText, supabase } from '../../src/lib/supabase';
@@ -45,7 +46,7 @@ export default function PostPage() {
                 <View style={{ flex: 1, gap: 2 }}>
                   <Text style={{ color: c.ink, fontWeight: '700', fontSize: 13.5 }}>{x.author?.full_name ?? 'Member'} <Text style={{ color: c.faint, fontWeight: '500' }}>· {ago(x.created_at)}</Text></Text>
                   <Text style={{ color: c.muted, lineHeight: 20 }}>{x.body}</Text>
-                  {x.user_id === uid ? <Text onPress={async () => { await supabase.from('comments').delete().eq('id', x.id); d.reload(); }} style={{ color: c.faint, fontSize: 12 }}>Delete</Text> : null}
+                  {x.user_id === uid ? <TextAction label="Delete" style={{ color: c.faint, fontSize: 12 }} onPress={async () => { const { error } = await supabase.from('comments').delete().eq('id', x.id); setErr(error ? errorText(error) : null); d.reload(); }} /> : null}
                 </View>
               </View>
             ))}

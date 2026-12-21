@@ -65,7 +65,7 @@ export function PostCard({ post, bookmarked, onChanged, onHide }: { post: FeedPo
     const res = following ? await supabase.from('creator_follows').delete().eq('follower_id', uid).eq('creator_id', post.author_id) : await supabase.from('creator_follows').insert({ creator_id: post.author_id });
     if (res.error) setErr(errorText(res.error)); else { setFollowing(!following); setMenu(false); }
   }
-  async function hide() { setMenu(false); await supabase.from('hidden_posts').insert({ post_id: post.id }); onHide(post.id); }
+  async function hide() { setMenu(false); const res = await supabase.from('hidden_posts').insert({ post_id: post.id }); if (res.error) setErr(errorText(res.error)); else onHide(post.id); }
   async function remove() { setMenu(false); const res = await supabase.from('posts').delete().eq('id', post.id); if (res.error) setErr(errorText(res.error)); else { void purgeCleanup(supabase); onHide(post.id); } }
   async function sendReport() {
     const res = await supabase.from('reports').insert({ target_type: 'post', target_id: post.id, reason: report.trim() });

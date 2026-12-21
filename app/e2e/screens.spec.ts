@@ -20,7 +20,7 @@ test('new account must agree to the terms before anything else', async ({ page }
   await agree.click();
   await expect.poll(() => m.count('accept_terms')).toBe(1);
   await expect.poll(() => m.count('confirm_adult')).toBe(1);
-  expect(m.last('accept_terms')?.body).toEqual({ v: '2026-12' });
+  expect(m.last('accept_terms')?.body).toEqual({ v: '2026-12b' });
 });
 
 test('someone who already agreed goes straight to Home, with the first-week card', async ({ page }) => {

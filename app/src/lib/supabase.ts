@@ -32,7 +32,11 @@ const CODES: Record<string, string> = {
   own_campaign: 'You cannot pledge to your own round.', round_closed: 'This round is closed.', round_full: 'This round has already reached its target.', already_pledged: 'You have already pledged to this round.',
   use_close_campaign: 'Close the round with the Close round button.', round_has_pledges: 'Money is already held in this round, so the target cannot change.',
   not_hired: 'You can only pay someone after you mark them as hired.', pay_limit: 'You have reached the pay limit for this person (₹5,00,000).',
-  bad_plan: 'Unknown plan.', invalid: 'That value is not valid.', own_wallet: 'You cannot reset your own wallet.', reason_required: 'Write a short reason (at least 3 letters).', rate_limited: 'You are doing that too fast. Please wait a while and try again.', 'not allowed': 'You are not allowed to do that.',
+  bad_plan: 'Unknown plan.', same_plan: 'You already have this plan.', renew_later: 'You can renew in the last week of your plan.',
+  money_paused: 'Demo money is paused by DEDRO for now. Nothing was taken. Please try again later.',
+  own_role: 'You cannot change your own account here. Ask another admin.', no_change: 'That is already the case.', is_admin: 'Remove the admin role first, then pause the account.',
+  cannot_be_admin: 'Guests, test members and paused accounts cannot be admins.', not_a_member: 'That person has not joined this community.', already_owner: 'The owner already moderates this community.',
+  invalid: 'That value is not valid.', own_wallet: 'You cannot reset your own wallet.', reason_required: 'Write a short reason (at least 3 letters).', rate_limited: 'You are doing that too fast. Please wait a while and try again.', 'not allowed': 'You are not allowed to do that.',
 };
 export function errorText(e: unknown): string {
   const raw = typeof e === 'string' ? e : e && typeof e === 'object' && 'message' in e ? String((e as { message: string }).message) : '';

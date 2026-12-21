@@ -34,7 +34,7 @@ export default function Businesses() {
     // lat/lng give a street-level "near me"; if that column is not there yet, fall back to the plain list.
     const list = (cols: string) => supabase.from('companies').select(cols).eq('status', 'approved').order('name').limit(300);
     let [cos, fo] = await Promise.all([list('id,name,tagline,industry,city,verified,logo_path,lat,lng'), supabase.from('follows').select('company_id').eq('user_id', uid)]);
-    if (cos.error) cos = await list('id,name,tagline,industry,city,verified,logo_path');
+    if (cos.error?.code === '42703') cos = await list('id,name,tagline,industry,city,verified,logo_path');
     return { cos: rows(cos) as unknown as Co[], follows: new Set(rows(fo).map((x) => x.company_id as string)) };
   }, [uid]);
   const cos = d.data?.cos ?? [];

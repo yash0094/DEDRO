@@ -22,6 +22,8 @@ const SHARED: NavGroup[] = [
     { label: 'Security', desc: 'Sign out, delete', href: '/security' },
     { label: 'Privacy', desc: 'What we collect', href: '/privacy' },
     { label: 'Terms', desc: 'Rules of use', href: '/terms' },
+    { label: 'Refunds', desc: 'How refunds and cancelling work', href: '/refunds' },
+    { label: 'Complaints', desc: 'How to reach us and complain', href: '/contact' },
   ] },
 ];
 

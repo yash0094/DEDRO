@@ -313,7 +313,7 @@ export default function Home() {
       <Sheet open={!!story} onClose={() => setStory(null)} title={story?.author?.full_name ?? 'Story'} subtitle={story ? ago(story.created_at) : ''}>
         {story?.image_path ? <Image source={{ uri: mediaUrl(story.image_path) }} style={{ width: '100%', aspectRatio: 4 / 5, borderRadius: r.md, backgroundColor: c.surface2 }} /> : null}
         {story?.caption ? <Text style={{ color: c.ink, fontSize: 16, lineHeight: 23 }}>{story.caption}</Text> : null}
-        {story?.user_id === uid ? <Button title="Delete story" kind="danger" onPress={async () => { await supabase.from('stories').delete().eq('id', story.id); setStory(null); feed.reload(); }} /> : null}
+        {story?.user_id === uid ? <Button title="Delete story" kind="danger" onPress={async () => { const { error } = await supabase.from('stories').delete().eq('id', story.id); if (error) return setErr(errorText(error)); setStory(null); feed.reload(); }} /> : null}
         {story?.user_id === uid ? <Button title="Post a new story" kind="secondary" onPress={() => { setStory(null); setNewStory(true); }} /> : null}
       </Sheet>
       <Sheet open={newStory} onClose={() => setNewStory(false)} title="Your story" subtitle="Visible for 24 hours">

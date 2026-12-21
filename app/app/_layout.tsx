@@ -1,17 +1,19 @@
-import { Stack, router, useSegments } from 'expo-router';
+import { Stack, router, useSegments, type ErrorBoundaryProps } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { cloneElement, useEffect } from 'react';
 import { Platform, Text, TextInput, View, useWindowDimensions } from 'react-native';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { AnimatedSplash } from '../src/components/AnimatedSplash';
 import { AppLock } from '../src/components/AppLock';
 import { ScreenTimeTracker } from '../src/components/ScreenTimeTracker';
 import { Sidebar } from '../src/components/Sidebar';
-import { Loading } from '../src/components/ui';
+import { Button, Empty, Loading, Notice } from '../src/components/ui';
 import { AuthProvider, useAuth } from '../src/lib/auth';
+import { reportError, watchErrors } from '../src/lib/errors';
 import { loadPrefs } from '../src/lib/prefs';
 import { TERMS_VERSION } from '../src/lib/legal';
 import { activeModes, modeFromProfile, setMode, useMode } from '../src/lib/mode';
+import { supabase } from '../src/lib/supabase';
 import { bp, c, FONT } from '../src/theme';
 
 // Website: Times New Roman everywhere, soft sky-blue light at the top of the page, focus rings.
@@ -38,18 +40,30 @@ if (Platform.OS !== 'web') try {
   }
 } catch { /* if the patch is not possible, phones keep the default font */ }
 loadPrefs();
+watchErrors();
 
-const PUBLIC = ['welcome', 'privacy', 'terms'];
-const SOLO = ['sign-in', 'onboarding', 'accept-terms']; // full-screen pages without the desktop sidebar
+/** Shown instead of a blank page when a screen breaks. The rest of the app keeps working. */
+export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  useEffect(() => { reportError('crash', error); }, [error]);
+  return (
+    <View style={{ flex: 1, backgroundColor: c.obsidian, justifyContent: 'center', padding: 20 }}>
+      <Empty title="This screen had a problem" body="Nothing you saved is lost. Try again, or go back to the start."
+        action={<View style={{ flexDirection: 'row', gap: 10, marginTop: 6 }}><Button title="Try again" size="sm" onPress={() => retry()} /><Button title="Go to start" size="sm" kind="secondary" onPress={() => { if (Platform.OS === 'web') location.assign('/'); else { router.replace('/'); retry(); } }} /></View>} />
+    </View>
+  );
+}
+
+const PUBLIC = ['welcome', 'privacy', 'terms', 'refunds', 'contact'];
+const SOLO = ['sign-in', 'onboarding', 'accept-terms', 'reset-password']; // full-screen pages without the desktop sidebar
 
 function Gate() {
-  const { session, loading, profile, isGuest } = useAuth();
+  const { session, loading, profile, isGuest, paused } = useAuth();
   const seg = useSegments();
   const { width } = useWindowDimensions();
   const first = seg[0] ?? '';
 
   useEffect(() => {
-    if (loading) return;
+    if (loading || first === 'reset-password') return;   // choosing a new password comes before anything else
     const inAuth = first === 'sign-in';
     if (!session && !inAuth && !PUBLIC.includes(first)) router.replace(Platform.OS === 'web' ? '/welcome' : '/sign-in');
     if (session && (inAuth || first === 'welcome')) router.replace('/');
@@ -58,6 +72,8 @@ function Gate() {
     // First sign-in: choose User, Investor or Founder (guests skip this; they can only look around).
     else if (session && !isGuest && profile && !profile.account_type && first !== 'onboarding' && first !== 'accept-terms' && !PUBLIC.includes(first)) router.replace('/onboarding');
   }, [session, loading, first, profile, isGuest]);
+  // The link in the "reset password" e-mail may land on the start page: take the person to the right screen.
+  useEffect(() => { const { data } = supabase.auth.onAuthStateChange((e) => { if (e === 'PASSWORD_RECOVERY') router.replace('/reset-password'); }); return () => data.subscription.unsubscribe(); }, []);
   useEffect(() => { modeFromProfile(profile?.account_type); }, [profile?.account_type]);
   // A saved environment that this account has not switched on (another account used this device, or it was reset) falls back to Member.
   const openMode = useMode();
@@ -75,7 +91,13 @@ function Gate() {
   }, [session]);
 
   if (loading) return <Loading />;
-  const stack = <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.obsidian }, animation: 'slide_from_right' }} />;
+  const screens = <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.obsidian }, animation: 'slide_from_right' }} />;
+  const stack = paused === null ? screens : (
+    <View style={{ flex: 1, backgroundColor: c.obsidian }}>
+      <SafeAreaView edges={['top']} style={{ paddingHorizontal: 12, paddingTop: 8 }}><Notice tone="caution" text={`Your account is paused${paused ? `: ${paused}` : ''}. You can look around, download your data or write to us in Support.`} /></SafeAreaView>
+      <View style={{ flex: 1 }}>{screens}</View>
+    </View>
+  );
   const sidebar = Platform.OS === 'web' && width >= bp.desktop && !!session && !SOLO.includes(first) && !PUBLIC.includes(first);
   if (!sidebar) return stack;
   return (

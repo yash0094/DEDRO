@@ -112,7 +112,7 @@ export default function Motion() {
     if (Platform.OS === 'web' && typeof navigator !== 'undefined' && navigator.clipboard) { navigator.clipboard.writeText(`${msg} ${typeof location !== 'undefined' ? location.origin : ''}/motion?id=${p.id}`).catch(() => {}); setNotice('Link copied.'); }
     else Share.share({ message: msg }).catch(() => {});
   }
-  async function hide(p: FeedPost) { await supabase.from('hidden_posts').insert({ post_id: p.id }); setMore(null); setList((l) => (l ?? []).filter((x) => x.id !== p.id)); }
+  async function hide(p: FeedPost) { const res = await supabase.from('hidden_posts').insert({ post_id: p.id }); setMore(null); if (res.error) return setNotice(errorText(res.error)); setList((l) => (l ?? []).filter((x) => x.id !== p.id)); }
   async function report(p: FeedPost) {
     const res = await supabase.from('reports').insert({ target_type: 'post', target_id: p.id, reason: 'Reported from Motion' });
     setMore(null); setNotice(res.error ? errorText(res.error) : 'Thanks. Admins will review it.');
@@ -226,7 +226,7 @@ function CommentsSheet({ postId, onClose, uid, blocked, owner }: { postId: strin
     if (error) return setErr(errorText(error));
     setText(''); setReply(null); setErr(null); reload();
   }
-  async function del(id: string) { await supabase.from('comments').delete().eq('id', id); reload(); }
+  async function del(id: string) { const { error } = await supabase.from('comments').delete().eq('id', id); setErr(error ? errorText(error) : null); reload(); }
   const line = (x: Cm, sub: boolean) => (
     <View key={x.id} style={{ flexDirection: 'row', gap: sp.md, marginLeft: sub ? 40 : 0 }}>
       <Avatar name={x.author?.full_name ?? '?'} path={x.author?.avatar_path} size={sub ? 26 : 32} />

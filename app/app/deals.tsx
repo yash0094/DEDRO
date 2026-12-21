@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import { Header } from '../src/components/Header';
 import { Pills, Sheet, dayTime } from '../src/components/kit';
+import { TextAction } from '../src/components/TextAction';
 import { Badge, Button, Card, Chip, Empty, ErrorText, Field, ListRow, Notice, PageTitle, Screen, Segmented, Shimmer, StatTile } from '../src/components/ui';
 import { useAuth } from '../src/lib/auth';
 import { type Check, byCategory, CATEGORIES, isLive, nextStage, pipelineSummary, progress, STARTER, stageLabel, stagesFor, type Stage, type Category } from '../src/lib/dealstages';
@@ -200,7 +201,7 @@ export default function Deals() {
                     <Text style={{ color: c.ink, lineHeight: 20 }}>{n.body}</Text>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                       <Text style={{ color: c.faint, fontSize: 11.5 }}>{dayTime(n.created_at)}</Text>
-                      <Text accessibilityRole="button" onPress={async () => { await supabase.from('deal_notes').delete().eq('id', n.id); loadDetail(sel.id); }} style={{ color: c.faint, fontSize: 12 }}>Delete</Text>
+                      <TextAction label="Delete" style={{ color: c.faint, fontSize: 12 }} onPress={async () => { const { error } = await supabase.from('deal_notes').delete().eq('id', n.id); if (error) setErr(errorText(error)); loadDetail(sel.id); }} />
                     </View>
                   </View>))}
                 <Field label="Add a note" value={note} onChangeText={setNote} multiline maxLength={2000} />

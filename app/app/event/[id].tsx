@@ -77,7 +77,7 @@ export default function EventPage() {
           <SectionHeader title="You are booked" caption={me.ticket_code ? `Ticket ${me.ticket_code}${me.paid_paise > 0 ? ` · paid ₹${(me.paid_paise / 100).toLocaleString('en-IN')} (demo money)` : ''}` : undefined} />
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <Text style={{ color: c.ink, flex: 1 }}>Remind me before it starts</Text>
-            <Switch value={me.remind} onValueChange={(v) => act(supabase.from('registrations').update({ remind: v }).eq('event_id', id).eq('user_id', uid))} trackColor={{ true: c.amethyst, false: c.active }} />
+            <Switch accessibilityLabel="Remind me" value={me.remind} onValueChange={(v) => act(supabase.from('registrations').update({ remind: v }).eq('event_id', id).eq('user_id', uid))} trackColor={{ true: c.amethyst, false: c.active }} />
           </View>
           <Button title="Add to my calendar" kind="secondary" onPress={() => download(`${e.title}.ics`, ics([e]), 'text/calendar')} />
           {me.paid_paise > 0 && me.ticket_code ? <ReceiptButton title="Event ticket" lines={[['Event', e.title], ['Ticket', me.ticket_code], ['Paid', `₹${(me.paid_paise / 100).toLocaleString('en-IN')}`]]} /> : null}

@@ -157,7 +157,7 @@ export default function Settings() {
         <SectionHeader title="Experience" />
         {(exp.data ?? []).map((x, i) => (
           <ListRow key={x.id} first={i === 0} title={x.title} subtitle={`${x.org}${x.started ? ' · ' + x.started + ' to ' + (x.ended || 'Present') : ''}`}
-            right={<Text onPress={async () => { await supabase.from('experiences').delete().eq('id', x.id); exp.reload(); }} style={{ color: c.faint, paddingLeft: 8 }} accessibilityRole="button" accessibilityLabel={`Remove ${x.title}`}>✕</Text>} />
+            right={<Text onPress={async () => { const { error } = await supabase.from('experiences').delete().eq('id', x.id); if (error) setErr(errorText(error)); exp.reload(); }} style={{ color: c.faint, paddingLeft: 8 }} accessibilityRole="button" accessibilityLabel={`Remove ${x.title}`}>✕</Text>} />
         ))}
         <Field label="Role" value={e.title} onChangeText={(v) => setE({ ...e, title: v })} maxLength={80} />
         <Field label="Organisation" value={e.org} onChangeText={(v) => setE({ ...e, org: v })} maxLength={80} />

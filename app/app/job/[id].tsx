@@ -43,7 +43,7 @@ export default function Job() {
     if (error) { setErr(errorText(error)); return; }          // the file stays attached so they can try again
     setResume(null); d.reload();
   }
-  async function withdraw() { if (!app) return; await supabase.from('applications').delete().eq('id', app.id); await purgeCleanup(supabase); d.reload(); }
+  async function withdraw() { if (!app) return; const { error } = await supabase.from('applications').delete().eq('id', app.id); if (error) return setErr(errorText(error)); await purgeCleanup(supabase); d.reload(); }
   return (
     <Screen header={<Header variant="inner" />} withNav={false}>
       <PageTitle title={job.title} badge={job.is_open ? 'Open' : 'Closed'} subtitle={[job.company?.name, job.work_mode, job.location, job.pay].filter(Boolean).join(' · ')}>

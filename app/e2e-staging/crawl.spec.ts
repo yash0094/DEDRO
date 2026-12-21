@@ -1,29 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
-import { readdirSync, statSync, mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { signIn, world } from './people';
+import { signIn } from './people';
+import { allRoutes } from './routes';
 
 // Opens EVERY screen of the app as every kind of person and checks that it does not crash, does not show broken text
 // ("undefined", "NaN", "[object Object]"), fits a small phone without sideways scrolling, and gives every button a name.
 // The list of screens is read from the app folder, so a new screen is included by itself.
-const ROOT = join(__dirname, '..', 'app');
-const IDS: Record<string, string> = { campaign: world.round, community: world.cm, company: world.co, 'company-intel': world.co, course: 'finance-basics', event: world.ev, idea: world.idea, investment: world.inv, job: world.job, listing: 'none', messages: world.ids.founder, person: world.ids.founder, post: world.po };
-export function allRoutes(): string[] {
-  const out: string[] = [];
-  const walk = (dir: string, base: string) => {
-    for (const f of readdirSync(dir)) {
-      const full = join(dir, f);
-      if (statSync(full).isDirectory()) { walk(full, /^\(.*\)$/.test(f) ? base : `${base}/${f}`); continue; }
-      if (!f.endsWith('.tsx') || f.startsWith('_')) continue;
-      const name = f.replace('.tsx', '');
-      const parent = base.split('/').filter(Boolean)[0] ?? '';
-      out.push(name === 'index' ? base || '/' : name === '[id]' ? `${base}/${IDS[parent]}` : `${base}/${name}`);
-    }
-  };
-  walk(ROOT, '');
-  return [...new Set(out)].sort();
-}
-
 const PEOPLE: [string, string, string | undefined][] = [
   ['guest', 'guest', undefined], ['member', 'member', 'user'], ['investor', 'investor', 'investor'], ['founder', 'founder', 'founder'], ['admin', 'admin', 'user'],
   ['new founder with nothing yet', 'founder2', 'founder'],
@@ -34,7 +17,7 @@ async function look(page: Page) {
   return page.evaluate(() => {
     const vis = (e: Element) => { const r = (e as HTMLElement).getBoundingClientRect(); const s = getComputedStyle(e as HTMLElement); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden'; };
     const name = (e: Element) => (e.getAttribute('aria-label') || (e as HTMLElement).innerText || (e as HTMLInputElement).placeholder || '').trim();
-    const pressable = [...document.querySelectorAll('[role=button],button,a[href],[role=link],[role=tab],[role=switch]')].filter(vis);
+    const pressable = Array.from(document.querySelectorAll('[role=button],button,a[href],[role=link],[role=tab],[role=switch]')).filter(vis);
     return { text: document.body.innerText, wide: document.documentElement.scrollWidth - document.documentElement.clientWidth,
       nameless: pressable.filter((e) => !name(e) && !e.querySelector('[aria-label]')).map((e) => (e as HTMLElement).outerHTML.slice(0, 160)), buttons: pressable.length };
   });

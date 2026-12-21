@@ -1,10 +1,9 @@
 import { router } from 'expo-router';
 import { useRef, useState } from 'react';
-import { Linking, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LogoMark } from '../src/components/Logo';
 import { Badge, Button } from '../src/components/ui';
-const SUPPORT_EMAIL = 'mdq793@gmail.com';
 import { bp, c, MAX_W, num, r, sp } from '../src/theme';
 
 /*
@@ -207,7 +206,8 @@ export default function Welcome() {
           <View style={{ flexDirection: 'row', gap: sp.xl, flexWrap: 'wrap' }}>
             <Text onPress={() => router.push('/privacy')} style={{ color: c.faint, fontSize: 13 }}>Privacy</Text>
             <Text onPress={() => router.push('/terms')} style={{ color: c.faint, fontSize: 13 }}>Terms</Text>
-            <Text onPress={() => Linking.openURL(`mailto:${SUPPORT_EMAIL}`).catch(() => {})} style={{ color: c.faint, fontSize: 13 }}>Contact</Text>
+            <Text onPress={() => router.push('/refunds')} style={{ color: c.faint, fontSize: 13 }}>Refunds</Text>
+            <Text onPress={() => router.push('/contact')} style={{ color: c.faint, fontSize: 13 }}>Contact</Text>
           </View>
         </View>
         <Text style={{ color: c.faint, fontSize: 12, lineHeight: 18 }}>

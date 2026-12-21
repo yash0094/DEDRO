@@ -59,6 +59,9 @@ jobs:
       - name: Admin and safety (roles, paused accounts, money pause, log, moderators, files, written permissions)
         working-directory: supabase/tests
         run: node admin.mjs
+      - name: One-paste update file (from older versions, twice, and a failure in the middle)
+        working-directory: supabase/tests
+        run: node update.mjs
       - name: Demo data (load, integrity, privacy rules, wipe)
         working-directory: supabase/tests
         run: |

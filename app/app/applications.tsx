@@ -1,11 +1,13 @@
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { Header } from '../src/components/Header';
 import { ago, Progress } from '../src/components/kit';
+import { TextAction } from '../src/components/TextAction';
 import { Badge, Button, Card, Empty, ErrorText, PageTitle, Screen, SectionHeader, Shimmer } from '../src/components/ui';
 import { useAuth } from '../src/lib/auth';
 import { purgeCleanup } from '../src/lib/cleanup';
-import { supabase } from '../src/lib/supabase';
+import { errorText, rpcOk, supabase } from '../src/lib/supabase';
 import { STAGE_LABEL, stageProgress, type Stage } from '../src/lib/stages';
 import { rows, useLoad } from '../src/lib/useLoad';
 import { c, sp } from '../src/theme';
@@ -13,6 +15,7 @@ import { c, sp } from '../src/theme';
 /** One tracker for everything you applied to: roles, funding interest, and event registrations. */
 export default function Applications() {
   const { uid } = useAuth();
+  const [err, setErr] = useState<string | null>(null);
   const d = useLoad(async () => {
     void purgeCleanup(supabase);   // delete resume files of applications that have closed
     const [ap, ci, rg] = await Promise.all([
@@ -30,7 +33,7 @@ export default function Applications() {
   return (
     <Screen header={<Header variant="inner" />} withNav={false}>
       <PageTitle title="Applications" subtitle={`${total} in progress or done`}><Button title="Find roles" size="sm" kind="secondary" onPress={() => router.push('/careers')} /></PageTitle>
-      <ErrorText text={d.err} />
+      <ErrorText text={err || d.err} />
       {!d.data ? <Shimmer width="100%" height={160} radius={12} /> : total === 0 ? <Empty title="Nothing yet" body="Roles you apply to, funding you pledge to and events you book appear here." /> : (
         <>
           {d.data.jobs.length ? <SectionHeader title="Roles" /> : null}
@@ -42,7 +45,7 @@ export default function Applications() {
               </View>
               <Progress value={stageProgress(a.status)} tone={a.status === 'hired' ? 'gain' : 'blue'} />
               <Text style={{ color: c.faint, fontSize: 12 }}>{a.resume_path ? 'Resume attached (deleted when this application closes)' : 'No resume attached (or already deleted)'}</Text>
-              {a.status !== 'hired' && a.status !== 'rejected' ? <Text onPress={async () => { await supabase.from('applications').delete().eq('id', a.id); await purgeCleanup(supabase); d.reload(); }} style={{ color: c.loss, fontSize: 12.5, fontWeight: '600' }}>Withdraw</Text> : null}
+              {a.status !== 'hired' && a.status !== 'rejected' ? <TextAction label="Withdraw" style={{ color: c.loss, fontSize: 12.5, fontWeight: '600' }} onPress={async () => { const { error } = await supabase.from('applications').delete().eq('id', a.id); if (error) return setErr(errorText(error)); setErr(null); await purgeCleanup(supabase); d.reload(); }} /> : null}
             </Card>
           ))}
           {d.data.funding.length ? <SectionHeader title="Funding pledges" /> : null}
@@ -50,7 +53,7 @@ export default function Applications() {
             <Card key={f.campaign_id} style={{ gap: 6 }}>
               <Text style={{ color: c.ink, fontWeight: '700' }} onPress={() => router.push(`/campaign/${f.campaign_id}`)}>{f.campaign?.title}</Text>
               <Text style={{ color: c.faint, fontSize: 12.5 }}>₹{Number(f.amount_rupees).toLocaleString('en-IN')} pledged · {ago(f.created_at)} · {f.settled === 'held' ? 'held' : f.settled === 'released' ? 'paid to company' : 'refunded'}</Text>
-              {f.settled === 'held' && f.campaign?.status === 'open' ? <Text onPress={async () => { await supabase.rpc('withdraw_pledge', { p_campaign: f.campaign_id }); d.reload(); }} style={{ color: c.loss, fontSize: 12.5, fontWeight: '600' }}>Withdraw and refund</Text> : null}
+              {f.settled === 'held' && f.campaign?.status === 'open' ? <TextAction label="Withdraw and refund" style={{ color: c.loss, fontSize: 12.5, fontWeight: '600' }} onPress={async () => { const e = await rpcOk('withdraw_pledge', { p_campaign: f.campaign_id }); setErr(e); d.reload(); }} /> : null}
             </Card>
           ))}
           {d.data.events.length ? <SectionHeader title="Events" /> : null}
