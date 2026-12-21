@@ -64,7 +64,7 @@ Not built yet (need your decision or a new Android build): push notifications, r
 - Fix found by the attack suite: signed-out visitors could call `owns_highlight()`.
 
 ## 22 December 2026: Quantum Nexus reskin and new logo
-- New mark (two interlocked hexagons, cyan-blue and silver) for the app icon, adaptive icon, splash, favicon, header, plus `app/public/logo.svg`.
+- New mark (the supplied crystal interlocked-hexagon logo, cut out of the supplied image) for the app icon, adaptive icon, splash, favicon, header.
 - Tagline "The Integrated World of Business" on the welcome page and sign-in (it was already on the opening screen).
 - Colour tokens replaced in `app/src/theme.ts` with the Quantum Nexus palette; leftover hard-coded colours (splash, nav bar, charts, certificates, Android/web theme colours) mapped to it. Borders were already switched off app-wide; only functional ones (selected, focus, checkboxes) remain.
 - No layout, text (apart from the tagline), feature, route or logic changes.
