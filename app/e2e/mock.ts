@@ -14,7 +14,7 @@ export type Opts = {
 };
 const CO = { id: 'c1', name: 'Atlas Innovations', tagline: 'Energy storage', logo_path: null, verified: true, status: 'approved', city: 'Bengaluru', industry: 'Energy', stage: 'series-a', team_size: 10, owner_id: 'u2', description: 'Energy storage', website: '', created_at: '2026-12-11T10:00:00Z' };
 const PROFILE = { id: UID, full_name: 'Aarav Menon', username: 'aarav', headline: '', bio: '', location: 'Bengaluru', website: '', linkedin: '', x_handle: '', skills: [], open_to: [], avatar_path: null, cover_path: null,
-  role: 'user', plan: 'free', created_at: new Date(Date.now() - 2 * 86400000).toISOString(), account_type: 'investor', kyc_verified: true, terms_accepted_at: '2026-12-20T00:00:00Z', terms_version: '2026-12', adult_confirmed_at: '2026-12-21T00:00:00Z' };
+  role: 'user', plan: 'free', created_at: new Date(Date.now() - 2 * 86400000).toISOString(), account_type: 'investor', kyc_verified: true, terms_accepted_at: '2026-12-20T00:00:00Z', terms_version: '2026-12', adult_confirmed_at: '2026-12-21T00:00:00Z', show_investor_count: false };
 const WALLET = { open: true, balance: 50000000, holder: 'Aarav Menon', frozen: false, added_month: 0, sent_today: 0, limits: { add_once: 100000, add_month: 500000, send_day: 200000, balance_max: 2500000, withdraw_once: 200000 } };
 const EVENT = { id: 'e1', title: 'Fintech pitch night', starts_at: new Date(Date.now() + 7 * 86400000).toISOString(), venue: 'Koramangala', online: false, kind: 'event', description: 'Five founders pitch.', recap: '', recording_url: '', capacity: 80, created_by: 'u2', cover_path: null, price_rupees: 500 };
 const CAMP = { id: 'k1', company_id: 'c1', title: 'Seed round', summary: 'Scaling storage.', target_rupees: 5000000, min_ticket: 10000, closes_on: '2027-02-01', status: 'open', created_at: '2026-12-10T00:00:00Z', company: CO };
@@ -33,7 +33,7 @@ export async function mockBackend(page: Page, o: Opts = {}) {
   const rpcDefault: Record<string, (b: Record<string, unknown>) => unknown> = {
     wallet_status: () => WALLET, event_seats: () => 12, campaign_progress: () => [{ interested: 1250000, investors: 4 }],
     admin_wallets: () => WALLETS, admin_usage: () => ({ db_bytes: 1e8, storage_bytes: 1e8, db_limit: 524288000, storage_limit: 1073741824, members: 12 }),
-    admin_wallet_entries: () => [], accept_terms: () => 'ok', confirm_adult: () => 'ok', export_my_data: () => ({ profile: { id: UID } }), purge_old_data: () => ({ old_guest_accounts: 2, old_read_notifications: 0, old_closed_tickets: 0, old_screen_time_days: 0 }), book_event: () => 'ok', pledge_campaign: () => 'ok', admin_reset_wallet: () => 'ok', kyc_requests: () => [],
+    admin_wallet_entries: () => [], accept_terms: () => 'ok', confirm_adult: () => 'ok', investor_count: () => null, export_my_data: () => ({ profile: { id: UID } }), purge_old_data: () => ({ old_guest_accounts: 2, old_read_notifications: 0, old_closed_tickets: 0, old_screen_time_days: 0 }), book_event: () => 'ok', pledge_campaign: () => 'ok', admin_reset_wallet: () => 'ok', kyc_requests: () => [],
   };
   await page.addInitScript(({ s, guest }) => {
     localStorage.setItem('sb-placeholder-auth-token', JSON.stringify(s));

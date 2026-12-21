@@ -10,7 +10,8 @@ import { PostCard, type FeedPost } from './PostCard';
 import { Badge, Button, Card, Chip, Empty, ListRow, SectionHeader, Segmented, StatTile } from './ui';
 
 export type Experience = { id: string; title: string; org: string; started: string; ended: string; description: string };
-export type ProfileStats = { connections: number; followers: number; posts: number; reputation: number };
+/** investors is null when the owner keeps it private (the server returns null), so the tile is not drawn at all. */
+export type ProfileStats = { connections: number; followers: number; posts: number; reputation: number; investors: number | null };
 
 /** Profile page used for your own profile (with Your view / Public view) and for other people. */
 export function ProfileView({ p, exp, posts, stats, own, actions, activity, bookmarks, onChanged }: {
@@ -24,6 +25,9 @@ export function ProfileView({ p, exp, posts, stats, own, actions, activity, book
     ['Profile photo', !!p.avatar_path], ['Cover image', !!p.cover_path], ['Headline', !!p.headline], ['About', !!p.bio], ['Location', !!p.location],
     ['LinkedIn or X', !!(p.linkedin || p.x_handle)], ['Three skills', p.skills.length >= 3], ['Experience', exp.length > 0],
   ];
+  // Investors: the owner sees it in "Your view"; everyone else (and the owner's "Public view") only when the owner switched it on.
+  const showInvestors = stats.investors !== null && (own && !pub ? true : !!p.show_investor_count);
+  const tile = showInvestors ? { minWidth: 0, flexBasis: '30%' as const, padding: sp.sm + 2 } : { minWidth: 0 };
   const strength = Math.round((checks.filter((x) => x[1]).length / checks.length) * 100);
   const badges = [
     ['First post', stats.posts > 0, 'Shared something'], ['Connector', stats.connections >= 5, '5 connections'],
@@ -66,11 +70,12 @@ export function ProfileView({ p, exp, posts, stats, own, actions, activity, book
             {p.linkedin ? <Chip label="↗ LinkedIn" onPress={() => Linking.openURL(p.linkedin).catch(() => {})} /> : null}
             {p.x_handle ? <Chip label={`↗ X @${p.x_handle}`} onPress={() => Linking.openURL(`https://x.com/${p.x_handle}`).catch(() => {})} /> : null}
           </View>
-          <View style={{ flexDirection: 'row', gap: sp.sm }}>
-            <StatTile label="Connections" value={String(stats.connections)} style={{ minWidth: 0 }} onPress={own ? () => router.push('/network') : undefined} />
-            <StatTile label="Followers" value={String(stats.followers)} style={{ minWidth: 0 }} />
-            <StatTile label="Posts" value={String(stats.posts)} style={{ minWidth: 0 }} />
-            <StatTile label="Reputation" value={String(stats.reputation)} style={{ minWidth: 0 }} />
+          <View style={{ flexDirection: 'row', gap: sp.sm, flexWrap: 'wrap' }}>
+            <StatTile label="Connections" value={String(stats.connections)} style={tile} onPress={own ? () => router.push('/network') : undefined} />
+            <StatTile label="Followers" value={String(stats.followers)} style={tile} />
+            <StatTile label="Posts" value={String(stats.posts)} style={tile} />
+            <StatTile label="Reputation" value={String(stats.reputation)} style={tile} />
+            {showInvestors ? <StatTile label="Investors" value={String(stats.investors)} style={tile} sub={own ? (p.show_investor_count ? 'Public' : 'Only you') : undefined} /> : null}
           </View>
         </View>
       </View>

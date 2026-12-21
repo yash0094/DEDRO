@@ -97,6 +97,13 @@ First run the setup SQL in Supabase (`ADMIN_EMAIL=... bash scripts/make-setup-sq
 - [ ] Switch it Off: "Counted so far" disappears, and the person leaves the admin list
 - [ ] A guest does not see the Parental control card
 
+## Investors on the profile
+- [ ] Settings (Account) > Profile visibility: the switch "Show investment count on public profile" is OFF for a new account
+- [ ] Your own profile (Your view) shows an Investors box marked "Only you"; Public view does NOT show it
+- [ ] Switch it ON: Public view now shows it, and another account that opens your profile sees it
+- [ ] Switch it OFF: another account no longer sees the box or the word Investors
+- [ ] Nobody can see which companies or how much, only the number
+
 ## Privacy and compliance
 - [ ] New account: "One quick thing" has two boxes. The button stays grey until BOTH are ticked (terms and 18+)
 - [ ] An existing account sees that screen once more (to confirm 18+), then never again

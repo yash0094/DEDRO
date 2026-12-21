@@ -3,6 +3,6 @@
   "private": true,
   "type": "module",
   "description": "Database tests and attack suite (run on a throw-away Postgres in memory).",
-  "scripts": { "test": "node run.mjs", "attacks": "node attacks.mjs", "money": "node money.mjs", "migrations": "node migrations.mjs", "resume": "node resume.mjs", "screentime": "node screentime.mjs", "compliance": "node compliance.mjs" },
+  "scripts": { "test": "node run.mjs", "attacks": "node attacks.mjs", "money": "node money.mjs", "migrations": "node migrations.mjs", "resume": "node resume.mjs", "screentime": "node screentime.mjs", "compliance": "node compliance.mjs", "investors": "node investors.mjs" },
   "dependencies": { "@electric-sql/pglite": "0.6.3" }
 }

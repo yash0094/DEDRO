@@ -19,7 +19,8 @@ export async function loadProfile(id: string) {
   const owned = await supabase.from('companies').select('id').eq('owner_id', id);
   const ids = rows(owned).map((x) => x.id as string);
   const fol = ids.length ? await supabase.from('follows').select('user_id', { count: 'exact', head: true }).in('company_id', ids) : { count: 0 };
+  const inv = await supabase.rpc('investor_count', { p_user: id });  // a number for the owner, or when the owner made it public; otherwise null
   const connections = cons.count ?? 0;
-  const stats: ProfileStats = { connections, followers: fol.count ?? 0, posts: list.length, reputation: list.length * 10 + connections * 5 + reactions * 2 };
+  const stats: ProfileStats = { connections, followers: fol.count ?? 0, posts: list.length, reputation: list.length * 10 + connections * 5 + reactions * 2, investors: typeof inv.data === 'number' ? inv.data : null };
   return { profile: p.data as Profile | null, exp: rows(exp) as Experience[], posts: list, stats };
 }

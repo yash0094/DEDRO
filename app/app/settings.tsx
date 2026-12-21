@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, Switch, Text, View } from 'react-native';
 import { Header } from '../src/components/Header';
 import { Glyph } from '../src/components/icons';
 import { MODES, setMode, useMode } from '../src/lib/mode';
@@ -31,6 +31,17 @@ export default function Settings() {
       linkedin: profile.linkedin, x_handle: profile.x_handle, skills: profile.skills.join(', '), open_to: profile.open_to.join(', ') });
     setImg({ avatar_path: profile.avatar_path, cover_path: profile.cover_path });
   }, [profile]);
+  // Profile visibility: saved the moment the switch moves, so the profile changes immediately. Off by default.
+  const [showInv, setShowInv] = useState(false);
+  const [invBusy, setInvBusy] = useState(false);
+  useEffect(() => { setShowInv(!!profile?.show_investor_count); }, [profile?.show_investor_count]);
+  async function flipInvestors(on: boolean) {
+    setErr(null); setInvBusy(true); setShowInv(on);
+    const { error } = await supabase.from('profiles').update({ show_investor_count: on }).eq('id', uid);
+    setInvBusy(false);
+    if (error) { setShowInv(!on); return setErr(errorText(error)); }
+    refreshProfile();
+  }
   const set = (k: keyof typeof f) => (v: string) => setF({ ...f, [k]: v });
 
   async function save() {
@@ -102,6 +113,17 @@ export default function Settings() {
       <ErrorText text={err} />
       {msg ? <Text style={{ color: c.gain, fontWeight: '700' }}>{msg}</Text> : null}
       <Button title="Save profile" busy={busy} onPress={save} />
+
+      <Card style={{ gap: sp.sm }}>
+        <SectionHeader title="Profile visibility" caption="You decide who can see how many companies you have invested in. Only the number can ever be shown, never which companies or how much." />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: sp.md }}>
+          <View style={{ flex: 1 }}>
+            <Text style={{ color: c.ink, fontWeight: '700' }}>Show investment count on public profile</Text>
+            <Text style={{ color: c.faint, fontSize: 12.5 }}>{showInv ? 'On: everyone who opens your profile sees Investors.' : 'Off: only you see Investors. Other people do not see the number or the label.'}</Text>
+          </View>
+          <Switch value={showInv} disabled={invBusy} onValueChange={flipInvestors} trackColor={{ true: c.amethyst, false: c.active }} accessibilityLabel="Show investment count on public profile" />
+        </View>
+      </Card>
 
       <Card style={{ gap: sp.md }}>
         <SectionHeader title="Experience" />

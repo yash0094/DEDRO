@@ -15,6 +15,7 @@
 | `docs/BREACH_PLAN.md` | What to do if personal data leaks (72-hour report) |
 | `docs/DATA_RETENTION.md` | How long each kind of data is kept, and how to run the cleanup |
 | `supabase/tests/compliance.mjs` | 22 checks: 18+, download my data, cleanup |
+| `supabase/tests/investors.mjs` | 19 checks: Investors count is private unless the owner switches it on |
 | `supabase/tests/screentime.mjs` | 34 screen time checks: opt-in only, admin only, switching off deletes |
 | `supabase/tests/resume.mjs` | 32 resume checks: private, open applications only, queued for deletion |
 | `supabase/tests/migrations.mjs` | Migration tests: keeps data, refuses double run and wrong order |
