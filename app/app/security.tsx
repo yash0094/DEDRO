@@ -2,12 +2,14 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Switch, Text, View } from 'react-native';
 import { Header } from '../src/components/Header';
-import { Badge, Button, Card, ErrorText, Field, ListRow, Notice, PageTitle, Screen, SectionHeader } from '../src/components/ui';
+import { Badge, Button, Card, ErrorText, Field, ListRow, Notice, PageTitle, Screen, SectionHeader, Segmented } from '../src/components/ui';
 import { useAuth } from '../src/lib/auth';
 import { rpcOk, supabase } from '../src/lib/supabase';
 import { removeMyFiles } from '../src/lib/upload';
+import { useLoad } from '../src/lib/useLoad';
 import { c, sp } from '../src/theme';
-import { deviceSecured, lockEnabled, setLockEnabled, supported, unlock } from '../src/lib/applock';
+import { deviceSecured, getLockDelay, type LockDelay, lockEnabled, setLockDelay, setLockEnabled, supported, unlock } from '../src/lib/applock';
+import { announceSharing, fmtDuration } from '../src/lib/screenTime';
 
 /** Sign-in details, sign out, delete account. Admins also get the admin console here. */
 export default function Security() {
@@ -17,7 +19,25 @@ export default function Security() {
   const [busy, setBusy] = useState(false);
   const email = session?.user.email;
   const [lock, setLock] = useState<{ on: boolean; secured: boolean } | null>(null);
-  useEffect(() => { if (supported) Promise.all([lockEnabled(), deviceSecured()]).then(([on, secured]) => setLock({ on, secured })); }, []);
+  const [delay, setDelay] = useState<LockDelay>('now');
+  useEffect(() => { if (supported) Promise.all([lockEnabled(), deviceSecured(), getLockDelay()]).then(([on, secured, d]) => { setLock({ on, secured }); setDelay(d); }); }, []);
+  // Screen time sharing (parental control): off unless the person switches it on.
+  const st = useLoad(async () => {
+    if (!uid || isGuest) return null;
+    const [k, d] = await Promise.all([supabase.from('screen_time_consent').select('enabled').eq('user_id', uid).maybeSingle(), supabase.from('screen_time_daily').select('day,seconds').order('day', { ascending: false }).limit(30)]);
+    const days = (d.data ?? []) as { day: string; seconds: number }[];
+    const today = new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10); // Indian date, same as the database
+    const since = (n: number) => days.filter((x) => (Date.parse(today) - Date.parse(x.day)) / 86400000 < n).reduce((a, x) => a + x.seconds, 0);
+    return { on: !!k.data?.enabled, today: since(1), week: since(7), month: since(30) };
+  }, [uid, isGuest]);
+  const [stBusy, setStBusy] = useState(false);
+  async function flipShare(v: boolean) {
+    setStBusy(true); setErr(null);
+    const e = await rpcOk('set_screen_time_sharing', { p_on: v });
+    setStBusy(false);
+    if (e) return setErr(e);
+    announceSharing(v); st.reload();
+  }
   async function flipLock(v: boolean) {
     if (!(await unlock(v ? 'Turn on app lock' : 'Turn off app lock'))) return; // changing it needs the fingerprint or PIN too
     await setLockEnabled(v); setLock((l) => (l ? { ...l, on: v } : l));
@@ -35,7 +55,7 @@ export default function Security() {
     <Screen header={<Header variant="inner" />} withNav={false}>
       <PageTitle title="Security" subtitle="Your sign-in and account." />
       <Card style={{ gap: sp.sm }}>
-        <SectionHeader title="App lock" caption="Open DEDRO only with your fingerprint, face, or phone PIN, pattern or password. Locks again after 30 seconds away." />
+        <SectionHeader title="App lock" caption="Open DEDRO only with your fingerprint, face, or phone PIN, pattern or password. Asks again each time you come back to the app." />
         {!supported ? <Text style={{ color: c.faint, fontSize: 13 }}>Available in the DEDRO phone app.</Text> : !lock ? null : !lock.secured ? (
           <Notice tone="caution" text="Your phone has no screen lock. Set a fingerprint, PIN, pattern or password in your phone settings, then come back to turn this on." />
         ) : (
@@ -44,7 +64,29 @@ export default function Security() {
             <Switch value={lock.on} onValueChange={flipLock} trackColor={{ true: c.amethyst, false: c.active }} accessibilityLabel="App lock" />
           </View>
         )}
+        {supported && lock?.on ? (
+          <View style={{ gap: 6 }}>
+            <Text style={{ color: c.faint, fontSize: 12.5 }}>Ask for it</Text>
+            <Segmented value={delay} onChange={async (d) => { if (!(await unlock('Change app lock'))) return; setDelay(d); await setLockDelay(d); }} options={[['now', 'Every time'], ['30s', 'After 30 seconds away']]} />
+            {delay === '30s' ? <Text style={{ color: c.faint, fontSize: 12 }}>Handy when you pick a photo or file, which briefly leaves the app.</Text> : null}
+          </View>
+        ) : null}
       </Card>
+      {!isGuest ? (
+        <Card style={{ gap: sp.sm }}>
+          <SectionHeader title="Parental control: share my screen time" caption="Off by default. When you switch it on, the DEDRO admin can see how long this app is open for you: today, the last 7 days and the last 30 days. Only the time is shared, never what you do. Switch it off any time and your saved time is deleted." />
+          {!st.data ? null : (
+            <>
+              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <Text style={{ color: c.ink, flex: 1, fontWeight: '600' }}>{st.data.on ? 'On: shared with the admin' : 'Off'}</Text>
+                <Switch value={st.data.on} disabled={stBusy} onValueChange={flipShare} trackColor={{ true: c.amethyst, false: c.active }} accessibilityLabel="Share my screen time with the admin" />
+              </View>
+              {st.data.on ? <Text style={{ color: c.muted, fontSize: 13 }}>Counted so far: today {fmtDuration(st.data.today)} · 7 days {fmtDuration(st.data.week)} · 30 days {fmtDuration(st.data.month)}</Text> : null}
+            </>
+          )}
+          <ErrorText text={st.err} />
+        </Card>
+      ) : null}
       <Card style={{ gap: 0 }}>
         <ListRow first title="Signed in as" value={isGuest ? 'Guest' : email ?? 'Google account'} />
         <ListRow title="Sign-in protection" subtitle="Every sign-in passes a Cloudflare bot check" right={<Badge label="On" tone="gain" />} />

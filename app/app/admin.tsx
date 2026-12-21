@@ -10,6 +10,7 @@ import { errorText, supabase } from '../src/lib/supabase';
 import { openDoc } from '../src/lib/docs';
 import { ID_LABELS } from '../src/components/KycForm';
 import { rows, useLoad } from '../src/lib/useLoad';
+import { fmtDuration } from '../src/lib/screenTime';
 import { c, sp } from '../src/theme';
 
 type WalletRow = { user_id: string; holder_name: string; username: string | null; balance_paise: number; frozen: boolean; created_at: string };
@@ -40,7 +41,7 @@ function WalletEntries({ userId }: { userId?: string }) {
 /** Admin console: approve companies, handle reports, answer support. The database only lets admins do these. */
 export default function Admin() {
   const { profile, uid } = useAuth();
-  const [tab, setTab] = useState<'companies' | 'kyc' | 'wallets' | 'reports' | 'tickets'>('companies');
+  const [tab, setTab] = useState<'companies' | 'kyc' | 'wallets' | 'reports' | 'tickets' | 'time'>('companies');
   const [look, setLook] = useState<WalletRow | null>(null);
   const [fz, setFz] = useState<WalletRow | null>(null);
   const [freezeWhy, setFreezeWhy] = useState('');
@@ -51,7 +52,7 @@ export default function Admin() {
   const [reply, setReply] = useState<Record<string, string>>({});
   const [err, setErr] = useState<string | null>(null);
   const d = useLoad(async () => {
-    const [cos, reps, tks, users, wal, use, kyc] = await Promise.all([
+    const [cos, reps, tks, users, wal, use, kyc, tm] = await Promise.all([
       supabase.from('companies').select('id,name,industry,city,status,verified,created_at').neq('status', 'approved').order('created_at'),
       supabase.from('reports').select('*').eq('status', 'open').order('created_at'),
       supabase.from('support_tickets').select('*').neq('status', 'closed').order('created_at'),
@@ -59,8 +60,9 @@ export default function Admin() {
       supabase.rpc('admin_wallets'),
       supabase.rpc('admin_usage'),
       supabase.from('kyc_requests').select('user_id,legal_name,dob,id_type,doc_path,status,submitted_at,person:profiles!kyc_requests_user_id_fkey(full_name,username)').eq('status', 'pending').order('submitted_at'),
+      supabase.rpc('admin_screen_time'),
     ]);
-    return { wallets: (wal.data ?? []) as WalletRow[], usage: (use.data ?? null) as Usage | null, cos: rows(cos) as { id: string; name: string; industry: string; city: string; status: string; created_at: string }[],
+    return { time: (tm.data ?? []) as { person_id: string; full_name: string; username: string | null; today_s: number; week_s: number; month_s: number; shared_since: string }[], wallets: (wal.data ?? []) as WalletRow[], usage: (use.data ?? null) as Usage | null, cos: rows(cos) as { id: string; name: string; industry: string; city: string; status: string; created_at: string }[],
       reps: rows(reps) as { id: string; target_type: string; target_id: string; reason: string; created_at: string }[],
       tks: rows(tks) as { id: string; kind: string; message: string; status: string; created_at: string }[], users: users.count ?? 0,
       kyc: rows(kyc) as unknown as { user_id: string; legal_name: string; dob: string; id_type: string; doc_path: string; submitted_at: string; person: { full_name: string; username: string | null } | null }[] };
@@ -75,7 +77,7 @@ export default function Admin() {
         <StatTile label="KYC to review" value={String(d.data?.kyc.length ?? '—')} /><StatTile label="Open reports" value={String(d.data?.reps.length ?? '—')} /><StatTile label="Open tickets" value={String(d.data?.tks.length ?? '—')} />
       </View>
       {d.data?.usage ? <StorageWarning u={d.data.usage} /> : null}
-      <Segmented value={tab} onChange={setTab} options={[['companies', 'Companies'], ['kyc', 'KYC'], ['wallets', 'Wallets'], ['reports', 'Reports'], ['tickets', 'Support']]} />
+      <Segmented value={tab} onChange={setTab} options={[['companies', 'Companies'], ['kyc', 'KYC'], ['wallets', 'Wallets'], ['reports', 'Reports'], ['tickets', 'Support'], ['time', 'Screen time']]} />
       <ErrorText text={err || d.err} />
       {!d.data ? <Shimmer width="100%" height={160} radius={12} /> : tab === 'companies' ? (d.data.cos.length === 0 ? <Empty title="Nothing to review" body="New companies appear here." /> : d.data.cos.map((x) => (
         <Card key={x.id} style={{ gap: sp.sm }}>
@@ -125,7 +127,20 @@ export default function Admin() {
             <Button title="Mark resolved" size="sm" onPress={() => act(supabase.from('reports').update({ status: 'resolved' }).eq('id', x.id))} />
           </View>
         </Card>
-      ))) : d.data.tks.length === 0 ? <Empty title="No open tickets" body="Support messages appear here." /> : d.data.tks.map((x) => (
+      ))) : tab === 'time' ? (
+        <>
+          <Notice text="Only people who switched on 'Share my screen time' (Security) appear here. The time is how long DEDRO was open, counted by the app itself. Days follow Indian time." />
+          {d.data.time.length === 0 ? <Empty title="Nobody is sharing yet" body="People who switch on Parental control in Security appear here." icon="shield" /> : d.data.time.map((x) => (
+            <Card key={x.person_id} style={{ gap: sp.sm }}>
+              <Text style={{ color: c.ink, fontWeight: '800' }} onPress={() => router.push(`/person/${x.person_id}`)}>{x.full_name || 'No name'}{x.username ? ` · @${x.username}` : ''}</Text>
+              <View style={{ flexDirection: 'row', gap: sp.md, flexWrap: 'wrap' }}>
+                <StatTile label="Today" value={fmtDuration(Number(x.today_s))} /><StatTile label="Last 7 days" value={fmtDuration(Number(x.week_s))} /><StatTile label="Last 30 days" value={fmtDuration(Number(x.month_s))} />
+              </View>
+              <Text style={{ color: c.faint, fontSize: 12 }}>Sharing since {ago(x.shared_since)}.</Text>
+            </Card>
+          ))}
+        </>
+      ) : d.data.tks.length === 0 ? <Empty title="No open tickets" body="Support messages appear here." /> : d.data.tks.map((x) => (
         <Card key={x.id} style={{ gap: sp.sm }}>
           <Text style={{ color: c.ink, fontWeight: '700' }}>{x.kind} · {ago(x.created_at)}</Text>
           <Text style={{ color: c.muted }}>{x.message}</Text>

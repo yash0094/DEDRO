@@ -35,6 +35,9 @@ jobs:
       - name: Resume rules (private, open applications only, queued for deletion)
         working-directory: supabase/tests
         run: node resume.mjs
+      - name: Screen time sharing rules (opt-in, admin only, off deletes)
+        working-directory: supabase/tests
+        run: node screentime.mjs
       - name: Random money test (5 seeds x 400 actions, money must be conserved)
         working-directory: supabase/tests
         run: node money.mjs

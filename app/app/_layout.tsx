@@ -5,6 +5,7 @@ import { Platform, Text, TextInput, View, useWindowDimensions } from 'react-nati
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AnimatedSplash } from '../src/components/AnimatedSplash';
 import { AppLock } from '../src/components/AppLock';
+import { ScreenTimeTracker } from '../src/components/ScreenTimeTracker';
 import { Sidebar } from '../src/components/Sidebar';
 import { Loading } from '../src/components/ui';
 import { AuthProvider, useAuth } from '../src/lib/auth';
@@ -86,7 +87,7 @@ export default function Root() {
   return (
     <SafeAreaProvider style={{ backgroundColor: c.obsidian }}>
       <StatusBar style="light" />
-      <AuthProvider><Gate /><AppLock /><AnimatedSplash /></AuthProvider>
+      <AuthProvider><Gate /><AppLock /><ScreenTimeTracker /><AnimatedSplash /></AuthProvider>
     </SafeAreaProvider>
   );
 }

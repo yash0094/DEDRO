@@ -88,3 +88,12 @@ First run the setup SQL in Supabase (`ADMIN_EMAIL=... bash scripts/make-setup-sq
 - [ ] The storage banner shows database and file use (turns amber at 80%)
 - [ ] Reports: Open post, Delete post, Mark resolved; Support: reply, close
 - [ ] A normal user opening /admin sees "Admins only"
+
+## App lock and screen time (needs the Android build for the lock)
+- [ ] Phone app: Security > App lock is On. Close the app, open it again: it asks for fingerprint or phone PIN every time. "Sign out instead" works on the lock screen
+- [ ] Security > "Ask for it": choose "After 30 seconds away", leave the app for 5 seconds and come back: no ask. Choose "Every time": it asks again
+- [ ] Security > Parental control: it is Off by default. Switch it On with a normal account, use the app for 2 minutes, then see "Counted so far" grow
+- [ ] As the admin: Admin > Screen time shows that person with Today, Last 7 days, Last 30 days. A person who did not switch it on is NOT in the list
+- [ ] Switch it Off: "Counted so far" disappears, and the person leaves the admin list
+- [ ] A guest does not see the Parental control card
+

@@ -95,3 +95,10 @@ See `docs/SECURITY_REPORT.md`: 43 database attacks, 7 website attacks, a live re
 - The database cannot delete a real file by itself (Supabase deletes real files only through its Storage API). It puts the file on a private "to delete" list (`file_cleanup`) and the applicant's app deletes the real file the next time they open the app (they get a notification when the stage changes). Until then the file sits in their own private folder, which nobody else can open.
 - Known limits: if the applicant never opens the app again, the file stays in their private folder until they delete their account. A file uploaded but never submitted (they leave the apply screen) also stays in their folder. Both are visible only to them. A scheduled server cleanup would close this gap later.
 - Tests: `supabase/tests/resume.mjs` (32 checks), `app/src/lib/cleanup.test.ts`.
+
+## App lock and screen time (December 2026)
+- **App lock** (phone app only): fingerprint, face or the phone's own PIN, pattern or password, asked every time you come back to the app (or after 30 seconds away, if chosen). The phone does the check; DEDRO stores no password. It protects the screen on a lost or borrowed phone. It does not replace sign-in and does not protect the website.
+- **Parental control (screen time sharing)** is opt-in by the person themselves. Only the seconds the app was open are sent. Only admins can read totals, only through one function, and only for people who switched it on. Switching it off deletes that person's saved time. Guests are never counted.
+- Known limits: the time is counted by the app itself, so a technically skilled person could tamper with their own numbers. For strong parental control on a child's phone, use the phone's own tools (for example Google Family Link). If this is used for people under 18, the Privacy Policy needs a lawyer-checked line about it first.
+- Tests: `supabase/tests/screentime.mjs` (34 checks, a planted-bug run proved it fails when the admin check or the write block is removed), `app/src/lib/screenTime.test.ts` (10).
+

@@ -4,7 +4,15 @@ import { Platform } from 'react-native';
 
 /** App lock (phones only): fingerprint, face, or the phone's PIN, pattern or password. Saved on this device. */
 const KEY = 'dedro.appLock';
-export const AFTER_MS = 30_000; // lock again after this long in the background
+import type { LockDelay } from './lockRule';
+export { shouldRelock } from './lockRule';
+export type { LockDelay } from './lockRule';
+const DELAY_KEY = 'dedro.appLockDelay';
+export async function getLockDelay(): Promise<LockDelay> {
+  const v = await AsyncStorage.getItem(DELAY_KEY).catch(() => null);
+  return v === '30s' ? '30s' : 'now';
+}
+export async function setLockDelay(d: LockDelay) { await AsyncStorage.setItem(DELAY_KEY, d).catch(() => {}); }
 
 export const supported = Platform.OS !== 'web';
 
