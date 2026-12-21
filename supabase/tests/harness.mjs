@@ -27,3 +27,9 @@ export const q = async (sql, params) => (await db.query(sql, params)).rows;
 export const ok = (name, cond) => { if (cond) { S.pass++; } else { S.fail++; console.log('FAIL', name); } };
 export const blocked = async (name, fn) => { try { await fn(); S.fail++; console.log('FAIL (allowed)', name); } catch { S.pass++; } };
 export const val = async (sql) => Object.values((await db.query(sql)).rows[0])[0];
+
+// Optional: DEMO_SEED=0.05 node attacks.mjs  -> the same tests, but on a database already full of the demo seed.
+if (process.env.DEMO_SEED) {
+  const { loadInto } = await import('../../scripts/demo/load.mjs');
+  await loadInto(async (sql, p) => (await db.query(sql, p)).rows, { scale: Number(process.env.DEMO_SEED), log: () => {} });
+}

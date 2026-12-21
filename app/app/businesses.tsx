@@ -6,11 +6,11 @@ import { Badge, Button, Card, Chip, Empty, ErrorText, ListRow, PageTitle, Screen
 import { useAuth } from '../src/lib/auth';
 import { errorText, supabase } from '../src/lib/supabase';
 import { whereAmI } from '../src/lib/locate';
-import { kmToCity } from '../src/lib/places';
+import { km, kmToCity } from '../src/lib/places';
 import { rows, useLoad } from '../src/lib/useLoad';
 import { c, r, sp } from '../src/theme';
 
-type Co = { id: string; name: string; tagline: string; industry: string; city: string; verified: boolean; logo_path: string | null };
+type Co = { id: string; name: string; tagline: string; industry: string; city: string; verified: boolean; logo_path: string | null; lat?: number | null; lng?: number | null };
 
 /** Company directory: search, filter by industry and city, verified only, follow. */
 export default function Businesses() {
@@ -31,16 +31,16 @@ export default function Businesses() {
     else { setErr(null); setMe(w); setCity('All'); }
   }
   const d = useLoad(async () => {
-    const [cos, fo] = await Promise.all([
-      supabase.from('companies').select('id,name,tagline,industry,city,verified,logo_path').eq('status', 'approved').order('name').limit(300),
-      supabase.from('follows').select('company_id').eq('user_id', uid),
-    ]);
-    return { cos: rows(cos) as Co[], follows: new Set(rows(fo).map((x) => x.company_id as string)) };
+    // lat/lng give a street-level "near me"; if that column is not there yet, fall back to the plain list.
+    const list = (cols: string) => supabase.from('companies').select(cols).eq('status', 'approved').order('name').limit(300);
+    let [cos, fo] = await Promise.all([list('id,name,tagline,industry,city,verified,logo_path,lat,lng'), supabase.from('follows').select('company_id').eq('user_id', uid)]);
+    if (cos.error) cos = await list('id,name,tagline,industry,city,verified,logo_path');
+    return { cos: rows(cos) as unknown as Co[], follows: new Set(rows(fo).map((x) => x.company_id as string)) };
   }, [uid]);
   const cos = d.data?.cos ?? [];
   const industries = ['All', ...new Set(cos.map((x) => x.industry).filter(Boolean))];
   const cities = ['All', ...new Set(cos.map((x) => x.city).filter(Boolean))];
-  const away = (x: Co) => (me ? kmToCity(me, x.city) : null);
+  const away = (x: Co) => (me ? (x.lat != null && x.lng != null ? km(me, [x.lat, x.lng]) : kmToCity(me, x.city)) : null);
   const shown = cos.filter((x) => (industry === 'All' || x.industry === industry) && (city === 'All' || x.city === city) && (!verified || x.verified)
     && (!q.trim() || `${x.name} ${x.tagline}`.toLowerCase().includes(q.trim().toLowerCase())))
     .sort((a, b) => (me ? (away(a) ?? 1e9) - (away(b) ?? 1e9) : 0));

@@ -14,7 +14,7 @@ import { fmtDuration } from '../src/lib/screenTime';
 import { c, sp } from '../src/theme';
 
 type WalletRow = { user_id: string; holder_name: string; username: string | null; balance_paise: number; frozen: boolean; created_at: string };
-type Usage = { db_bytes: number; storage_bytes: number; db_limit: number; storage_limit: number; members: number };
+type Usage = { db_bytes: number; storage_bytes: number; db_limit: number; storage_limit: number; members: number; demo_members?: number; demo_companies?: number };
 const mb = (b: number) => (b / 1048576).toFixed(b < 10485760 ? 1 : 0) + ' MB';
 
 /** Warns when the free plan is nearly full (80% or more), before uploads or saves start failing. */
@@ -22,8 +22,10 @@ function StorageWarning({ u }: { u: Usage }) {
   const dbPct = u.db_bytes / u.db_limit, stPct = u.storage_bytes / u.storage_limit;
   const worst = Math.max(dbPct, stPct);
   const text = `Database ${mb(u.db_bytes)} of ${mb(u.db_limit)} (${Math.round(dbPct * 100)}%) · Files ${mb(u.storage_bytes)} of ${mb(u.storage_limit)} (${Math.round(stPct * 100)}%)`;
-  if (worst < 0.8) return <Text style={{ color: c.faint, fontSize: 12.5 }}>{text}</Text>;
-  return <Notice tone="caution" text={`${worst >= 0.95 ? 'Almost full' : 'Filling up'}: ${text}. Free up space or move to a bigger plan before it fills.`} />;
+  const demo = (u.demo_members ?? 0) + (u.demo_companies ?? 0) > 0
+    ? <Text style={{ color: c.faint, fontSize: 12.5 }}>Demo data: {u.demo_members} test members and {u.demo_companies} test companies are loaded (all marked is_demo; one script removes them). Real members: {u.members}.</Text> : null;
+  if (worst < 0.8) return <><Text style={{ color: c.faint, fontSize: 12.5 }}>{text}</Text>{demo}</>;
+  return <><Notice tone="caution" text={`${worst >= 0.95 ? 'Almost full' : 'Filling up'}: ${text}. Free up space or move to a bigger plan before it fills.`} />{demo}</>;
 }
 
 function WalletEntries({ userId }: { userId?: string }) {

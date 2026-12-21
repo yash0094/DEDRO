@@ -13,7 +13,8 @@
     "compliance": "node compliance.mjs",
     "investors": "node investors.mjs",
     "feed": "node feed.mjs",
-    "vault": "node vault.mjs"
+    "vault": "node vault.mjs",
+    "demo": "node demo.mjs"
   },
   "dependencies": {
     "@electric-sql/pglite": "0.6.3"

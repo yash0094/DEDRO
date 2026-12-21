@@ -37,3 +37,4 @@ cd app && eas build -p android --profile preview   # Android build (last, by you
 
 - VAULT, CIRCLE, CORE, CREDO (the four destinations): `supabase/migrations/0007_vault_circle_core_credo.sql`, tests `supabase/tests/vault.mjs`, app `app/app/(tabs)/{portfolio,circle,index,profile}.tsx`, `app/src/lib/{vault,core,credo}.ts`.
 - Feed and Motion: `supabase/migrations/0006_feed_pulse_motion.sql`, tests `supabase/tests/feed.mjs`, app `app/app/motion.tsx`, `app/src/lib/feed.ts`.
+- Test data (fake members/companies + real listed prices, one-step wipe): `scripts/demo/` (README inside), migration `supabase/migrations/0008_demo_data_support.sql`, tests `supabase/tests/demo.mjs` (run on seeded data with `DEMO_SEED=0.05 node attacks.mjs`).

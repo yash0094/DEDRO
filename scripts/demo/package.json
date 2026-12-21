@@ -1,0 +1,8 @@
+{
+  "name": "dedro-demo-data",
+  "private": true,
+  "type": "module",
+  "description": "Builds, loads and wipes DEDRO's demo (test) data. Every row it writes has is_demo = true.",
+  "scripts": { "images": "node images.mjs", "load": "node load.mjs", "wipe": "node load.mjs wipe" },
+  "dependencies": { "pg": "8.13.1", "sharp": "0.33.5", "@dicebear/core": "9.2.2", "@dicebear/lorelei": "9.2.2" }
+}

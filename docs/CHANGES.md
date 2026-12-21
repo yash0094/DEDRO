@@ -56,3 +56,9 @@ Not built yet (need your decision or a new Android build): push notifications, r
 - `app/e2e/`: 11 browser tests (Playwright) with a pretend backend: terms gate, first-week card, ticket confirm and double-tap, refused booking message, guest blocked, pledge amount and minimum, held-pledge view, admin wallet reset (reason + second tap), normal user kept out of admin.
 - They check the screens (what is shown, what is sent). They do not check the real database; `supabase/tests` does that. Run: `cd app && npx playwright install chromium` once, then `npm run e2e`.
 - The double-tap guard ignores taps within 0.7 s on the same button, so two-step confirms need a pause like a person would give them.
+
+## 22 December 2026: realistic test data
+- Migration 0008 (`is_demo` on 22 tables, listed-company fields, `stock_prices`, `quarterly_results`, `demo_credits`, admin counts). Users cannot set or clear `is_demo`.
+- `scripts/demo/`: generator, loader (bulk, one transaction, 80% size guard), wipe script, image generator, `fetch-real.py` for real prices/results.
+- Admin shows a Demo data line; Businesses uses street-level distance; Privacy and Terms mention test data.
+- Fix found by the attack suite: signed-out visitors could call `owns_highlight()`.
