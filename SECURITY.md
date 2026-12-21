@@ -102,3 +102,9 @@ See `docs/SECURITY_REPORT.md`: 43 database attacks, 7 website attacks, a live re
 - Known limits: the time is counted by the app itself, so a technically skilled person could tamper with their own numbers. For strong parental control on a child's phone, use the phone's own tools (for example Google Family Link). If this is used for people under 18, the Privacy Policy needs a lawyer-checked line about it first.
 - Tests: `supabase/tests/screentime.mjs` (34 checks, a planted-bug run proved it fails when the admin check or the write block is removed), `app/src/lib/screenTime.test.ts` (10).
 
+## Privacy rules (December 2026, India DPDP checklist)
+- 18+ only, self-declared at sign-up (`confirm_adult()`); nobody can set it by editing a profile. No age verification beyond that, so it cannot stop a determined under-18.
+- Download my data (`export_my_data()`), delete my account, edit in Settings, and a grievance contact are in the app. Privacy text is a DRAFT: a lawyer must check it, and `TERMS_VERSION` is not bumped yet (existing people are asked only for the 18+ step).
+- Data cleanup (`purge_old_data()`) runs only when an admin presses the button or it is scheduled. Plan: `docs/BREACH_PLAN.md`; retention: `docs/DATA_RETENTION.md`.
+- Not built yet: separate consent screens for AI and location (the phone's own permission prompt and the optional switches cover them for now), a full access log, and a written breach drill.
+

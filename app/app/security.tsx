@@ -4,12 +4,13 @@ import { Switch, Text, View } from 'react-native';
 import { Header } from '../src/components/Header';
 import { Badge, Button, Card, ErrorText, Field, ListRow, Notice, PageTitle, Screen, SectionHeader, Segmented } from '../src/components/ui';
 import { useAuth } from '../src/lib/auth';
-import { rpcOk, supabase } from '../src/lib/supabase';
+import { errorText, rpcOk, supabase } from '../src/lib/supabase';
 import { removeMyFiles } from '../src/lib/upload';
 import { useLoad } from '../src/lib/useLoad';
 import { c, sp } from '../src/theme';
 import { deviceSecured, getLockDelay, type LockDelay, lockEnabled, setLockDelay, setLockEnabled, supported, unlock } from '../src/lib/applock';
 import { announceSharing, fmtDuration } from '../src/lib/screenTime';
+import { download } from '../src/lib/download';
 
 /** Sign-in details, sign out, delete account. Admins also get the admin console here. */
 export default function Security() {
@@ -41,6 +42,14 @@ export default function Security() {
   async function flipLock(v: boolean) {
     if (!(await unlock(v ? 'Turn on app lock' : 'Turn off app lock'))) return; // changing it needs the fingerprint or PIN too
     await setLockEnabled(v); setLock((l) => (l ? { ...l, on: v } : l));
+  }
+  const [dl, setDl] = useState(false);
+  async function downloadMine() {
+    setDl(true); setErr(null);
+    const { data, error } = await supabase.rpc('export_my_data');
+    setDl(false);
+    if (error) return setErr(errorText(error));
+    download(`dedro-my-data-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(data, null, 2), 'application/json');
   }
   async function signOut() { await supabase.auth.signOut(); router.replace('/sign-in'); }
   async function del() {
@@ -94,6 +103,11 @@ export default function Security() {
       </Card>
       {isGuest ? <Notice text="You are a guest. Sign out and create an account with email or Google to keep your data and use the wallet." /> : null}
       {profile?.role === 'admin' ? <Button title="Open admin console" kind="secondary" onPress={() => router.push('/admin')} /> : null}
+      <Card style={{ gap: sp.sm }}>
+        <SectionHeader title="Your data" caption="Download a copy of everything DEDRO holds about you (profile, posts, messages, wallet entries, applications and more) as one file. To correct something, edit it in Settings. To remove it all, delete your account below." />
+        <Button title="Download my data" kind="secondary" busy={dl} onPress={downloadMine} />
+        <Text style={{ color: c.faint, fontSize: 12 }}>Questions or complaints about your data: see the Privacy Policy for the contact.</Text>
+      </Card>
       <Button title="Sign out" kind="secondary" onPress={signOut} />
       <Card style={{ gap: sp.sm, borderColor: 'rgba(228,124,133,0.4)' }}>
         <SectionHeader title="Delete account" caption="Permanently removes your profile, posts, wallet, investments, messages, companies and every file you uploaded (photos and KYC documents). This cannot be undone." />

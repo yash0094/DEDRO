@@ -97,3 +97,10 @@ First run the setup SQL in Supabase (`ADMIN_EMAIL=... bash scripts/make-setup-sq
 - [ ] Switch it Off: "Counted so far" disappears, and the person leaves the admin list
 - [ ] A guest does not see the Parental control card
 
+## Privacy and compliance
+- [ ] New account: "One quick thing" has two boxes. The button stays grey until BOTH are ticked (terms and 18+)
+- [ ] An existing account sees that screen once more (to confirm 18+), then never again
+- [ ] Security > Download my data: a file arrives with your profile and your own posts, and nobody else's
+- [ ] Privacy policy: mentions 18+, resume, screen time, breach, how long we keep data, and the grievance email
+- [ ] Admin > bottom: "Run data cleanup" (tap twice) shows how many old items were removed
+

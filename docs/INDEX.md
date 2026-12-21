@@ -12,6 +12,9 @@
 | `supabase/functions/` | Edge Functions `ai-assistant`, `ai-poster` |
 | `supabase/tests/run.mjs` | 342 database attack and logic tests (PGlite) |
 | `supabase/tests/money.mjs` | Random money test: 5 seeds x 400 actions, three money rules checked after every action |
+| `docs/BREACH_PLAN.md` | What to do if personal data leaks (72-hour report) |
+| `docs/DATA_RETENTION.md` | How long each kind of data is kept, and how to run the cleanup |
+| `supabase/tests/compliance.mjs` | 22 checks: 18+, download my data, cleanup |
 | `supabase/tests/screentime.mjs` | 34 screen time checks: opt-in only, admin only, switching off deletes |
 | `supabase/tests/resume.mjs` | 32 resume checks: private, open applications only, queued for deletion |
 | `supabase/tests/migrations.mjs` | Migration tests: keeps data, refuses double run and wrong order |

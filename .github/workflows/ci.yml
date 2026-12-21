@@ -38,6 +38,9 @@ jobs:
       - name: Screen time sharing rules (opt-in, admin only, off deletes)
         working-directory: supabase/tests
         run: node screentime.mjs
+      - name: Compliance (18+, download my data, cleanup)
+        working-directory: supabase/tests
+        run: node compliance.mjs
       - name: Random money test (5 seeds x 400 actions, money must be conserved)
         working-directory: supabase/tests
         run: node money.mjs

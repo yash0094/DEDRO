@@ -12,11 +12,12 @@ import { c, r, sp } from '../src/theme';
 export default function AcceptTerms() {
   const { refreshProfile } = useAuth();
   const [yes, setYes] = useState(false);
+  const [adult, setAdult] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   async function go() {
     setBusy(true); setErr(null);
-    const e = await rpcOk('accept_terms', { v: TERMS_VERSION });
+    const e = (await rpcOk('accept_terms', { v: TERMS_VERSION })) ?? (await rpcOk('confirm_adult'));
     if (e) { setBusy(false); return setErr(e); }
     await refreshProfile(); setBusy(false);
     router.replace('/');
@@ -41,8 +42,14 @@ export default function AcceptTerms() {
           </View>
           <Text style={{ color: c.ink, flex: 1, lineHeight: 20 }}>I have read and agree to the Terms of use and the Privacy Policy.</Text>
         </Pressable>
+        <Pressable onPress={() => setAdult(!adult)} accessibilityRole="checkbox" accessibilityState={{ checked: adult }} style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
+          <View style={{ width: 26, height: 26, borderRadius: r.sm, borderWidth: 2, borderColor: c.amethystBright, backgroundColor: adult ? c.amethyst : c.input, alignItems: 'center', justifyContent: 'center' }}>
+            {adult ? <Text style={{ color: c.obsidian, fontWeight: '900', fontSize: 16 }}>✓</Text> : null}
+          </View>
+          <Text style={{ color: c.ink, flex: 1, lineHeight: 20 }}>I am 18 years old or older. DEDRO is only for adults.</Text>
+        </Pressable>
         <ErrorText text={err} />
-        <Button title="Agree and continue" busy={busy} disabled={!yes} onPress={go} />
+        <Button title="Agree and continue" busy={busy} disabled={!yes || !adult} onPress={go} />
         <Button title="No thanks, sign out" kind="secondary" onPress={async () => { await supabase.auth.signOut(); router.replace('/sign-in'); }} />
       </View>
     </Screen>

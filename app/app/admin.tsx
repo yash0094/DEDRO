@@ -51,6 +51,7 @@ export default function Admin() {
   const [note, setNote] = useState<Record<string, string>>({});
   const [reply, setReply] = useState<Record<string, string>>({});
   const [err, setErr] = useState<string | null>(null);
+  const [clean, setClean] = useState<'idle' | 'sure' | string>('idle');
   const d = useLoad(async () => {
     const [cos, reps, tks, users, wal, use, kyc, tm] = await Promise.all([
       supabase.from('companies').select('id,name,industry,city,status,verified,created_at').neq('status', 'approved').order('created_at'),
@@ -175,6 +176,18 @@ export default function Admin() {
           setErr(null); setRs0(null); d.reload();
         }} />
       </Sheet>
+      <Card style={{ gap: sp.sm }}>
+        <Text style={{ color: c.ink, fontWeight: '700' }}>Data cleanup</Text>
+        <Text style={{ color: c.faint, fontSize: 12.5 }}>Deletes guest accounts unused for 30 days, read notifications older than 180 days, closed tickets older than a year and screen time older than 60 days. Run it when you like (for example monthly).</Text>
+        {clean !== 'idle' && clean !== 'sure' ? <Text style={{ color: c.gain, fontWeight: '700' }}>{clean}</Text> : null}
+        <Button title={clean === 'sure' ? 'Tap again to run the cleanup' : 'Run data cleanup'} kind="secondary" onPress={async () => {
+          if (clean !== 'sure') { setClean('sure'); return; }
+          const { data, error } = await supabase.rpc('purge_old_data');
+          if (error) { setClean('idle'); return setErr(errorText(error)); }
+          const r = data as { old_guest_accounts: number; old_read_notifications: number; old_closed_tickets: number; old_screen_time_days: number };
+          setClean(`Removed: ${r.old_guest_accounts} guest accounts, ${r.old_read_notifications} notifications, ${r.old_closed_tickets} tickets, ${r.old_screen_time_days} screen time days.`); d.reload();
+        }} />
+      </Card>
       <ListRow first title="Make someone an admin" subtitle="Run in Supabase SQL editor: update public.profiles set role = 'admin' where id = '…';" />
     </Screen>
   );

@@ -54,7 +54,7 @@ function Gate() {
     if (!session && !inAuth && !PUBLIC.includes(first)) router.replace(Platform.OS === 'web' ? '/welcome' : '/sign-in');
     if (session && (inAuth || first === 'welcome')) router.replace('/');
     // Everyone with an account agrees to the Terms once (guests only look around, so they skip it).
-    else if (session && !isGuest && profile && profile.terms_version !== TERMS_VERSION && first !== 'accept-terms' && !PUBLIC.includes(first)) router.replace('/accept-terms');
+    else if (session && !isGuest && profile && (profile.terms_version !== TERMS_VERSION || !profile.adult_confirmed_at) && first !== 'accept-terms' && !PUBLIC.includes(first)) router.replace('/accept-terms');
     // First sign-in: choose User, Investor or Founder (guests skip this; they can only look around).
     else if (session && !isGuest && profile && !profile.account_type && first !== 'onboarding' && first !== 'accept-terms' && !PUBLIC.includes(first)) router.replace('/onboarding');
   }, [session, loading, first, profile, isGuest]);

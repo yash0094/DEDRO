@@ -8,15 +8,18 @@ const human = (page: import('@playwright/test').Page) => page.waitForTimeout(800
 // Each test opens the real screens in a browser, taps like a person, and checks what is shown and what the app sends.
 
 test('new account must agree to the terms before anything else', async ({ page }) => {
-  const m = await mockBackend(page, { profile: { terms_accepted_at: null, terms_version: null } });
+  const m = await mockBackend(page, { profile: { terms_accepted_at: null, terms_version: null, adult_confirmed_at: null } });
   await page.goto('/');
   await expect(page.getByText('One quick thing')).toBeVisible();
   const agree = page.getByRole('button', { name: 'Agree and continue' });
   await expect(agree).toBeDisabled();
-  await page.getByRole('checkbox').click();
+  await page.getByRole('checkbox').first().click();
+  await expect(agree).toBeDisabled(); // the 18+ box is needed too
+  await page.getByRole('checkbox').nth(1).click();
   await expect(agree).toBeEnabled();
   await agree.click();
   await expect.poll(() => m.count('accept_terms')).toBe(1);
+  await expect.poll(() => m.count('confirm_adult')).toBe(1);
   expect(m.last('accept_terms')?.body).toEqual({ v: '2026-12' });
 });
 
