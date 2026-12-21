@@ -10,9 +10,11 @@
     "test": "node --experimental-strip-types --test src/lib/*.test.ts",
     "build:web": "expo export -p web",
     "build:android": "eas build --platform android --profile preview",
-    "e2e:build": "EXPO_PUBLIC_SUPABASE_URL=https://placeholder.supabase.co EXPO_PUBLIC_SUPABASE_ANON_KEY=placeholder expo export -p web --output-dir dist-e2e",
+    "e2e:build": "EXPO_PUBLIC_SUPABASE_URL=https://placeholder.supabase.co EXPO_PUBLIC_SUPABASE_ANON_KEY=placeholder expo export -p web --clear --output-dir dist-e2e",
+    "staging:build": "EXPO_PUBLIC_SUPABASE_URL=http://127.0.0.1:8100 EXPO_PUBLIC_SUPABASE_ANON_KEY=staging EXPO_PUBLIC_TURNSTILE_SITE_KEY= expo export -p web --clear --output-dir dist-staging",
     "e2e": "npm run e2e:build && playwright test",
-    "e2e:run": "playwright test"
+    "e2e:run": "playwright test",
+    "staging:test": "playwright test -c playwright.staging.config.ts"
   },
   "dependencies": {
     "@expo/metro-runtime": "~6.1.0",

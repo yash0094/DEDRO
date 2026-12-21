@@ -7,6 +7,7 @@
 // Secrets stay in your terminal: DATABASE_URL, SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are read from the environment only and never printed.
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { generate } from './gen.mjs';
 import { AVATAR_CREDIT, LOGO_CREDIT } from './images.mjs';
 
@@ -91,10 +92,11 @@ async function removeDemoFiles() {
 }
 
 // ---- command line
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) { // works on Windows, Mac and Linux
   const argv = process.argv.slice(2), flag = (n) => (argv.includes(n) ? argv[argv.indexOf(n) + 1] : undefined), cmd = argv[0] === 'wipe' ? 'wipe' : 'load';
   const url = flag('--db') || process.env.DATABASE_URL; if (!url) { console.error('Give the database address: --db "$DATABASE_URL" (Supabase > Project Settings > Database > Connection string). Keep it private.'); process.exit(1); }
-  const { default: pg } = await import('pg'); const c = new pg.Client({ connectionString: url, ssl: { rejectUnauthorized: false } }); await c.connect();
+  const LOCAL = /@(127\.0\.0\.1|localhost)[:/]/.test(url); // a database on this computer has no TLS
+  const { default: pg } = await import('pg'); const c = new pg.Client({ connectionString: url, ssl: LOCAL ? false : { rejectUnauthorized: false } }); await c.connect();
   const exec = async (sql, p) => (await c.query(sql, p)).rows;
   try {
     if (cmd === 'wipe') { await removeDemoFiles(); await c.query(readFileSync(new URL('./wipe-demo.sql', import.meta.url), 'utf8')); console.log('Demo data removed.'); }

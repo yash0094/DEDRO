@@ -16,3 +16,4 @@ supabase/tests/node_modules
 dist-e2e/
 test-results/
 playwright-report/
+dist-staging/
