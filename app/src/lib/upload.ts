@@ -46,6 +46,26 @@ export async function removeMyFiles(uid: string): Promise<number> {
     if (files.length) { const { error } = await supabase.storage.from(bucket).remove(files); if (!error) removed += files.length; }
     if (depth < 3) for (const d of data.filter((x) => !x.id)) await walk(bucket, `${folder}/${d.name}`, depth + 1);
   }
-  for (const bucket of ['public-media', 'private-docs']) { try { await walk(bucket, uid, 0); } catch { /* keep going */ } }
+  for (const bucket of ['public-media', 'private-docs', 'motion-media']) { try { await walk(bucket, uid, 0); } catch { /* keep going */ } }
   return removed;
+}
+
+/** Pick one short video (up to 45 s, 40 MB), check it, and upload it to motion-media/<your id>/… Returns the path and length. */
+export async function pickVideo(uid: string): Promise<{ path: string; seconds: number } | null> {
+  const { videoProblem, MAX_VIDEO_SECONDS } = await import('./feed');
+  const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['videos'], allowsEditing: false, videoMaxDuration: MAX_VIDEO_SECONDS, quality: 1 });
+  if (res.canceled) return null;
+  const a = res.assets[0];
+  const seconds = a.duration != null ? a.duration / 1000 : null;       // the picker reports milliseconds
+  const mime = a.mimeType ?? (a.uri.endsWith('.webm') ? 'video/webm' : a.uri.endsWith('.mov') ? 'video/quicktime' : 'video/mp4');
+  const bad = videoProblem({ mime, bytes: a.fileSize, seconds });
+  if (bad) throw new Error(bad);
+  const blob = await (await fetch(a.uri)).blob();
+  const bad2 = videoProblem({ mime, bytes: blob.size, seconds });     // the real size, in case the picker did not know it
+  if (bad2) throw new Error(bad2);
+  const ext = mime === 'video/webm' ? 'webm' : mime === 'video/quicktime' ? 'mov' : 'mp4';
+  const path = `${uid}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+  const { error } = await supabase.storage.from('motion-media').upload(path, blob, { contentType: mime });
+  if (error) throw error;
+  return { path, seconds: Math.max(1, Math.min(60, Math.round(seconds ?? 1))) };
 }

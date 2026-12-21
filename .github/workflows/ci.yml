@@ -44,6 +44,9 @@ jobs:
       - name: Investor count visibility (private unless the owner switches it on)
         working-directory: supabase/tests
         run: node investors.mjs
+      - name: Feed and Motion (visibility, video rules, polls, reports, views)
+        working-directory: supabase/tests
+        run: node feed.mjs
       - name: Random money test (5 seeds x 400 actions, money must be conserved)
         working-directory: supabase/tests
         run: node money.mjs

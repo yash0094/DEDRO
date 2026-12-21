@@ -19,3 +19,5 @@ It is the database function `purge_old_data()`. It does **not** run by itself.
 
 ## Download my data
 Security > Download my data runs `export_my_data()`: every table that points at a person (`profiles.id`) is searched for rows that belong to the signed-in person. New tables are covered automatically.
+
+- Watch history rows (`post_views`): deleted after 90 days by `purge_old_data()`. Watch time is stored only if the person switched on "Personalise from my watching".

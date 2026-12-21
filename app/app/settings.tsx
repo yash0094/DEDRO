@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, Switch, Text, View } from 'react-native';
 import { Header } from '../src/components/Header';
@@ -40,6 +41,14 @@ export default function Settings() {
     const { error } = await supabase.from('profiles').update({ show_investor_count: on }).eq('id', uid);
     setInvBusy(false);
     if (error) { setShowInv(!on); return setErr(errorText(error)); }
+    refreshProfile();
+  }
+  const [pers, setPers] = useState(false);
+  useEffect(() => { setPers(!!profile?.feed_personalise); }, [profile?.feed_personalise]);
+  async function flipPersonalise(on: boolean) {
+    setErr(null); setPers(on);
+    const { error } = await supabase.from('profiles').update({ feed_personalise: on }).eq('id', uid);
+    if (error) { setPers(!on); return setErr(errorText(error)); }
     refreshProfile();
   }
   const set = (k: keyof typeof f) => (v: string) => setF({ ...f, [k]: v });
@@ -123,6 +132,18 @@ export default function Settings() {
           </View>
           <Switch value={showInv} disabled={invBusy} onValueChange={flipInvestors} trackColor={{ true: c.amethyst, false: c.active }} accessibilityLabel="Show investment count on public profile" />
         </View>
+      </Card>
+
+      <Card style={{ gap: sp.sm }}>
+        <SectionHeader title="Your feed" caption="Your feed always uses what you follow, like and save. You can also let it use which videos you watch." />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: sp.md }}>
+          <View style={{ flex: 1 }}>
+            <Text style={{ color: c.ink, fontWeight: '700' }}>Personalise from my watching</Text>
+            <Text style={{ color: c.faint, fontSize: 12.5 }}>{pers ? 'On: watch time is kept for 90 days and used to rank your feed.' : 'Off: watch time is not stored. Only a view is counted.'}</Text>
+          </View>
+          <Switch value={pers} onValueChange={flipPersonalise} trackColor={{ true: c.amethyst, false: c.active }} accessibilityLabel="Personalise my feed from my watching" />
+        </View>
+        <Button title="My posts and analytics" kind="secondary" onPress={() => router.push('/creator')} />
       </Card>
 
       <Card style={{ gap: sp.md }}>

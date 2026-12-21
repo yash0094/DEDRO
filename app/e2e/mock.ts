@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 // A pretend Supabase for the screen tests. It answers every request from memory and records the function calls (rpc) the app makes.
 // This checks what the SCREENS do (what they show, what they send). It cannot check the real database: supabase/tests does that.
 import type { Page, Route } from '@playwright/test';
@@ -44,6 +46,11 @@ export async function mockBackend(page: Page, o: Opts = {}) {
     const req = r.request(), u = req.url();
     if (u.includes('/auth/v1/user')) return r.fulfill({ json: user });
     if (u.includes('/auth/v1/')) return r.fulfill({ json: sess });
+    if (u.includes('/storage/v1/object/public/motion-media/')) {
+      const buf = readFileSync(join(__dirname, 'fixture.mp4')); const rg = (req.headers()['range'] ?? '').match(/bytes=(\d+)-(\d*)/);
+      if (rg) { const a = +rg[1], b = rg[2] ? +rg[2] : buf.length - 1; return r.fulfill({ status: 206, body: buf.subarray(a, b + 1), headers: { 'content-type': 'video/mp4', 'accept-ranges': 'bytes', 'content-range': `bytes ${a}-${b}/${buf.length}` } }); }
+      return r.fulfill({ status: 200, body: buf, headers: { 'content-type': 'video/mp4', 'accept-ranges': 'bytes' } });
+    }
     if (u.includes('/storage/')) return r.fulfill({ status: 404, body: '' });
     if (u.includes('/functions/')) return r.fulfill({ json: { reply: 'ok' } });
     const rp = u.match(/\/rest\/v1\/rpc\/([a-z_]+)/);

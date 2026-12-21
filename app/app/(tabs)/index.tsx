@@ -10,6 +10,9 @@ import { Header } from '../../src/components/Header';
 import { useMode } from '../../src/lib/mode';
 import { ago, Avatar, Sheet } from '../../src/components/kit';
 import { LineChart } from '../../src/components/LineChart';
+import { PulseLanes } from '../../src/components/PulseLanes';
+import { asRankable, loadSignals } from '../../src/lib/feedData';
+import { rank, type Signals } from '../../src/lib/feed';
 import { PostCard, POST_SELECT, type FeedPost } from '../../src/components/PostCard';
 import { Badge, Button, Chip, Empty, ErrorText, Field, ListRow, Panel, Screen, Segmented, Shimmer, StatTile } from '../../src/components/ui';
 import { useAuth } from '../../src/lib/auth';
@@ -89,7 +92,8 @@ export default function Home() {
   }, [uid]);
 
   const feed = useLoad(async () => {
-    const [ps, fo, bm, hp, st] = await Promise.all([
+    const [sig, ps, fo, bm, hp, st] = await Promise.all([
+      loadSignals(uid, !!profile?.feed_personalise),
       supabase.from('posts').select(POST_SELECT).order('created_at', { ascending: false }).limit(60),
       supabase.from('follows').select('company_id').eq('user_id', uid),
       supabase.from('bookmarks').select('post_id').eq('user_id', uid),
@@ -99,7 +103,7 @@ export default function Home() {
     return {
       posts: rows(ps) as unknown as FeedPost[], follows: new Set(rows(fo).map((x) => x.company_id as string)),
       bookmarks: new Set(rows(bm).map((x) => x.post_id as string)), hidden: new Set(rows(hp).map((x) => x.post_id as string)),
-      stories: rows(st) as unknown as Story[],
+      stories: rows(st) as unknown as Story[], sig,
     };
   }, [uid]);
 
@@ -111,8 +115,13 @@ export default function Home() {
 
   const posts = useMemo(() => {
     const f = feed.data; if (!f) return null;
-    return f.posts.filter((p) => !f.hidden.has(p.id) && !hidden.includes(p.id)).filter((p) =>
-      filter === 'all' ? true : filter === 'following' ? !!p.company_id && f.follows.has(p.company_id) : p.topic === filter);
+    const shown = f.posts.filter((p) => !f.hidden.has(p.id) && !hidden.includes(p.id));
+    if (filter === 'all') {          // "For you": ranked by what you follow, like and save, plus freshness. Nothing hidden, nothing paid.
+      const sig: Signals = { ...f.sig, hidden: new Set([...f.sig.hidden, ...hidden]) };
+      const by = new Map(shown.map((p) => [p.id, p]));
+      return rank(shown.map(asRankable), sig).map((x) => by.get(x.id)!);
+    }
+    return shown.filter((p) => (filter === 'following' ? (!!p.company_id && f.follows.has(p.company_id)) || f.sig.followed.has(p.author_id) : p.topic === filter));
   }, [feed.data, filter, hidden]);
 
   // Stories: one per author, unseen first, then newest.
@@ -265,10 +274,16 @@ export default function Home() {
               <Glyph name="bulb" size={18} color={c.amethystBright} />
               <Text style={{ color: c.ink, fontWeight: '700', fontSize: 13 }}>Pitch idea</Text>
             </Pressable>
+            <Pressable onPress={() => router.push('/compose?format=video')} accessibilityRole="button" accessibilityLabel="Create a Motion video"
+              style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: sp.md, borderRadius: r.md, backgroundColor: pressed ? c.elevated : c.active })}>
+              <Text style={{ color: c.amethystBright, fontSize: 15 }}>▶</Text>
+              <Text style={{ color: c.ink, fontWeight: '700', fontSize: 13 }}>Motion</Text>
+            </Pressable>
           </View>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: sp.sm }}>
             {FILTERS.map(([k, l]) => <Chip key={k} label={l} active={filter === k} onPress={() => setFilter(k)} />)}
           </ScrollView>
+          {filter === 'all' ? <PulseLanes /> : null}
           {posts === null ? <><Shimmer width="100%" height={160} radius={12} /><Shimmer width="100%" height={160} radius={12} /></>
             : posts.length === 0 ? <Empty title="Nothing here yet" body={filter === 'following' ? 'Follow companies to see their posts here.' : 'Be the first to post.'} action={<Button title="Write a post" size="sm" onPress={() => router.push('/compose')} />} />
             : posts.map((p) => <PostCard key={p.id} post={p} bookmarked={!!feed.data?.bookmarks.has(p.id)} onChanged={feed.reload} onHide={(id) => setHidden((h) => [...h, id])} />)}

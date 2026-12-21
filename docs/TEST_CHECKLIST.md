@@ -111,3 +111,13 @@ First run the setup SQL in Supabase (`ADMIN_EMAIL=... bash scripts/make-setup-sq
 - [ ] Privacy policy: mentions 18+, resume, screen time, breach, how long we keep data, and the grievance email
 - [ ] Admin > bottom: "Run data cleanup" (tap twice) shows how many old items were removed
 
+
+## Feed / Motion (do on a real phone after the new Android build)
+- [ ] Open Motion: video plays full screen; NO buttons or text while playing.
+- [ ] Tap once: video pauses, Like / Comments / Share / Save / creator / description appear. Tap again: resumes, all hide.
+- [ ] Swipe up/down: next/previous video plays with controls hidden.
+- [ ] Upload a video over 45 s or over 40 MB: it is refused with a clear message.
+- [ ] Switch phone to background: video pauses.
+- [ ] Report a post from 3 different accounts: post is held and disappears from others' feeds.
+- [ ] Settings > Your feed: "Personalise from my watching" is OFF by default.
+- [ ] Render dashboard > Headers: CSP contains `media-src 'self' blob: https://*.supabase.co` (Render does not read render.yaml).

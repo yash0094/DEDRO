@@ -34,3 +34,5 @@ cd app && npx playwright install chromium && npm run e2e   # screen tests (first
 ADMIN_EMAIL=you@example.com bash scripts/make-setup-sql.sh > dedro-setup.sql   # paste into Supabase SQL editor
 cd app && eas build -p android --profile preview   # Android build (last, by you)
 ```
+
+- Feed and Motion: `supabase/migrations/0006_feed_pulse_motion.sql`, tests `supabase/tests/feed.mjs`, app `app/app/motion.tsx`, `app/src/lib/feed.ts`.

@@ -124,6 +124,7 @@ export default function Admin() {
           <Text style={{ color: c.muted }}>{x.reason}</Text>
           <View style={{ flexDirection: 'row', gap: sp.sm }}>
             {x.target_type === 'post' ? <Button title="Open post" size="sm" kind="secondary" onPress={() => router.push(`/post/${x.target_id}`)} /> : null}
+            {x.target_type === 'post' ? <Button title="Release post" size="sm" kind="secondary" onPress={() => act(supabase.rpc('admin_release_post', { p_post: x.target_id }))} /> : null}
             {x.target_type === 'post' ? <Button title="Delete post" size="sm" kind="danger" onPress={() => act(supabase.from('posts').delete().eq('id', x.target_id))} /> : null}
             <Button title="Mark resolved" size="sm" onPress={() => act(supabase.from('reports').update({ status: 'resolved' }).eq('id', x.id))} />
           </View>

@@ -1,10 +1,12 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Image, Platform, Pressable, Share, Text, View } from 'react-native';
 import { useAuth } from '../lib/auth';
+import { purgeCleanup } from '../lib/cleanup';
 import { errorText, mediaUrl, supabase } from '../lib/supabase';
 import { c, r, sp } from '../theme';
 import { ago, Avatar, Sheet } from './kit';
+import { FormatBody } from './FormatBody';
 import { Button, Field } from './ui';
 
 export type FeedPost = {
@@ -12,6 +14,7 @@ export type FeedPost = {
   author: { full_name: string; headline: string; avatar_path: string | null } | null;
   company: { name: string; logo_path: string | null; verified: boolean } | null;
   reactions: { user_id: string; kind: string }[]; comments: { count: number }[];
+  format: string; title: string; tags: string[]; video_path: string | null; cover_path: string | null; duration_s: number | null; visibility: string; poll_options: string[] | null; view_count: number; held: boolean; edited_at: string | null;
 };
 export const POST_SELECT = '*, author:profiles!posts_author_id_fkey(full_name,headline,avatar_path), company:companies(name,logo_path,verified), reactions(user_id,kind), comments(count)';
 
@@ -36,6 +39,7 @@ export function PostCard({ post, bookmarked, onChanged, onHide }: { post: FeedPo
   const [menu, setMenu] = useState(false);
   const [report, setReport] = useState('');
   const [err, setErr] = useState<string | null>(null);
+  const [following, setFollowing] = useState(false);
   const name = post.company?.name ?? post.author?.full_name ?? 'Member';
   const sub = post.company ? `Posted by ${post.author?.full_name ?? 'a member'}` : post.author?.headline ?? '';
   const count = post.reactions.length;
@@ -52,8 +56,16 @@ export function PostCard({ post, bookmarked, onChanged, onHide }: { post: FeedPo
     const res = bookmarked ? await supabase.from('bookmarks').delete().eq('post_id', post.id).eq('user_id', uid) : await supabase.from('bookmarks').insert({ post_id: post.id });
     if (res.error) setErr(errorText(res.error)); else onChanged();
   }
+  useEffect(() => {
+    if (!menu || post.author_id === uid) return;
+    supabase.from('creator_follows').select('creator_id').eq('follower_id', uid).eq('creator_id', post.author_id).maybeSingle().then(({ data }) => setFollowing(!!data), () => {});
+  }, [menu]); // eslint-disable-line react-hooks/exhaustive-deps
+  async function toggleFollow() {
+    const res = following ? await supabase.from('creator_follows').delete().eq('follower_id', uid).eq('creator_id', post.author_id) : await supabase.from('creator_follows').insert({ creator_id: post.author_id });
+    if (res.error) setErr(errorText(res.error)); else { setFollowing(!following); setMenu(false); }
+  }
   async function hide() { setMenu(false); await supabase.from('hidden_posts').insert({ post_id: post.id }); onHide(post.id); }
-  async function remove() { setMenu(false); const res = await supabase.from('posts').delete().eq('id', post.id); if (res.error) setErr(errorText(res.error)); else onHide(post.id); }
+  async function remove() { setMenu(false); const res = await supabase.from('posts').delete().eq('id', post.id); if (res.error) setErr(errorText(res.error)); else { void purgeCleanup(supabase); onHide(post.id); } }
   async function sendReport() {
     const res = await supabase.from('reports').insert({ target_type: 'post', target_id: post.id, reason: report.trim() });
     if (res.error) setErr(errorText(res.error)); else { setMenu(false); setReport(''); }
@@ -77,15 +89,10 @@ export function PostCard({ post, bookmarked, onChanged, onHide }: { post: FeedPo
         <Pressable onPress={() => setMenu(true)} hitSlop={10} accessibilityLabel="Post options"><Text style={{ color: c.faint, fontSize: 18 }}>⋯</Text></Pressable>
       </View>
 
-      <Pressable onPress={() => router.push(`/post/${post.id}`)}><Body text={post.body} /></Pressable>
-      {post.image_paths.length ? (
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4 }}>
-          {post.image_paths.map((p) => <Image key={p} source={{ uri: mediaUrl(p) }} style={{ flexGrow: 1, flexBasis: post.image_paths.length === 1 ? '100%' : '48%', aspectRatio: post.image_paths.length === 1 ? 16 / 10 : 1, borderRadius: r.sm, backgroundColor: c.surface2 }} />)}
-        </View>
-      ) : null}
+      <FormatBody post={post} body={<Pressable onPress={() => router.push(`/post/${post.id}`)}><Body text={post.body} /></Pressable>} />
 
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-        <Text style={{ color: c.faint, fontSize: 12.5 }}>{count ? `${count} reaction${count === 1 ? '' : 's'}` : ''}</Text>
+        <Text style={{ color: c.faint, fontSize: 12.5 }}>{count ? `${count} reaction${count === 1 ? '' : 's'}` : ''}{post.view_count > 0 && post.author_id === uid ? `${count ? ' · ' : ''}${post.view_count} view${post.view_count === 1 ? '' : 's'}` : ''}{post.visibility === 'connections' ? ' · Connections only' : ''}{post.edited_at ? ' · edited' : ''}</Text>
         <Text onPress={() => router.push(`/post/${post.id}`)} style={{ color: c.faint, fontSize: 12.5 }}>{comments} comment{comments === 1 ? '' : 's'}</Text>
       </View>
       {picker ? (
@@ -115,7 +122,9 @@ export function PostCard({ post, bookmarked, onChanged, onHide }: { post: FeedPo
 
       <Sheet open={menu} onClose={() => setMenu(false)} title="Post options">
         <Button title="Hide this post" kind="secondary" onPress={hide} />
+        {post.author_id === uid ? <Button title="Edit post" kind="secondary" onPress={() => { setMenu(false); router.push({ pathname: '/compose', params: { edit: post.id } }); }} /> : null}
         {post.author_id === uid ? <Button title="Delete post" kind="danger" onPress={remove} /> : null}
+        {post.author_id !== uid ? <Button title={following ? 'Unfollow creator' : 'Follow creator'} kind="secondary" onPress={toggleFollow} /> : null}
         <Field label="Report this post" value={report} onChangeText={setReport} placeholder="What is wrong with it?" maxLength={500} />
         <Button title="Send report" kind="secondary" disabled={report.trim().length < 3} onPress={sendReport} />
       </Sheet>
