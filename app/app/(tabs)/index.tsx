@@ -11,7 +11,6 @@ import { useMode } from '../../src/lib/mode';
 import { ago, Avatar, Sheet } from '../../src/components/kit';
 import { LineChart } from '../../src/components/LineChart';
 import { PulseLanes } from '../../src/components/PulseLanes';
-import { ModeSwitch } from '../../src/components/ModeSwitch';
 import { CATEGORIES, inCategory, modeBoost, type Category } from '../../src/lib/core';
 import { asRankable, loadSignals } from '../../src/lib/feedData';
 import { rank, type Signals } from '../../src/lib/feed';
@@ -209,7 +208,6 @@ export default function Home() {
       {tab === 'feed' ? <WelcomeTour /> : null}
 
       {/* Stories */}
-      {tab === 'feed' ? <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: sp.md }}><ModeSwitch /></View> : null}
       {tab === 'feed' ? <Text style={{ color: c.faint, fontSize: 11.5, fontWeight: '800', letterSpacing: 1.4, marginBottom: -sp.sm }}>PULSE</Text> : null}
       {tab === 'feed' ? <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: sp.lg, paddingVertical: 2 }}>
         <Pressable onPress={() => (myStory ? openStory(myStory) : setNewStory(true))} style={{ width: 66, alignItems: 'center', gap: 6 }} accessibilityLabel="Your story">
@@ -283,22 +281,6 @@ export default function Home() {
         {founder ? <FounderDash q={fq} /> : order.filter((k) => !off.includes(k)).map(widget)}
       </>) : (
         <>
-          <View style={{ flexDirection: 'row', gap: sp.sm }}>
-            <Pressable onPress={() => router.push('/compose')} accessibilityRole="button" accessibilityLabel="Write a post" style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: sp.md, backgroundColor: c.surface, borderRadius: r.md, borderWidth: 0, borderColor: c.lineSubtle, padding: sp.md }}>
-              <Avatar name={profile?.full_name ?? 'Me'} path={profile?.avatar_path} size={36} />
-              <Text style={{ color: c.faint, flex: 1 }}>Share an update, result or opportunity…</Text>
-            </Pressable>
-            <Pressable onPress={() => router.push('/idea/new')} accessibilityRole="button" accessibilityLabel="Pitch your idea"
-              style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: sp.md, borderRadius: r.md, backgroundColor: pressed ? c.elevated : c.active })}>
-              <Glyph name="bulb" size={18} color={c.amethystBright} />
-              <Text style={{ color: c.ink, fontWeight: '700', fontSize: 13 }}>Pitch idea</Text>
-            </Pressable>
-            <Pressable onPress={() => router.push('/compose?format=video')} accessibilityRole="button" accessibilityLabel="Create a Motion video"
-              style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: sp.md, borderRadius: r.md, backgroundColor: pressed ? c.elevated : c.active })}>
-              <Text style={{ color: c.amethystBright, fontSize: 15 }}>▶</Text>
-              <Text style={{ color: c.ink, fontWeight: '700', fontSize: 13 }}>Motion</Text>
-            </Pressable>
-          </View>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: sp.sm }}>
             {CATEGORIES.map(([k, l]) => <Chip key={k} label={l} active={filter === k} onPress={() => setFilter(k)} />)}
           </ScrollView>
