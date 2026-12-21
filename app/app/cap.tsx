@@ -8,6 +8,8 @@ import { ownership, round } from '../src/lib/captable';
 import { inrShort } from '../src/lib/format';
 import { errorText, supabase } from '../src/lib/supabase';
 import { useMyCompanies } from '../src/lib/useCompany';
+import { ReadOnly } from '../src/components/ReadOnly';
+import { canDo } from '../src/lib/venture';
 import { rows, useLoad } from '../src/lib/useLoad';
 import { c, sp } from '../src/theme';
 
@@ -19,8 +21,9 @@ const n = (s: string) => Number(s.replace(/[,\s₹]/g, ''));
 /** Founder cap table: who owns how many shares, and what a new round would do to it. Private to the owner. */
 export default function Cap() {
   const { company } = useLocalSearchParams<{ company?: string }>();
-  const mine = useMyCompanies(company);
+  const mine = useMyCompanies(company, 'governance');
   const co = mine.current;
+  const rw = canDo(co, 'governance', 'rw');
   const [sheet, setSheet] = useState(false);
   const [sel, setSel] = useState<H | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -43,12 +46,13 @@ export default function Cap() {
 
   if (mine.list && mine.list.length === 0) return (
     <Screen header={<Header variant="inner" />} withNav={false}><PageTitle title="Cap table" />
-      <Empty title="No company yet" body="Register a company to keep its cap table." action={<Button title="Register a company" size="sm" onPress={() => router.push('/company/new')} />} /></Screen>);
+      <Empty title={mine.hidden ? 'Not in your role' : 'No company yet'} body={mine.hidden ? 'Your role in your companies does not include this area. Ask the owner or an administrator.' : "Register a company to keep its cap table."} action={mine.hidden ? undefined : <Button title="Register a company" size="sm" onPress={() => router.push('/company/new')} />} /></Screen>);
   const o = ownership(d.data ?? []);
   const sm = round(o.total, n(sim.invest), n(sim.pre));
   return (
     <Screen header={<Header variant="inner" />} withNav={false}>
       <PageTitle title="Cap table" subtitle={co?.name} />
+      <ReadOnly co={co} area="governance" />
       <Notice text="A record for your own planning. It is not a legal share register." />
       {mine.list && mine.list.length > 1 ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: sp.sm }}>{mine.list.map((x) => <Chip key={x.id} label={x.name} active={x.id === co?.id} onPress={() => mine.setPick(x.id)} />)}</View> : null}
       <ErrorText text={err ?? d.err ?? mine.err} />
@@ -56,11 +60,11 @@ export default function Cap() {
         <StatTile label="Total shares" count={o.total} format={(x) => Math.round(x).toLocaleString('en-IN')} value="" loading={!d.data} />
         <StatTile label="Holders" count={o.rows.length} format={(x) => String(Math.round(x))} value="" loading={!d.data} />
       </View>
-      <Button title="Add a holder" onPress={() => open(null)} />
+      {rw ? <Button title="Add a holder" onPress={() => open(null)} /> : null}
       {!d.data ? <Shimmer width="100%" height={100} radius={12} /> : o.rows.length === 0 ? <Empty title="No holders yet" body="Add the founders first, then investors and the employee pool." /> : (
         <Card style={{ gap: sp.md }}>{o.rows.map((x) => (
           <View key={x.id} style={{ gap: 6 }}>
-            <ListRow first title={x.name} subtitle={`${x.shares.toLocaleString('en-IN')} shares`} value={`${x.pct}%`} right={<Badge label={KINDS.find(([k]) => k === x.kind)![1]} tone="blue" />} onPress={() => open(x)} />
+            <ListRow first title={x.name} subtitle={`${x.shares.toLocaleString('en-IN')} shares`} value={`${x.pct}%`} right={<Badge label={KINDS.find(([k]) => k === x.kind)![1]} tone="blue" />} onPress={rw ? () => open(x) : undefined} />
             <Progress value={x.pct / 100} />
           </View>))}</Card>)}
 

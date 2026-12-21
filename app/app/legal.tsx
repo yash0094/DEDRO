@@ -6,6 +6,8 @@ import { Pills, Sheet } from '../src/components/kit';
 import { Badge, Button, Card, Chip, Empty, ErrorText, Field, ListRow, Notice, PageTitle, Screen, Shimmer } from '../src/components/ui';
 import { errorText, supabase } from '../src/lib/supabase';
 import { parseDate, useMyCompanies } from '../src/lib/useCompany';
+import { ReadOnly } from '../src/components/ReadOnly';
+import { canDo } from '../src/lib/venture';
 import { rows, useLoad } from '../src/lib/useLoad';
 import { sp } from '../src/theme';
 
@@ -17,8 +19,9 @@ const days = (d: string) => Math.round((Date.parse(d + 'T00:00:00Z') - Date.pars
 /** Founder legal and compliance register with renewal reminders. Notes only, not legal advice. */
 export default function Legal() {
   const { company } = useLocalSearchParams<{ company?: string }>();
-  const mine = useMyCompanies(company);
+  const mine = useMyCompanies(company, 'legal');
   const co = mine.current;
+  const rw = canDo(co, 'legal', 'rw');
   const [sheet, setSheet] = useState(false);
   const [sel, setSel] = useState<L | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -34,20 +37,21 @@ export default function Legal() {
   };
   if (mine.list && mine.list.length === 0) return (
     <Screen header={<Header variant="inner" />} withNav={false}><PageTitle title="Legal" />
-      <Empty title="No company yet" body="Register a company to track its legal items." action={<Button title="Register a company" size="sm" onPress={() => router.push('/company/new')} />} /></Screen>);
+      <Empty title={mine.hidden ? 'Not in your role' : 'No company yet'} body={mine.hidden ? 'Your role in your companies does not include this area. Ask the owner or an administrator.' : "Register a company to track its legal items."} action={mine.hidden ? undefined : <Button title="Register a company" size="sm" onPress={() => router.push('/company/new')} />} /></Screen>);
   const items = d.data ?? [];
   return (
     <Screen header={<Header variant="inner" />} withNav={false}>
       <PageTitle title="Legal and compliance" subtitle={co?.name} />
+      <ReadOnly co={co} area="legal" />
       <Notice text="A register of your own contracts, licences and renewals. Not legal advice and no documents are stored." />
       {mine.list && mine.list.length > 1 ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: sp.sm }}>{mine.list.map((x) => <Chip key={x.id} label={x.name} active={x.id === co?.id} onPress={() => mine.setPick(x.id)} />)}</View> : null}
       <ErrorText text={err ?? d.err ?? mine.err} />
-      <Button title="Add an item" onPress={() => open(null)} />
+      {rw ? <Button title="Add an item" onPress={() => open(null)} /> : null}
       {!d.data ? <Shimmer width="100%" height={100} radius={12} /> : items.length === 0 ? <Empty title="Nothing tracked" body="Add contracts, licences and tax dates so renewals never surprise you." /> : (
         <Card>{items.map((x, i) => {
           const dd = x.renews_on && x.status === 'active' ? days(x.renews_on) : null;
           const badge = x.status === 'ended' ? <Badge label="Ended" tone="neutral" /> : dd === null ? undefined : dd < 0 ? <Badge label={`Overdue ${-dd}d`} tone="loss" /> : dd <= 60 ? <Badge label={`In ${dd}d`} tone="caution" /> : <Badge label={x.renews_on!} tone="neutral" />;
-          return <ListRow key={x.id} first={i === 0} title={x.title} subtitle={[KINDS.find(([k]) => k === x.kind)![1], x.counterparty].filter(Boolean).join(' · ')} right={badge} onPress={() => open(x)} />;
+          return <ListRow key={x.id} first={i === 0} title={x.title} subtitle={[KINDS.find(([k]) => k === x.kind)![1], x.counterparty].filter(Boolean).join(' · ')} right={badge} onPress={rw ? () => open(x) : undefined} />;
         })}</Card>)}
       <Sheet open={sheet} onClose={() => setSheet(false)} title={sel ? 'Edit item' : 'New item'}>
         <Field label="Title" value={f.title} onChangeText={(x) => setF({ ...f, title: x })} maxLength={160} />

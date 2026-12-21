@@ -35,6 +35,7 @@ ADMIN_EMAIL=you@example.com bash scripts/make-setup-sql.sh > dedro-setup.sql   #
 cd app && eas build -p android --profile preview   # Android build (last, by you)
 ```
 
-- VAULT, CIRCLE, CORE, CREDO (the four destinations): `supabase/migrations/0007_vault_circle_core_credo.sql`, tests `supabase/tests/vault.mjs`, app `app/app/(tabs)/{portfolio,circle,index,profile}.tsx`, `app/src/lib/{vault,core,credo}.ts`.
+- Three environments, four tabs each (MEMBER: CORE, CIRCLE, EXPLORE, CREDO; INVESTOR: INTEL, DEALS, CAPITAL, CREDO; FOUNDER: PULSE, VENTURE, EXECUTE, CREDO) and many companies per founder with roles: `supabase/migrations/0009_multi_venture.sql`, tests `supabase/tests/venture.mjs`, app `app/src/lib/{tabs,mode,venture,ventureCore}.ts`, `app/src/components/{ModeSheet,CompanySwitcher,Hub,ReadOnly}.tsx`, screens `app/app/(tabs)/{pulse,venture,execute,intel,dealflow,explore}.tsx`, `app/app/{add-business,team}.tsx`.
+- VAULT, CIRCLE, CORE, CREDO (the older four destinations; the wallet page is now WALLET in the header menu): `supabase/migrations/0007_vault_circle_core_credo.sql`, tests `supabase/tests/vault.mjs`, app `app/app/(tabs)/{portfolio,circle,index,profile}.tsx`, `app/src/lib/{vault,core,credo}.ts`.
 - Feed and Motion: `supabase/migrations/0006_feed_pulse_motion.sql`, tests `supabase/tests/feed.mjs`, app `app/app/motion.tsx`, `app/src/lib/feed.ts`.
 - Test data (fake members/companies + real listed prices, one-step wipe): `scripts/demo/` (README inside), migration `supabase/migrations/0008_demo_data_support.sql`, tests `supabase/tests/demo.mjs` (run on seeded data with `DEMO_SEED=0.05 node attacks.mjs`).

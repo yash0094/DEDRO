@@ -11,7 +11,7 @@ import { Loading } from '../src/components/ui';
 import { AuthProvider, useAuth } from '../src/lib/auth';
 import { loadPrefs } from '../src/lib/prefs';
 import { TERMS_VERSION } from '../src/lib/legal';
-import { modeFromProfile } from '../src/lib/mode';
+import { activeModes, modeFromProfile, setMode, useMode } from '../src/lib/mode';
 import { bp, c, FONT } from '../src/theme';
 
 // Website: Times New Roman everywhere, soft sky-blue light at the top of the page, focus rings.
@@ -59,6 +59,9 @@ function Gate() {
     else if (session && !isGuest && profile && !profile.account_type && first !== 'onboarding' && first !== 'accept-terms' && !PUBLIC.includes(first)) router.replace('/onboarding');
   }, [session, loading, first, profile, isGuest]);
   useEffect(() => { modeFromProfile(profile?.account_type); }, [profile?.account_type]);
+  // A saved environment that this account has not switched on (another account used this device, or it was reset) falls back to Member.
+  const openMode = useMode();
+  useEffect(() => { if (profile && Array.isArray(profile.modes) && !activeModes(profile).includes(openMode)) setMode('user'); }, [profile, openMode]);
 
   // Ctrl+K or "/" on the website opens search, like a command palette.
   useEffect(() => {

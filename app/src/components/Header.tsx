@@ -3,10 +3,13 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useAuth } from '../lib/auth';
+import { MODES, modeLabel, useMode } from '../lib/mode';
 import { supabase } from '../lib/supabase';
 import { Glyph } from './icons';
 import { c, MAX_W, sp } from '../theme';
+import { HOME } from '../lib/tabs';
 import { LogoMark } from './Logo';
+import { ModeSheet } from './ModeSheet';
 import { SectionTabs } from './SectionTabs';
 
 function IconBtn({ label, onPress, children }: { label: string; onPress: () => void; children: React.ReactNode }) {
@@ -24,6 +27,8 @@ function IconBtn({ label, onPress, children }: { label: string; onPress: () => v
 export function Header({ variant = 'home', title, crown = false }: { variant?: 'home' | 'inner'; title?: string; crown?: boolean }) {
   const { uid } = useAuth();
   const [unread, setUnread] = useState(0);
+  const [modes, setModes] = useState(false);
+  const mode = useMode();
   useFocusEffect(useCallback(() => {
     if (!uid) return;
     supabase.from('notifications').select('id', { count: 'exact', head: true }).eq('user_id', uid).is('read_at', null)
@@ -32,7 +37,7 @@ export function Header({ variant = 'home', title, crown = false }: { variant?: '
   return (
     <View style={{ borderBottomWidth: 0, borderBottomColor: c.lineSubtle }}>
       <View style={st.bar}>
-        <Pressable onPress={() => router.navigate('/')} style={{ flexDirection: 'row', alignItems: 'center', gap: 9 }} accessibilityLabel="DEDRO home" accessibilityRole="button">
+        <Pressable onPress={() => router.navigate(HOME[mode] as never)} style={{ flexDirection: 'row', alignItems: 'center', gap: 9 }} accessibilityLabel="DEDRO home" accessibilityRole="button">
           <LogoMark size={38} />
           <View>
             <Text style={st.brand}>DEDRO</Text>
@@ -40,6 +45,7 @@ export function Header({ variant = 'home', title, crown = false }: { variant?: '
           </View>
         </Pressable>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
+          <IconBtn label={`Mode: ${modeLabel(mode)}. Switch mode`} onPress={() => setModes(true)}><Glyph name={MODES.find((m) => m[0] === mode)![3]} size={20} color={c.amethystBright} /></IconBtn>
           <IconBtn label="Search" onPress={() => router.push('/search')}><Glyph name="search" size={21} /></IconBtn>
           <IconBtn label={`Notifications, ${unread} unread`} onPress={() => router.push('/notifications')}>
             <Glyph name="bell" size={21} />
@@ -54,6 +60,7 @@ export function Header({ variant = 'home', title, crown = false }: { variant?: '
         </View>
       ) : null}
       {variant === 'inner' ? <SectionTabs /> : null}
+      <ModeSheet open={modes} onClose={() => setModes(false)} />
     </View>
   );
 }

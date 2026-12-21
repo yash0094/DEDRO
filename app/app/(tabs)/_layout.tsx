@@ -1,19 +1,14 @@
 import { Tabs } from 'expo-router';
 import { BottomNav } from '../../src/components/BottomNav';
+import { TAB_ROUTES } from '../../src/lib/tabs';
 import { c } from '../../src/theme';
 
-// Bottom bar: VAULT (portfolio) · CIRCLE · CORE (home, centre) · CREDO (profile). Events, Ideas and Discover/Business are tabs too
-// (so the bar stays visible there) but are opened from inside CIRCLE, CORE or More.
+// Bottom bar, by environment (see src/lib/tabs.ts): MEMBER = CORE, CIRCLE, EXPLORE, CREDO. INVESTOR = INTEL, DEALS, CAPITAL, CREDO.
+// FOUNDER = PULSE, VENTURE, EXECUTE, CREDO. Every page file is registered here so the bar stays visible on all of them.
 export default function TabsLayout() {
   return (
     <Tabs initialRouteName="index" backBehavior="history" tabBar={(p) => <BottomNav {...p} />} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: c.obsidian } }}>
-      <Tabs.Screen name="index" />
-      <Tabs.Screen name="portfolio" />
-      <Tabs.Screen name="circle" />
-      <Tabs.Screen name="events" />
-      <Tabs.Screen name="ideas" />
-      <Tabs.Screen name="profile" />
-      <Tabs.Screen name="hub" />
+      {TAB_ROUTES.map((n) => <Tabs.Screen key={n} name={n} />)}
     </Tabs>
   );
 }

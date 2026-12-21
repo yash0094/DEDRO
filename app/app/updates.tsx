@@ -7,6 +7,7 @@ import { Badge, Button, Card, Chip, Empty, ErrorText, Field, ListRow, Notice, Pa
 import { useMode } from '../src/lib/mode';
 import { errorText, supabase } from '../src/lib/supabase';
 import { useMyCompanies } from '../src/lib/useCompany';
+import { canDo } from '../src/lib/venture';
 import { rows, useLoad } from '../src/lib/useLoad';
 import { c, sp } from '../src/theme';
 
@@ -17,9 +18,10 @@ const inr = (n: number) => '₹' + Math.round(n).toLocaleString('en-IN');
 export default function Updates() {
   const mode = useMode();
   const { company } = useLocalSearchParams<{ company?: string }>();
-  const mine = useMyCompanies(company);
+  const mine = useMyCompanies(company, 'updates');
   const co = mine.current;
   const founder = mode === 'founder';
+  const rw = founder && canDo(co, 'updates', 'rw');
   const [sheet, setSheet] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -47,7 +49,7 @@ export default function Updates() {
 
   if (founder && mine.list && mine.list.length === 0) return (
     <Screen header={<Header variant="inner" />} withNav={false}><PageTitle title="Investor updates" />
-      <Empty title="No company yet" body="Register a company to send updates to investors." action={<Button title="Register a company" size="sm" onPress={() => router.push('/company/new')} />} /></Screen>);
+      <Empty title={mine.hidden ? 'Not in your role' : 'No company yet'} body={mine.hidden ? 'Your role in your companies does not include investor updates. Ask the owner or an administrator.' : "Register a company to send updates to investors."} action={mine.hidden ? undefined : <Button title="Register a company" size="sm" onPress={() => router.push('/company/new')} />} /></Screen>);
   const items = d.data ?? [];
   return (
     <Screen header={<Header variant="inner" />} withNav={false}>
@@ -55,7 +57,7 @@ export default function Updates() {
       <Notice text={founder ? 'Only you and investors who registered interest in your fundraising can read these. The profit snapshot comes from your own ledger.' : 'You see updates only from companies where you registered interest. Figures are the founder’s own, not audited.'} />
       {founder && mine.list && mine.list.length > 1 ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: sp.sm }}>{mine.list.map((x) => <Chip key={x.id} label={x.name} active={x.id === co?.id} onPress={() => mine.setPick(x.id)} />)}</View> : null}
       <ErrorText text={err ?? d.err ?? mine.err} />
-      {founder ? <Button title="Write an update" onPress={() => { setErr(null); setSheet(true); }} /> : null}
+      {rw ? <Button title="Write an update" onPress={() => { setErr(null); setSheet(true); }} /> : null}
       {!d.data && !d.err ? <Shimmer width="100%" height={100} radius={12} /> : items.length === 0 ? (
         <Empty title={founder ? 'No updates yet' : 'Nothing yet'} body={founder ? 'Share progress with investors every month. It builds trust.' : 'Pledge to a company’s fundraising round and its updates appear here.'}
           action={founder ? undefined : <Button title="Browse capital" size="sm" onPress={() => router.push('/capital')} />} />
@@ -68,7 +70,7 @@ export default function Updates() {
               <View style={{ paddingHorizontal: sp.lg, paddingBottom: sp.lg, gap: sp.sm }}>
                 {x.body ? <Text style={{ color: c.ink, fontSize: 14, lineHeight: 21 }}>{x.body}</Text> : null}
                 {x.income_rupees !== null ? <Text style={{ color: c.muted, fontSize: 13 }}>Income {inr(x.income_rupees)} · Expenses {inr(x.expense_rupees ?? 0)} · Profit {inr(x.income_rupees - (x.expense_rupees ?? 0))}</Text> : null}
-                {founder ? <Button title="Delete" kind="danger" size="sm" onPress={() => del(x.id)} /> : null}
+                {rw ? <Button title="Delete" kind="danger" size="sm" onPress={() => del(x.id)} /> : null}
               </View>
             ) : null}
           </View>))}</Card>)}

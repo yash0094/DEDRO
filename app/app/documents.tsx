@@ -20,7 +20,7 @@ const mb = (n: number) => (n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Mat
 export default function Documents() {
   const { uid } = useAuth();
   const { company } = useLocalSearchParams<{ company?: string }>();
-  const mine = useMyCompanies(company);
+  const mine = useMyCompanies(company, 'owner');
   const co = mine.current;
   const [sheet, setSheet] = useState(false);
   const [sel, setSel] = useState<D | null>(null);
@@ -61,7 +61,7 @@ export default function Documents() {
 
   if (mine.list && mine.list.length === 0) return (
     <Screen header={<Header variant="inner" />} withNav={false}><PageTitle title="Documents" />
-      <Empty title="No company yet" body="Register a company to keep its documents here." action={<Button title="Register a company" size="sm" onPress={() => router.push('/company/new')} />} /></Screen>);
+      <Empty title={mine.hidden ? 'Owner only' : 'No company yet'} body={mine.hidden ? 'Documents are private to the company owner. Your role does not include them.' : "Register a company to keep its documents here."} action={mine.hidden ? undefined : <Button title="Register a company" size="sm" onPress={() => router.push('/company/new')} />} /></Screen>);
   const items = d.data ?? [];
   return (
     <Screen header={<Header variant="inner" />} withNav={false}>

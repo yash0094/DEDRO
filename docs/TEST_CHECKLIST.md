@@ -129,3 +129,16 @@ First run the setup SQL in Supabase (`ADMIN_EMAIL=... bash scripts/make-setup-sq
 - CORE: FOR YOU / CONNECTED / BUSINESS / TASKS / FINANCE; Investor/Founder/User switch only re-orders; PULSE row opens stories, companies, events; Motion still pauses on tap.
 - CREDO: POSTS / NETWORK / CONNECTED / INVESTORS (INVESTORS hidden from visitors unless switched on); Connect states (Connect, Request pending, Connected, Request declined); Highlights create, add, rename, cover, delete; SAVED is visible only to you and disappears in Public view; avatar upload, replace, remove.
 - Test data (after the seed is loaded): Admin shows a "Demo data" line with test members and companies; Businesses > "Near me" sorts by street-level distance; sign-in with a fake member is impossible; Privacy and Terms mention test data; `node load.mjs wipe` returns the counts to zero and real members keep their wallets.
+
+## Environments and companies (after migration 0009)
+- [ ] Header mode button opens MEMBER / INVESTOR / FOUNDER; switching never signs you out
+- [ ] MEMBER bar: CORE, CIRCLE, EXPLORE, CREDO. INVESTOR bar: INTEL, DEALS, CAPITAL, CREDO. FOUNDER bar: PULSE, VENTURE, EXECUTE, CREDO
+- [ ] Switch to Founder, open VENTURE, go to a tab, switch to Member and back: you land on the tab you left
+- [ ] Add business > Create: typing a name that already exists shows the "already exists" list before creating
+- [ ] Add business > Join existing: send a request; the owner sees it in Team and access and can approve it
+- [ ] Add business > Connect says plainly that nothing can be connected yet
+- [ ] Two companies: PULSE "All companies" shows a By company list; totals equal the sum of the rows
+- [ ] Invite a second account as External accountant: they can view Finance but have no Add buttons; Customers and Projects are greyed
+- [ ] The same person cannot open another company's records (try its link): nothing loads
+- [ ] Team and access > Activity log shows who changed what; there is no edit or delete on it
+- [ ] Archive a company on VENTURE: it leaves the switcher and totals; Restore brings it back

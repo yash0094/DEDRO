@@ -6,6 +6,8 @@ import { Pills, Sheet } from '../src/components/kit';
 import { Badge, Button, Card, Chip, Empty, ErrorText, Field, ListRow, PageTitle, Screen, Segmented, Shimmer } from '../src/components/ui';
 import { errorText, supabase } from '../src/lib/supabase';
 import { parseDate, useMyCompanies } from '../src/lib/useCompany';
+import { ReadOnly } from '../src/components/ReadOnly';
+import { canDo } from '../src/lib/venture';
 import { rows, useLoad } from '../src/lib/useLoad';
 import { c, sp } from '../src/theme';
 
@@ -20,8 +22,9 @@ const today = () => new Date().toISOString().slice(0, 10);
 /** Founder work: projects and a three-column task board for each of your companies. */
 export default function Work() {
   const { company } = useLocalSearchParams<{ company?: string }>();
-  const mine = useMyCompanies(company);
+  const mine = useMyCompanies(company, 'projects');
   const co = mine.current;
+  const rw = canDo(co, 'projects', 'rw');
   const [tab, setTab] = useState<'board' | 'projects'>('board');
   const [proj, setProj] = useState<string | null>(null);
   const [sheet, setSheet] = useState<'task' | 'project' | null>(null);
@@ -52,11 +55,12 @@ export default function Work() {
 
   if (mine.list && mine.list.length === 0) return (
     <Screen header={<Header variant="inner" />} withNav={false}><PageTitle title="Projects" />
-      <Empty title="No company yet" body="Register a company to plan its work." action={<Button title="Register a company" size="sm" onPress={() => router.push('/company/new')} />} /></Screen>);
+      <Empty title={mine.hidden ? 'Not in your role' : 'No company yet'} body={mine.hidden ? 'Your role in your companies does not include this area. Ask the owner or an administrator.' : "Register a company to plan its work."} action={mine.hidden ? undefined : <Button title="Register a company" size="sm" onPress={() => router.push('/company/new')} />} /></Screen>);
   const tasks = (d.data?.tasks ?? []).filter((x) => !proj || x.project_id === proj);
   return (
     <Screen header={<Header variant="inner" />} withNav={false}>
       <PageTitle title="Projects and tasks" subtitle={co?.name} />
+      <ReadOnly co={co} area="projects" />
       {mine.list && mine.list.length > 1 ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: sp.sm }}>{mine.list.map((x) => <Chip key={x.id} label={x.name} active={x.id === co?.id} onPress={() => { mine.setPick(x.id); setProj(null); }} />)}</View> : null}
       <Segmented value={tab} onChange={setTab} options={[['board', 'Task board'], ['projects', 'Projects']]} />
       <ErrorText text={err ?? d.err ?? mine.err} />
@@ -67,7 +71,7 @@ export default function Work() {
           {d.data.projects.length ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: sp.sm }}>
             <Chip label="All" active={!proj} onPress={() => setProj(null)} />
             {d.data.projects.map((x) => <Chip key={x.id} label={x.name} active={proj === x.id} onPress={() => setProj(x.id)} />)}</View> : null}
-          <Button title="Add task" onPress={() => { setErr(null); setSheet('task'); }} />
+          {rw ? <Button title="Add task" onPress={() => { setErr(null); setSheet('task'); }} /> : null}
           {COLS.map(([k, l]) => {
             const list = tasks.filter((x) => x.status === k);
             return (
@@ -78,8 +82,8 @@ export default function Work() {
                     subtitle={[x.priority !== 'normal' ? `${x.priority} priority` : '', x.due_on ? `due ${x.due_on}` : '', d.data!.projects.find((q) => q.id === x.project_id)?.name ?? ''].filter(Boolean).join(' · ') || undefined}
                     right={<View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}>
                       {k !== 'done' && x.due_on && x.due_on < today() ? <Badge label="Late" tone="caution" /> : null}
-                      {PREV[k] ? <Button title="←" size="sm" kind="secondary" onPress={() => run(supabase.from('tasks').update({ status: PREV[k] }).eq('id', x.id))} /> : null}
-                      {NEXT[k] ? <Button title="→" size="sm" onPress={() => run(supabase.from('tasks').update({ status: NEXT[k] }).eq('id', x.id))} /> : <Button title="Remove" size="sm" kind="secondary" onPress={() => run(supabase.from('tasks').delete().eq('id', x.id))} />}
+                      {rw && PREV[k] ? <Button title="←" size="sm" kind="secondary" onPress={() => run(supabase.from('tasks').update({ status: PREV[k] }).eq('id', x.id))} /> : null}
+                      {!rw ? null : NEXT[k] ? <Button title="→" size="sm" onPress={() => run(supabase.from('tasks').update({ status: NEXT[k] }).eq('id', x.id))} /> : <Button title="Remove" size="sm" kind="secondary" onPress={() => run(supabase.from('tasks').delete().eq('id', x.id))} />}
                     </View>} />))}
               </Card>);
           })}
@@ -88,12 +92,12 @@ export default function Work() {
 
       {d.data && tab === 'projects' ? (
         <>
-          <Button title="New project" onPress={() => { setErr(null); setSheet('project'); }} />
+          {rw ? <Button title="New project" onPress={() => { setErr(null); setSheet('project'); }} /> : null}
           {d.data.projects.length === 0 ? <Empty title="No projects" body="Group tasks into projects like Launch or Fundraise." /> : (
             <Card>{d.data.projects.map((x, i) => {
               const n = d.data!.tasks.filter((q) => q.project_id === x.id); const done = n.filter((q) => q.status === 'done').length;
               return <ListRow key={x.id} first={i === 0} title={x.name} subtitle={`${done} of ${n.length} tasks done${x.due_on ? ` · due ${x.due_on}` : ''}`}
-                right={<View style={{ flexDirection: 'row', gap: 6 }}>
+                right={!rw ? undefined : <View style={{ flexDirection: 'row', gap: 6 }}>
                   <Button title={x.status === 'done' ? 'Reopen' : 'Finish'} size="sm" kind="secondary" onPress={() => run(supabase.from('projects').update({ status: x.status === 'done' ? 'active' : 'done' }).eq('id', x.id))} />
                   <Button title="Delete" size="sm" kind="danger" onPress={() => run(supabase.from('projects').delete().eq('id', x.id))} /></View>} />;
             })}</Card>)}

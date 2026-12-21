@@ -7,6 +7,8 @@ import { Badge, Button, Card, Chip, Empty, ErrorText, Field, ListRow, Notice, Pa
 import { inrShort } from '../src/lib/format';
 import { errorText, supabase } from '../src/lib/supabase';
 import { parseDate, useMyCompanies } from '../src/lib/useCompany';
+import { ReadOnly } from '../src/components/ReadOnly';
+import { canDo } from '../src/lib/venture';
 import { rows, useLoad } from '../src/lib/useLoad';
 import { c, sp } from '../src/theme';
 
@@ -18,8 +20,9 @@ const today = () => new Date().toISOString().slice(0, 10);
 /** Founder CRM: contacts moving through a sales pipeline. Private to the company owner. */
 export default function Crm() {
   const { company } = useLocalSearchParams<{ company?: string }>();
-  const mine = useMyCompanies(company);
+  const mine = useMyCompanies(company, 'sales');
   const co = mine.current;
+  const rw = canDo(co, 'sales', 'rw');
   const [stage, setStage] = useState<Stage>('lead');
   const [sheet, setSheet] = useState<'new' | 'edit' | null>(null);
   const [sel, setSel] = useState<Contact | null>(null);
@@ -51,7 +54,7 @@ export default function Crm() {
 
   if (mine.list && mine.list.length === 0) return (
     <Screen header={<Header variant="inner" />} withNav={false}><PageTitle title="Customers" />
-      <Empty title="No company yet" body="Register a company to track customers and leads." action={<Button title="Register a company" size="sm" onPress={() => router.push('/company/new')} />} /></Screen>);
+      <Empty title={mine.hidden ? 'Not in your role' : 'No company yet'} body={mine.hidden ? 'Your role in your companies does not include this area. Ask the owner or an administrator.' : "Register a company to track customers and leads."} action={mine.hidden ? undefined : <Button title="Register a company" size="sm" onPress={() => router.push('/company/new')} />} /></Screen>);
   const all = d.data ?? [];
   const shown = all.filter((x) => x.stage === stage);
   const open_ = all.filter((x) => ['lead', 'contacted', 'proposal'].includes(x.stage)).reduce((a, x) => a + x.value_rupees, 0);
@@ -60,6 +63,7 @@ export default function Crm() {
   return (
     <Screen header={<Header variant="inner" />} withNav={false}>
       <PageTitle title="Customers" subtitle={co ? `${co.name} · sales pipeline` : undefined} />
+      <ReadOnly co={co} area="sales" />
       {mine.list && mine.list.length > 1 ? (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: sp.sm }}>{mine.list.map((x) => <Chip key={x.id} label={x.name} active={x.id === co?.id} onPress={() => mine.setPick(x.id)} />)}</View>
       ) : null}
@@ -70,13 +74,13 @@ export default function Crm() {
       </View>
       <Segmented value={stage} onChange={setStage} options={STAGES.map(([k, l]) => [k, `${l} ${all.filter((x) => x.stage === k).length}`] as [Stage, string])} />
       <ErrorText text={err ?? d.err ?? mine.err} />
-      <Button title={`Add to ${STAGES.find(([k]) => k === stage)![1]}`} onPress={() => open(null)} />
+      {rw ? <Button title={`Add to ${STAGES.find(([k]) => k === stage)![1]}`} onPress={() => open(null)} /> : null}
       {!d.data ? <Shimmer width="100%" height={100} radius={12} /> : shown.length === 0 ? <Empty title="Nobody here" body="Add a contact, then move them along as the deal progresses." /> : (
         <Card>{shown.map((x, i) => (
           <ListRow key={x.id} first={i === 0} lead={x.name} title={x.name} subtitle={[x.email, x.phone, x.follow_up_on ? `follow up ${x.follow_up_on}` : ''].filter(Boolean).join(' · ') || 'No details yet'}
             value={x.value_rupees ? inrShort(x.value_rupees) : undefined}
             right={x.follow_up_on && x.follow_up_on <= today() && ['lead', 'contacted', 'proposal'].includes(x.stage) ? <Badge label="Follow up" tone="caution" /> : undefined}
-            onPress={() => open(x)} />))}</Card>)}
+            onPress={rw ? () => open(x) : undefined} />))}</Card>)}
       <Notice text="Private to you. Customers are not shown to anyone else on DEDRO." />
 
       <Sheet open={sheet !== null} onClose={() => setSheet(null)} title={sel ? 'Edit contact' : 'New contact'}>

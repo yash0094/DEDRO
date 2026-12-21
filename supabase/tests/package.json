@@ -14,7 +14,8 @@
     "investors": "node investors.mjs",
     "feed": "node feed.mjs",
     "vault": "node vault.mjs",
-    "demo": "node demo.mjs"
+    "demo": "node demo.mjs",
+    "venture": "node venture.mjs"
   },
   "dependencies": {
     "@electric-sql/pglite": "0.6.3"

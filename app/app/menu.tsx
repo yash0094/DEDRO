@@ -3,14 +3,15 @@ import { useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { Header } from '../src/components/Header';
 import { Glyph, iconFor } from '../src/components/icons';
+import { ModeSheet } from '../src/components/ModeSheet';
 import { PageTitle, Screen } from '../src/components/ui';
 import { modeLabel, useMode, useNav } from '../src/lib/mode';
 import { c, r, sp } from '../src/theme';
 
 const SHORTCUTS: Record<'user' | 'investor' | 'founder', [string, string, string][]> = {
-  user: [['Profile', '/profile', 'user'], ['Discover', '/hub', 'compass'], ['New post', '/compose', 'pencil'], ['Ask AI', '/ai', 'spark']],
-  investor: [['Profile', '/profile', 'user'], ['Portfolio', '/portfolio', 'pie'], ['Deals', '/deals', 'target'], ['Ask AI', '/ai', 'spark']],
-  founder: [['Profile', '/profile', 'user'], ['Business', '/hub', 'building'], ['Update', '/updates', 'mail'], ['Ask AI', '/ai', 'spark']],
+  user: [['Profile', '/profile', 'user'], ['Explore', '/explore', 'compass'], ['New post', '/compose', 'pencil'], ['Ask AI', '/ai', 'spark']],
+  investor: [['Profile', '/profile', 'user'], ['Capital', '/portfolio', 'pie'], ['Deals', '/dealflow', 'handshake'], ['Ask AI', '/ai', 'spark']],
+  founder: [['Profile', '/profile', 'user'], ['Venture', '/venture', 'building'], ['Team', '/team', 'users'], ['Ask AI', '/ai', 'spark']],
 };
 
 /** More: shortcuts, Contact support, a search box, then every section as a grid of icon tiles. */
@@ -18,6 +19,7 @@ export default function Services() {
   const SERVICES = useNav();
   const mode = useMode();
   const [q, setQ] = useState('');
+  const [modes, setModes] = useState(false);
   usePathname();
   const needle = q.trim().toLowerCase();
   const groups = SERVICES
@@ -35,6 +37,15 @@ export default function Services() {
           </Pressable>
         ))}
       </View>
+      <Pressable onPress={() => setModes(true)} accessibilityRole="button" accessibilityLabel={`Switch environment. Now ${modeLabel(mode)}`}
+        style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: sp.md, padding: sp.md, borderRadius: r.md, backgroundColor: pressed ? c.elevated : c.surface })}>
+        <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: c.active, alignItems: 'center', justifyContent: 'center' }}><Glyph name="swap" size={21} color={c.amethystBright} /></View>
+        <View style={{ flex: 1 }}>
+          <Text style={{ color: c.ink, fontWeight: '800', fontSize: 14.5 }}>Environment: {modeLabel(mode).toUpperCase()}</Text>
+          <Text style={{ color: c.faint, fontSize: 12 }}>Switch between Member, Investor and Founder. No sign-out needed.</Text>
+        </View>
+        <Glyph name="next" size={16} color={c.faint} />
+      </Pressable>
       <Pressable onPress={() => router.push('/support')} accessibilityRole="button" accessibilityLabel="Contact DEDRO support"
         style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: sp.md, padding: sp.md, borderRadius: r.md, backgroundColor: pressed ? c.elevated : c.surface })}>
         <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: c.active, alignItems: 'center', justifyContent: 'center' }}><Glyph name="help" size={21} color={c.amethystBright} /></View>
@@ -72,6 +83,7 @@ export default function Services() {
           </View>
         </View>
       ))}
+      <ModeSheet open={modes} onClose={() => setModes(false)} />
     </Screen>
   );
 }

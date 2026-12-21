@@ -38,7 +38,9 @@ const ESSENTIALS: NavGroup = { title: 'Essentials', items: [
 export const NAV_INVESTOR: NavGroup[] = [
   ESSENTIALS,
   { title: 'Home', items: [
-    { label: 'Home', desc: 'Events, meetups, ideas, community', href: '/' },
+    { label: 'Intel', desc: 'Research, markets and analysis', href: '/intel' },
+    { label: 'Deals hub', desc: 'Deal flow, diligence, fundraising', href: '/dealflow' },
+    { label: 'Community feed', desc: 'Posts, events, ideas, community', href: '/' },
     { label: 'My dashboard', desc: 'Net worth, cash and markets', href: '/?tab=dashboard' },
     { label: 'Markets', desc: 'Simulated indices and movers', href: '/markets' },
   ] },
@@ -86,12 +88,16 @@ export const NAV_INVESTOR: NavGroup[] = [
 export const NAV_FOUNDER: NavGroup[] = [
   ESSENTIALS,
   { title: 'Home', items: [
-    { label: 'Home', desc: 'Events, meetups, ideas, community', href: '/' },
+    { label: 'Pulse', desc: 'Command centre for your companies', href: '/pulse' },
+    { label: 'Venture', desc: 'Your companies and group structure', href: '/venture' },
+    { label: 'Execute', desc: 'Run the open company', href: '/execute' },
+    { label: 'Community feed', desc: 'Posts, events, ideas, community', href: '/' },
     { label: 'My dashboard', desc: 'Companies, hiring, replies', href: '/?tab=dashboard' },
   ] },
   { title: 'My businesses', items: [
     { label: 'My companies', desc: 'Manage, hire, sell', href: '/companies' },
-    { label: 'Register a company', desc: 'Start a new workspace', href: '/company/new' },
+    { label: 'Add business', desc: 'Create, join or connect a company', href: '/add-business' },
+    { label: 'Team and access', desc: 'Roles, requests, activity log', href: '/team' },
     { label: 'Launch tools', desc: 'Costs, runway, formation steps', href: '/launch' },
     { label: 'Directory', desc: 'Other companies', href: '/businesses' },
   ] },
@@ -139,10 +145,11 @@ export const NAV_FOUNDER: NavGroup[] = [
 export const NAV_USER: NavGroup[] = [
   ESSENTIALS,
   { title: 'Home', items: [
-    { label: 'Home', desc: 'Events, meetups, ideas, community', href: '/' },
+    { label: 'Core', desc: 'Posts, events, ideas, community', href: '/' },
     { label: 'My dashboard', desc: 'Your day on DEDRO', href: '/?tab=dashboard' },
   ] },
   { title: 'Discover', items: [
+    { label: 'Explore', desc: 'Businesses, people, jobs, learning', href: '/explore' },
     { label: 'Businesses', desc: 'Company directory', href: '/businesses' },
     { label: 'Ventures', desc: 'Startups by stage', href: '/ventures' },
     { label: 'Opportunities', desc: 'Roles, events, funding', href: '/opportunities' },

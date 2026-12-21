@@ -287,9 +287,9 @@ export default function Home() {
           {filter === 'foryou' ? <PulseLanes /> : null}
           {filter === 'tasks' ? <Priorities /> : null}
           {filter === 'finance' ? (
-            <Pressable onPress={() => router.push('/portfolio')} accessibilityRole="button" accessibilityLabel="Open VAULT" style={{ backgroundColor: c.surface, borderRadius: r.md, padding: sp.lg, flexDirection: 'row', alignItems: 'center', gap: sp.md }}>
+            <Pressable onPress={() => router.push('/portfolio')} accessibilityRole="button" accessibilityLabel="Open wallet" style={{ backgroundColor: c.surface, borderRadius: r.md, padding: sp.lg, flexDirection: 'row', alignItems: 'center', gap: sp.md }}>
               <Glyph name="wallet" size={22} color={c.amethystBright} />
-              <View style={{ flex: 1 }}><Text style={{ color: c.ink, fontWeight: '800' }}>Your VAULT</Text><Text style={{ color: c.faint, fontSize: 12.5 }}>{d ? `Net worth ${inrShort(net)} (demo)` : 'Wallet, investments and SIP'}</Text></View>
+              <View style={{ flex: 1 }}><Text style={{ color: c.ink, fontWeight: '800' }}>Your wallet</Text><Text style={{ color: c.faint, fontSize: 12.5 }}>{d ? `Net worth ${inrShort(net)} (demo)` : 'Wallet, investments and SIP'}</Text></View>
               <Text style={{ color: c.amethystBright, fontWeight: '700' }}>Open</Text>
             </Pressable>
           ) : null}

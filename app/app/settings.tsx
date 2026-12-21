@@ -3,7 +3,8 @@ import { useEffect, useState } from 'react';
 import { Pressable, Switch, Text, View } from 'react-native';
 import { Header } from '../src/components/Header';
 import { Glyph } from '../src/components/icons';
-import { MODES, setMode, useMode } from '../src/lib/mode';
+import { ModeSheet } from '../src/components/ModeSheet';
+import { activeModes, MODES, useMode } from '../src/lib/mode';
 import { Avatar } from '../src/components/kit';
 import { Badge, Button, Card, ErrorText, Field, ListRow, Notice, PageTitle, Screen, SectionHeader } from '../src/components/ui';
 import { useAuth } from '../src/lib/auth';
@@ -18,6 +19,7 @@ const list = (s: string, max: number) => s.split(',').map((x) => x.trim()).filte
 export default function Settings() {
   const { uid, profile, refreshProfile } = useAuth();
   const mode = useMode();
+  const [picker, setPicker] = useState(false);
   const [f, setF] = useState({ full_name: '', username: '', headline: '', bio: '', location: '', website: '', linkedin: '', x_handle: '', skills: '', open_to: '' });
   const [img, setImg] = useState<{ avatar_path: string | null; cover_path: string | null }>({ avatar_path: null, cover_path: null });
   const [busy, setBusy] = useState(false);
@@ -83,15 +85,20 @@ export default function Settings() {
       <ErrorText text={exp.err} />
       <PageTitle title="Account" subtitle="Your profile details. Saved to your account." />
       <Card style={{ gap: sp.sm }}>
-        <SectionHeader title="I use DEDRO as" caption="Changes your Home and the More menu. Same account, same data." />
-        {MODES.map(([k, l, ds, ic]) => (
-          <Pressable key={k} onPress={() => { setMode(k); if (uid) supabase.from('profiles').update({ account_type: k }).eq('id', uid).then(() => refreshProfile()); }}
-            accessibilityRole="radio" accessibilityState={{ checked: mode === k }} accessibilityLabel={`${l}. ${ds}`}
-            style={{ flexDirection: 'row', alignItems: 'center', gap: sp.md, padding: sp.md, borderRadius: 12, backgroundColor: mode === k ? c.active : c.input }}>
-            <Glyph name={ic} size={20} color={mode === k ? c.amethystBright : c.faint} />
-            <View style={{ flex: 1 }}><Text style={{ color: c.ink, fontWeight: '700' }}>{l}{mode === k ? '  ✓' : ''}</Text><Text style={{ color: c.faint, fontSize: 12 }}>{ds}</Text></View>
-          </Pressable>
-        ))}
+        <SectionHeader title="Environment" caption="Member, Investor and Founder live on one account. Switching never signs you out." />
+        {MODES.map(([k, l, ds, ic]) => {
+          const on = activeModes(profile).includes(k);
+          return (
+            <Pressable key={k} onPress={() => setPicker(true)} accessibilityRole="button" accessibilityLabel={`${l}. ${ds}. ${mode === k ? 'Open now' : on ? 'Switched on' : 'Not switched on yet'}`}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: sp.md, padding: sp.md, borderRadius: 12, backgroundColor: mode === k ? c.active : c.input }}>
+              <Glyph name={ic} size={20} color={mode === k ? c.amethystBright : c.faint} />
+              <View style={{ flex: 1 }}><Text style={{ color: c.ink, fontWeight: '700' }}>{l}{mode === k ? '  ✓' : ''}</Text><Text style={{ color: c.faint, fontSize: 12 }}>{ds}</Text></View>
+              <Badge label={mode === k ? 'Open now' : on ? 'On' : 'Not on yet'} tone={mode === k ? 'blue' : 'neutral'} />
+            </Pressable>
+          );
+        })}
+        <Button title="Switch environment" kind="secondary" onPress={() => setPicker(true)} />
+        <ModeSheet open={picker} onClose={() => setPicker(false)} />
       </Card>
       <Card style={{ gap: sp.md }}>
         <SectionHeader title="Photos" />

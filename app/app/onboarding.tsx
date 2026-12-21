@@ -60,9 +60,11 @@ export default function Onboarding() {
         ...(role === 'user' && f.interests.length ? { open_to: f.interests } : {}),
       }).eq('id', uid);
       if (error) throw error;
+      // Everyone starts as a Member. Choosing Investor or Founder switches that environment on (the call is skipped quietly until the database update is installed).
+      if (role !== 'user') await supabase.rpc('activate_mode', { p_mode: role, p_category: '' });
+      await refreshProfile(); // the new environment must be on the profile before it opens
       setMode(role);
       setStep('kyc');
-      refreshProfile();
     } catch (e) { setErr(errorText(e)); }
     setBusy(false);
   };

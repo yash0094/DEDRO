@@ -7,6 +7,8 @@ import { Badge, Button, Card, Chip, Empty, ErrorText, Field, ListRow, Notice, Pa
 import { inrShort } from '../src/lib/format';
 import { errorText, supabase } from '../src/lib/supabase';
 import { parseAmount, parseDate, useMyCompanies } from '../src/lib/useCompany';
+import { ReadOnly } from '../src/components/ReadOnly';
+import { canDo } from '../src/lib/venture';
 import { rows, useLoad } from '../src/lib/useLoad';
 import { c, sp } from '../src/theme';
 
@@ -20,8 +22,9 @@ const TONE = { draft: 'neutral', sent: 'blue', paid: 'gain', void: 'loss' } as c
 /** Founder finance: a simple ledger and invoices for one of your companies. Bookkeeping notes only, no payments move. */
 export default function Books() {
   const { company } = useLocalSearchParams<{ company?: string }>();
-  const mine = useMyCompanies(company);
+  const mine = useMyCompanies(company, 'finance');
   const co = mine.current;
+  const rw = canDo(co, 'finance', 'rw');
   const [tab, setTab] = useState<Tab>('overview');
   const [sheet, setSheet] = useState<'entry' | 'invoice' | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -71,11 +74,12 @@ export default function Books() {
 
   if (mine.list && mine.list.length === 0) return (
     <Screen header={<Header variant="inner" />} withNav={false}><PageTitle title="Finance" />
-      <Empty title="No company yet" body="Register a company to keep its books." action={<Button title="Register a company" size="sm" onPress={() => router.push('/company/new')} />} /></Screen>);
+      <Empty title={mine.hidden ? 'Not in your role' : 'No company yet'} body={mine.hidden ? 'Your role in your companies does not include this area. Ask the owner or an administrator.' : "Register a company to keep its books."} action={mine.hidden ? undefined : <Button title="Register a company" size="sm" onPress={() => router.push('/company/new')} />} /></Screen>);
   const bk = d.data?.books;
   return (
     <Screen header={<Header variant="inner" />} withNav={false}>
       <PageTitle title="Finance" subtitle={co ? co.name : undefined} />
+      <ReadOnly co={co} area="finance" />
       <Notice text="Bookkeeping notes only. DEDRO does not move money, send invoices or file tax." />
       {mine.list && mine.list.length > 1 ? (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: sp.sm }}>{mine.list.map((x) => <Chip key={x.id} label={x.name} active={x.id === co?.id} onPress={() => mine.setPick(x.id)} />)}</View>
@@ -96,19 +100,19 @@ export default function Books() {
 
       {d.data && tab === 'ledger' ? (
         <>
-          <Button title="Add income or expense" onPress={() => { setErr(null); setSheet('entry'); }} />
+          {rw ? <Button title="Add income or expense" onPress={() => { setErr(null); setSheet('entry'); }} /> : null}
           {d.data.ledger.length === 0 ? <Empty title="Nothing recorded" body="Add your first income or expense." /> : (
             <Card>{d.data.ledger.map((x, i) => (
               <ListRow key={x.id} first={i === 0} title={x.category} subtitle={`${x.on_date}${x.note ? ' · ' + x.note : ''}`}
                 value={`${x.kind === 'income' ? '+' : '−'}${inrShort(x.amount_rupees)}`} tone={x.kind === 'income' ? 'gain' : 'loss'}
-                right={x.invoice_id ? <Badge label="Invoice" tone="blue" /> : <Button title="Delete" size="sm" kind="secondary" onPress={() => run(supabase.from('ledger').delete().eq('id', x.id))} />} />))}
+                right={x.invoice_id ? <Badge label="Invoice" tone="blue" /> : rw ? <Button title="Delete" size="sm" kind="secondary" onPress={() => run(supabase.from('ledger').delete().eq('id', x.id))} /> : undefined} />))}
             </Card>)}
         </>
       ) : null}
 
       {d.data && tab === 'invoices' ? (
         <>
-          <Button title="New invoice" onPress={() => { setErr(null); setSheet('invoice'); }} />
+          {rw ? <Button title="New invoice" onPress={() => { setErr(null); setSheet('invoice'); }} /> : null}
           {d.data.invoices.length === 0 ? <Empty title="No invoices" body="Create one, mark it sent, then paid. Paid invoices add income to the ledger." /> : d.data.invoices.map((x) => (
             <Card key={x.id} style={{ gap: sp.sm }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: sp.sm }}>
@@ -117,10 +121,10 @@ export default function Books() {
               </View>
               <Text style={{ color: c.faint, fontSize: 12.5 }}>{x.crm_contacts?.name ?? 'No customer'} · due {x.due_on}</Text>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: sp.sm }}>
-                {x.status === 'draft' ? <Button title="Mark sent" size="sm" onPress={() => setStatus(x.id, 'sent')} /> : null}
-                {x.status === 'sent' ? <Button title="Mark paid" size="sm" onPress={() => setStatus(x.id, 'paid')} /> : null}
-                {x.status === 'draft' || x.status === 'sent' ? <Button title="Void" size="sm" kind="secondary" onPress={() => setStatus(x.id, 'void')} /> : null}
-                {x.status === 'draft' ? <Button title="Delete" size="sm" kind="danger" onPress={() => run(supabase.from('invoices').delete().eq('id', x.id))} /> : null}
+                {rw && x.status === 'draft' ? <Button title="Mark sent" size="sm" onPress={() => setStatus(x.id, 'sent')} /> : null}
+                {rw && x.status === 'sent' ? <Button title="Mark paid" size="sm" onPress={() => setStatus(x.id, 'paid')} /> : null}
+                {rw && (x.status === 'draft' || x.status === 'sent') ? <Button title="Void" size="sm" kind="secondary" onPress={() => setStatus(x.id, 'void')} /> : null}
+                {rw && x.status === 'draft' ? <Button title="Delete" size="sm" kind="danger" onPress={() => run(supabase.from('invoices').delete().eq('id', x.id))} /> : null}
               </View>
             </Card>))}
         </>

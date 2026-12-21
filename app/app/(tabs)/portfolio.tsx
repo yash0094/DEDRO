@@ -8,6 +8,7 @@ import { Progress } from '../../src/components/kit';
 import { LineChart } from '../../src/components/LineChart';
 import { Badge, Button, Card, Empty, ErrorText, ListRow, Notice, PageTitle, Screen, SectionHeader, Shimmer, StatTile, Segmented } from '../../src/components/ui';
 import { useAuth } from '../../src/lib/auth';
+import { useMode } from '../../src/lib/mode';
 import { currentValue, inr, series, split, totals, type Investment } from '../../src/lib/calc';
 import { inrShort } from '../../src/lib/format';
 import { loadEntries } from '../../src/lib/finance';
@@ -24,6 +25,7 @@ type View_ = 'overview' | 'wallet' | 'investments';
 
 export default function Portfolio() {
   const { uid } = useAuth();
+  const mode = useMode();
   const params = useLocalSearchParams<{ view?: string; do?: string }>();
   const pv = (params.view === 'wallet' || params.view === 'investments' ? params.view : 'overview') as View_;
   const [view, setView] = useState<View_>(pv);
@@ -60,7 +62,7 @@ export default function Portfolio() {
   return (
     <Screen header={<Header />}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: sp.md }}>
-        <Text accessibilityRole="header" style={{ color: c.ink, fontSize: 24, fontWeight: '800', letterSpacing: 1.5, flex: 1 }}>VAULT</Text>
+        <Text accessibilityRole="header" style={{ color: c.ink, fontSize: 24, fontWeight: '800', letterSpacing: 1.5, flex: 1 }}>{mode === 'investor' ? 'CAPITAL' : 'WALLET'}</Text>
         <Badge label="Simulated" tone="caution" />
       </View>
       <Segmented value={view} onChange={pick} options={[['overview', 'Overview'], ['wallet', 'Wallet'], ['investments', 'Investments']]} />

@@ -2,16 +2,19 @@ import { router, useGlobalSearchParams, usePathname } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { findCurrent, NAV } from '../lib/nav';
-import { useNav } from '../lib/mode';
+import { useMode, useNav } from '../lib/mode';
+import { TABS, tabPath } from '../lib/tabs';
 import { c, r, sp } from '../theme';
 import { Glyph, iconFor } from './icons';
 
-const MAIN: [string, string][] = [['VAULT', '/portfolio'], ['CIRCLE', '/circle'], ['CORE', '/'], ['CREDO', '/profile'], ['Contact support', '/support']];
 
 /** Desktop sidebar (wide screens on the website): the three main pages, then every section, each folding open. */
 export function Sidebar() {
   const path = usePathname();
   const SERVICES = useNav();
+  const mode = useMode();
+  // the four tabs of the open environment, then support
+  const MAIN: [string, string][] = [...TABS[mode].map(([route, label]) => [label, tabPath(route)] as [string, string]), ['Contact support', '/support']];
   const gp = useGlobalSearchParams();
   const cur = findCurrent(path, gp, SERVICES) ?? findCurrent(path, gp, NAV);
   const [open, setOpen] = useState<Record<string, boolean>>({});

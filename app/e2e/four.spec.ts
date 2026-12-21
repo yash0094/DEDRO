@@ -1,23 +1,23 @@
 import { expect, test } from '@playwright/test';
 import { mockBackend } from './mock';
 
-// VAULT | CIRCLE | CORE | CREDO: the four destinations.
+// MEMBER environment: CORE | CIRCLE | EXPLORE | CREDO. (Wallet moved to the header menu; the page is still /portfolio and is titled WALLET.)
 const inv = [{ id: 'i1', name: 'Alpha Fund', category: 'Mutual fund', sector: '', stage: '', risk: 'low', notes: '', amount: 1000, invested_on: '2026-01-01', company_id: null, sip_id: null, valuations: [{ valued_on: new Date().toISOString().slice(0, 10), value: 1300 }] }];
 const post = (id: string, topic: string, format = 'update') => ({ id, author_id: 'u2', company_id: null, topic, format, title: `T-${id}`, body: `Body ${id}`, image_paths: [], cover_path: null, video_path: null, tags: [], visibility: 'public', held: false, poll_options: null, view_count: 0, quote_of: null, duration_s: null, edited_at: null, created_at: new Date().toISOString(), author: { full_name: 'Riya Sharma', headline: 'Founder', avatar_path: null }, company: null, reactions: [], comments: [{ count: 0 }] });
 const POSTS = [post('p1', 'finance', 'intel'), post('p2', 'business'), post('p3', 'opportunity', 'opportunity'), post('p4', 'general', 'discussion')];
 const shot = (page: import('@playwright/test').Page, n: string) => page.screenshot({ path: `/tmp/four-${n}.png`, fullPage: false });
 
-test('navigation order is VAULT, CIRCLE, CORE, CREDO and CORE is the raised centre', async ({ page }) => {
-  await mockBackend(page, { tables: { posts: POSTS } });
+test('member navigation order is CORE, CIRCLE, EXPLORE, CREDO, all equal', async ({ page }) => {
+  await mockBackend(page, { profile: { account_type: 'user' }, tables: { posts: POSTS } });
   await page.goto('/');
   await expect(page.getByText('CORE', { exact: true }).first()).toBeVisible();
-  const labels = await page.evaluate(() => Array.from(document.querySelectorAll('div,span')).filter((e) => e.children.length === 0 && /^(VAULT|CIRCLE|CORE|CREDO)$/.test(e.textContent ?? '')).map((e) => ({ t: e.textContent, x: e.getBoundingClientRect().x, y: e.getBoundingClientRect().y })));
+  const labels = await page.evaluate(() => Array.from(document.querySelectorAll('div,span')).filter((e) => e.children.length === 0 && /^(CORE|CIRCLE|EXPLORE|CREDO)$/.test(e.textContent ?? '')).map((e) => ({ t: e.textContent, x: e.getBoundingClientRect().x, y: e.getBoundingClientRect().y })));
   const bar = labels.filter((l) => l.y > 700).sort((a, b) => a.x - b.x).map((l) => l.t);
-  expect(bar).toEqual(['VAULT', 'CIRCLE', 'CORE', 'CREDO']);
+  expect(bar).toEqual(['CORE', 'CIRCLE', 'EXPLORE', 'CREDO']);
 });
 
 test('CORE: five categories in order, filters', async ({ page }) => {
-  await mockBackend(page, { tables: { posts: POSTS } });
+  await mockBackend(page, { profile: { account_type: 'user' }, tables: { posts: POSTS } });
   await page.goto('/');
   for (const l of ['FOR YOU', 'CONNECTED', 'BUSINESS', 'TASKS', 'FINANCE']) await expect(page.getByText(l, { exact: true }).first()).toBeVisible();
   await expect(page.getByText('PULSE', { exact: true })).toBeVisible();
@@ -31,10 +31,10 @@ test('CORE: five categories in order, filters', async ({ page }) => {
   await shot(page, 'core');
 });
 
-test('VAULT: wallet with eye toggle, blocks, SIP, performance, recent activity', async ({ page }) => {
-  await mockBackend(page, { tables: { investments: inv, sip_plans: [] } });
+test('WALLET: wallet with eye toggle, blocks, SIP, performance, recent activity', async ({ page }) => {
+  await mockBackend(page, { profile: { account_type: 'user' }, tables: { investments: inv, sip_plans: [] } });
   await page.goto('/portfolio');
-  await expect(page.getByText('VAULT', { exact: true }).first()).toBeVisible();
+  await expect(page.getByText('WALLET', { exact: true }).first()).toBeVisible();
   await expect(page.getByText('Add funds').first()).toBeVisible();
   await expect(page.getByText('Transfer to Bank')).toBeVisible();
   await expect(page.getByText('TOTAL INVESTMENTS')).toBeVisible();
@@ -53,7 +53,7 @@ test('VAULT: wallet with eye toggle, blocks, SIP, performance, recent activity',
 });
 
 test('CIRCLE: community tabs and discussion filters', async ({ page }) => {
-  await mockBackend(page, { tables: { posts: POSTS } });
+  await mockBackend(page, { profile: { account_type: 'user' }, tables: { posts: POSTS } });
   await page.goto('/circle');
   await expect(page.getByText('CIRCLE', { exact: true }).first()).toBeVisible();
   for (const t of ['Discuss', 'People', 'Business', 'Events']) await expect(page.getByText(t, { exact: true }).first()).toBeVisible();
@@ -67,7 +67,7 @@ test('CIRCLE: community tabs and discussion filters', async ({ page }) => {
 });
 
 test('CREDO: stats, actions, highlights, tabs; SAVED is owner only', async ({ page }) => {
-  await mockBackend(page, { tables: { posts: POSTS } });
+  await mockBackend(page, { profile: { account_type: 'user' }, tables: { posts: POSTS } });
   await page.goto('/profile');
   for (const l of ['POSTS', 'NETWORK', 'CONNECTED']) await expect(page.getByText(l, { exact: true }).first()).toBeVisible();
   await expect(page.getByText('INVESTORS', { exact: true })).toHaveCount(0);       // investor_count is null: nothing drawn
@@ -81,14 +81,14 @@ test('CREDO: stats, actions, highlights, tabs; SAVED is owner only', async ({ pa
   await shot(page, 'credo');
 });
 
-test('desktop: sidebar lists the four destinations in order and every page renders', async ({ page }) => {
+test('desktop: sidebar lists the four member destinations in order and every page renders', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  await mockBackend(page, { tables: { posts: POSTS, investments: inv } });
+  await mockBackend(page, { profile: { account_type: 'user' }, tables: { posts: POSTS, investments: inv } });
   for (const [path, text] of [['/portfolio', 'TOTAL INVESTMENTS'], ['/circle', 'Your professional community'], ['/', 'FOR YOU'], ['/profile', 'EDIT PROFILE']]) {
     await page.goto(path);
     await expect(page.getByText(text, { exact: false }).first()).toBeVisible();
   }
-  const labels = await page.evaluate(() => Array.from(document.querySelectorAll('div,span')).filter((e) => e.children.length === 0 && /^(VAULT|CIRCLE|CORE|CREDO)$/.test(e.textContent ?? '')).map((e) => ({ t: e.textContent, y: e.getBoundingClientRect().y })).sort((a, b) => a.y - b.y).map((x) => x.t));
-  expect(labels.slice(0, 4)).toEqual(['VAULT', 'CIRCLE', 'CORE', 'CREDO']);
+  const labels = await page.evaluate(() => Array.from(document.querySelectorAll('div,span')).filter((e) => e.children.length === 0 && /^(CORE|CIRCLE|EXPLORE|CREDO)$/.test(e.textContent ?? '')).map((e) => ({ t: e.textContent, y: e.getBoundingClientRect().y })).sort((a, b) => a.y - b.y).map((x) => x.t));
+  expect(labels.slice(0, 4)).toEqual(['CORE', 'CIRCLE', 'EXPLORE', 'CREDO']);
   await page.screenshot({ path: '/tmp/four-desktop.png' });
 });

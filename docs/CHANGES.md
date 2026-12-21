@@ -57,6 +57,15 @@ Not built yet (need your decision or a new Android build): push notifications, r
 - They check the screens (what is shown, what is sent). They do not check the real database; `supabase/tests` does that. Run: `cd app && npx playwright install chromium` once, then `npm run e2e`.
 - The double-tap guard ignores taps within 0.7 s on the same button, so two-step confirms need a pause like a person would give them.
 
+## 22 December 2026 — Environments and many companies (Phase 1 of the master architecture)
+- **Three environments on one account**, each with exactly four tabs: MEMBER (CORE, CIRCLE, EXPLORE, CREDO), INVESTOR (INTEL, DEALS, CAPITAL, CREDO), FOUNDER (PULSE, VENTURE, EXECUTE, CREDO). Every account starts as Member; Investor and Founder are switched on from the mode button in the header (top right), with no sign-out. Each environment remembers the tab you were on.
+- The wallet moved from its own tab to the header menu and the CAPITAL tab (the page is titled WALLET for members). Nothing was removed.
+- **Many companies per founder.** A company switcher (PULSE, EXECUTE, Team), a consolidated PULSE view where every figure keeps its source company, VENTURE for the group structure (parent, subsidiary, branch, unit, sister, associated), archive and restore, Add business (create with a duplicate check, join an existing company, or accept an invitation).
+- **Roles per company**: Owner, Director, Administrator, Finance manager, HR manager, Department head, Employee, External accountant, External consultant and Custom (choose view or change per area). Enforced by the database, so one company's team cannot read another company's records. Tools a role cannot use are greyed with the reason.
+- **Team and access** screen with invitations, join requests, role changes, removal and an activity log nobody can edit.
+- Honest limits: money is simulated; nothing is connected to banks or accounting tools (the Connect tab says so); HR, payroll records, workflows and the AI layer are later phases; the AI never approves payroll, makes payments or changes records.
+- Database: `0009_multi_venture.sql` (run after 0008). The app still opens before it is run: companies fall back to "the ones you own".
+
 ## 22 December 2026: realistic test data
 - Migration 0008 (`is_demo` on 22 tables, listed-company fields, `stock_prices`, `quarterly_results`, `demo_credits`, admin counts). Users cannot set or clear `is_demo`.
 - `scripts/demo/`: generator, loader (bulk, one transaction, 80% size guard), wipe script, image generator, `fetch-real.py` for real prices/results.
