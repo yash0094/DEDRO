@@ -12,6 +12,8 @@ import { compact, controlsVisible, FORMAT_LABEL, motionReducer, motionStart } fr
 import { loadRanked, motionUrl } from '../src/lib/feedData';
 import { errorText, supabase } from '../src/lib/supabase';
 import { c, r, sp } from '../src/theme';
+import { Tip } from '../src/components/ActionIcon';
+import { Glyph } from '../src/components/icons';
 
 type Cm = { id: string; user_id: string; body: string; created_at: string; parent_id: string | null; author: { full_name: string; avatar_path: string | null } | null };
 
@@ -156,18 +158,18 @@ export default function Motion() {
         {cur ? (
           <>
             <View style={{ position: 'absolute', right: sp.md, bottom: insets.bottom + 110, gap: sp.lg, alignItems: 'center' }}>
-              <Act label={liked[cur.id] ? 'Liked' : 'Like'} icon={liked[cur.id] ? '♥' : '♡'} on={!!liked[cur.id]} n={cur.reactions.length + (liked[cur.id] && !cur.reactions.some((x) => x.user_id === uid) ? 1 : 0) - (!liked[cur.id] && cur.reactions.some((x) => x.user_id === uid) ? 1 : 0)} onPress={() => like(cur)} />
-              <Act label="Comments" icon="💬" n={cur.comments?.[0]?.count ?? 0} onPress={() => setComments(cur.id)} />
-              <Act label="Share" icon="↗" onPress={() => share(cur)} />
-              <Act label={saved[cur.id] ? 'Saved' : 'Save'} icon={saved[cur.id] ? '★' : '☆'} on={!!saved[cur.id]} onPress={() => save(cur)} />
-              <Act label="More options" icon="⋯" onPress={() => setMore(cur.id)} />
+              <Act label="Appreciate" icon="heart" on={!!liked[cur.id]} n={cur.reactions.length + (liked[cur.id] && !cur.reactions.some((x) => x.user_id === uid) ? 1 : 0) - (!liked[cur.id] && cur.reactions.some((x) => x.user_id === uid) ? 1 : 0)} onPress={() => like(cur)} />
+              <Act label="Discuss" icon="chat" n={cur.comments?.[0]?.count ?? 0} onPress={() => setComments(cur.id)} />
+              <Act label="Circulate" icon="send" onPress={() => share(cur)} />
+              <Act label="Bookmark" icon="bookmark" on={!!saved[cur.id]} onPress={() => save(cur)} />
+              <Act label="More options" icon="more" onPress={() => setMore(cur.id)} />
             </View>
             <View style={{ position: 'absolute', left: sp.lg, right: 84, bottom: insets.bottom + sp.xl, gap: sp.sm }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: sp.md }}>
                 <Pressable onPress={() => router.push(cur.company_id ? `/company/${cur.company_id}` : `/person/${cur.author_id}`)} accessibilityLabel="Open creator profile"><Avatar name={cur.company?.name ?? cur.author?.full_name ?? '?'} path={cur.company?.logo_path ?? cur.author?.avatar_path} size={44} /></Pressable>
                 <View style={{ flex: 1 }}>
                   <Text style={{ color: '#fff', fontWeight: '800', fontSize: 15 }} numberOfLines={1}>{cur.company?.name ?? cur.author?.full_name ?? 'Member'}</Text>
-                  <Text style={{ color: 'rgba(255,255,255,0.7)', fontSize: 12 }} numberOfLines={1}>{ago(cur.created_at)} · {compact(cur.view_count)} view{cur.view_count === 1 ? '' : 's'}</Text>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }} accessible accessibilityLabel={`Views: ${cur.view_count}`}><Text style={{ color: 'rgba(255,255,255,0.7)', fontSize: 12 }} numberOfLines={1}>{ago(cur.created_at)} ·</Text><Tip label="Views"><Glyph name="eye" size={14} color={c.muted} /></Tip><Text style={{ color: 'rgba(255,255,255,0.7)', fontSize: 12 }}>{compact(cur.view_count)}</Text></View>
                 </View>
                 {cur.author_id !== uid ? <Pressable onPress={() => follow(cur)} accessibilityRole="button" style={{ paddingHorizontal: 14, paddingVertical: 8, borderRadius: r.pill, borderWidth: 1, borderColor: '#fff', backgroundColor: followed[cur.author_id] ? 'transparent' : '#fff' }}><Text style={{ color: followed[cur.author_id] ? '#fff' : '#000', fontWeight: '800', fontSize: 12.5 }}>{followed[cur.author_id] ? 'Following' : 'Follow'}</Text></Pressable> : null}
               </View>
@@ -197,10 +199,11 @@ export default function Motion() {
 }
 
 function Act({ icon, label, n, on, onPress }: { icon: string; label: string; n?: number; on?: boolean; onPress: () => void }) {
+  const name = icon === 'more' ? null : icon;
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} hitSlop={6} style={{ alignItems: 'center', gap: 2, minWidth: 48 }}>
-      <Text style={{ color: on ? c.amethyst : '#fff', fontSize: 28 }}>{icon}</Text>
-      {n != null ? <Text style={{ color: '#fff', fontSize: 12, fontWeight: '700' }}>{compact(Math.max(0, n))}</Text> : null}
+      <Tip label={label}>{name ? <Glyph name={name} size={28} color={on ? c.amethystBright : c.muted} /> : <Text style={{ color: c.muted, fontSize: 28 }}>⋯</Text>}</Tip>
+      {n != null ? <Text style={{ color: on ? c.amethystBright : c.muted, fontSize: 12, fontWeight: '700' }}>{compact(Math.max(0, n))}</Text> : null}
     </Pressable>
   );
 }
@@ -238,12 +241,12 @@ function CommentsSheet({ postId, onClose, uid, blocked, owner }: { postId: strin
     </View>
   );
   return (
-    <Sheet open={!!postId} onClose={onClose} title="Comments" subtitle={`${rows.length}`}>
-      {top.length === 0 ? <Text style={{ color: c.faint }}>No comments yet. Start the conversation.</Text> : top.map((x) => (<View key={x.id} style={{ gap: sp.sm }}>{line(x, false)}{rows.filter((y) => y.parent_id === x.id).map((y) => line(y, true))}</View>))}
+    <Sheet open={!!postId} onClose={onClose} title="Discussion" subtitle={`${rows.length}`}>
+      {top.length === 0 ? <Text style={{ color: c.faint }}>No discussion yet. Start it.</Text> : top.map((x) => (<View key={x.id} style={{ gap: sp.sm }}>{line(x, false)}{rows.filter((y) => y.parent_id === x.id).map((y) => line(y, true))}</View>))}
       {reply ? <Text style={{ color: c.faint, fontSize: 12.5 }}>Replying to {reply.author?.full_name ?? 'a member'} · <Text onPress={() => setReply(null)} style={{ color: c.amethystBright }}>cancel</Text></Text> : null}
-      <Field label={reply ? 'Your reply' : 'Add a comment'} value={text} onChangeText={setText} multiline maxLength={1000} />
+      <Field label={reply ? 'Your reply' : 'Add to the discussion'} value={text} onChangeText={setText} multiline maxLength={1000} />
       <ErrorText text={err} />
-      <Button title={reply ? 'Reply' : 'Comment'} size="sm" disabled={!text.trim()} onPress={send} />
+      <Button title={reply ? 'Reply' : 'Discuss'} size="sm" disabled={!text.trim()} onPress={send} />
     </Sheet>
   );
 }

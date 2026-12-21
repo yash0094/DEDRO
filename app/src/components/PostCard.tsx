@@ -8,6 +8,7 @@ import { c, r, sp } from '../theme';
 import { ago, Avatar, Sheet } from './kit';
 import { FormatBody } from './FormatBody';
 import { Button, Field } from './ui';
+import { ActionIcon, type ActionKey } from './ActionIcon';
 
 export type FeedPost = {
   id: string; author_id: string; company_id: string | null; topic: string; body: string; image_paths: string[]; created_at: string; quote_of: string | null;
@@ -91,9 +92,13 @@ export function PostCard({ post, bookmarked, onChanged, onHide }: { post: FeedPo
 
       <FormatBody post={post} body={<Pressable onPress={() => router.push(`/post/${post.id}`)}><Body text={post.body} /></Pressable>} />
 
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-        <Text style={{ color: c.faint, fontSize: 12.5 }}>{count ? `${count} reaction${count === 1 ? '' : 's'}` : ''}{post.view_count > 0 && post.author_id === uid ? `${count ? ' · ' : ''}${post.view_count} view${post.view_count === 1 ? '' : 's'}` : ''}{post.visibility === 'connections' ? ' · Connections only' : ''}{post.edited_at ? ' · edited' : ''}</Text>
-        <Text onPress={() => router.push(`/post/${post.id}`)} style={{ color: c.faint, fontSize: 12.5 }}>{comments} comment{comments === 1 ? '' : 's'}</Text>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: sp.md, flexShrink: 1 }}>
+          {count ? <View accessible accessibilityLabel={`Appreciate: ${count}`}><ActionIcon k="appreciate" size={15} n={count} color={c.faint} /></View> : null}
+          {post.view_count > 0 && post.author_id === uid ? <View accessible accessibilityLabel={`Views: ${post.view_count}`}><ActionIcon k="reach" size={15} n={post.view_count} color={c.faint} /></View> : null}
+          <Text style={{ color: c.faint, fontSize: 12.5 }}>{post.visibility === 'connections' ? 'Connections only' : ''}{post.edited_at ? `${post.visibility === 'connections' ? ' · ' : ''}edited` : ''}</Text>
+        </View>
+        <Pressable onPress={() => router.push(`/post/${post.id}`)} accessibilityRole="button" accessibilityLabel={`Discuss: ${comments}`}><ActionIcon k="discuss" size={15} n={comments} color={c.faint} /></Pressable>
       </View>
       {picker ? (
         <View style={{ flexDirection: 'row', gap: 6, backgroundColor: c.input, borderRadius: r.md, padding: 6, alignSelf: 'flex-start', borderWidth: 0, borderColor: c.line }}>
@@ -105,16 +110,16 @@ export function PostCard({ post, bookmarked, onChanged, onHide }: { post: FeedPo
         </View>
       ) : null}
       <View style={{ flexDirection: 'row', borderTopWidth: 0, borderTopColor: c.lineSubtle, paddingTop: sp.sm }}>
-        {[
-          [mine ? KINDS.find((k) => k[0] === mine)![1] + ' ' + KINDS.find((k) => k[0] === mine)![2] : 'React', () => (mine ? react(null) : setPicker((v) => !v)), () => setPicker(true)],
-          ['Comment', () => router.push(`/post/${post.id}`)],
-          ['Repost', () => router.push({ pathname: '/compose', params: { quote: post.id } })],
-          [bookmarked ? 'Saved' : 'Save', toggleBookmark],
-          ['Share', share],
-        ].map(([l, fn, long]) => (
-          <Pressable key={l as string} onPress={fn as () => void} onLongPress={long as (() => void) | undefined} accessibilityRole="button"
+        {([
+          ['appreciate', mine ? `Appreciate: ${KINDS.find((k) => k[0] === mine)![2]}` : 'Appreciate', !!mine, () => (mine ? react(null) : setPicker((v) => !v)), () => setPicker(true)],
+          ['discuss', 'Discuss', false, () => router.push(`/post/${post.id}`)],
+          ['amplify', 'Amplify', false, () => router.push({ pathname: '/compose', params: { quote: post.id } })],
+          ['bookmark', bookmarked ? 'Bookmarked' : 'Bookmark', bookmarked, toggleBookmark],
+          ['circulate', 'Circulate', false, share],
+        ] as [ActionKey, string, boolean, () => void, (() => void)?][]).map(([k, l, on, fn, long]) => (
+          <Pressable key={k} onPress={fn} onLongPress={long} accessibilityRole="button" accessibilityLabel={l}
             style={({ pressed }) => ({ flex: 1, alignItems: 'center', paddingVertical: 8, borderRadius: r.sm, backgroundColor: pressed ? c.elevated : 'transparent' })}>
-            <Text style={{ color: (l === 'Saved' || (mine && l !== 'Comment' && l !== 'Repost' && l !== 'Share' && l !== 'Save')) ? c.amethystBright : c.muted, fontSize: 12.5, fontWeight: '700' }} numberOfLines={1}>{l as string}</Text>
+            <ActionIcon k={k} on={on} size={19} />
           </Pressable>
         ))}
       </View>

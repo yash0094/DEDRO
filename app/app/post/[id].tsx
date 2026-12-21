@@ -38,7 +38,7 @@ export default function PostPage() {
         <>
           <PostCard post={d.data.post} bookmarked={d.data.saved} onChanged={d.reload} onHide={() => {}} />
           <Card style={{ gap: sp.md }}>
-            <SectionHeader title="Comments" caption={`${d.data.comments.length}`} />
+            <SectionHeader title="Discussion" caption={`${d.data.comments.length}`} />
             {d.data.comments.map((x) => (
               <View key={x.id} style={{ flexDirection: 'row', gap: sp.md }}>
                 <Avatar name={x.author?.full_name ?? '?'} path={x.author?.avatar_path} size={32} />
@@ -49,8 +49,8 @@ export default function PostPage() {
                 </View>
               </View>
             ))}
-            <Field label="Add a comment" value={text} onChangeText={setText} multiline maxLength={1000} />
-            <Button title="Comment" size="sm" disabled={!text.trim()} onPress={send} />
+            <Field label="Add to the discussion" value={text} onChangeText={setText} multiline maxLength={1000} />
+            <Button title="Discuss" size="sm" disabled={!text.trim()} onPress={send} />
           </Card>
         </>
       )}

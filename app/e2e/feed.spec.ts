@@ -21,7 +21,7 @@ test('Motion: playing hides all controls; tap pauses and shows them; tap again r
   await expect(ctl(page)).toHaveCSS('opacity', '1');
   await expect.poll(() => paused(page)).toBe(true);
   await expect(page.getByText('First clip', { exact: true })).toBeVisible();
-  await expect(page.getByLabel('Like')).toBeVisible();
+  await expect(page.getByLabel('Appreciate')).toBeVisible();
   await expect(page.getByText('PAUSED')).toBeVisible();
   await page.mouse.click(200, 200);                                                // tap 2 (away from the buttons)
   await expect(ctl(page)).toHaveCSS('opacity', '0');
@@ -43,13 +43,13 @@ test('Motion: actions, creator and description show only when paused; Follow and
   await page.goto('/motion?id=v1');
   await expect.poll(() => paused(page), { timeout: 15000 }).toBe(false);
   await page.mouse.click(200, 300);
-  for (const l of ['Like', 'Comments', 'Share', 'Save', 'More options', 'Open creator profile']) await expect(page.getByLabel(l).first()).toBeVisible();
+  for (const l of ['Appreciate', 'Discuss', 'Circulate', 'Bookmark', 'More options', 'Open creator profile']) await expect(page.getByLabel(l).first()).toBeVisible();
   await expect(page.getByText('Riya Shah').first()).toBeVisible();
-  await expect(page.getByText('1.2K views')).toBeVisible();
+  await expect(page.getByLabel('Views: 1200')).toBeVisible();
   await expect(page.getByText('#fintech')).toBeVisible();
   await expect(page.getByText('Original audio').first()).toBeVisible();
-  await page.getByLabel('Comments').click();
-  await expect(page.getByText('No comments yet. Start the conversation.')).toBeVisible();
+  await page.getByLabel('Discuss').click();
+  await expect(page.getByText('No discussion yet. Start it.')).toBeVisible();
 });
 
 test('Motion: empty state invites the first video', async ({ page }) => {

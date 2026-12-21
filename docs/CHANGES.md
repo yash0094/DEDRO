@@ -68,3 +68,9 @@ Not built yet (need your decision or a new Android build): push notifications, r
 - Tagline "The Integrated World of Business" on the welcome page and sign-in (it was already on the opening screen).
 - Colour tokens replaced in `app/src/theme.ts` with the Quantum Nexus palette; leftover hard-coded colours (splash, nav bar, charts, certificates, Android/web theme colours) mapped to it. Borders were already switched off app-wide; only functional ones (selected, focus, checkboxes) remain.
 - No layout, text (apart from the tagline), feature, route or logic changes.
+
+## 22 December 2026 — Action vocabulary and icons
+- Six action words: APPRECIATE, DISCUSS, CIRCULATE, BOOKMARK, AMPLIFY (and REACH reserved for true reach). Post cards and Motion now use outline icons (heart, message-circle, send, bookmark, repeat, eye) with screen-reader labels and web hover tooltips. Silver when off, cyan when on.
+- Same actions, same handlers, same layout; no database or API changes.
+- The view count is total views (shown to the post owner), so it is shown with the eye icon and labelled "Views", not "Reach".
+- Analytics page wording: Appreciations, Discussions, Bookmarks.

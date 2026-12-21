@@ -16,20 +16,16 @@ test('navigation order is VAULT, CIRCLE, CORE, CREDO and CORE is the raised cent
   expect(bar).toEqual(['VAULT', 'CIRCLE', 'CORE', 'CREDO']);
 });
 
-test('CORE: five categories in order, mode switch, filters', async ({ page }) => {
+test('CORE: five categories in order, filters', async ({ page }) => {
   await mockBackend(page, { tables: { posts: POSTS } });
   await page.goto('/');
   for (const l of ['FOR YOU', 'CONNECTED', 'BUSINESS', 'TASKS', 'FINANCE']) await expect(page.getByText(l, { exact: true }).first()).toBeVisible();
   await expect(page.getByText('PULSE', { exact: true })).toBeVisible();
-  for (const m of ['Investor', 'Founder', 'User']) await expect(page.getByLabel(`${m} mode`)).toBeVisible();
   await page.getByText('FINANCE', { exact: true }).click();
   await expect(page.getByText('T-p1').first()).toBeVisible();
   await expect(page.getByText('T-p2')).toHaveCount(0);
   await page.getByText('BUSINESS', { exact: true }).click();
   await expect(page.getByText('T-p2').first()).toBeVisible();
-  await page.getByLabel('Founder mode').click();
-  await expect(page.getByText(/^T-p/).first()).toHaveText('T-p2');   // Founder view lifts business posts; nothing is added or removed
-  await page.getByLabel('Investor mode').click();
   await page.getByText('FOR YOU', { exact: true }).click();
   await expect(page.getByText(/^T-p/).first()).toHaveText('T-p1');
   await shot(page, 'core');

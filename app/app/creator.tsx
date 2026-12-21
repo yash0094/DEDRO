@@ -33,8 +33,8 @@ export default function Creator() {
         <View style={{ flexDirection: 'row', gap: sp.sm }}>
           <StatTile label="Followers" value={compact(d.data.followers)} style={{ minWidth: 0 }} />
           <StatTile label="Views" value={compact(tot!.v)} style={{ minWidth: 0 }} />
-          <StatTile label="Likes" value={compact(tot!.l)} style={{ minWidth: 0 }} />
-          <StatTile label="Comments" value={compact(tot!.c)} style={{ minWidth: 0 }} />
+          <StatTile label="Appreciations" value={compact(tot!.l)} style={{ minWidth: 0 }} />
+          <StatTile label="Discussions" value={compact(tot!.c)} style={{ minWidth: 0 }} />
         </View>
         {d.data.posts.length === 0 ? <Empty title="No posts yet" body="Publish your first post or Motion video." action={<Button title="Create" onPress={() => router.push('/compose')} />} /> : d.data.posts.map((p) => {
           const s = d.data!.stats.get(p.id);
@@ -43,7 +43,7 @@ export default function Creator() {
               <Text style={{ color: c.faint, fontSize: 11.5, fontWeight: '800', letterSpacing: 1 }}>{(FORMAT_LABEL[p.format] ?? p.format).toUpperCase()} · {ago(p.created_at)}{p.visibility === 'connections' ? ' · CONNECTIONS ONLY' : ''}{p.held ? ' · HELD FOR REVIEW' : ''}</Text>
               <Text style={{ color: c.ink, fontWeight: '700' }} numberOfLines={2} onPress={() => router.push(p.format === 'video' ? `/motion?id=${p.id}` : `/post/${p.id}`)}>{p.title || p.body}</Text>
               <Text style={{ color: c.muted, fontSize: 13 }}>
-                {compact(s?.views ?? 0)} views · {s?.likes ?? 0} likes · {s?.comments ?? 0} comments · {s?.saves ?? 0} saves{s?.votes ? ` · ${s.votes} votes` : ''}
+                {compact(s?.views ?? 0)} views · {s?.likes ?? 0} appreciations · {s?.comments ?? 0} discussions · {s?.saves ?? 0} bookmarks{s?.votes ? ` · ${s.votes} votes` : ''}
                 {p.format === 'video' ? ` · ${s?.avg_watch_s != null ? `${s.avg_watch_s}s average watch` : 'watch time appears when viewers opt in'}${s?.completions ? ` · ${s.completions} watched to the end` : ''}` : ''}
               </Text>
               <View style={{ flexDirection: 'row', gap: sp.sm }}>
