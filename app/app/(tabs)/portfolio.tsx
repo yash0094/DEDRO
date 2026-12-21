@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Header } from '../../src/components/Header';
+import { InvestorCapital } from '../../src/components/InvestorCapital';
 import { Wallet } from '../../src/components/Wallet';
 import { InvestmentForm } from '../../src/components/InvestmentForm';
 import { Progress } from '../../src/components/kit';
@@ -23,9 +24,14 @@ import { c, num, r, sp } from '../../src/theme';
 
 type View_ = 'overview' | 'wallet' | 'investments';
 
+/** Investors get CAPITAL (portfolios, returns, risk, income, reports). Members get the simple WALLET. */
 export default function Portfolio() {
-  const { uid } = useAuth();
   const mode = useMode();
+  return mode === 'investor' ? <Screen header={<Header />}><InvestorCapital /></Screen> : <MemberWallet />;
+}
+
+function MemberWallet() {
+  const { uid } = useAuth();
   const params = useLocalSearchParams<{ view?: string; do?: string }>();
   const pv = (params.view === 'wallet' || params.view === 'investments' ? params.view : 'overview') as View_;
   const [view, setView] = useState<View_>(pv);
@@ -62,7 +68,7 @@ export default function Portfolio() {
   return (
     <Screen header={<Header />}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: sp.md }}>
-        <Text accessibilityRole="header" style={{ color: c.ink, fontSize: 24, fontWeight: '800', letterSpacing: 1.5, flex: 1 }}>{mode === 'investor' ? 'CAPITAL' : 'WALLET'}</Text>
+        <Text accessibilityRole="header" style={{ color: c.ink, fontSize: 24, fontWeight: '800', letterSpacing: 1.5, flex: 1 }}>WALLET</Text>
         <Badge label="Simulated" tone="caution" />
       </View>
       <Segmented value={view} onChange={pick} options={[['overview', 'Overview'], ['wallet', 'Wallet'], ['investments', 'Investments']]} />

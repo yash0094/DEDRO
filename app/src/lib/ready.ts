@@ -1,0 +1,27 @@
+import { useEffect, useState } from 'react';
+import { isMissing } from './missing';
+import { supabase } from './supabase';
+
+/**
+ * Has the investor workspace update (migration 0010) been run? Checked once per visit by reading one row of a table that update creates.
+ * Only a "table not found" answer means no. Any other error (network, permissions) counts as "unknown", which behaves as yes so real errors show.
+ */
+let known: boolean | null = null;
+let asking: Promise<boolean> | null = null;
+
+export function workspaceReady(): Promise<boolean> {
+  if (known !== null) return Promise.resolve(known);
+  asking ??= Promise.resolve(supabase.from('research_notes').select('id').limit(1)).then(({ error }) => {
+    if (isMissing(error)) { known = false; return false; }
+    if (!error) known = true;
+    return true;
+  }, () => true).finally(() => { asking = null; });
+  return asking;
+}
+
+/** null while checking, then true or false. */
+export function useWorkspaceReady(): boolean | null {
+  const [v, setV] = useState<boolean | null>(known);
+  useEffect(() => { let on = true; workspaceReady().then((x) => on && setV(x)); return () => { on = false; }; }, []);
+  return v;
+}

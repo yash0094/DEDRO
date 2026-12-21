@@ -6,6 +6,7 @@ import type { Page, Route } from '@playwright/test';
 
 export const UID = '11111111-1111-1111-1111-111111111111';
 export type Call = { fn: string; body: Record<string, unknown> };
+export type Write = { table: string; method: string; body: unknown };
 export type Opts = {
   profile?: Record<string, unknown>;
   guest?: boolean;
@@ -13,6 +14,7 @@ export type Opts = {
   rpc?: Record<string, (body: Record<string, unknown>) => unknown>;
   tables?: Record<string, unknown[]>;
   withPledge?: boolean;
+  missing?: string[];                               // tables that do not exist yet (the database update has not been run)
 };
 const CO = { id: 'c1', name: 'Atlas Innovations', tagline: 'Energy storage', logo_path: null, verified: true, status: 'approved', city: 'Bengaluru', industry: 'Energy', stage: 'series-a', team_size: 10, owner_id: 'u2', description: 'Energy storage', website: '', created_at: '2026-12-11T10:00:00Z' };
 const PROFILE = { id: UID, full_name: 'Aarav Menon', username: 'aarav', headline: '', bio: '', location: 'Bengaluru', website: '', linkedin: '', x_handle: '', skills: [], open_to: [], avatar_path: null, cover_path: null,
@@ -24,6 +26,7 @@ const WALLETS = [{ user_id: 'u2', holder_name: 'Priya Raman', username: 'priya',
 
 export async function mockBackend(page: Page, o: Opts = {}) {
   const calls: Call[] = [];
+  const writes: Write[] = [];
   const profile = { ...PROFILE, ...(o.profile ?? {}) };
   const user = { id: UID, aud: 'authenticated', role: 'authenticated', email: 'demo@example.com', is_anonymous: !!o.guest, app_metadata: {}, user_metadata: { full_name: 'Aarav Menon' }, created_at: '2026-12-01T00:00:00Z' };
   const now = Math.floor(Date.now() / 1000);
@@ -61,14 +64,20 @@ export async function mockBackend(page: Page, o: Opts = {}) {
       return r.fulfill({ json: h ? h(body) : null });
     }
     const t = u.match(/\/rest\/v1\/([a-z_]+)/)?.[1] ?? '';
+    if (o.missing?.includes(t)) return r.fulfill({ status: 404, json: { code: 'PGRST205', message: `Could not find the table 'public.${t}' in the schema cache`, details: null, hint: null } });
     const single = (req.headers()['accept'] ?? '').includes('vnd.pgrst.object');
     let data = (tables[t] ?? []) as Record<string, unknown>[];
     const id = u.match(/[?&]id=eq\.([\w-]+)/)?.[1];
     if (id) data = data.filter((x) => x.id === id);
     if (t === 'companies' && u.includes('owner_id=eq.')) data = o.owner ? [CO] : [];
-    if (['POST', 'PATCH', 'DELETE'].includes(req.method())) return r.fulfill({ json: single ? {} : [], headers: { 'content-range': '0-0/0' } });
+    if (['POST', 'PATCH', 'DELETE'].includes(req.method())) {
+      let body: unknown = null; try { body = req.postDataJSON(); } catch { body = null; }
+      writes.push({ table: t, method: req.method(), body });
+      const made = body && typeof body === 'object' && !Array.isArray(body) ? { id: `new-${t}`, ...(body as object) } : { id: `new-${t}` };
+      return r.fulfill({ json: single ? made : [], headers: { 'content-range': '0-0/0' } });
+    }
     if (single) return r.fulfill({ json: data[0] ?? null, headers: { 'content-range': '0-0/1' } });
     return r.fulfill({ json: data, headers: { 'content-range': `0-0/${data.length}` } });
   });
-  return { calls, count: (fn: string) => calls.filter((c) => c.fn === fn).length, last: (fn: string) => [...calls].reverse().find((c) => c.fn === fn) };
+  return { calls, writes, wrote: (table: string, method?: string) => writes.filter((w) => w.table === table && (!method || w.method === method)), count: (fn: string) => calls.filter((c) => c.fn === fn).length, last: (fn: string) => [...calls].reverse().find((c) => c.fn === fn) };
 }

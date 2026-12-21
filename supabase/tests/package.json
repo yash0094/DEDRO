@@ -15,7 +15,8 @@
     "feed": "node feed.mjs",
     "vault": "node vault.mjs",
     "demo": "node demo.mjs",
-    "venture": "node venture.mjs"
+    "venture": "node venture.mjs",
+    "workspace": "node workspace.mjs"
   },
   "dependencies": {
     "@electric-sql/pglite": "0.6.3"

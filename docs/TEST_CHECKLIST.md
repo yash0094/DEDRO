@@ -142,3 +142,18 @@ First run the setup SQL in Supabase (`ADMIN_EMAIL=... bash scripts/make-setup-sq
 - [ ] The same person cannot open another company's records (try its link): nothing loads
 - [ ] Team and access > Activity log shows who changed what; there is no edit or delete on it
 - [ ] Archive a company on VENTURE: it leaves the switcher and totals; Restore brings it back
+
+## Investor environment (after migration 0010)
+- [ ] INTEL: add a watchlist symbol with an alert price that is already crossed; the "Price alerts hit" card shows it. News and calendar say they are samples
+- [ ] Analysis: pick a symbol; candles, indicators and the "simulated" notice show; no buy or sell wording
+- [ ] DEALS: filter open rounds by industry, city and budget; "Company intel" opens the company; "Add to pipeline" adds it once and the button then reads "In pipeline"
+- [ ] Pipeline: nine stages with counts; open a deal; "Move to ..." changes the stage; Closed or Rejected records the date; History shows each change and cannot be edited
+- [ ] Checklist: add a check under a topic; tick it; the count updates; Download memo gives a text file
+- [ ] Calculators: type cash flows, dilution rounds and an exit; results appear in plain words; nothing is saved
+- [ ] CAPITAL Overview: value now, money in, gain, income. Portfolios: create one with a target mix above 100 percent (it is refused), then 100 percent (it is created); assign a holding; the gap to target shows
+- [ ] Risk: concentration tiles show; "All fall 10%" shows a value in the what-if and says it is not a forecast
+- [ ] Cash flow: record a dividend dated before the investment (refused), then a valid one (listed, and counted in income)
+- [ ] Reports: Holdings, Cash flows and Portfolio summary each download a CSV
+- [ ] Research Centre: new note with a kind; it appears under the right filter; delete it
+- [ ] CREDO (Investor mode): set up the investor profile with a category and credentials; the card shows "DEDRO has not checked it"; another member sees the card only if you made it visible
+- [ ] Before 0010 is run: the screens still open, show a plain "needs the database update" message, and deals are added without errors

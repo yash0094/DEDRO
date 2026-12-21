@@ -12,6 +12,8 @@ const sum = (id: string, extra: Record<string, unknown> = {}) => ({ company_id: 
 const tabs = (page: Page) => page.getByRole('tab');
 // earlier tabs stay mounted underneath the new one, so use the header button of the screen on top (the last one)
 const sw = (page: Page) => page.getByLabel(/Switch mode/).last();
+// the menu of the screen you just left may still be fading out, so always pick inside the open dialog
+const radio = (page: Page, name: RegExp) => page.getByRole('dialog').getByRole('radio', { name });
 const BAR = /^(CORE|CIRCLE|EXPLORE|CREDO|INTEL|DEALS|CAPITAL|PULSE|VENTURE|EXECUTE)$/;
 // the page's own tab pickers (such as the date range on PULSE) also have role tab, so keep only the bottom bar names
 const names = async (page: Page) => (await tabs(page).allInnerTexts()).map((t) => t.trim().toUpperCase()).filter((t) => BAR.test(t));
@@ -23,17 +25,17 @@ test('each environment shows its own four tabs and switching keeps you signed in
 
   await sw(page).click();
   for (const m of ['MEMBER', 'INVESTOR', 'FOUNDER']) await expect(page.getByText(m, { exact: true }).first()).toBeVisible();
-  await page.getByRole('radio', { name: /^Investor/ }).click();
+  await radio(page, /^Investor/).click();
   await expect(page.getByText('INTEL', { exact: true }).first()).toBeVisible();
   await expect.poll(() => names(page)).toEqual(['INTEL', 'DEALS', 'CAPITAL', 'CREDO']);
 
   await sw(page).click();
-  await page.getByRole('radio', { name: /^Founder/ }).click();
+  await radio(page, /^Founder/).click();
   await expect(page.getByText('PULSE', { exact: true }).first()).toBeVisible();
   await expect.poll(() => names(page)).toEqual(['PULSE', 'VENTURE', 'EXECUTE', 'CREDO']);
 
   await sw(page).click();
-  await page.getByRole('radio', { name: /^Member/ }).click();
+  await radio(page, /^Member/).click();
   await expect.poll(() => names(page)).toEqual(['CORE', 'CIRCLE', 'EXPLORE', 'CREDO']);
   await expect(page).not.toHaveURL(/sign-in|welcome/);
 });
@@ -42,7 +44,7 @@ test('an environment that is not switched on asks first, then switches on', asyn
   const m = await mockBackend(page, { profile: { account_type: 'user', modes: ['user'] }, rpc: { activate_mode: () => 'ok' } });
   await page.goto('/');
   await sw(page).click();
-  await page.getByRole('radio', { name: /^Investor/ }).click();
+  await radio(page, /^Investor/).click();
   await expect(page.getByText('Adds INTEL, DEALS and CAPITAL', { exact: false })).toBeVisible();
   await page.getByRole('button', { name: /Switch on Investor/ }).click();
   await expect.poll(() => m.count('activate_mode')).toBe(1);

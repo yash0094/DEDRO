@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Header } from '../../src/components/Header';
+import { InvestorCard } from '../../src/components/InvestorCard';
 import { ProfileView } from '../../src/components/ProfileView';
 import { Button, Empty, ErrorText, Screen, Shimmer } from '../../src/components/ui';
 import { useAuth } from '../../src/lib/auth';
@@ -37,7 +38,7 @@ export default function Person() {
     <Screen header={<Header variant="inner" />} withNav={false}>
       <ErrorText text={err || d.err} />
       {!d.data ? <Shimmer width="100%" height={320} radius={12} /> : !d.data.profile ? <Empty title="Profile not found" body="This person may have deleted their account." />
-        : <ProfileView own={false} p={d.data.profile} exp={d.data.exp} stats={d.data.stats} connect={{ state }} onConnect={onConnect} onChanged={d.reload} />}
+        : <><InvestorCard userId={String(id)} own={false} /><ProfileView own={false} p={d.data.profile} exp={d.data.exp} stats={d.data.stats} connect={{ state }} onConnect={onConnect} onChanged={d.reload} /></>}
       {d.data?.profile ? <Button title={d.data.blocked ? 'Unblock this person' : 'Block this person'} size="sm" kind="secondary" onPress={toggleBlock} /> : null}
     </Screen>
   );
