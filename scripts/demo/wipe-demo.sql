@@ -3,6 +3,12 @@
 -- Demo image FILES live in Storage > public-media > demo/ . "node load.mjs wipe" removes them through the API; if you only run this SQL, delete that folder in the dashboard.
 begin;
 
+-- 0) Never on a database that is marked as production.
+do $$ declare e text; begin
+  if to_regclass('public.app_settings') is not null then execute 'select environment from public.app_settings' into e; end if;
+  if e = 'production' then raise exception 'STOP: this database is marked as PRODUCTION. Nothing was changed.'; end if;
+end $$;
+
 -- 1) Real people who paid DEMO money into a demo event or demo round get it back first (their own wallet, their own ledger line).
 with due as (
   select r.user_id, r.paid_paise as paise, 'Refund: demo event removed'::text as note from public.registrations r join public.events e on e.id = r.event_id

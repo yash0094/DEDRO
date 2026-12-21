@@ -9,6 +9,9 @@
 | Closed support tickets | 1 year (cleanup). Open ones stay |
 | Screen time (only if switched on) | 60 days (cleanup), or at once when switched off |
 | KYC files | Until the account is deleted. Review later whether to delete after approval |
+| App error lines (no names, no typed text) | 30 days (cleanup) |
+| Admin activity log | Kept. It is the proof of what admins did |
+| Membership history | With the account |
 
 ## The cleanup
 It is the database function `purge_old_data()`. It does **not** run by itself.

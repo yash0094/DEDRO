@@ -105,4 +105,11 @@ await db.exec(wipeSql); ok('wipe: running it a second time is harmless', true);
 const rep2 = await loadInto(exec, { scale: 0.05, log: () => {} }); ok('re-seed after wipe works', rep2.counts['public.profiles'] > 100);
 await db.exec(wipeSql); ok('and wipes again', await cnt('public.profiles', 'where is_demo') === 0);
 
+// ---- a database marked as production is off limits for both
+await db.exec(`update public.app_settings set environment = 'production'`);
+await blocked('test data cannot be loaded into production', () => loadInto(exec, { scale: 0.01, log: () => {} }));
+await db.exec(`insert into public.communities (created_by, name, is_demo) select id, 'Marked by mistake', true from public.profiles limit 1`).catch(() => {});
+await blocked('the wipe refuses production', async () => { try { await db.exec(wipeSql); } finally { await db.exec('rollback').catch(() => {}); } });
+await db.exec(`update public.app_settings set environment = 'demo'`);
+
 console.log(`demo tests: ${S.pass} passed, ${S.fail} failed`); process.exit(S.fail ? 1 : 0);

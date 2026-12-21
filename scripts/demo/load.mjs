@@ -34,8 +34,14 @@ export function realRows(listed, pricesCsv, resultsCsv) {
   return { ...out, unknownSymbols: [...miss] };
 }
 
+/** Test data never goes into, and is never wiped from, a database that is marked as production (app_settings.environment, update 0011). */
+export async function refuseProduction(exec) {
+  if ((await exec(`select to_regclass('public.app_settings') is not null as t`))[0].t && (await exec('select environment as e from public.app_settings'))[0]?.e === 'production') throw new Error('STOP: this database is marked as PRODUCTION. Test data is not allowed here. Nothing was changed.');
+}
+
 /** exec(sql, params) -> rows. Works with node-postgres and PGlite. */
 export async function loadInto(exec, { scale = 1, pricesCsv = '', resultsCsv = '', credits = [], contentImages = [], dbLimit = DB_LIMIT, log = console.log, force = false, seed } = {}) {
+  await refuseProduction(exec);
   const sizeNow = async () => Number((await exec('select pg_database_size(current_database()) as s'))[0].s);
   if (!force) {
     const have = Number((await exec('select count(*) as n from public.profiles where is_demo'))[0].n);
@@ -99,7 +105,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const { default: pg } = await import('pg'); const c = new pg.Client({ connectionString: url, ssl: LOCAL ? false : { rejectUnauthorized: false } }); await c.connect();
   const exec = async (sql, p) => (await c.query(sql, p)).rows;
   try {
-    if (cmd === 'wipe') { await removeDemoFiles(); await c.query(readFileSync(new URL('./wipe-demo.sql', import.meta.url), 'utf8')); console.log('Demo data removed.'); }
+    if (cmd === 'wipe') { await refuseProduction(exec); await removeDemoFiles(); await c.query(readFileSync(new URL('./wipe-demo.sql', import.meta.url), 'utf8')); console.log('Demo data removed.'); }
     else {
       const read = (f) => (f && existsSync(f) ? readFileSync(f, 'utf8') : '');
       const imgDir = flag('--images'); const credits = existsSync('out/content-credits.json') ? JSON.parse(readFileSync('out/content-credits.json', 'utf8')) : [];

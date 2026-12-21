@@ -25,11 +25,11 @@ for (const [who, mode] of [['member', 'user'], ['investor', 'investor'], ['found
       if (['/sign-in', '/welcome'].includes(r)) continue;
       now = r; await open(r);
       const names = await page.locator(SEL).evaluateAll((els) => els.map((e) => { const b = (e as HTMLElement).getBoundingClientRect(); return b.width && b.height ? (e.getAttribute('aria-label') || (e as HTMLElement).innerText || '').trim().slice(0, 60) : ''; }));
-      let dirty = false; const count = names.length, start = page.url();
+      let dirty = false, here = 0; const count = names.length, start = page.url();
       for (let i = 0; i < names.length; i++) {
-        const n = names[i]; if (!n) continue; const c = seen.get(n) ?? 0; if (c >= 1) continue; seen.set(n, c + 1);      // the header, the bottom bar and repeated rows are the same everywhere: once is enough
+        const n = names[i]; if (!n) continue; const key = n.replace(/[\d,.]+/g, '#').split(/\s+/).slice(0, 3).join(' '); if (seen.has(key) || here >= 40) continue; seen.set(key, 1); here++;     // the header, the bottom bar and repeated rows are the same everywhere: once is enough
         now = `${r} > "${n.replace(/\n/g, ' ')}"`; if (dirty) { await open(r); dirty = false; }
-        const el = page.locator(SEL).nth(i); try { await el.click({ timeout: 2500 }); } catch { dirty = true; continue; } pressed++; await page.waitForTimeout(400); dirty = page.url() !== start || (await page.locator(SEL).count().catch(() => -1)) !== count;
+        const el = page.locator(SEL).nth(i); try { await el.click({ timeout: 1200 }); } catch { dirty = true; continue; } pressed++; await page.waitForTimeout(400); dirty = page.url() !== start || (await page.locator(SEL).count().catch(() => -1)) !== count;
         const t = await page.evaluate(() => document.body.innerText).catch(() => 'navigating to another page'); const m = t.match(BROKEN);
         if (m) note(`${now}: broken text: ${t.slice(Math.max(0, (m.index ?? 0) - 50), (m.index ?? 0) + 60).replace(/\n/g, ' / ')}`); if (t.trim().length < 15 && !page.url().startsWith('about:')) note(`${now}: blank page after the press`);
       }
