@@ -1,30 +1,30 @@
-// DEDRO brand: midnight-blue surfaces, sky-blue accent, white text.
+// DEDRO Quantum Nexus: deep obsidian and blue-black surfaces, electric cyan and blue accents, silver text.
 // Every text uses Times New Roman (see FONT below).
 export const c = {
-  obsidian: '#050B1E',        // deep violet black (page background)
-  midnight: '#0A1330',        // night violet (bars, header)
-  surface: '#0F1B3F',         // card violet
-  surface2: '#14224C',        // raised card
-  elevated: '#1B2C5C',        // hover / elevated
-  active: '#243A73',          // selected
-  input: '#0A1230',           // input wells
+  obsidian: '#050812',        // primary background
+  midnight: '#101319',        // navigation and top bar
+  surface: '#151A22',         // primary surface
+  surface2: '#1B212B',        // secondary surface
+  elevated: '#202733',        // elevated surface
+  active: '#26303F',          // selected
+  input: '#080A0F',           // input wells (secondary background)
   line: 'transparent',        // borders and divider lines are switched off app-wide
   lineSubtle: 'transparent',
   lineStrong: 'transparent',
-  amethyst: '#87CEEB',        // primary violet
-  amethystBright: '#B8E2F7',  // light violet
-  amethystDeep: '#4A9BC7',    // deep violet
-  ice: '#E6F4FC',
+  amethyst: '#20D1FF',        // Electric Cyan (primary accent)
+  amethystBright: '#6FE0FF',  // light cyan
+  amethystDeep: '#2070FF',    // Electric Blue
+  ice: '#E8F9FF',
   white: '#FFFFFF',
-  ink: '#FFFFFF',
-  muted: '#C3D3EA',           // secondary text
-  faint: '#8A9DC0',           // muted text
-  gain: '#4ADE9E',
-  loss: '#F87185',
+  ink: '#F5F6F8',
+  muted: '#C5D0DC',           // secondary text
+  faint: '#A7ADB7',           // muted text
+  gain: '#2EE0C8',
+  loss: '#FF7A7A',
   caution: '#FBD38D',
-  blue: '#5AA9FF',
-  teal: '#7DD3FC',
-  pink: '#BFDBFE',
+  blue: '#2070FF',
+  teal: '#20D1FF',
+  pink: '#C5D0DC',
   gold: '#FBD38D',
 };
 

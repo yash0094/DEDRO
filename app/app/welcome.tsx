@@ -56,7 +56,7 @@ export default function Welcome() {
       <View style={{ paddingTop: insets.top, backgroundColor: c.midnight, borderBottomWidth: 0, borderBottomColor: c.lineSubtle }}>
         <View style={[section, { height: 60, flexDirection: 'row', alignItems: 'center', gap: sp.md }]}>
           <LogoMark size={30} />
-          <Text style={{ color: c.ink, fontSize: 15, fontWeight: '800', letterSpacing: 4.5 }}>DEDRO</Text>
+          <View><Text style={{ color: c.ink, fontSize: 15, fontWeight: '800', letterSpacing: 4.5 }}>DEDRO</Text><Text style={{ color: c.faint, fontSize: 9, fontWeight: '600', letterSpacing: 1.6, marginTop: 1 }}>THE INTEGRATED WORLD OF BUSINESS</Text></View>
           <View style={{ flex: 1 }} />
           {mid ? <Text onPress={go} style={{ color: c.muted, fontWeight: '600', fontSize: 14, paddingHorizontal: sp.sm }}>Sign in</Text> : null}
           <Button title="Get started" size="sm" onPress={go} />
@@ -202,7 +202,7 @@ export default function Welcome() {
         <View style={{ flexDirection: mid ? 'row' : 'column', justifyContent: 'space-between', gap: sp.lg, borderTopWidth: 0, borderTopColor: c.lineSubtle, paddingTop: sp.xl }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: sp.sm }}>
             <LogoMark size={24} />
-            <Text style={{ color: c.muted, fontWeight: '800', letterSpacing: 3.5, fontSize: 13 }}>DEDRO</Text>
+            <View><Text style={{ color: c.muted, fontWeight: '800', letterSpacing: 3.5, fontSize: 13 }}>DEDRO</Text><Text style={{ color: c.faint, fontSize: 9, fontWeight: '600', letterSpacing: 1.6, marginTop: 1 }}>THE INTEGRATED WORLD OF BUSINESS</Text></View>
           </View>
           <View style={{ flexDirection: 'row', gap: sp.xl, flexWrap: 'wrap' }}>
             <Text onPress={() => router.push('/privacy')} style={{ color: c.faint, fontSize: 13 }}>Privacy</Text>

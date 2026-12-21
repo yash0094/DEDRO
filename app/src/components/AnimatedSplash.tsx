@@ -15,7 +15,7 @@ import { LogoMark } from './Logo';
 const WORD = 'DEDRO'.split('');
 const TAGLINE = 'THE INTEGRATED WORLD OF BUSINESS';
 const SEEN = 'dedro.introSeen';
-const NEON = '#4FD8FF';
+const NEON = '#20D1FF';
 const MONO = Platform.select({ ios: 'Menlo', android: 'monospace', default: 'ui-monospace, Menlo, Consolas, monospace' }) as string;
 let shownThisLaunch = false;
 
@@ -107,8 +107,8 @@ export function AnimatedSplash() {
   return (
     <Animated.View style={[styles.root, { opacity: out }]} accessibilityViewIsModal {...({ dataSet: { dedroMono: '1' } } as object)}>
       <Pressable style={StyleSheet.absoluteFill} onPress={() => close(true)} accessibilityRole="button" accessibilityLabel="Enter DEDRO" />
-      <Animated.View pointerEvents="none" style={[styles.ambient, { top: -H * 0.15, left: -W * 0.35, backgroundColor: 'rgba(79,216,255,0.07)', transform: [{ translateX: drift.interpolate({ inputRange: [0, 1], outputRange: [0, W * 0.2] }) }] }]} />
-      <Animated.View pointerEvents="none" style={[styles.ambient, { bottom: -H * 0.2, right: -W * 0.4, backgroundColor: 'rgba(80,110,255,0.08)', transform: [{ translateX: drift.interpolate({ inputRange: [0, 1], outputRange: [0, -W * 0.2] }) }] }]} />
+      <Animated.View pointerEvents="none" style={[styles.ambient, { top: -H * 0.15, left: -W * 0.35, backgroundColor: 'rgba(32,209,255,0.07)', transform: [{ translateX: drift.interpolate({ inputRange: [0, 1], outputRange: [0, W * 0.2] }) }] }]} />
+      <Animated.View pointerEvents="none" style={[styles.ambient, { bottom: -H * 0.2, right: -W * 0.4, backgroundColor: 'rgba(32,112,255,0.08)', transform: [{ translateX: drift.interpolate({ inputRange: [0, 1], outputRange: [0, -W * 0.2] }) }] }]} />
 
       {motes.map((m, i) => (
         <Animated.View key={i} pointerEvents="none" style={[{ position: 'absolute', left: m.x, top: m.y, width: m.size, height: m.size, borderRadius: m.size, backgroundColor: i % 5 === 0 ? '#3DDC97' : NEON },
@@ -116,9 +116,9 @@ export function AnimatedSplash() {
       ))}
 
       <View pointerEvents="none" style={{ width: 230, height: 230, alignItems: 'center', justifyContent: 'center' }}>
-        <Animated.View style={[styles.disc, { width: 230, height: 230, backgroundColor: 'rgba(79,216,255,0.035)' }, pulse(0.7, 1)]} />
-        <Animated.View style={[styles.disc, { width: 170, height: 170, backgroundColor: 'rgba(79,216,255,0.055)' }, pulse(0.6, 1)]} />
-        <Animated.View style={[styles.disc, { width: 120, height: 120, backgroundColor: 'rgba(79,216,255,0.09)' }, pulse(0.5, 1)]} />
+        <Animated.View style={[styles.disc, { width: 230, height: 230, backgroundColor: 'rgba(32,209,255,0.035)' }, pulse(0.7, 1)]} />
+        <Animated.View style={[styles.disc, { width: 170, height: 170, backgroundColor: 'rgba(32,209,255,0.055)' }, pulse(0.6, 1)]} />
+        <Animated.View style={[styles.disc, { width: 120, height: 120, backgroundColor: 'rgba(32,209,255,0.09)' }, pulse(0.5, 1)]} />
         {orbit(150, [0, 120, 240], 1, 5)}
         {orbit(200, [60, 200], -1, 4)}
         <Animated.View style={{ opacity: mark, transform: [{ scale: mark.interpolate({ inputRange: [0, 1], outputRange: [0.7, 1] }) }] }}>
@@ -137,7 +137,7 @@ export function AnimatedSplash() {
 }
 
 const styles = StyleSheet.create({
-  root: { ...StyleSheet.absoluteFillObject, backgroundColor: '#02060F', alignItems: 'center', justifyContent: 'center', zIndex: 999, elevation: 999, overflow: 'hidden' },
+  root: { ...StyleSheet.absoluteFillObject, backgroundColor: '#050812', alignItems: 'center', justifyContent: 'center', zIndex: 999, elevation: 999, overflow: 'hidden' },
   ambient: { position: 'absolute', width: 460, height: 460, borderRadius: 230 },
   disc: { position: 'absolute', borderRadius: 999 },
   word: { color: '#FFFFFF', fontSize: 22, fontWeight: '700', letterSpacing: 11, marginRight: -3, textShadowColor: NEON, textShadowRadius: 12, textShadowOffset: { width: 0, height: 0 } },

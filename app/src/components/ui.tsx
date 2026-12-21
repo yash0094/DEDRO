@@ -79,9 +79,9 @@ export function Button({ title, onPress, kind = 'primary', busy, disabled, style
   // Ignore a second tap within 700 ms, so a fast double tap cannot run an action (a payment, a booking) twice.
   const last = useRef(0);
   const press = () => { const t = Date.now(); if (t - last.current < 700) return; last.current = t; onPress(); };
-  const bg = k === 'primary' ? c.amethyst : k === 'light' ? '#FFFFFF' : k === 'danger' ? 'rgba(240,112,126,0.10)' : c.surface2;
-  const border = k === 'primary' ? c.amethyst : k === 'light' ? '#FFFFFF' : k === 'danger' ? 'rgba(240,112,126,0.5)' : c.line;
-  const fg = k === 'primary' ? c.obsidian : k === 'light' ? '#050B1E' : k === 'danger' ? c.loss : c.ink;
+  const bg = k === 'primary' ? c.amethyst : k === 'light' ? '#FFFFFF' : k === 'danger' ? 'rgba(255,122,122,0.10)' : c.surface2;
+  const border = k === 'primary' ? c.amethyst : k === 'light' ? '#FFFFFF' : k === 'danger' ? 'rgba(255,122,122,0.5)' : c.line;
+  const fg = k === 'primary' ? c.obsidian : k === 'light' ? '#050812' : k === 'danger' ? c.loss : c.ink;
   return (
     <Pressable
       accessibilityRole="button"
@@ -288,7 +288,7 @@ export function Loading() {
 
 export function ErrorText({ text }: { text: string | null }) {
   return text ? (
-    <View accessibilityRole="alert" style={{ borderRadius: r.sm, borderWidth: 0, borderColor: 'rgba(228,124,133,0.4)', backgroundColor: 'rgba(228,124,133,0.07)', padding: sp.md }}>
+    <View accessibilityRole="alert" style={{ borderRadius: r.sm, borderWidth: 0, borderColor: 'rgba(255,122,122,0.4)', backgroundColor: 'rgba(255,122,122,0.07)', padding: sp.md }}>
       <Text style={{ color: c.loss, lineHeight: 19 }}>{text}</Text>
     </View>
   ) : null;

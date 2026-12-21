@@ -109,7 +109,7 @@ export default function Security() {
         <Text style={{ color: c.faint, fontSize: 12 }}>Questions or complaints about your data: see the Privacy Policy for the contact.</Text>
       </Card>
       <Button title="Sign out" kind="secondary" onPress={signOut} />
-      <Card style={{ gap: sp.sm, borderColor: 'rgba(228,124,133,0.4)' }}>
+      <Card style={{ gap: sp.sm, borderColor: 'rgba(255,122,122,0.4)' }}>
         <SectionHeader title="Delete account" caption="Permanently removes your profile, posts, wallet, investments, messages, companies and every file you uploaded (photos and KYC documents). This cannot be undone." />
         <Field label='Type DELETE to confirm' value={confirm} onChangeText={setConfirm} autoCapitalize="characters" />
         <ErrorText text={err} />

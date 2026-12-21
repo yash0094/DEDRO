@@ -3,7 +3,7 @@ import Svg, { Circle, G } from 'react-native-svg';
 import { donut } from '../lib/vault';
 import { c, num, sp } from '../theme';
 
-const COLORS = ['#8C7BFF', '#4FC3F7', '#5EE6A8', '#FFC857', '#F0707E', '#9AA6C4'];
+const COLORS = ['#20D1FF', '#2070FF', '#2EE0C8', '#C5D0DC', '#F2C46B', '#FF7A7A'];
 
 /** Asset allocation: a ring plus a legend with the percentage of each slice. Real values only. */
 export function Donut({ items, size = 124, hide, fmt }: { items: { name: string; value: number }[]; size?: number; hide?: boolean; fmt: (n: number) => string }) {

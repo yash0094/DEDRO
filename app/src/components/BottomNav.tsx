@@ -49,11 +49,11 @@ export function BottomNav({ state, navigation }: BottomTabBarProps) {
 const st = StyleSheet.create({
   wrap: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
   bar: {
-    flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(10,17,36,0.97)', borderRadius: 24,
+    flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(16,19,25,0.97)', borderRadius: 24,
     paddingHorizontal: 4, paddingVertical: 6, width: '94%', maxWidth: 440, elevation: 12, shadowColor: '#000', shadowOpacity: 0.55, shadowRadius: 20, shadowOffset: { width: 0, height: 8 },
   },
   item: { flex: 1, minHeight: 52, minWidth: 64, alignItems: 'center', justifyContent: 'center', gap: 2 },
   icon: { width: 44, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
-  core: { width: 56, height: 56, borderRadius: 28, marginTop: -26, backgroundColor: c.elevated, borderWidth: 3, borderColor: 'rgba(10,17,36,0.97)' },
+  core: { width: 56, height: 56, borderRadius: 28, marginTop: -26, backgroundColor: c.elevated, borderWidth: 3, borderColor: 'rgba(16,19,25,0.97)' },
   label: { fontSize: 10.5, color: c.faint, fontWeight: '800', letterSpacing: 0.8 },
 });

@@ -37,7 +37,7 @@ function Poll({ post }: { post: FeedPost }) {
           return (
             <Pressable key={i} onPress={() => vote(i)} disabled={res?.mine != null} accessibilityRole="button" accessibilityLabel={`Vote ${o}`}
               style={{ flex: two ? 1 : undefined, minHeight: two ? 96 : 44, justifyContent: 'center', padding: sp.md, borderRadius: r.md, backgroundColor: res?.mine === i ? c.active : c.input, overflow: 'hidden' }}>
-              {show ? <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${pct}%`, backgroundColor: 'rgba(135,206,235,0.18)' }} /> : null}
+              {show ? <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${pct}%`, backgroundColor: 'rgba(32,209,255,0.18)' }} /> : null}
               <Text style={{ color: c.ink, fontWeight: '700', textAlign: two ? 'center' : 'left' }}>{o}{show ? <Text style={{ color: c.muted, fontWeight: '600' }}>  {pct}%</Text> : null}</Text>
             </Pressable>
           );

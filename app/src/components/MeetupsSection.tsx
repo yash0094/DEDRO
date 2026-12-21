@@ -50,7 +50,7 @@ export function MeetupsSection() {
       <ErrorText text={err ?? d.err} />
 
       {!d.data ? <Shimmer width="100%" height={220} radius={16} /> : next ? (
-        <View style={{ borderRadius: 18, overflow: 'hidden', backgroundColor: '#14182E' }}>
+        <View style={{ borderRadius: 18, overflow: 'hidden', backgroundColor: '#151A22' }}>
           {next.cover_path ? <Image source={{ uri: mediaUrl(next.cover_path) }} style={{ width: '100%', aspectRatio: 16 / 7 }} accessibilityLabel="Meetup photo" /> : null}
           <View style={{ height: 3, backgroundColor: c.gold }} />
           <View style={{ padding: sp.lg, gap: sp.sm }}>
@@ -68,7 +68,7 @@ export function MeetupsSection() {
           </View>
         </View>
       ) : (
-        <View style={{ borderRadius: 18, backgroundColor: '#14182E', padding: sp.lg, gap: 6 }}>
+        <View style={{ borderRadius: 18, backgroundColor: '#151A22', padding: sp.lg, gap: 6 }}>
           <Text style={{ color: c.gold, fontSize: 11, fontWeight: '800', letterSpacing: 1.6 }}>NEXT MEETUP</Text>
           <Text style={{ color: c.ink, fontSize: 17, fontWeight: '800' }}>Dates coming soon</Text>
           <Text style={{ color: c.muted, fontSize: 13, lineHeight: 19 }}>Turn on notifications and pitch your idea now. Shortlisted ideas get invited first.</Text>

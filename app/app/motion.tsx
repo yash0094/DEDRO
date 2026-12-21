@@ -182,7 +182,7 @@ export default function Motion() {
           </>
         ) : null}
       </Animated.View>
-      {notice ? <Pressable onPress={() => setNotice(null)} style={{ position: 'absolute', top: insets.top + 64, alignSelf: 'center', backgroundColor: 'rgba(15,27,63,0.95)', paddingHorizontal: sp.lg, paddingVertical: sp.md, borderRadius: r.md, maxWidth: width - 40 }}><Text style={{ color: '#fff' }}>{notice}</Text></Pressable> : null}
+      {notice ? <Pressable onPress={() => setNotice(null)} style={{ position: 'absolute', top: insets.top + 64, alignSelf: 'center', backgroundColor: 'rgba(21,26,34,0.95)', paddingHorizontal: sp.lg, paddingVertical: sp.md, borderRadius: r.md, maxWidth: width - 40 }}><Text style={{ color: '#fff' }}>{notice}</Text></Pressable> : null}
 
       <CommentsSheet postId={comments} onClose={() => setComments(null)} uid={uid} blocked={blocked} owner={list.find((x) => x.id === comments)?.author_id === uid} />
       <Sheet open={!!more} onClose={() => setMore(null)} title="More options">

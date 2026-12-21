@@ -6,14 +6,14 @@
     "version": "2.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
-    "backgroundColor": "#080C14",
+    "backgroundColor": "#050812",
     "newArchEnabled": true,
     "icon": "./assets/icon.png",
-    "splash": { "image": "./assets/splash-icon.png", "resizeMode": "contain", "backgroundColor": "#050B1E" },
+    "splash": { "image": "./assets/splash-icon.png", "resizeMode": "contain", "backgroundColor": "#050812" },
     "android": {
       "package": "com.dedro.app",
       "versionCode": 2,
-      "adaptiveIcon": { "foregroundImage": "./assets/adaptive-foreground.png", "backgroundColor": "#0A1330" },
+      "adaptiveIcon": { "foregroundImage": "./assets/adaptive-foreground.png", "backgroundColor": "#101319" },
       "softwareKeyboardLayoutMode": "pan",
       "permissions": []
     },
@@ -26,6 +26,6 @@
       ["expo-local-authentication", { "faceIDPermission": "DEDRO uses Face ID to unlock the app." }]
     ],
     "experiments": { "typedRoutes": false },
-    "web": { "bundler": "metro", "output": "single", "name": "DEDRO", "themeColor": "#080C14", "backgroundColor": "#080C14", "favicon": "./assets/favicon.png" }
+    "web": { "bundler": "metro", "output": "single", "name": "DEDRO", "themeColor": "#050812", "backgroundColor": "#050812", "favicon": "./assets/favicon.png" }
   }
 }

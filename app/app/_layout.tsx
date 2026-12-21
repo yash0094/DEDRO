@@ -18,10 +18,10 @@ import { bp, c, FONT } from '../src/theme';
 if (Platform.OS === 'web' && typeof document !== 'undefined' && !document.getElementById('dedro-css')) {
   const el = document.createElement('style');
   el.id = 'dedro-css';
-  el.textContent = `html, body, #root { background-color: ${c.obsidian}; background-image: radial-gradient(90% 50% at 15% -10%, rgba(135,206,235,0.20), rgba(5,11,30,0) 60%), radial-gradient(70% 45% at 100% 0%, rgba(90,169,255,0.12), rgba(5,11,30,0) 60%); background-attachment: fixed; }
+  el.textContent = `html, body, #root { background-color: ${c.obsidian}; background-image: radial-gradient(90% 50% at 15% -10%, rgba(32,209,255,0.10), rgba(5,8,18,0) 60%), radial-gradient(70% 45% at 100% 0%, rgba(32,112,255,0.10), rgba(5,8,18,0) 60%); background-attachment: fixed; }
 *, input, textarea, button { font-family: ${FONT} !important; -webkit-font-smoothing: antialiased; }
 :focus-visible { outline: 2px solid ${c.amethystBright}; outline-offset: 2px; border-radius: 8px; }
-::selection { background: rgba(135,206,235,0.40); }`;
+::selection { background: rgba(32,209,255,0.35); }`;
   document.head.appendChild(el);
 }
 // Phones: give every Text and TextInput the serif font. (The website does it with the CSS above.)
