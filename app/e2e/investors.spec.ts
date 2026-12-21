@@ -4,7 +4,7 @@ import { mockBackend } from './mock';
 // Investors tile: the owner always sees it; other people only when the owner switched it on. The server returns null when it is private.
 const OTHER = { id: 'u2', full_name: 'Riya Shah', username: 'riya', headline: 'Angel', bio: '', location: 'Pune', website: '', linkedin: '', x_handle: '', skills: [], open_to: [], avatar_path: null, cover_path: null,
   role: 'user', plan: 'free', created_at: '2026-11-01T00:00:00Z', account_type: 'investor', kyc_verified: false, terms_accepted_at: null, terms_version: null, adult_confirmed_at: null };
-const label = (page: import('@playwright/test').Page) => page.getByText('Investors', { exact: true });
+const label = (page: import('@playwright/test').Page) => page.getByText('INVESTORS', { exact: true });
 
 test('owner always sees Investors, marked "Only you" while it is private, and Public view hides it', async ({ page }) => {
   await mockBackend(page, { rpc: { investor_count: () => 3 } });

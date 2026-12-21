@@ -6,7 +6,8 @@ import { inr, type Point } from '../lib/calc';
 import { inrShort } from '../lib/format';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const label = (m: string) => MONTHS[Number(m.slice(5, 7)) - 1] + ' ' + m.slice(2, 4);
+/** 'YYYY-MM' reads Jan 26; 'YYYY-MM-DD' (daily charts) reads 5 Jan. */
+const label = (m: string) => (m.length > 7 ? Number(m.slice(8, 10)) + ' ' + MONTHS[Number(m.slice(5, 7)) - 1] : MONTHS[Number(m.slice(5, 7)) - 1] + ' ' + m.slice(2, 4));
 
 /**
  * Money over months. Y axis: ₹ with three grid lines. X axis: months.

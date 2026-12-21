@@ -121,3 +121,10 @@ First run the setup SQL in Supabase (`ADMIN_EMAIL=... bash scripts/make-setup-sq
 - [ ] Report a post from 3 different accounts: post is held and disappears from others' feeds.
 - [ ] Settings > Your feed: "Personalise from my watching" is OFF by default.
 - [ ] Render dashboard > Headers: CSP contains `media-src 'self' blob: https://*.supabase.co` (Render does not read render.yaml).
+
+## VAULT / CIRCLE / CORE / CREDO (after migration 0007)
+- Bottom bar reads VAULT, CIRCLE, CORE, CREDO; CORE is the raised centre button. Old pages (Events, Ideas, Hub, Menu) still open from inside the new pages and from More.
+- VAULT: eye icon hides every amount; Add funds and Transfer to Bank open the wallet sheets; P&L shows profit or loss; donut matches the holdings; 7D/30D/90D/ALL change the chart; a SIP plan can be added, paused, deleted, and "Record" adds a normal investment; Complete history opens all transactions.
+- CIRCLE: Discuss filters, People (accept/decline requests, Connect), Business (Follow), Events lists.
+- CORE: FOR YOU / CONNECTED / BUSINESS / TASKS / FINANCE; Investor/Founder/User switch only re-orders; PULSE row opens stories, companies, events; Motion still pauses on tap.
+- CREDO: POSTS / NETWORK / CONNECTED / INVESTORS (INVESTORS hidden from visitors unless switched on); Connect states (Connect, Request pending, Connected, Request declined); Highlights create, add, rename, cover, delete; SAVED is visible only to you and disappears in Public view; avatar upload, replace, remove.

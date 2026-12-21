@@ -12,6 +12,7 @@ From now on the database is a list of numbered steps in `supabase/migrations/`:
 | `0004_compliance_basics.sql` | 18+ confirmation, Download my data, data cleanup function |
 | `0005_investor_count_visibility.sql` | Investors profile number: hidden unless the owner switches it on (off by default) |
 | `0006_feed_pulse_motion.sql` | Feed: formats, Motion videos (bucket `motion-media`, 40 MB), polls, replies, reports hold a post, views, creator stats. Run after 0005 |
+| `0007_vault_circle_core_credo.sql` | VAULT SIP plans (`sip_plans`, `investments.sip_id`), CREDO Highlights (`highlights`, `highlight_items`), exact profile counts (`profile_counts`). Run after 0006 |
 | `0007_...sql` and later | One file per later change. Each keeps all data |
 
 `supabase/schema.sql` is now *generated* from those files. It is only for a brand-new empty project. Never edit it by hand.
@@ -20,7 +21,7 @@ From now on the database is a list of numbered steps in `supabase/migrations/`:
 Your live Supabase was set up before migrations existed. Tell it so, once:
 1. Supabase → SQL Editor → New query → paste all of `supabase/adopt-baseline.sql` → Run.
 2. It shows one row: `0001 baseline`. It changed no data and is safe to run twice.
-3. Then run `supabase/migrations/0002_job_application_resume.sql` the same way (resume upload), then `0003_screen_time_sharing.sql`, then `0004_compliance_basics.sql`, then `0005_investor_count_visibility.sql`, then `0006_feed_pulse_motion.sql`. Each shows no rows; that is normal. Run each only once, in order.
+3. Then run `supabase/migrations/0002_job_application_resume.sql` the same way (resume upload), then `0003_screen_time_sharing.sql`, then `0004_compliance_basics.sql`, then `0005_investor_count_visibility.sql`, then `0006_feed_pulse_motion.sql`, then `0007_vault_circle_core_credo.sql`. Each shows no rows; that is normal. Run each only once, in order.
 
 ## Every time you want a database change (this is what I do for you)
 1. `bash scripts/new-migration.sh add_resume_column` creates `supabase/migrations/0002_add_resume_column.sql` with the safety guard in it.

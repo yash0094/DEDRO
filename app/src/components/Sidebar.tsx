@@ -6,7 +6,7 @@ import { useNav } from '../lib/mode';
 import { c, r, sp } from '../theme';
 import { Glyph, iconFor } from './icons';
 
-const MAIN: [string, string][] = [['Home', '/'], ['Events', '/events'], ['Portfolio', '/portfolio'], ['Ideas', '/ideas'], ['Profile', '/profile'], ['Contact support', '/support']];
+const MAIN: [string, string][] = [['VAULT', '/portfolio'], ['CIRCLE', '/circle'], ['CORE', '/'], ['CREDO', '/profile'], ['Contact support', '/support']];
 
 /** Desktop sidebar (wide screens on the website): the three main pages, then every section, each folding open. */
 export function Sidebar() {

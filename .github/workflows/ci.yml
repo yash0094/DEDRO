@@ -47,6 +47,9 @@ jobs:
       - name: Feed and Motion (visibility, video rules, polls, reports, views)
         working-directory: supabase/tests
         run: node feed.mjs
+      - name: Vault, Circle, Core, Credo (SIP plans, highlights, profile counts)
+        working-directory: supabase/tests
+        run: node vault.mjs
       - name: Random money test (5 seeds x 400 actions, money must be conserved)
         working-directory: supabase/tests
         run: node money.mjs

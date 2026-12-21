@@ -11,6 +11,8 @@ import { useMode } from '../../src/lib/mode';
 import { ago, Avatar, Sheet } from '../../src/components/kit';
 import { LineChart } from '../../src/components/LineChart';
 import { PulseLanes } from '../../src/components/PulseLanes';
+import { ModeSwitch } from '../../src/components/ModeSwitch';
+import { CATEGORIES, inCategory, modeBoost, type Category } from '../../src/lib/core';
 import { asRankable, loadSignals } from '../../src/lib/feedData';
 import { rank, type Signals } from '../../src/lib/feed';
 import { PostCard, POST_SELECT, type FeedPost } from '../../src/components/PostCard';
@@ -24,7 +26,6 @@ import { rows, useLoad } from '../../src/lib/useLoad';
 import { pickImage } from '../../src/lib/upload';
 import { c, r, sp } from '../../src/theme';
 
-const FILTERS: [string, string][] = [['all', 'For you'], ['following', 'Following'], ['business', 'Business'], ['finance', 'Finance'], ['opportunity', 'Opportunities'], ['network', 'Network']];
 const WIDGETS: [string, string][] = [['overview', 'Financial overview'], ['markets', 'Markets'], ['opportunities', 'Opportunities'], ['events', 'Events'], ['trending', 'Trending'], ['people', 'People you may know'], ['business', 'New businesses']];
 const WKEY = 'dedro.homeWidgets';
 
@@ -47,7 +48,7 @@ export default function Home() {
   const params = useLocalSearchParams<{ tab?: string }>();
   const [tab, setTab] = useState<'dashboard' | 'feed'>(params.tab === 'dashboard' ? 'dashboard' : 'feed');
   useEffect(() => { if (params.tab === 'feed' || params.tab === 'dashboard') setTab(params.tab); }, [params.tab]);
-  const [filter, setFilter] = useState('all');
+  const [filter, setFilter] = useState<Category>('foryou');
   const [hidden, setHidden] = useState<string[]>([]);
   const [order, setOrder] = useState<string[]>(WIDGETS.map((w) => w[0]));
   const [off, setOff] = useState<string[]>([]);
@@ -92,15 +93,17 @@ export default function Home() {
   }, [uid]);
 
   const feed = useLoad(async () => {
-    const [sig, ps, fo, bm, hp, st] = await Promise.all([
+    const [sig, ps, fo, bm, hp, st, cn] = await Promise.all([
       loadSignals(uid, !!profile?.feed_personalise),
       supabase.from('posts').select(POST_SELECT).order('created_at', { ascending: false }).limit(60),
       supabase.from('follows').select('company_id').eq('user_id', uid),
       supabase.from('bookmarks').select('post_id').eq('user_id', uid),
       supabase.from('hidden_posts').select('post_id').eq('user_id', uid),
       supabase.from('stories').select('*, author:profiles(full_name,avatar_path)').order('created_at', { ascending: false }).limit(40),
+      supabase.from('connections').select('requester_id,addressee_id').eq('status', 'accepted'),
     ]);
     return {
+      connected: new Set(rows(cn).flatMap((x) => [x.requester_id as string, x.addressee_id as string]).filter((x) => x !== uid)),
       posts: rows(ps) as unknown as FeedPost[], follows: new Set(rows(fo).map((x) => x.company_id as string)),
       bookmarks: new Set(rows(bm).map((x) => x.post_id as string)), hidden: new Set(rows(hp).map((x) => x.post_id as string)),
       stories: rows(st) as unknown as Story[], sig,
@@ -116,13 +119,15 @@ export default function Home() {
   const posts = useMemo(() => {
     const f = feed.data; if (!f) return null;
     const shown = f.posts.filter((p) => !f.hidden.has(p.id) && !hidden.includes(p.id));
-    if (filter === 'all') {          // "For you": ranked by what you follow, like and save, plus freshness. Nothing hidden, nothing paid.
+    const ctx = { connected: f.connected, followedCompanies: f.follows, followedPeople: f.sig.followed };
+    const inCat = shown.filter((p) => inCategory(p, filter, ctx));
+    if (filter === 'foryou') {       // Ranked by what you follow, like and save, plus freshness, then nudged by your view. Nothing hidden, nothing paid.
       const sig: Signals = { ...f.sig, hidden: new Set([...f.sig.hidden, ...hidden]) };
-      const by = new Map(shown.map((p) => [p.id, p]));
-      return rank(shown.map(asRankable), sig).map((x) => by.get(x.id)!);
+      const by = new Map(inCat.map((p) => [p.id, p]));
+      return modeBoost(rank(inCat.map(asRankable), sig).map((x) => by.get(x.id)!), mode);
     }
-    return shown.filter((p) => (filter === 'following' ? (!!p.company_id && f.follows.has(p.company_id)) || f.sig.followed.has(p.author_id) : p.topic === filter));
-  }, [feed.data, filter, hidden]);
+    return inCat;
+  }, [feed.data, filter, hidden, mode]);
 
   // Stories: one per author, unseen first, then newest.
   const storyList = useMemo(() => {
@@ -204,6 +209,8 @@ export default function Home() {
       {tab === 'feed' ? <WelcomeTour /> : null}
 
       {/* Stories */}
+      {tab === 'feed' ? <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: sp.md }}><ModeSwitch /></View> : null}
+      {tab === 'feed' ? <Text style={{ color: c.faint, fontSize: 11.5, fontWeight: '800', letterSpacing: 1.4, marginBottom: -sp.sm }}>PULSE</Text> : null}
       {tab === 'feed' ? <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: sp.lg, paddingVertical: 2 }}>
         <Pressable onPress={() => (myStory ? openStory(myStory) : setNewStory(true))} style={{ width: 66, alignItems: 'center', gap: 6 }} accessibilityLabel="Your story">
           <View style={{ padding: 2, borderRadius: 22, backgroundColor: myStory ? c.amethyst : 'transparent' }}><Avatar name={profile?.full_name ?? 'Me'} path={profile?.avatar_path} size={56} /></View>
@@ -213,6 +220,18 @@ export default function Home() {
           <Pressable key={s.id} onPress={() => openStory(s)} style={{ width: 66, alignItems: 'center', gap: 6 }} accessibilityLabel={`Story by ${s.author?.full_name}`}>
             <View style={{ padding: 2, borderRadius: 22, backgroundColor: seen.includes(s.id) ? 'transparent' : c.amethystBright }}><Avatar name={s.author?.full_name ?? '?'} path={s.author?.avatar_path} size={56} /></View>
             <Text style={{ color: c.muted, fontSize: 11.5 }} numberOfLines={1}>{s.author?.full_name?.split(' ')[0] ?? 'Member'}</Text>
+          </Pressable>
+        ))}
+        {(d?.companies ?? []).slice(0, 4).map((co) => (
+          <Pressable key={'co' + co.id} onPress={() => router.push(`/company/${co.id}`)} style={{ width: 66, alignItems: 'center', gap: 6 }} accessibilityLabel={`Business ${co.name}`}>
+            <View style={{ padding: 2, borderRadius: 16, borderWidth: 1.5, borderColor: c.line }}><Avatar name={co.name} path={co.logo_path} size={52} /></View>
+            <Text style={{ color: c.muted, fontSize: 11.5 }} numberOfLines={1}>{co.name}</Text>
+          </Pressable>
+        ))}
+        {(d?.events ?? []).slice(0, 3).map((e) => (
+          <Pressable key={'ev' + e.id} onPress={() => router.push(`/event/${e.id}`)} style={{ width: 66, alignItems: 'center', gap: 6 }} accessibilityLabel={`Event ${e.title}`}>
+            <View style={{ width: 56, height: 56, borderRadius: 16, backgroundColor: c.active, alignItems: 'center', justifyContent: 'center' }}><Glyph name="cal" size={22} color={c.amethystBright} /></View>
+            <Text style={{ color: c.muted, fontSize: 11.5 }} numberOfLines={1}>{e.title}</Text>
           </Pressable>
         ))}
       </ScrollView> : null}
@@ -281,11 +300,19 @@ export default function Home() {
             </Pressable>
           </View>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: sp.sm }}>
-            {FILTERS.map(([k, l]) => <Chip key={k} label={l} active={filter === k} onPress={() => setFilter(k)} />)}
+            {CATEGORIES.map(([k, l]) => <Chip key={k} label={l} active={filter === k} onPress={() => setFilter(k)} />)}
           </ScrollView>
-          {filter === 'all' ? <PulseLanes /> : null}
+          {filter === 'foryou' ? <PulseLanes /> : null}
+          {filter === 'tasks' ? <Priorities /> : null}
+          {filter === 'finance' ? (
+            <Pressable onPress={() => router.push('/portfolio')} accessibilityRole="button" accessibilityLabel="Open VAULT" style={{ backgroundColor: c.surface, borderRadius: r.md, padding: sp.lg, flexDirection: 'row', alignItems: 'center', gap: sp.md }}>
+              <Glyph name="wallet" size={22} color={c.amethystBright} />
+              <View style={{ flex: 1 }}><Text style={{ color: c.ink, fontWeight: '800' }}>Your VAULT</Text><Text style={{ color: c.faint, fontSize: 12.5 }}>{d ? `Net worth ${inrShort(net)} (demo)` : 'Wallet, investments and SIP'}</Text></View>
+              <Text style={{ color: c.amethystBright, fontWeight: '700' }}>Open</Text>
+            </Pressable>
+          ) : null}
           {posts === null ? <><Shimmer width="100%" height={160} radius={12} /><Shimmer width="100%" height={160} radius={12} /></>
-            : posts.length === 0 ? <Empty title="Nothing here yet" body={filter === 'following' ? 'Follow companies to see their posts here.' : 'Be the first to post.'} action={<Button title="Write a post" size="sm" onPress={() => router.push('/compose')} />} />
+            : posts.length === 0 ? <Empty title="Nothing here yet" body={filter === 'connected' ? 'Connect with people and follow companies to see their posts here.' : 'Be the first to post.'} action={<Button title="Write a post" size="sm" onPress={() => router.push('/compose')} />} />
             : posts.map((p) => <PostCard key={p.id} post={p} bookmarked={!!feed.data?.bookmarks.has(p.id)} onChanged={feed.reload} onHide={(id) => setHidden((h) => [...h, id])} />)}
         </>
       )}

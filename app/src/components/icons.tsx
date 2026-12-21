@@ -63,6 +63,7 @@ export function Glyph({ name, size = 22, color = c.muted, sw = 1.8 }: { name: st
 
 // Which icon an item gets: first by its label, then by its section, else a plain grid.
 const BY_LABEL: [RegExp, string][] = [
+  [/^vault$/i, 'wallet'], [/^circle$/i, 'users'], [/^core$/i, 'compass'], [/^credo$/i, 'user'],
   [/special|meetup/i, 'star'], [/idea|pitch/i, 'bulb'], [/support|contact|help/i, 'help'], [/^events?$/i, 'cal'], [/^wallet$|money/i, 'wallet'],
   [/update/i, 'mail'], [/profile/i, 'user'], [/marketplace|shop/i, 'cart'], [/^(home|dashboard)$/i, 'home'], [/\bai\b|assistant|studio/i, 'spark'],
   [/feed|post|stories/i, 'chat'], [/market|stock|trend/i, 'trend'], [/discover|opportunit|search|directory/i, 'compass'],

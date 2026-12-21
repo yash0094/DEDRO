@@ -35,7 +35,7 @@ export async function mockBackend(page: Page, o: Opts = {}) {
   const rpcDefault: Record<string, (b: Record<string, unknown>) => unknown> = {
     wallet_status: () => WALLET, event_seats: () => 12, campaign_progress: () => [{ interested: 1250000, investors: 4 }],
     admin_wallets: () => WALLETS, admin_usage: () => ({ db_bytes: 1e8, storage_bytes: 1e8, db_limit: 524288000, storage_limit: 1073741824, members: 12 }),
-    admin_wallet_entries: () => [], accept_terms: () => 'ok', confirm_adult: () => 'ok', investor_count: () => null, export_my_data: () => ({ profile: { id: UID } }), purge_old_data: () => ({ old_guest_accounts: 2, old_read_notifications: 0, old_closed_tickets: 0, old_screen_time_days: 0 }), book_event: () => 'ok', pledge_campaign: () => 'ok', admin_reset_wallet: () => 'ok', kyc_requests: () => [],
+    admin_wallet_entries: () => [], accept_terms: () => 'ok', confirm_adult: () => 'ok', investor_count: () => null, profile_counts: () => ({ posts: 3, network: 7, connected: 4 }), export_my_data: () => ({ profile: { id: UID } }), purge_old_data: () => ({ old_guest_accounts: 2, old_read_notifications: 0, old_closed_tickets: 0, old_screen_time_days: 0 }), book_event: () => 'ok', pledge_campaign: () => 'ok', admin_reset_wallet: () => 'ok', kyc_requests: () => [],
   };
   await page.addInitScript(({ s, guest }) => {
     localStorage.setItem('sb-placeholder-auth-token', JSON.stringify(s));
