@@ -23,7 +23,14 @@ export const as = async (who, fn) => {
   await db.exec(`reset role; select set_config('request.jwt.claims', '${JSON.stringify(claims)}', false); set role ${who === 'anon' ? 'anon' : 'authenticated'};`);
   try { return await fn(); } finally { await db.exec(`reset role; select set_config('request.jwt.claims', '', false);`); }
 };
-export const q = async (sql, params) => (await db.query(sql, params)).rows;
+export const q = async (sql, params) => {
+  // A file delete in these tests stands for a call to Supabase's Storage API, which switches this setting on for its own work.
+  const file = /^\s*delete from storage\.objects/i.test(sql);
+  if (file) await db.exec(`select set_config('storage.allow_delete_query', 'true', false)`);
+  try { return (await db.query(sql, params)).rows; } finally { if (file) await db.exec(`select set_config('storage.allow_delete_query', 'false', false)`); }
+};
+/** True when a change was refused: either an error, or no row was touched. */
+export const refused = async (fn) => { try { return (await fn()).length === 0; } catch { return true; } };
 export const ok = (name, cond) => { if (cond) { S.pass++; } else { S.fail++; console.log('FAIL', name); } };
 export const blocked = async (name, fn) => { try { await fn(); S.fail++; console.log('FAIL (allowed)', name); } catch { S.pass++; } };
 export const val = async (sql) => Object.values((await db.query(sql)).rows[0])[0];

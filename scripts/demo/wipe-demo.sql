@@ -51,6 +51,8 @@ delete from public.companies where is_demo;                 -- cascades to anyth
 -- demo people: their login rows (profiles go with them)
 delete from auth.users where id in (select id from public.profiles where is_demo);
 delete from public.profiles where is_demo;                  -- in case any profile had no login row
+-- (Supabase refuses a plain SQL delete on its file table unless this setting is on. The real files are removed first by "node load.mjs wipe".)
+select set_config('storage.allow_delete_query', 'true', true);
 delete from storage.objects where bucket_id = 'public-media' and name like 'demo/%';
 
 do $$ declare t text; begin

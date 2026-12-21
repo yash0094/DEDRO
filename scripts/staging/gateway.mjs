@@ -30,7 +30,7 @@ async function session(u) {
 /** Runs one statement as the signed-in person, so the real storage rules decide. */
 async function asPerson(claims, sql, params) {
   const cx = await pool.connect();
-  try { await cx.query('begin'); await cx.query(`select set_config('request.jwt.claims', $1, true)`, [JSON.stringify(claims ?? { role: 'anon' })]); await cx.query(`set local role ${claims ? 'authenticated' : 'anon'}`); const r = await cx.query(sql, params); await cx.query('commit'); return r; }
+  try { await cx.query('begin'); await cx.query(`select set_config('request.jwt.claims', $1, true)`, [JSON.stringify(claims ?? { role: 'anon' })]); await cx.query(`set local role ${claims ? 'authenticated' : 'anon'}`); await cx.query(`set local storage.allow_delete_query = 'true'`); const r = await cx.query(sql, params); await cx.query('commit'); return r; }
   catch (e) { await cx.query('rollback').catch(() => {}); throw e; } finally { cx.release(); }
 }
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.ttf': 'font/ttf', '.woff2': 'font/woff2', '.mp4': 'video/mp4', '.webmanifest': 'application/manifest+json' };
