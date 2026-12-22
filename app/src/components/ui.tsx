@@ -6,6 +6,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { makeNavScroll } from '../lib/navbar';
 import { motion } from '../lib/prefs';
+import { tick } from '../lib/haptics';
 import { accents, bp, c, MAX_W, NAV_CLEARANCE, num, r, s, sp } from '../theme';
 import { Glyph, iconMatch } from './icons';
 
@@ -78,7 +79,7 @@ export function Button({ title, onPress, kind = 'primary', busy, disabled, style
   const k = kind === 'ghost' ? 'secondary' : kind;
   // Ignore a second tap within 700 ms, so a fast double tap cannot run an action (a payment, a booking) twice.
   const last = useRef(0);
-  const press = () => { const t = Date.now(); if (t - last.current < 700) return; last.current = t; onPress(); };
+  const press = () => { const t = Date.now(); if (t - last.current < 700) return; last.current = t; if (k === 'primary') tick(); onPress(); };
   const bg = k === 'primary' ? c.amethyst : k === 'light' ? '#FFFFFF' : k === 'danger' ? 'rgba(255,122,122,0.10)' : c.surface2;
   const border = k === 'primary' ? c.amethyst : k === 'light' ? '#FFFFFF' : k === 'danger' ? 'rgba(255,122,122,0.5)' : c.line;
   const fg = k === 'primary' ? c.obsidian : k === 'light' ? '#050812' : k === 'danger' ? c.loss : c.ink;
@@ -109,8 +110,11 @@ export function Field({ label, hint, ...props }: TextInputProps & { label: strin
   );
 }
 
+/** Marks an element for the website's effects (lib/webPolish.ts). Phones ignore it. */
+export const mark = (dataSet: Record<string, string>) => ({ dataSet }) as object;
+
 export function Card({ children, style }: { children: ReactNode; style?: ViewStyle }) {
-  return <View style={[st.card, style]}>{children}</View>;
+  return <View {...mark({ dedroCard: '1' })} style={[st.card, style]}>{children}</View>;
 }
 
 /** Small labelled number: label, big value, optional change line in green or red. */
@@ -135,8 +139,8 @@ export function StatTile({ label, value, sub, tone, onPress, style, loading, cou
   );
   const base: ViewStyle = { flex: 1, minWidth: 140, backgroundColor: c.surface, borderRadius: r.md, padding: sp.md + 2, gap: 6 };
   return onPress
-    ? <Pressable onPress={onPress} accessibilityRole="button" style={(s0) => [base, ((s0 as { hovered?: boolean }).hovered || s0.pressed) && { backgroundColor: c.elevated }, style]}>{body}</Pressable>
-    : <View style={[base, style]}>{body}</View>;
+    ? <Pressable onPress={onPress} accessibilityRole="button" {...mark({ dedroCard: '1', dedroLift: '1' })} style={(s0) => [base, ((s0 as { hovered?: boolean }).hovered || s0.pressed) && { backgroundColor: c.elevated }, style]}>{body}</Pressable>
+    : <View {...mark({ dedroCard: '1' })} style={[base, style]}>{body}</View>;
 }
 
 /** Number that counts up to its value (skipped when Reduce motion is on). */
@@ -170,7 +174,7 @@ export function Shimmer({ width, height = 12, radius = 6 }: { width: number | `$
     loop.start();
     return () => loop.stop();
   }, [o]);
-  return <Animated.View style={{ width, height, borderRadius: radius, backgroundColor: c.active, opacity: o }} />;
+  return <Animated.View {...mark({ dedroShimmer: '1' })} style={{ width, height, borderRadius: radius, backgroundColor: c.active, opacity: o }} />;
 }
 
 /** A card with a heading that can fold away. Remembers its state while the app is open. */
@@ -181,7 +185,7 @@ export function Panel({ id, title, caption, action, onAction, children, startFol
   const [shut, setShut] = useState(folded[id] ?? startFolded);
   const flip = () => { folded[id] = !shut; setShut(!shut); };
   return (
-    <View style={[st.card, { gap: 0 }]}>
+    <View {...mark({ dedroCard: '1' })} style={[st.card, { gap: 0 }]}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: sp.md }}>
         <Pressable onPress={flip} accessibilityRole="button" aria-expanded={!shut} accessibilityLabel={`${title}, ${shut ? 'show' : 'hide'}`} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: sp.sm }}>
           <View style={{ transform: [{ rotate: shut ? '-90deg' : '0deg' }] }}><Glyph name="chevron" size={16} color={c.faint} sw={2} /></View>
@@ -255,7 +259,7 @@ export function Segmented<T extends string>({ value, options, onChange }: { valu
 export function Empty({ title, body, action, icon = 'inbox' }: { title: string; body: string; action?: ReactNode; icon?: string }) {
   return (
     <Card style={{ alignItems: 'center', paddingVertical: sp.xxl, gap: sp.sm }}>
-      <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: c.active, alignItems: 'center', justifyContent: 'center', marginBottom: 4 }}>
+      <View {...mark({ dedroHalo: '1' })} style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: c.active, alignItems: 'center', justifyContent: 'center', marginBottom: 4 }}>
         <Glyph name={icon} size={24} color={c.amethystBright} />
       </View>
       <Text style={{ color: c.ink, fontSize: 15.5, fontWeight: '700', textAlign: 'center' }}>{title}</Text>
@@ -289,7 +293,7 @@ export function Loading() {
 
 export function ErrorText({ text }: { text: string | null }) {
   return text ? (
-    <View accessibilityRole="alert" style={{ borderRadius: r.sm, borderWidth: 0, borderColor: 'rgba(255,122,122,0.4)', backgroundColor: 'rgba(255,122,122,0.07)', padding: sp.md }}>
+    <View accessibilityRole="alert" {...mark({ dedroAlert: '1' })} style={{ borderRadius: r.sm, borderWidth: 0, borderColor: 'rgba(255,122,122,0.4)', backgroundColor: 'rgba(255,122,122,0.07)', padding: sp.md }}>
       <Text style={{ color: c.loss, lineHeight: 19 }}>{text}</Text>
     </View>
   ) : null;

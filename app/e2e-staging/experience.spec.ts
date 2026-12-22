@@ -52,3 +52,31 @@ test('"/" opens Search from anywhere, but not while typing', async ({ page }) =>
   await page.getByLabel('Short title').fill('ab/c'); await page.waitForTimeout(400);
   await expect(page).toHaveURL(/\/complaints/); await expect(page.getByLabel('Short title')).toHaveValue('ab/c');
 });
+
+test('cards have a little depth; a sheet rises over a softened page; a tap on a phone browser gives a tiny buzz', async ({ page }) => {
+  await page.addInitScript(() => { (window as unknown as { buzz: number[] }).buzz = []; navigator.vibrate = (p) => { (window as unknown as { buzz: number[] }).buzz.push(Number(p)); return true; }; });
+  await page.setViewportSize({ width: 1280, height: 800 });   // the rising dialog is for wider screens; phones keep their slide
+  await signIn(page, 'member', 'user'); await page.goto('/'); await page.waitForTimeout(2500);
+  const card = page.locator('[data-dedro-card]').filter({ visible: true }).first();
+  expect(await card.evaluate((e) => getComputedStyle(e).boxShadow)).toContain('inset');
+  await page.getByLabel('Post options').filter({ visible: true }).first().click();
+  const sheet = page.locator('[data-dedro-sheet]');
+  await expect(sheet).toBeVisible();
+  expect(await sheet.evaluate((e) => getComputedStyle(e).animationName)).toBe('dedro-rise');
+  expect(await page.locator('[data-dedro-scrim]').evaluate((e) => getComputedStyle(e).backdropFilter)).toContain('blur');
+  await page.waitForTimeout(700); await page.keyboard.press('Escape'); await expect(sheet).toHaveCount(0);   // Escape counts once the sheet has finished opening
+  await page.setViewportSize({ width: 390, height: 780 }); await page.waitForTimeout(600);
+  await page.getByRole('button', { name: /^Bookmark(ed)?$/ }).filter({ visible: true }).first().click();
+  await expect.poll(() => page.evaluate(() => (window as unknown as { buzz: number[] }).buzz)).toContain(8);
+});
+
+test('with "reduce motion" there is no buzz, no rising sheet and no sinking press', async ({ browser }) => {
+  const ctx = await browser.newContext({ reducedMotion: 'reduce' }); const page = await ctx.newPage();
+  await page.addInitScript(() => { (window as unknown as { buzz: number[] }).buzz = []; navigator.vibrate = (p) => { (window as unknown as { buzz: number[] }).buzz.push(Number(p)); return true; }; });
+  await signIn(page, 'member', 'user'); await page.goto('/'); await page.waitForTimeout(2500);
+  await page.getByRole('button', { name: /^Bookmark(ed)?$/ }).filter({ visible: true }).first().click(); await page.waitForTimeout(600);
+  expect(await page.evaluate(() => (window as unknown as { buzz: number[] }).buzz)).toEqual([]);
+  await page.getByLabel('Post options').filter({ visible: true }).first().click();
+  expect(await page.locator('[data-dedro-sheet]').evaluate((e) => parseFloat(getComputedStyle(e).animationDuration))).toBeLessThan(0.01);
+  await ctx.close();
+});

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Image, Platform, Pressable, Share, Text, View } from 'react-native';
 import { useAuth } from '../lib/auth';
 import { purgeCleanup } from '../lib/cleanup';
+import { tick } from '../lib/haptics';
 import { errorText, mediaUrl, supabase } from '../lib/supabase';
 import { c, r, sp } from '../theme';
 import { ago, Avatar, Sheet } from './kit';
@@ -47,6 +48,7 @@ export function PostCard({ post, bookmarked, onChanged, onHide }: { post: FeedPo
   const comments = post.comments?.[0]?.count ?? 0;
 
   async function react(kind: string | null) {
+    tick();
     setPicker(false);
     const res = kind === null || kind === mine
       ? await supabase.from('reactions').delete().eq('post_id', post.id).eq('user_id', uid)
@@ -54,6 +56,7 @@ export function PostCard({ post, bookmarked, onChanged, onHide }: { post: FeedPo
     if (res.error) setErr(errorText(res.error)); else onChanged();
   }
   async function toggleBookmark() {
+    tick();
     const res = bookmarked ? await supabase.from('bookmarks').delete().eq('post_id', post.id).eq('user_id', uid) : await supabase.from('bookmarks').insert({ post_id: post.id });
     if (res.error) setErr(errorText(res.error)); else onChanged();
   }
@@ -78,7 +81,7 @@ export function PostCard({ post, bookmarked, onChanged, onHide }: { post: FeedPo
   };
 
   return (
-    <View style={{ backgroundColor: c.surface, borderRadius: r.md, borderWidth: 0, borderColor: c.lineSubtle, padding: sp.lg, gap: sp.md }}>
+    <View {...({ dataSet: { dedroCard: '1' } } as object)} style={{ backgroundColor: c.surface, borderRadius: r.md, borderWidth: 0, borderColor: c.lineSubtle, padding: sp.lg, gap: sp.md }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: sp.md }}>
         <Pressable onPress={() => router.push(post.company_id ? `/company/${post.company_id}` : `/person/${post.author_id}`)}>
           <Avatar name={name} path={post.company?.logo_path ?? post.author?.avatar_path} size={42} />

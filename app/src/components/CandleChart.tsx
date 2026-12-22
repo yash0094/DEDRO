@@ -1,8 +1,10 @@
-import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Animated, Platform, Text, View } from 'react-native';
 import Svg, { G, Line, Path, Rect, Text as SvgText } from 'react-native-svg';
 import type { Candle, Num } from '../lib/analysis';
 import { c, num } from '../theme';
+import { EASE, T } from '../lib/motion';
+import { motion } from '../lib/prefs';
 
 export type Overlay = { name: string; values: Num[]; color: string; dash?: string };
 const PAD = { l: 52, r: 8, t: 10, b: 24 };
@@ -24,6 +26,16 @@ export function CandleChart({ candles, overlays = [], levels = [], mode = 'candl
   const [w, setW] = useState(0);
   const [hover, setHover] = useState<number | null>(null);
   const n = candles.length;
+  // A soft fade when a different range or chart type is chosen (not for one new candle arriving).
+  const shown = useRef(new Animated.Value(1)).current;
+  const before = useRef({ n, mode });
+  useEffect(() => {
+    const changed = before.current.mode !== mode || Math.abs(before.current.n - n) > 1;
+    before.current = { n, mode };
+    if (!changed || motion.reduced) return;
+    shown.setValue(0.35);
+    Animated.timing(shown, { toValue: 1, duration: T.reveal, easing: EASE.out, useNativeDriver: Platform.OS !== 'web' }).start();
+  }, [n, mode, shown]);
   const vals = [...candles.flatMap((k) => [k.h, k.l]), ...overlays.flatMap((o) => o.values.filter((v): v is number => v !== null)), ...levels];
   const lo0 = vals.length ? Math.min(...vals) : 0, hi0 = vals.length ? Math.max(...vals) : 1;
   const span = hi0 - lo0 || Math.abs(hi0) * 0.02 || 1;
@@ -49,6 +61,7 @@ export function CandleChart({ candles, overlays = [], levels = [], mode = 'candl
       accessibilityLabel={`Price chart, ${n} ${mode === 'candles' ? 'candles' : 'points'}, last close ${fmt(candles[n - 1].c)}`}
     >
       {w > 0 && (
+        <Animated.View style={{ opacity: shown }}>
         <Svg width={w} height={height}>
           {grid.map((g, i) => <Line key={i} x1={PAD.l} x2={w - PAD.r} y1={y(g)} y2={y(g)} stroke={c.elevated} strokeDasharray={i === 2 ? undefined : '3 4'} />)}
           {grid.map((g, i) => <SvgText key={'t' + i} x={PAD.l - 8} y={y(g) + 3.5} fill={c.faint} fontSize={10} textAnchor="end">{fmt(g)}</SvgText>)}
@@ -69,6 +82,7 @@ export function CandleChart({ candles, overlays = [], levels = [], mode = 'candl
           {candles.map((k, i) => (i % every === 0 || i === n - 1) && <SvgText key={'x' + i} x={Math.min(w - 24, Math.max(PAD.l + 14, x(i)))} y={height - 8} fill={c.faint} fontSize={10} textAnchor="middle">{new Date(k.t).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</SvgText>)}
           {hover !== null ? <Line x1={x(hover)} x2={x(hover)} y1={PAD.t} y2={height - PAD.b} stroke={c.faint} strokeDasharray="2 3" /> : null}
         </Svg>
+        </Animated.View>
       )}
       {h && hover !== null ? (
         <View pointerEvents="none" style={{ position: 'absolute', top: 4, left: Math.min(Math.max(PAD.l, x(hover) - 70), Math.max(PAD.l, w - 150)), width: 140, backgroundColor: c.elevated, borderRadius: 8, padding: 8, gap: 1 }}>

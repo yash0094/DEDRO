@@ -21,15 +21,28 @@ The prompt mentions "Tap to Enter, Skip and sound-toggle" on the opening. The cu
 | One timing for all movement | `src/lib/motion.ts` (120, 180, 260, 380 ms; one easing) for new and future work |
 | No empty moments | Since the first visit now loads screens in parts, every screen is fetched quietly once the first screen is up (tabs and the most used first; all 102 files in about 2 s on the staging copy), so switching modes or opening a screen never shows an empty page. The every-button test found two such moments (More, and Complaints from Contact) before this fix |
 
-Not added, on purpose: haptics (needs a new package, `expo-haptics`; it belongs with the phone build), toast messages (DEDRO shows results in place; toasts would be new wording and a new pattern), more effects on cards (the prompt asks for restraint, and cards already have depth through their surfaces).
+Second part (the brief was checked again line by line, and these were still missing):
+
+| Area | What |
+|---|---|
+| Depth (website) | Cards have a thin line of light on the top edge and a soft shadow. Number tiles that can be pressed lift by 1 px under the pointer |
+| Menus and sheets (website) | A deeper shadow. On wider screens the dialog rises into place and the page behind softens. Phones keep their slide |
+| Loading | A band of light passes over the grey loading bars (website) |
+| Empty and error states (website) | A soft cyan halo around the empty-screen icon; error messages fade in |
+| Feed actions | A small pop when Appreciate or Bookmark is switched on |
+| Navigation and bars (website) | The chosen tab's icon settles into place; progress bars glide to their new value |
+| Price charts | A soft fade when the range or the chart type changes |
+| Haptics | A very short buzz on main buttons, tab changes, Appreciate and Bookmark, on the website in phone browsers that support it (Android; iPhone browsers do not allow it). No package added. None with Reduce motion |
+
+Not added: toast pop-ups (DEDRO has none to refine; adding them would be a new pattern with new wording), and vibration inside a phone app (needs a new package, `expo-haptics`).
 
 ## 2. Screens and components changed
 
-Opening (`AnimatedSplash.tsx`), every button (through `ui.tsx` and the web layer), every chart (`LineChart.tsx`), the AI page (`app/ai.tsx`). Everything else reacts through the web layer without its file changing.
+Opening, the shared building blocks every screen uses (buttons, cards, number tiles, loading bars, empty and error states, sheets, progress bars), feed post cards and their action icons, bottom navigation, both chart types and the AI page. VAULT, CIRCLE, CORE and CREDO pick the effects up through these shared pieces; a screen that draws its own box instead of the shared card does not get the card shadow.
 
 ## 3. Files
 
-New: `src/lib/motion.ts`, `src/lib/webPolish.ts`, `e2e-staging/experience.spec.ts`. Changed: `src/components/AnimatedSplash.tsx`, `src/components/LineChart.tsx`, `src/components/ui.tsx` (one invisible marker on primary buttons, recorded in `APPROVED_CHANGES.md`), `src/lib/prefs.ts`, `src/lib/auth.tsx` (loads the web layer), `app/ai.tsx`.
+All under `app/`. New: `src/lib/motion.ts`, `src/lib/webPolish.ts`, `src/lib/haptics.ts`, `e2e-staging/experience.spec.ts`. Changed: `src/components/AnimatedSplash.tsx`, `ActionIcon.tsx`, `BottomNav.tsx`, `CandleChart.tsx`, `LineChart.tsx`, `PostCard.tsx`, `kit.tsx`, `ui.tsx`, `src/lib/prefs.ts`, `src/lib/auth.tsx` (loads the web layer), `app/ai.tsx`. Test tooling: `scripts/staging/journeys.mjs` (also makes one test listing). Rolling back means returning to the live commit 265f54d.
 
 ## 4. Dependencies
 
@@ -37,7 +50,7 @@ None added. Everything is React Native's own animation and plain CSS.
 
 ## 5. Performance
 
-No new download (the CSS is about 1.2 KB inside the existing program). Animations use opacity and transform only (GPU-friendly), the light passes once, nothing loops except what looped before. The opening is shorter, so people reach DEDRO about 1.7 seconds sooner.
+The program grows by 8.9 KB (2.9 KB compressed), from 2,306,045 to 2,314,902 bytes. No new download. Movement uses opacity and transform, except progress bars (width) and shadows on hover. The only new loop is the light on loading bars, which exists only while something loads. The opening is shorter, so people reach DEDRO about 2 seconds sooner. Speed on a low-end phone has not been measured on a real device.
 
 ## 6. Accessibility
 
@@ -58,7 +71,8 @@ Reduced motion is respected from the system and from Appearance. The keyboard fo
 ## 8. Outstanding
 
 - Not tested on a real Android phone, Safari or Firefox (needs you; `docs/TEST_CHECKLIST.md`).
-- The phone app gets the opening, reduced motion, chart and AI label changes; the hover light, the easing, the breathing dots and "/" are website-only (on phones the dots are still).
+- A phone app build gets the opening, reduced motion, the pop on actions, chart and AI label changes. Depth, shadows, hover light, easing, loading light, dots, buzz and "/" are website-only.
+- The figures in the table above are from before the second part. The second part was tested alone on the live code (branch `effects`, same report there).
 
 ## 9. Preserved
 
