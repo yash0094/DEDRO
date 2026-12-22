@@ -7,7 +7,11 @@ import { accents, c } from '../theme';
 import { onModeChange } from './mode';
 
 const web = typeof document !== 'undefined';
-const VARS = { amethyst: 'accent', teal: 'accent', amethystBright: 'bright', amethystDeep: 'deep', blue: 'second', ice: 'ice', obsidian: 'bg' } as const;
+const VARS = {
+  amethyst: 'accent', teal: 'accent', amethystBright: 'bright', amethystDeep: 'deep', blue: 'second', ice: 'ice', obsidian: 'bg',
+  // surfaces and soft text keep DEDRO's own values in every mode; only a chosen universe sets these
+  midnight: 'nav', surface: 'surface', surface2: 'surface2', elevated: 'elevated', active: 'active', input: 'input', muted: 'muted', faint: 'faint',
+} as const;
 export const PALETTES = {
   investor: { accent: '#2F6CB3', bright: '#5B9BE0', deep: '#234F86', second: '#2F6CB3', ice: '#E1EAF5', bg: '#080F1C', 'on-accent': '#FFFFFF', glow: '91,155,224' },
   founder: { accent: '#7650D9', bright: '#A58AFF', deep: '#5A3BB0', second: '#45BFEF', ice: '#D9CEFF', bg: '#100B20', 'on-accent': '#FFFFFF', glow: '165,138,255' },
@@ -27,3 +31,9 @@ html[data-dd-mode="${mode}"] ::selection { background: rgba(${p.glow},0.35); }`)
   document.head.appendChild(style);
   onModeChange((m) => { if (m === 'user') delete document.documentElement.dataset.ddMode; else document.documentElement.dataset.ddMode = m; });
 }
+
+/** The background of a screen: see-through only while a universe is chosen, so its sky shows behind. */
+export const screenBg: string = web ? `var(--dd-screen, ${c.obsidian})` : c.obsidian;
+/** Slice colours of charts. */
+const SLICES = ['#20D1FF', '#2070FF', '#2EE0C8', '#C5D0DC', '#F2C46B', '#FF7A7A'];
+export const chartColors: string[] = web ? SLICES.map((v, i) => `var(--dd-c${i + 1}, ${v})`) : SLICES;

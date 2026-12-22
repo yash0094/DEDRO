@@ -8,7 +8,7 @@ import { makeNavScroll } from '../lib/navbar';
 import { motion } from '../lib/prefs';
 import { tick } from '../lib/haptics';
 import { accents, bp, c, MAX_W, NAV_CLEARANCE, num, r, s, sp } from '../theme';
-import { onAccent } from '../lib/modeColours';
+import { onAccent, screenBg } from '../lib/modeColours';
 import { Glyph, iconMatch } from './icons';
 
 /*
@@ -27,7 +27,7 @@ export function Screen({ children, withNav = true, header }: { children: ReactNo
   }, [enter]);
   const pad = width >= bp.desktop ? sp.xxl : width >= bp.tablet ? sp.xl : sp.lg;
   return (
-    <Animated.View style={{ flex: 1, backgroundColor: c.obsidian, opacity: enter, transform: [{ translateY: enter.interpolate({ inputRange: [0, 1], outputRange: [8, 0] }) }] }}>
+    <Animated.View style={{ flex: 1, backgroundColor: screenBg, opacity: enter, transform: [{ translateY: enter.interpolate({ inputRange: [0, 1], outputRange: [8, 0] }) }] }}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View style={{ paddingTop: insets.top, backgroundColor: c.midnight }}>{header}</View>
         <ScrollView

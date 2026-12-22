@@ -1,9 +1,9 @@
 import { Text, View } from 'react-native';
 import Svg, { Circle, G } from 'react-native-svg';
 import { donut } from '../lib/vault';
+import { chartColors as COLORS } from '../lib/modeColours';
 import { c, num, sp } from '../theme';
 
-const COLORS = ['#20D1FF', '#2070FF', '#2EE0C8', '#C5D0DC', '#F2C46B', '#FF7A7A'];
 
 /** Asset allocation: a ring plus a legend with the percentage of each slice. Real values only. */
 export function Donut({ items, size = 124, hide, fmt }: { items: { name: string; value: number }[]; size?: number; hide?: boolean; fmt: (n: number) => string }) {

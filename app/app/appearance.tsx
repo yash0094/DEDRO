@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Switch, Text, View } from 'react-native';
 import { Header } from '../src/components/Header';
@@ -21,6 +22,9 @@ export default function Appearance() {
         <ListRow first title="Theme" subtitle="DEDRO dark. A light theme is planned." right={<Text style={{ color: c.muted, fontWeight: '600' }}>Dark</Text>} />
         <ListRow title="Reduce motion" subtitle="Turns off page slides, the opening animation and number count-ups." right={toggle(reduce, (v) => { setReduce(v); setReduceMotion(v); }, 'Reduce motion')} />
         <ListRow title="Intro sound" subtitle="Coin and bell chime (website) or voice (phone) after you tap to enter." right={toggle(sound, (v) => { setSound(v); setVoiceOn(v); }, 'Intro sound')} />
+      </Card>
+      <Card style={{ gap: 0 }}>
+        <ListRow first title="Appearance & Themes" subtitle="15 Living Universe themes, one choice for each mode." onPress={() => router.push('/universes')} />
       </Card>
       <View style={{ height: sp.xs }} />
       <Notice text="These settings stay on this device and are not sent to DEDRO." />

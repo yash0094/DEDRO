@@ -1,3 +1,4 @@
+import { DefaultTheme, ThemeProvider } from '@react-navigation/native';
 import { Stack, router, useSegments, type ErrorBoundaryProps } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { cloneElement, useEffect } from 'react';
@@ -14,7 +15,9 @@ import { reportError, watchErrors } from '../src/lib/errors';
 import { loadPrefs } from '../src/lib/prefs';
 import { TERMS_VERSION } from '../src/lib/legal';
 import { activeModes, modeFromProfile, setMode, useMode } from '../src/lib/mode';
+import { screenBg } from '../src/lib/modeColours';
 import { useMaintenance } from '../src/lib/site';
+import { useUniverseSync } from '../src/lib/universeSync';
 import { supabase } from '../src/lib/supabase';
 import { bp, c, FONT } from '../src/theme';
 
@@ -61,6 +64,7 @@ const SOLO = ['sign-in', 'onboarding', 'accept-terms', 'reset-password']; // ful
 function Gate() {
   const { session, loading, profile, isGuest, paused, needsStep } = useAuth();
   const work = useMaintenance();
+  useUniverseSync();
   const seg = useSegments();
   const { width } = useWindowDimensions();
   const first = seg[0] ?? '';
@@ -95,11 +99,11 @@ function Gate() {
 
   if (loading) return <Loading />;
   if (needsStep) return <StepGate />;   // the code from the authenticator app comes before everything, a new password included
-  const screens = <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.obsidian }, animation: 'slide_from_right' }} />;
+  const screens = <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: screenBg }, animation: 'slide_from_right' }} />;
   const banner = work !== null ? `DEDRO is being worked on${work ? `: ${work}` : ''}. ${profile?.role === 'admin' ? 'Only admins can save things now.' : 'You can look around, but nothing can be saved until it is done.'}` : paused !== null ? `Your account is paused${paused ? `: ${paused}` : ''}. You can look around, download your data or write to us in Support.` : null;
   // Always the same frame, so a banner that comes or goes never restarts the screen you are on.
   const stack = (
-    <View style={{ flex: 1, backgroundColor: c.obsidian }}>
+    <View style={{ flex: 1, backgroundColor: screenBg }}>
       {banner !== null ? <SafeAreaView edges={['top']} style={{ paddingHorizontal: 12, paddingTop: 8 }}><Notice tone="caution" text={banner} /></SafeAreaView> : null}
       <View style={{ flex: 1 }}>{screens}</View>
     </View>
@@ -107,7 +111,7 @@ function Gate() {
   const sidebar = Platform.OS === 'web' && width >= bp.desktop && !!session && !SOLO.includes(first) && !PUBLIC.includes(first);
   if (!sidebar) return stack;
   return (
-    <View style={{ flex: 1, flexDirection: 'row', backgroundColor: c.obsidian }}>
+    <View style={{ flex: 1, flexDirection: 'row', backgroundColor: screenBg }}>
       <Sidebar />
       <View style={{ flex: 1 }}>{stack}</View>
     </View>
@@ -116,9 +120,12 @@ function Gate() {
 
 export default function Root() {
   return (
-    <SafeAreaProvider style={{ backgroundColor: c.obsidian }}>
+    <SafeAreaProvider style={{ backgroundColor: screenBg }}>
       <StatusBar style="light" />
-      <AuthProvider><Gate /><AppLock /><ScreenTimeTracker /><AnimatedSplash /></AuthProvider>
+      {/* The navigator paints its own background behind every screen: it follows the screen colour, so a chosen universe shows through. */}
+      <ThemeProvider value={{ ...DefaultTheme, colors: { ...DefaultTheme.colors, background: screenBg } }}>
+        <AuthProvider><Gate /><AppLock /><ScreenTimeTracker /><AnimatedSplash /></AuthProvider>
+      </ThemeProvider>
     </SafeAreaProvider>
   );
 }

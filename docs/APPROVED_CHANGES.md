@@ -43,3 +43,12 @@ Checked by comparing every word's position, size, font and colour with the live 
 `app/src/lib/nav.ts`: five lines added under Operations in the Founder "More" menu (Departments, Approvals, Budgets, Payroll, Stock), as approved. No existing line was changed.
 New screens `app/ws/[module]` and `app/ws/payroll`, new tile groups on EXECUTE and VENTURE, and a "Waiting in this company" panel on PULSE. The custom role editor offers five more areas once database update 19 is run.
 
+## Living Universe themes, 23 December 2026
+
+Approved by the reply "Build" after being told the themes need the Appearance screen changed.
+
+- `app/app/appearance.tsx`: one new card, "Appearance & Themes", under the existing settings. The existing three settings and their words are unchanged.
+- `app/src/components/ui.tsx`, `app/app/_layout.tsx`, `app/app/(tabs)/_layout.tsx`: screen backgrounds become see-through only while a universe is chosen; `_layout.tsx` also starts the cross-device sync of the choice.
+
+With no universe chosen (the default for every mode) DEDRO looks as it did before.
+
