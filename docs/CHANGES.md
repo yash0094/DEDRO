@@ -123,3 +123,13 @@ Not built yet (need your decision or a new Android build): push notifications, r
 | E-mail: outbox with choices, no duplicates, retries, delivery log, membership reminder; sender function (not active until set up), layout, Supabase sign-in templates, staging sandbox | `0016`, `supabase/functions/send-email`, `_shared/email.ts`, `supabase/email-templates/`, `scripts/email/sandbox.mjs`, `EmailChoices.tsx` |
 | Status: checks from the browser, the database and GitHub, 14-day history, incidents, admin Status tab, service status on Contact | `0016`, `AdminCare.tsx`, `Grievance.tsx`, `.github/workflows/status.yml` |
 | Smaller first download: screens load when opened (web only) | `app.json` (one build setting, recorded in `APPROVED_CHANGES.md`) |
+
+## 22 December 2026, late afternoon: premium experience layer (branch `experience`, not live)
+
+| What | Where |
+|---|---|
+| Opening: about 2.4 s instead of about 4.2 s, a light passes through the crystal mark once | `AnimatedSplash.tsx` |
+| Follows the system's "reduce motion" until the person chooses in Appearance | `prefs.ts`, `motion.ts` |
+| Website: presses and hovers ease in, a soft cyan light on primary buttons, "/" opens Search | `webPolish.ts`, `ui.tsx` (one marker) |
+| Charts settle in when numbers change; AI answers labelled "AI suggestion · not checked by DEDRO", breathing dots while writing | `LineChart.tsx`, `app/ai.tsx` |
+| Resting screenshots unchanged (at most 0.07% of pixels, within normal noise) | `EXPERIENCE_REPORT.md` |

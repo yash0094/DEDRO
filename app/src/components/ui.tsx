@@ -86,6 +86,7 @@ export function Button({ title, onPress, kind = 'primary', busy, disabled, style
     <Pressable
       accessibilityRole="button"
       aria-disabled={!!(disabled || busy)} aria-busy={!!busy}
+      {...({ dataSet: { dedroGlow: k === 'primary' && !disabled && !busy ? '1' : '0' } } as object)}
       onPress={press}
       disabled={disabled || busy}
       style={(state) => {

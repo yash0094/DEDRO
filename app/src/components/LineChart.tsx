@@ -1,5 +1,7 @@
-import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Animated, Platform, Text, View } from 'react-native';
+import { motion } from '../lib/prefs';
+import { EASE, T } from '../lib/motion';
 import Svg, { Circle, Defs, LinearGradient, Line, Path, Stop, Text as SvgText } from 'react-native-svg';
 import { c, num } from '../theme';
 import { inr, type Point } from '../lib/calc';
@@ -16,6 +18,10 @@ const label = (m: string) => (m.length > 7 ? Number(m.slice(8, 10)) + ' ' + MONT
 export function LineChart({ points, height = 240, compact = false }: { points: Point[]; height?: number; compact?: boolean }) {
   const [w, setW] = useState(0);
   const [hover, setHover] = useState<number | null>(null);
+  // When the numbers change, the line settles in softly instead of jumping (not with reduced motion).
+  const shown = useRef(new Animated.Value(1)).current;
+  const sig = points.map((p) => `${p.month}:${p.value}`).join('|');
+  useEffect(() => { if (motion.reduced) return; shown.setValue(0.35); Animated.timing(shown, { toValue: 1, duration: T.reveal, easing: EASE.out, useNativeDriver: Platform.OS !== 'web' }).start(); }, [sig, shown]);
   const pad = { l: compact ? 4 : 52, r: 8, t: 12, b: compact ? 6 : 26 };
   const data = points.length ? points : [{ month: new Date().toISOString().slice(0, 7), value: 0 }];
   const rawMax = Math.max(...data.map((p) => p.value), 1);
@@ -55,6 +61,7 @@ export function LineChart({ points, height = 240, compact = false }: { points: P
       accessibilityLabel={`Chart from ${label(data[0].month)} to ${label(data[data.length - 1].month)}, now ${inr(data[data.length - 1].value)}`}
     >
       {w > 0 && (
+        <Animated.View style={{ opacity: shown }}>
         <Svg width={w} height={height}>
           <Defs>
             <LinearGradient id="lc" x1="0" y1="0" x2="0" y2="1">
@@ -80,6 +87,7 @@ export function LineChart({ points, height = 240, compact = false }: { points: P
             </>
           ) : null}
         </Svg>
+        </Animated.View>
       )}
       {h && hover !== null ? (
         <View pointerEvents="none" style={{ position: 'absolute', top: 4, left: Math.min(Math.max(pad.l, x(hover) - 60), Math.max(pad.l, w - 128)), width: 120, backgroundColor: c.elevated, borderRadius: 8, borderWidth: 0, borderColor: c.line, padding: 8 }}>

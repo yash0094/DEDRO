@@ -14,6 +14,7 @@
 | `supabase/tests/money.mjs` | Random money test: 5 seeds x 400 actions, three money rules checked after every action |
 | **`docs/MASTER_CHECKLIST.md`** | **The one list that decides: what is done, open, blocked, not tested** |
 | **`docs/LAUNCH_READINESS_REPORT.md`** | **Audit, tests, security, performance, missing features and scorecard (22 December)** |
+| **`docs/EXPERIENCE_REPORT.md`** | **Premium experience layer: what was added, what was kept, tests (22 December, late afternoon)** |
 | **`docs/PRELAUNCH_REPORT.md`** | **The final report (A to N) after the five pre-launch items (22 December, evening)** |
 | `docs/OPERATIONS.md` section 10 | Your steps for the second sign-in step, e-mail, complaints and status |
 | `supabase/tests/prelaunch.mjs` | 86 checks of update 0016 (second step, complaints, e-mails, status) |
