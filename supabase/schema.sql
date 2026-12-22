@@ -5694,7 +5694,7 @@ language sql stable security definer set search_path = public as $$
     m.muted
   from public.conversation_members m join public.conversations c on c.id = m.conversation_id
   left join lateral (select case when g.kind = 'poll' then 'Poll: ' || g.body when g.body = '' then case g.file_kind when 'voice' then 'Voice message' when 'video' then 'Video' when 'image' then 'Photo' else 'File' end else g.body end body,
-      case when g.sender_id = auth.uid() then 'You' else public.name_of(g.sender_id) end sender, g.created_at
+      case when g.kind = 'system' then null when g.sender_id = auth.uid() then 'You' else public.name_of(g.sender_id) end sender, g.created_at
     from public.group_messages g where g.conversation_id = c.id and not public.i_blocked(g.sender_id) order by g.created_at desc limit 1) l on true
   where m.user_id = auth.uid() order by coalesce(l.created_at, c.created_at) desc limit 200 $$;
 

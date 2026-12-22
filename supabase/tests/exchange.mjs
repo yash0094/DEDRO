@@ -133,6 +133,7 @@ ok('it is gone and the report is closed', Number(await val(`select count(*) from
 // ---------------- 8. leaving, owners and limits
 ok('the owner leaves, the admin becomes owner', (await one('a', `select public.leave_group('${g}')`)) === 'ok' && (await val(`select role from public.conversation_members where conversation_id='${g}' and user_id='${U.b}'`)) === 'owner');
 ok('the one who left sees nothing', (await rows('a', `select id from public.conversations where id='${g}'`)).length === 0);
+{ const l = (await rows('b', `select last_body, last_sender from public.my_groups() where id='${g}'`))[0]; ok('the list shows "… left" as a group line, without a sender name', /left$/.test(l.last_body) && l.last_sender === null); }
 const small = await one('d', `select public.create_group('Two of us', array['${U.b}']::uuid[])`);
 await as('b', () => q(`select public.leave_group('${small}')`)); await as('d', () => q(`select public.leave_group('${small}')`));
 ok('the last one out deletes the group', Number(await val(`select count(*) from public.conversations where id='${small}'`)) === 0);

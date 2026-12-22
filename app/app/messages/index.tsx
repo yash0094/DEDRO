@@ -1,18 +1,31 @@
 import { router } from 'expo-router';
-import { Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Text, TextInput, View } from 'react-native';
 import { Header } from '../../src/components/Header';
 import { ago } from '../../src/components/kit';
-import { Card, Empty, ErrorText, ListRow, PageTitle, Screen, Shimmer } from '../../src/components/ui';
+import { Button, Card, Empty, ErrorText, ListRow, PageTitle, Screen, Shimmer } from '../../src/components/ui';
 import { useAuth } from '../../src/lib/auth';
 import { supabase } from '../../src/lib/supabase';
 import { rows, useLoad } from '../../src/lib/useLoad';
-import { c, sp } from '../../src/theme';
+import { c, r, sp } from '../../src/theme';
 
 type M = { id: string; sender_id: string; recipient_id: string; body: string; read_at: string | null; created_at: string };
+type G = { id: string; title: string; role: string; members: number; last_body: string | null; last_sender: string | null; last_at: string; unread: number; muted: boolean };
+type Hit = { kind: 'person' | 'group'; chat_id: string; chat_title: string; message_id: string; body: string; sender: string; created_at: string };
+const Count = ({ n, quiet }: { n: number; quiet?: boolean }) => <View style={{ minWidth: 20, height: 20, borderRadius: 10, backgroundColor: quiet ? c.active : c.amethyst, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5 }}><Text style={{ color: '#fff', fontSize: 11, fontWeight: '800' }}>{n > 99 ? '99+' : n}</Text></View>;
 
 /** Conversations with your connections, newest first, with unread counts. */
 export default function Messages() {
-  const { uid } = useAuth();
+  const { uid, isGuest } = useAuth();
+  const [q, setQ] = useState('');
+  const [hits, setHits] = useState<Hit[] | null>(null);
+  // Group chats (update 0016). Before that update the list is simply empty.
+  const g = useLoad(async () => { const res = await supabase.rpc('my_groups'); return res.error ? [] : ((res.data ?? []) as G[]); }, [uid]);
+  useEffect(() => {
+    const t = q.trim(); if (t.length < 2) { setHits(null); return; }
+    const h = setTimeout(async () => { const res = await supabase.rpc('search_my_messages', { p_q: t, p_limit: 30 }); setHits(res.error ? [] : ((res.data ?? []) as Hit[])); }, 300);
+    return () => clearTimeout(h);
+  }, [q]);
   const d = useLoad(async () => {
     const chats = await supabase.rpc('my_chats');          // one line per person, counted by the database (update 0015)
     if (!chats.error) {
@@ -33,7 +46,17 @@ export default function Messages() {
   }, [uid]);
   return (
     <Screen header={<Header variant="inner" />} withNav={false}>
-      <PageTitle title="Messages" subtitle="Direct chats with your connections." />
+      <PageTitle title="Messages" subtitle="Direct chats with your connections.">{!isGuest ? <Button title="New group" size="sm" onPress={() => router.push('/messages/new-group')} /> : null}</PageTitle>
+      <TextInput value={q} onChangeText={setQ} placeholder="Search messages" placeholderTextColor={c.faint} accessibilityLabel="Search messages"
+        style={{ minHeight: 46, borderRadius: r.sm + 2, backgroundColor: c.input, color: c.ink, paddingHorizontal: 14, fontSize: 15 }} />
+      {hits ? (
+        <Card style={{ gap: 0, paddingVertical: sp.sm }}>
+          {hits.length === 0 ? <Text style={{ color: c.faint, padding: sp.sm }}>No messages match.</Text> : hits.map((h, i) => (
+            <ListRow key={h.message_id} first={i === 0} lead={h.chat_title} title={`${h.chat_title}${h.kind === 'group' ? ' · group' : ''}`} subtitle={`${h.sender}: ${h.body.slice(0, 90)} · ${ago(h.created_at)}`}
+              onPress={() => router.push(h.kind === 'group' ? `/messages/group/${h.chat_id}?m=${h.message_id}` : `/messages/${h.chat_id}?m=${h.message_id}`)} />
+          ))}
+        </Card>
+      ) : null}
       <ErrorText text={d.err} />
       {!d.data ? <Shimmer width="100%" height={180} radius={12} /> : d.data.length === 0 ? <Empty title="No conversations" body="Connect with people, then message them here." /> : (
         <Card style={{ gap: 0, paddingVertical: sp.sm }}>
@@ -43,6 +66,17 @@ export default function Messages() {
           ))}
         </Card>
       )}
+      {g.data?.length ? (
+        <>
+          <Text style={{ color: c.ink, fontWeight: '800', fontSize: 16, marginTop: sp.sm }}>Groups</Text>
+          <Card style={{ gap: 0, paddingVertical: sp.sm }}>
+            {g.data.map((x, i) => (
+              <ListRow key={x.id} first={i === 0} lead={x.title} title={x.title} subtitle={`${x.last_body ? `${x.last_sender ? `${x.last_sender}: ` : ''}${x.last_body.slice(0, 60)}` : `${x.members} people`} · ${ago(x.last_at)}${x.muted ? ' · muted' : ''}`}
+                onPress={() => router.push(`/messages/group/${x.id}`)} right={Number(x.unread) ? <Count n={Number(x.unread)} quiet={x.muted} /> : undefined} />
+            ))}
+          </Card>
+        </>
+      ) : null}
     </Screen>
   );
 }

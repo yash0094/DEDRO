@@ -113,3 +113,16 @@ Not built yet (need your decision or a new Android build): push notifications, r
 - **Bugs fixed**: "Close" on the company's funding tab always failed; chats longer than 300 messages hid the newest ones; companies after the 300th, roles after the 200th, notifications after the 150th and posts after the 60th could not be reached; a slow old search answer could replace a newer one; a chat asked for the whole conversation every 5 seconds; on the website screen readers were not told what is ticked, chosen or open; a refused company had no reason and no way forward; the page restarted when the "paused" banner appeared.
 - Terms version 2026-12c (funding rounds, membership, moderators): everybody agrees once more.
 - The 50 test people are now 20 members, 15 investors, 15 founders, with rounds in every state (draft, sent, being read, question asked, refused, approved) and memberships in every state (active, renewing, cancelled, going down, failed renewal, ended, gift).
+
+## 22 December 2026: ecosystem Phase 1, Talk (branch `ecosystem`, not live)
+
+| What | Where |
+|---|---|
+| Group chats: start one with your connections, names on messages, owner and admins, add and remove people, only-admins-post, mute, leave (the owner hands over) | `0016_exchange.sql`, `app/messages/new-group.tsx`, `app/messages/group/[id].tsx` |
+| In every chat: reply to a message, six reactions, files and photos (15 MB), voice messages (1 minute) and video messages (30 seconds) recorded in the browser, delete your own message, report a message | `src/components/ChatParts.tsx`, `src/lib/chat.ts`, `app/messages/[id].tsx` |
+| Polls in group chats (2 to 10 answers, one or several, optional closing time) | `0016`, group chat screen |
+| Search your messages (one-to-one and groups) | `search_my_messages`, Messages screen |
+| Reported chat messages: the words are copied into the report; admins can remove the message | `0016`, `admin.tsx` |
+| Private communities (people ask, the owner or a moderator lets them in), topics, company channels where only the company's team starts discussions | `0016`, `communities.tsx`, `community/[id].tsx`, `company/[id].tsx` |
+| Microphone and camera allowed for DEDRO's own pages only | `render.yaml` |
+| Guard for protected files, baseline of 6,197 labels, browser tests for all of the above | `scripts/preserve-check.mjs`, `e2e-staging/baseline.spec.ts`, `e2e-staging/exchange.spec.ts` |

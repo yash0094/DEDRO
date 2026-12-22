@@ -22,20 +22,22 @@ export default function Company() {
   const d = useLoad(async () => {
     const co = await supabase.from('companies').select('*').eq('id', id).maybeSingle();
     if (co.error) throw co.error;
-    if (!co.data) return { co: null, jobs: [], listings: [], camps: [] as Campaign[], posts: [], followers: 0, following: false };
-    const [jobs, lis, camps, posts, fol, me] = await Promise.all([
+    if (!co.data) return { co: null, jobs: [], listings: [], camps: [] as Campaign[], posts: [], followers: 0, following: false, channel: null as string | null };
+    const [jobs, lis, camps, posts, fol, me, ch] = await Promise.all([
       supabase.from('jobs').select('id,title,work_mode,location,is_open').eq('company_id', id).order('created_at', { ascending: false }),
       supabase.from('listings').select('id,title,price,category,status').eq('company_id', id),
       loadCampaigns({ company: String(id) }),
       supabase.from('posts').select(POST_SELECT).eq('company_id', id).order('created_at', { ascending: false }).limit(20),
       supabase.from('follows').select('user_id', { count: 'exact', head: true }).eq('company_id', id),
       supabase.from('follows').select('user_id').eq('company_id', id).eq('user_id', uid),
+      supabase.from('communities').select('id').eq('company_id', id).maybeSingle(),   // the company's channel (update 0016); before it, none
     ]);
     return {
       co: co.data, jobs: rows(jobs) as { id: string; title: string; work_mode: string; location: string; is_open: boolean }[],
       listings: rows(lis) as { id: string; title: string; price: string; category: string; status: string }[],
       camps,
       posts: rows(posts) as unknown as FeedPost[], followers: fol.count ?? 0, following: rows(me).length > 0,
+      channel: (ch.data as { id: string } | null)?.id ?? null,
     };
   }, [id, uid]);
   useSeen(uid, 'company', id, d.data?.co?.name);
@@ -77,6 +79,11 @@ export default function Company() {
           {!owner ? <Button title={d.data.following ? 'Following' : 'Follow'} kind={d.data.following ? 'secondary' : 'primary'} size="sm" onPress={follow} style={{ flex: 1 }} /> : null}
           {owner ? <Button title="Manage company" size="sm" onPress={() => router.push(`/company/manage/${co.id}`)} style={{ flex: 1 }} /> : null}
           {co.website ? <Button title="Website" kind="secondary" size="sm" onPress={() => Linking.openURL(co.website).catch(() => {})} style={{ flex: 1 }} /> : null}
+          {d.data.channel ? <Button title="Channel" kind="secondary" size="sm" onPress={() => router.push(`/community/${d.data!.channel}`)} style={{ flex: 1 }} />
+            : owner && co.status === 'approved' ? <Button title="Open a channel" kind="secondary" size="sm" style={{ flex: 1 }} onPress={async () => {
+              const { data, error } = await supabase.rpc('create_company_channel', { p_company: co.id });
+              if (error) setErr(String((error as { message?: string }).message) === 'company_not_approved' ? 'Your company must be approved before it can have a channel.' : errorText(error)); else router.push(`/community/${data}`);
+            }} /> : null}
         </View>
         {admin && co.status !== 'approved' ? (
           <View style={{ flexDirection: 'row', gap: sp.sm }}>

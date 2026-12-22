@@ -36,6 +36,7 @@ One file brings any version from 0006 to today's: `node scripts/make-update-sql.
 | 0013 | Test batches and the safe remove command |
 | 0014 | Fixes from the test with 50 accounts |
 | 0015 | Launch readiness: reviewed funding rounds, memberships with limits, moderators, maintenance, numbers, complete lists, reasons for refused companies, an index for every link |
+| 0016 | Talk (ecosystem Phase 1): group chats, replies, reactions, polls, files and voice/video messages in chats, searching your messages, reporting a chat message, private communities with join requests, topics, company channels. Adds only; nothing is removed. Branch `ecosystem` |
 
 ## Every time you want a database change (this is what I do for you)
 1. `bash scripts/new-migration.sh add_resume_column` creates `supabase/migrations/0002_add_resume_column.sql` with the safety guard in it.

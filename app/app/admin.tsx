@@ -11,7 +11,7 @@ import { Badge, Button, Card, Empty, ErrorText, Field, ListRow, Notice, PageTitl
 import { KIND_LABEL, type EntryKind } from '../src/lib/walletKinds';
 import { useAuth } from '../src/lib/auth';
 import { purgeCleanup } from '../src/lib/cleanup';
-import { errorText, supabase } from '../src/lib/supabase';
+import { errorText, rpcOk, supabase } from '../src/lib/supabase';
 import { openDoc } from '../src/lib/docs';
 import { ID_LABELS } from '../src/components/KycForm';
 import { rows, useLoad } from '../src/lib/useLoad';
@@ -146,6 +146,7 @@ export default function Admin() {
           <Text style={{ color: c.ink, fontWeight: '700' }}>{x.target_type} · {ago(x.created_at)}</Text>
           <Text style={{ color: c.muted }}>{x.reason}</Text>
           {x.target_type === 'comment' ? <Text style={{ color: c.ink }}>{x.comment ? `“${x.comment.body}”` : 'The comment is already gone.'}</Text> : null}
+          {x.target_type === 'message' ? <Text style={{ color: c.ink }}>{(x as { excerpt?: string }).excerpt ? `“${(x as { excerpt?: string }).excerpt}”` : 'No copy of the message.'} <Text style={{ color: c.faint, fontSize: 12 }}>(copied from a private chat when it was reported)</Text></Text> : null}
           <View style={{ flexDirection: 'row', gap: sp.sm }}>
             {x.target_type === 'post' ? <Button title="Open post" size="sm" kind="secondary" onPress={() => router.push(`/post/${x.target_id}`)} /> : null}
             {['company', 'profile', 'listing'].includes(x.target_type) ? <Button title={`Open ${x.target_type}`} size="sm" kind="secondary" onPress={() => router.push(`/${x.target_type === 'profile' ? 'person' : x.target_type}/${x.target_id}` as never)} /> : null}
@@ -153,6 +154,7 @@ export default function Admin() {
             {x.target_type === 'post' ? <Button title="Delete post" size="sm" kind="danger" onPress={async () => { await act(supabase.from('posts').delete().eq('id', x.target_id)); void purgeCleanup(supabase); }} /> : null}
             {x.comment ? <Button title="Open the post" size="sm" kind="secondary" onPress={() => router.push(`/post/${x.comment!.post_id}`)} /> : null}
             {x.comment ? <Button title="Delete comment" size="sm" kind="danger" onPress={() => act(supabase.from('comments').delete().eq('id', x.target_id))} /> : null}
+            {x.target_type === 'message' ? <Button title="Remove message" size="sm" kind="danger" onPress={async () => { const e = await rpcOk('admin_remove_reported_message', { p_report: x.id }); setErr(e); if (!e) { d.reload(); void purgeCleanup(supabase); } }} /> : null}
             <Button title="Mark resolved" size="sm" onPress={() => act(supabase.from('reports').update({ status: 'resolved' }).eq('id', x.id))} />
           </View>
         </Card>

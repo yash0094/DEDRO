@@ -43,9 +43,13 @@ const CODES: Record<string, string> = {
   round_date: 'Choose a closing date at least 3 days from now.', round_documents: 'One of the papers is not in this company\'s documents any more. Untick it and try again.', already_sent: 'This round was already sent.', already_decided: 'Someone already decided on this round. Open the page again to see it.',
   checks_open: 'Tick all six checks first.', own_round: 'This is your own company. Another admin must review it.', round_not_reviewed: 'This round is not open yet.',
   bad_audience: 'Switch on that mode in your profile first.', no_year_price: 'There is no yearly price for this plan yet.', already_cancelled: 'This plan is already set to end.', bad_limits: 'A bigger plan can never have a smaller limit.', not_in_production: 'This practice button is switched off on the real site.',
+  // Chats and communities (database update 0016)
+  file_missing: 'The file did not finish uploading. Choose it again.', admins_only: 'Only the group admins can post here.', pick_people: 'Choose at least one connection for the group.',
+  too_many_people: 'A group can have up to 256 people.', use_leave: 'To go yourself, use Leave group.', poll_incomplete: 'Write a question (at least 3 letters) and 2 to 10 answers.',
+  poll_date: 'Choose a closing time at least 5 minutes from now.', poll_closed: 'This poll has closed.', one_answer: 'This poll takes one answer.',
   invalid: 'That value is not valid.', own_wallet: 'You cannot reset your own wallet.', reason_required: 'Write a short reason (at least 3 letters).', rate_limited: 'You are doing that too fast. Please wait a while and try again.', 'not allowed': 'You are not allowed to do that.',
 };
-const LIMITED: Record<string, string> = { events_open: 'coming events', communities: 'communities', deals: 'deals in your deal flow', portfolios: 'portfolios', watchlist: 'watched companies', research_notes: 'research notes', companies: 'companies', team_members: 'team members', open_roles: 'open roles', open_rounds: 'rounds at the same time' };
+const LIMITED: Record<string, string> = { events_open: 'coming events', communities: 'communities', deals: 'deals in your deal flow', portfolios: 'portfolios', watchlist: 'watched companies', research_notes: 'research notes', companies: 'companies', team_members: 'team members', open_roles: 'open roles', open_rounds: 'rounds at the same time', group_chats: 'group chats' };
 /** Set while DEDRO is in maintenance, so a refused save says why. */
 export const site = { working: false };
 export function errorText(e: unknown): string {

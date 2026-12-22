@@ -2,6 +2,19 @@
 
 `scripts/preserve-check.mjs` refuses a change to DEDRO's theme, shared components, navigation, menus, wording file or branding unless the file is listed here with the founder's approval.
 
-Format: one line per file, with the file in backticks, what changes, and the date of approval.
+Format: one line per file, with the file in backticks, what changes, and the date of approval. A file is put in backticks only when it is actually changed, so the guard keeps protecting it until then.
 
-(Nothing approved yet.)
+## Protected files changed so far
+
+(None. Phase 1 changed no protected file.)
+
+## Decisions the founder approved on 22 December 2026 (to be used in later phases)
+
+- The placement map in `docs/ECOSYSTEM_PLAN.md`, section 5, as proposed, including the new lines in the More menu.
+- Meetings are called **"Boardroom"** on screen.
+- The Search screen is titled **"DEDRO ONE"** (Phase 2). The Search screen file is not protected; the change will still be listed here.
+- New More-menu lines (Phase 2 to 6): Meetings (Network), Studio (Member "Work and learn", Investor "Research"), Departments, Approvals, Budgets, Payroll, Stock (Operations). The menu file (app/src/lib/nav.ts) gets its line here, in backticks, in the phase that changes it.
+
+## Not protected, but worth knowing
+
+- `render.yaml`, Permissions-Policy header: `camera=()` and `microphone=()` became `camera=(self)` and `microphone=(self)` (Phase 1, 22 December 2026). Voice and video messages need DEDRO's own pages to use the microphone and camera. No other site and no embedded frame may use them. The live site's headers are set by hand in the Render dashboard (see the note at the top of `render.yaml`): if Permissions-Policy is ever added there, use this value.

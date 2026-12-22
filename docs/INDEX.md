@@ -14,6 +14,10 @@
 | `supabase/tests/money.mjs` | Random money test: 5 seeds x 400 actions, three money rules checked after every action |
 | **`docs/MASTER_CHECKLIST.md`** | **The one list that decides: what is done, open, blocked, not tested** |
 | **`docs/LAUNCH_READINESS_REPORT.md`** | **Audit, tests, security, performance, missing features and scorecard (22 December)** |
+| **`docs/ECOSYSTEM_PLAN.md`** | **Ecosystem expansion: audit, preservation register, divisions, placement map, phases (approved 22 December)** |
+| `docs/PHASE1_TALK_REPORT.md` | Phase 1 (Talk): what is new, what was kept, tests, what is not done |
+| `docs/APPROVED_CHANGES.md` | Changes to protected files and the founder's approvals |
+| `supabase/tests/exchange.mjs` | 109 checks of the chat and community rules (update 0016) |
 | `docs/ACCESS_MATRIX.md` | Who may do what, from real attempts (`scripts/staging/access.mjs`) |
 | `docs/TEST_REPORT.md` | What was tested, with real numbers, including the 50 test accounts |
 | `docs/OPERATIONS.md` | Running DEDRO: support, admin, backup, going back, emergency, first 72 hours |

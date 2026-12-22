@@ -46,7 +46,7 @@ export async function removeMyFiles(uid: string): Promise<number> {
     if (files.length) { const { error } = await supabase.storage.from(bucket).remove(files); if (!error) removed += files.length; }
     if (depth < 3) for (const d of data.filter((x) => !x.id)) await walk(bucket, `${folder}/${d.name}`, depth + 1);
   }
-  for (const bucket of ['public-media', 'private-docs', 'motion-media']) { try { await walk(bucket, uid, 0); } catch { /* keep going */ } }
+  for (const bucket of ['public-media', 'private-docs', 'motion-media', 'chat-files']) { try { await walk(bucket, uid, 0); } catch { /* keep going */ } }
   return removed;
 }
 

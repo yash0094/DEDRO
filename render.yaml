@@ -32,9 +32,9 @@ services:
       - path: /*
         name: Referrer-Policy
         value: strict-origin-when-cross-origin
-      - path: /*
+      - path: /*                       # camera and microphone for DEDRO's own pages only: voice and video messages in chats (update 0016). No other site, and no embedded frame, may use them.
         name: Permissions-Policy
-        value: camera=(), microphone=(), geolocation=(self)
+        value: camera=(self), microphone=(self), geolocation=(self)
       - path: /*
         name: Strict-Transport-Security
         value: max-age=31536000; includeSubDomains
