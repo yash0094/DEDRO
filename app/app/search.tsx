@@ -43,7 +43,7 @@ export default function Search() {
         supabase.from('jobs').select('id,title,work_mode,company:companies(name)').eq('is_open', true).ilike('title', like).limit(n),
         supabase.from('events').select('id,title,starts_at').ilike('title', like).limit(n),
         supabase.from('campaigns').select('id,title,target_rupees').eq('status', 'open').ilike('title', like).limit(n),
-        supabase.from('posts').select('id,body').ilike('body', like).order('created_at', { ascending: false }).limit(n),
+        supabase.rpc('search_posts', { p_q: term, p_limit: n }).then((r) => (r.error && /PGRST202|schema cache/i.test(`${r.error.code} ${r.error.message}`) ? supabase.from('posts').select('id,body').ilike('body', like).order('created_at', { ascending: false }).limit(n) : r)),      // quick search comes with update 0015
         supabase.from('communities').select('id,name,description').or(`name.ilike.${like},description.ilike.${like}`).limit(n),
       ]);
       if (!live) return;
@@ -54,7 +54,7 @@ export default function Search() {
         ...((jo.data ?? []) as unknown as { id: string; title: string; work_mode: string; company: { name: string } | null }[]).map((x) => ({ id: x.id, kind: 'jobs' as const, title: x.title, sub: `${x.company?.name ?? ''} · ${x.work_mode}`, href: `/job/${x.id}` })),
         ...(ev.data ?? []).map((x) => ({ id: x.id, kind: 'events' as const, title: x.title, sub: new Date(x.starts_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }), href: `/event/${x.id}` })),
         ...(ca.data ?? []).map((x) => ({ id: x.id, kind: 'campaigns' as const, title: x.title, sub: `Target ₹${Number(x.target_rupees).toLocaleString('en-IN')}`, href: `/campaign/${x.id}` })),
-        ...(po.data ?? []).map((x) => ({ id: x.id, kind: 'posts' as const, title: String(x.body).slice(0, 80), href: `/post/${x.id}` })),
+        ...((po.data ?? []) as { id: string; body: string }[]).map((x) => ({ id: x.id, kind: 'posts' as const, title: String(x.body).slice(0, 80), href: `/post/${x.id}` })),
         ...(cm.data ?? []).map((x) => ({ id: x.id, kind: 'communities' as const, title: x.name, sub: x.description || undefined, href: `/community/${x.id}` })),
         ...ASSETS.filter((a) => a.symbol.toLowerCase().includes(low) || a.name.toLowerCase().includes(low)).map((a) => ({ id: a.symbol, kind: 'assets' as const, title: `${a.symbol} · ${a.name}`, sub: a.sector, href: `/markets?s=${a.symbol}` })),
         ...NAV.flatMap((g) => g.items.map((i) => ({ g, i }))).filter(({ i }) => `${i.label} ${i.desc}`.toLowerCase().includes(low)).map(({ g, i }) => ({ id: String(i.href), kind: 'pages' as const, title: i.label, sub: `${g.title} · ${i.desc}`, href: String(i.href) })),

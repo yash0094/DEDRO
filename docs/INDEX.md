@@ -21,7 +21,7 @@
 | `scripts/testers/` | The 50 made-up people: who they are, what they do, how they are loaded and removed |
 | `scripts/bi/`, `DEDRO_BENGALURU_BUSINESS_INTELLIGENCE/` | Business data with sources, and its tools |
 | `scripts/staging/` | The private copy for tests, 100-people test |
-| `supabase/tests/business.mjs`, `testing.mjs`, `admin.mjs`, `update.mjs`, `launch.mjs` | 33, 27, 93, 11 and 129 checks |
+| `supabase/tests/business.mjs`, `testing.mjs`, `admin.mjs`, `update.mjs`, `launch.mjs` | 33, 27, 93, 16 and 129 checks |
 | `app/e2e-staging/launch.spec.ts` | 17 journeys through reviews, memberships, maintenance, moderators, long lists and sessions |
 | `scripts/staging/scale.sql`, `scale.mjs` | Fills the private copy with 1,000 to 100,000 members and times the screens |
 | `docs/BREACH_PLAN.md` | What to do if personal data leaks (72-hour report) |

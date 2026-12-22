@@ -25,6 +25,7 @@ begin;
 do $$ declare e text; begin
   if to_regclass('public.test_batches') is null then raise exception 'Run the database update first (0013). Nothing was changed.'; end if;
   select environment into e from public.app_settings; if e = 'production' then raise exception 'STOP: this database is marked as PRODUCTION. Nothing was changed.'; end if;
+  if not exists (select 1 from public.schema_migrations where version = '0015') then raise exception 'Run the database update (step 11) first. Nothing was changed.'; end if;
   if exists (select 1 from public.test_batches where id = '${BATCH}') then raise exception 'Batch ${BATCH} is already here. Nothing was changed. To load it again, remove it first: select public.test_batch_reset(''${BATCH}'', ''DELETE ${BATCH}'');'; end if;
   if pg_database_size(current_database()) > 400 * 1024 * 1024 then raise exception 'STOP: the database is already over 400 MB of the free 500 MB. Nothing was changed.'; end if;
 end $$;
