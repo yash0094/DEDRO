@@ -1,6 +1,7 @@
 import type { Session } from '@supabase/supabase-js';
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { supabase } from './supabase';
+import { warmTabs } from './warm';
 
 export type Profile = {
   id: string; full_name: string; username: string | null; headline: string; bio: string; location: string; website: string;
@@ -40,6 +41,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => sub.subscription.unsubscribe();
   }, []);
   useEffect(() => { refreshProfile(); }, [refreshProfile]);
+  useEffect(() => { if (profile) warmTabs(); }, [profile]);
   // Monitoring (update 0016): once per sign-in, how long the server takes to answer. The database keeps at most one per 10 minutes per person.
   useEffect(() => {
     if (!uid || session?.user.is_anonymous) return;
