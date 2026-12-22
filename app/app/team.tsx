@@ -9,21 +9,24 @@ import { useAuth } from '../src/lib/auth';
 import { errorText, supabase } from '../src/lib/supabase';
 import { useMyCompanies } from '../src/lib/useCompany';
 import { useLoad } from '../src/lib/useLoad';
-import { AREAS, auditLabel, canDo, GRANTABLE, ROLES, roleLabel, type Area } from '../src/lib/venture';
+import { AREAS, OPS_AREAS, auditLabel, canDo, GRANTABLE, ROLES, roleLabel, type Area } from '../src/lib/venture';
+import { useUpdate19 } from '../src/lib/ready';
 import { c, r, sp } from '../src/theme';
 
 type Member = { user_id: string; full_name: string; username: string; role: string; title: string; areas: string[]; status: string; ownership_pct: number | null };
 type Level = '' | 'r' | 'rw';
 const LEVELS: [Level, string][] = [['', 'None'], ['r', 'View'], ['rw', 'Change']];
-const toLevels = (areas: string[]) => Object.fromEntries(AREAS.map(([a]) => [a, (areas.includes(`${a}:rw`) ? 'rw' : areas.includes(`${a}:r`) ? 'r' : '') as Level]));
-const fromLevels = (l: Record<string, Level>) => AREAS.flatMap(([a]) => (l[a] ? [`${a}:${l[a]}`] : []));
+const ALL_AREAS = [...AREAS, ...OPS_AREAS];   // saving keeps every area a person already has
+const toLevels = (areas: string[]) => Object.fromEntries(ALL_AREAS.map(([a]) => [a, (areas.includes(`${a}:rw`) ? 'rw' : areas.includes(`${a}:r`) ? 'r' : '') as Level]));
+const fromLevels = (l: Record<string, Level>) => ALL_AREAS.flatMap(([a]) => (l[a] ? [`${a}:${l[a]}`] : []));
 const nameOf = (m: { full_name: string; username: string }) => m.full_name || (m.username ? `@${m.username}` : 'Someone');
 
 /** What a custom role can see or change, one area at a time. */
 function AreaPicker({ value, onChange }: { value: Record<string, Level>; onChange: (v: Record<string, Level>) => void }) {
+  const areas = useUpdate19() ? ALL_AREAS : AREAS;
   return (
     <View style={{ gap: sp.sm }}>
-      {AREAS.map(([a, label]) => (
+      {areas.map(([a, label]) => (
         <View key={a} style={{ gap: 4 }}>
           <Text style={{ color: c.muted, fontSize: 12.5, fontWeight: '600' }}>{label}</Text>
           <Pills value={value[a] ?? ''} onChange={(v) => onChange({ ...value, [a]: v })} options={LEVELS} />
@@ -36,6 +39,7 @@ function AreaPicker({ value, onChange }: { value: Record<string, Level>; onChang
 /** Team and access for the open company: who is on the team, what each role can do, requests, invitations and the activity log. */
 export default function Team() {
   const { uid, isGuest } = useAuth();
+  const areas = useUpdate19() ? ALL_AREAS : AREAS;
   const mine = useMyCompanies();
   const co = mine.current;
   const manage = canDo(co, 'members', 'rw');
@@ -129,7 +133,7 @@ export default function Team() {
 
           <Card style={{ gap: sp.sm }}>
             <SectionHeader title="Your access" caption={`${roleLabel(co.role)} in ${co.name}`} />
-            {AREAS.map(([a, label], i) => {
+            {areas.map(([a, label], i) => {
               const lvl = canDo(co, a as Area, 'rw') ? 'Can change' : canDo(co, a as Area, 'r') ? 'Can view' : 'No access';
               return <ListRow key={a} first={i === 0} title={label} right={<Badge label={lvl} tone={lvl === 'Can change' ? 'gain' : lvl === 'Can view' ? 'blue' : 'neutral'} />} />;
             })}

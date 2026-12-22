@@ -110,6 +110,11 @@ export const NAV_FOUNDER: NavGroup[] = [
     { label: 'Cap table', desc: 'Ownership and new rounds', href: '/cap' },
     { label: 'Legal', desc: 'Contracts and renewals', href: '/legal' },
     { label: 'Documents', desc: 'Private files, share with investors', href: '/documents' },
+    { label: 'Departments', desc: 'Teams in the company', href: '/ws/departments' },
+    { label: 'Approvals', desc: 'Ask and decide', href: '/ws/approvals' },
+    { label: 'Budgets', desc: 'Plan by month', href: '/ws/budgets' },
+    { label: 'Payroll', desc: 'Records and approval', href: '/ws/payroll' },
+    { label: 'Stock', desc: 'Items and levels', href: '/ws/inventory' },
   ] },
   { title: 'Hiring', items: [
     { label: 'Hiring', desc: 'Roles and applicants', href: '/employer' },

@@ -1,12 +1,17 @@
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
+import { CompanySwitcher } from '../../src/components/CompanySwitcher';
 import { Header } from '../../src/components/Header';
+import { HubGrid } from '../../src/components/Hub';
+import { opsGroups } from '../../src/components/OpsTools';
 import { Glyph } from '../../src/components/icons';
 import { Avatar, Pills, Sheet } from '../../src/components/kit';
 import { Badge, Button, Card, Empty, ErrorText, Notice, PageTitle, Screen, Shimmer } from '../../src/components/ui';
 import { useAuth } from '../../src/lib/auth';
+import { useMode } from '../../src/lib/mode';
 import { errorText, supabase } from '../../src/lib/supabase';
+import { useMyCompanies } from '../../src/lib/useCompany';
 import { useLoad } from '../../src/lib/useLoad';
 import { alertsFor, buildTree, loadSummary, RELATIONS, relationLabel, roleLabel, selectCompany, touchCompany, useCompanies, type MyCo } from '../../src/lib/venture';
 import { c, r, sp } from '../../src/theme';
@@ -14,6 +19,8 @@ import { c, r, sp } from '../../src/theme';
 /** VENTURE (founder): every company you run or work in, the group structure between them, and the way into each workspace. */
 export default function Venture() {
   const { uid } = useAuth();
+  const founder = useMode() === 'founder';
+  const here = useMyCompanies().current;
   const q = useCompanies();
   const sums = useLoad(async () => (uid ? await loadSummary().catch(() => []) : []), [uid]);
   const inv = useLoad(async () => {
@@ -131,6 +138,12 @@ export default function Venture() {
             </Card>
           )) : null}
         </View>
+      ) : null}
+      {founder && here ? (
+        <>
+          <CompanySwitcher />
+          <HubGrid groups={opsGroups(here, ['Strategy and records'])} />
+        </>
       ) : null}
       <Notice text="Ownership shows only on verified companies. DEDRO never asks for ID numbers here." />
 

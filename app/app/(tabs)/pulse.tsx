@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { CompanySwitcher } from '../../src/components/CompanySwitcher';
 import { Header } from '../../src/components/Header';
+import { OpsAttention } from '../../src/components/OpsAttention';
 import { Glyph } from '../../src/components/icons';
 import { Avatar } from '../../src/components/kit';
 import { Badge, Button, Card, Empty, ErrorText, ListRow, Notice, PageTitle, Screen, SectionHeader, Segmented, Shimmer, StatTile } from '../../src/components/ui';
@@ -71,6 +72,7 @@ export default function Pulse() {
           ) : null}
           <CompanySwitcher allowAll />
           <Segmented value={range} onChange={setRange} options={RANGES} />
+          {current && !all ? <OpsAttention companyId={current.id} /> : null}
           {!ready ? <Shimmer width="100%" height={200} radius={12} /> : (
             <>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: sp.sm }}>

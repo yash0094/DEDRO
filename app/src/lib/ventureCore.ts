@@ -1,7 +1,9 @@
 // Pure rules for companies, roles and numbers. No screen or network code here, so tests can run it.
 
 /** Who can do what inside a company. The database enforces this; the app mirrors it only to hide buttons that would be refused. */
-export type Area = 'finance' | 'sales' | 'projects' | 'governance' | 'legal' | 'updates' | 'members';
+export type Area = 'finance' | 'sales' | 'projects' | 'governance' | 'legal' | 'updates' | 'members' | 'hr' | 'payroll' | 'ops' | 'procurement' | 'strategy';
+/** Areas added by database update 19. Offered for custom roles only once that update has been run. */
+export const OPS_AREAS: [Area, string][] = [['hr', 'People and HR'], ['payroll', 'Payroll records'], ['ops', 'Operations'], ['procurement', 'Buying'], ['strategy', 'Strategy']];
 export const AREAS: [Area, string][] = [
   ['finance', 'Finance'], ['sales', 'Customers and sales'], ['projects', 'Projects and tasks'], ['governance', 'Ownership (cap table)'],
   ['legal', 'Legal'], ['updates', 'Investor updates'], ['members', 'Team and access'],
@@ -27,10 +29,12 @@ export const REQUESTABLE = ['employee', 'consultant', 'accountant', 'dept_head',
 export function roleAllows(role: string, areas: string[], area: Area, lvl: 'r' | 'rw'): boolean {
   switch (role) {
     case 'owner': case 'director': case 'admin': return true;
-    case 'finance': return area === 'finance' || (lvl === 'r' && (area === 'sales' || area === 'projects'));
-    case 'dept_head': return area === 'projects' || area === 'sales';
-    case 'hr': case 'employee': case 'consultant': return area === 'projects' && lvl === 'r';
-    case 'accountant': return area === 'finance' && lvl === 'r';
+    case 'finance': return area === 'finance' || area === 'procurement' || (lvl === 'r' && (area === 'sales' || area === 'projects' || area === 'payroll'));
+    case 'dept_head': return area === 'projects' || area === 'sales' || area === 'ops' || (lvl === 'r' && (area === 'procurement' || area === 'strategy'));
+    case 'hr': return area === 'hr' || area === 'payroll' || (lvl === 'r' && (area === 'projects' || area === 'ops'));
+    case 'employee': return lvl === 'r' && (area === 'projects' || area === 'ops');
+    case 'consultant': return area === 'projects' && lvl === 'r';
+    case 'accountant': return (area === 'finance' || area === 'procurement') && lvl === 'r';
     case 'custom': return areas.includes(`${area}:rw`) || (lvl === 'r' && areas.includes(`${area}:r`));
     default: return false;
   }

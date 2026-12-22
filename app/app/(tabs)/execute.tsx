@@ -3,6 +3,7 @@ import { Text, View } from 'react-native';
 import { CompanySwitcher } from '../../src/components/CompanySwitcher';
 import { Header } from '../../src/components/Header';
 import { HubGrid, type HubGroup } from '../../src/components/Hub';
+import { opsGroups } from '../../src/components/OpsTools';
 import { Button, Empty, ErrorText, Notice, PageTitle, Screen, Shimmer } from '../../src/components/ui';
 import { useMyCompanies } from '../../src/lib/useCompany';
 import { canDo, roleLabel, type Area, type MyCo } from '../../src/lib/venture';
@@ -62,6 +63,7 @@ export default function Execute() {
           <View style={{ gap: 2 }}><Text style={{ color: c.faint, fontSize: 12 }}>You are {roleLabel(co.role)} in {co.name}. Everything below opens this company.</Text></View>
           {co.status !== 'approved' ? <Notice tone="caution" text={co.status === 'pending' ? 'This company is waiting for DEDRO approval. Your own workspace tools work now; the public page appears after approval.' : 'This company was not approved. Edit it and submit again.'} /> : null}
           <HubGrid groups={groups(co)} />
+          <HubGrid groups={opsGroups(co, ['People', 'Operations', 'Money and buying', 'Growth'])} />
         </>
       )}
     </Screen>

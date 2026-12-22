@@ -37,3 +37,9 @@ The founder approved the colour preview and on 23 December asked for all the wor
 
 Checked by comparing every word's position, size, font and colour with the live version at phone width.
 - Phase 2 also: the Notifications screen's "Settings" button now opens Security (where the notification choices are) instead of Appearance.
+
+## Founder screens, 23 December 2026
+
+`app/src/lib/nav.ts`: five lines added under Operations in the Founder "More" menu (Departments, Approvals, Budgets, Payroll, Stock), as approved. No existing line was changed.
+New screens `app/ws/[module]` and `app/ws/payroll`, new tile groups on EXECUTE and VENTURE, and a "Waiting in this company" panel on PULSE. The custom role editor offers five more areas once database update 19 is run.
+

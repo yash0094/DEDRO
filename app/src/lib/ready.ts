@@ -41,3 +41,20 @@ export function useUpdate20(): boolean | null {
   }, []);
   return v;
 }
+
+/** Has update 19 (the Founder operations tables) been run? Only "table not found" means no. */
+let known19: boolean | null = null;
+export function useUpdate19(): boolean | null {
+  const [v, setV] = useState<boolean | null>(known19);
+  useEffect(() => {
+    let on = true;
+    if (known19 === null) Promise.resolve(supabase.from('departments').select('id').limit(1)).then(({ error }) => {
+      const ok = !isMissing(error);
+      if (!error || !ok) known19 = ok;
+      if (on) setV(ok);
+    }, () => on && setV(true));
+    return () => { on = false; };
+  }, []);
+  return v;
+}
+export const NEEDS_FOUNDER_UPDATE = 'This tool needs the latest database update (step 17). Until it is run, the rest of DEDRO works as before.';

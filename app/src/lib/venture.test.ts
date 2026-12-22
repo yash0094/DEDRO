@@ -54,3 +54,9 @@ test('activity log lines are in plain words', () => {
   assert.equal(auditLabel('invoices.insert'), 'Added an invoice');
   assert.equal(auditLabel('something.else'), 'something.else');
 });
+
+test('the areas added by update 19 follow the database', () => {
+  assert.ok(roleAllows('hr', [], 'payroll', 'rw') && roleAllows('hr', [], 'ops', 'r') && !roleAllows('hr', [], 'ops', 'rw'));
+  assert.ok(roleAllows('finance', [], 'procurement', 'rw') && roleAllows('finance', [], 'payroll', 'r') && !roleAllows('finance', [], 'hr', 'r'));
+  assert.ok(roleAllows('dept_head', [], 'ops', 'rw') && roleAllows('dept_head', [], 'strategy', 'r') && !roleAllows('employee', [], 'payroll', 'r'));
+});
