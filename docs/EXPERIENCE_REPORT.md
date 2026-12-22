@@ -15,7 +15,7 @@ The prompt mentions "Tap to Enter, Skip and sound-toggle" on the opening. The cu
 | Opening | About 2.4 seconds instead of about 4.2 (measured from opening the page: 2.9 to 3.1 s instead of 4.7 s, page loading included). A soft white band and a thin cyan one pass through the crystal mark once, and the halo brightens with them. The mark, the word, the tagline, the tap to enter and the sound work as before. Once per visit, as before |
 | Reduced motion | DEDRO now also follows the system's "reduce motion" setting (phone or computer) until the person chooses in Appearance. On the website every small movement then stops |
 | Presses and hovers (website) | Opacity, scale, colour and border changes ease in over 140 to 220 ms instead of jumping. Primary buttons get a soft cyan light under the pointer |
-| Keyboard | "/" opens Search from anywhere (or the page's own search box), except while typing or when a sheet is open |
+| Keyboard | Unchanged. "/" and Ctrl+K already opened Search on the website before this work |
 | Charts | When the numbers change, the line settles in over 380 ms instead of jumping |
 | AI | Three breathing dots while an answer is written. Every AI answer is labelled "AI suggestion · not checked by DEDRO", so answers are never mistaken for checked facts |
 | One timing for all movement | `src/lib/motion.ts` (120, 180, 260, 380 ms; one easing) for new and future work |
@@ -60,7 +60,7 @@ Reduced motion is respected from the system and from Appearance. The keyboard fo
 | Test | Result |
 |---|---|
 | Every word on 91 screens × 4 kinds of user, live version against this one: position, size, font and colour (phone width) | 16,057 compared. The only difference: the Markets list is in another order, because its prices are simulated and move |
-| Effect tests (opening, tap to enter, reduced motion, hover light, "/", card depth, rising sheet, buzz) | 7 of 7 passed |
+| Effect tests (opening, tap to enter, reduced motion, hover light, one Search per "/" press, card depth, rising sheet, buzz) | 7 of 7 passed |
 | Every screen opens, 6 kinds of user | 6 of 6 passed |
 | Sign-up, admin and money journeys in the browser | 16 of 16 passed |
 | Same journeys through the server | 124 of 124 passed |
@@ -75,7 +75,7 @@ Database tests were not repeated: this version changes no database, permission o
 ## 8. Outstanding
 
 - Not tested on a real Android phone, Safari or Firefox (needs you; `docs/TEST_CHECKLIST.md`).
-- A phone app build gets the opening, reduced motion, the pop on actions, chart and AI label changes. Depth, shadows, hover light, easing, loading light, dots, buzz and "/" are website-only.
+- A phone app build gets the opening, reduced motion, the pop on actions, chart and AI label changes. Depth, shadows, hover light, easing, loading light, dots and buzz are website-only.
 - The word-by-word comparison was at phone width. The second part was not compared on a desktop width.
 
 ## 9. Preserved

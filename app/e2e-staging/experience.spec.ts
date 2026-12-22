@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { signIn } from './people';
 
-// The premium experience layer (22 December 2026): the opening, hover light, easing, "/" for Search, and reduced motion.
+// The premium experience layer (22 December 2026): the opening, hover light, easing, one Search per key press, and reduced motion.
 const block = /https:\/\/(challenges\.cloudflare|accounts\.google|fonts\.g|android\.clients).*/;
 
 test('the opening shows the mark, the word and the tagline, and closes by itself in about 2.5 seconds', async ({ page }) => {
@@ -46,8 +46,11 @@ test('primary buttons light up softly under the pointer; colours ease instead of
 
 test('"/" opens Search from anywhere, but not while typing', async ({ page }) => {
   await signIn(page, 'member', 'user'); await page.goto('/wallet'); await page.waitForTimeout(1500);
+  const from = page.url();   // /wallet forwards to the wallet view of the portfolio
   await page.keyboard.press('/'); await page.waitForTimeout(1200);
   await expect(page).toHaveURL(/\/search/);
+  await page.goBack(); await page.waitForTimeout(1200);
+  await expect(page).toHaveURL(from);   // one press opens one Search, so one step back returns
   await page.goto('/communities'); await page.waitForTimeout(1200);
   await page.getByLabel('Search communities').fill('ab/c'); await page.waitForTimeout(400);
   await expect(page).toHaveURL(/\/communities/); await expect(page.getByLabel('Search communities')).toHaveValue('ab/c');
