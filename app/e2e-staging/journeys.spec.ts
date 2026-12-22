@@ -78,7 +78,7 @@ test('admin: find a person, pause and resume the account', async ({ page, browse
 
 test('admin: making an admin needs a reason and a second tap', async ({ page }) => {
   await signIn(page, 'admin', 'user'); await page.goto('/admin'); await page.getByRole('tab', { name: 'People' }).click(); await page.getByLabel('Search people').fill('stg_founder2'); await page.getByLabel('Search people').press('Enter'); await expect(page.getByText(/@stg_founder2/)).toBeVisible();
-  await press(page, 'Make admin'); await page.getByLabel(/Reason/).fill('Helps on demo day'); await press(page, 'Confirm'); expect(await api('founder2', 'is_admin')).toBe(false); await press(page, 'Tap again to make this person an admin'); await expect(page.getByText(/^Done:/)).toBeVisible(); expect(await api('founder2', 'is_admin')).toBe(true);
+  await press(page, 'Make admin'); await page.getByLabel(/Reason/).fill('Helps on demo day'); await press(page, 'Confirm'); expect(await api('founder2', 'is_admin')).toBe(false); await press(page, 'Tap again to make this person an admin'); await expect(page.getByText(/^Done:/)).toBeVisible(); expect(await api('founder2', 'my_second_step')).toMatchObject({ role: 'admin', required: true }); expect(await api('founder2', 'is_admin')).toBe(false);   // since update 0016 a new admin has no admin powers until they set up the second sign-in step
   await press(page, 'Remove as admin'); await page.getByLabel(/Reason/).fill('Demo is over'); await press(page, 'Confirm'); await page.waitForTimeout(500); expect(await api('founder2', 'is_admin')).toBe(false);
 });
 
