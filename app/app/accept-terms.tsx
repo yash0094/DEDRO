@@ -7,6 +7,7 @@ import { useAuth } from '../src/lib/auth';
 import { TERMS_VERSION } from '../src/lib/legal';
 import { rpcOk, supabase } from '../src/lib/supabase';
 import { c, r, sp } from '../src/theme';
+import { onAccent } from '../src/lib/modeColours';
 
 /** Everyone with an account agrees to the Terms and Privacy Policy once (and again when the version changes). */
 export default function AcceptTerms() {
@@ -38,13 +39,13 @@ export default function AcceptTerms() {
         <Notice text="All money in DEDRO is demo money for now. Nothing here is real rupees, and DEDRO does not give investment advice." />
         <Pressable onPress={() => setYes(!yes)} accessibilityRole="checkbox" aria-checked={yes} style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
           <View style={{ width: 26, height: 26, borderRadius: r.sm, borderWidth: 2, borderColor: c.amethystBright, backgroundColor: yes ? c.amethyst : c.input, alignItems: 'center', justifyContent: 'center' }}>
-            {yes ? <Text style={{ color: c.obsidian, fontWeight: '900', fontSize: 16 }}>✓</Text> : null}
+            {yes ? <Text style={{ color: onAccent, fontWeight: '900', fontSize: 16 }}>✓</Text> : null}
           </View>
           <Text style={{ color: c.ink, flex: 1, lineHeight: 20 }}>I have read and agree to the Terms of use and the Privacy Policy.</Text>
         </Pressable>
         <Pressable onPress={() => setAdult(!adult)} accessibilityRole="checkbox" aria-checked={adult} style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
           <View style={{ width: 26, height: 26, borderRadius: r.sm, borderWidth: 2, borderColor: c.amethystBright, backgroundColor: adult ? c.amethyst : c.input, alignItems: 'center', justifyContent: 'center' }}>
-            {adult ? <Text style={{ color: c.obsidian, fontWeight: '900', fontSize: 16 }}>✓</Text> : null}
+            {adult ? <Text style={{ color: onAccent, fontWeight: '900', fontSize: 16 }}>✓</Text> : null}
           </View>
           <Text style={{ color: c.ink, flex: 1, lineHeight: 20 }}>I am 18 years old or older. DEDRO is only for adults.</Text>
         </Pressable>

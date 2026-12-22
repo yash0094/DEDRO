@@ -25,3 +25,19 @@ export function useWorkspaceReady(): boolean | null {
   useEffect(() => { let on = true; workspaceReady().then((x) => on && setV(x)); return () => { on = false; }; }, []);
   return v;
 }
+
+/** Has update 20 (the investor deal room, regions and sale cost) been run? Only "table not found" means no. */
+let known20: boolean | null = null;
+export function useUpdate20(): boolean | null {
+  const [v, setV] = useState<boolean | null>(known20);
+  useEffect(() => {
+    let on = true;
+    if (known20 === null) Promise.resolve(supabase.from('deal_records').select('id').limit(1)).then(({ error }) => {
+      const ok = !isMissing(error);
+      if (!error || !ok) known20 = ok;
+      if (on) setV(ok);
+    }, () => on && setV(true));
+    return () => { on = false; };
+  }, []);
+  return v;
+}

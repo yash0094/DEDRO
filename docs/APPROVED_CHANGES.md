@@ -11,6 +11,13 @@ Format: one line per file, with the file in backticks, what changes, and the dat
 - `app/src/components/ui.tsx`, 22 December 2026: Button gets one invisible marker (`data-dedro-glow` on primary buttons) so the website can light it softly when the pointer is over it. Its look at rest, its words, sizes and behaviour are unchanged (resting screenshots compared before and after). Asked for in the founder's premium experience prompt of 22 December, 16:27 ("if an enhancement requires modifying an established component, preserve its original behaviour and appearance while adding only the necessary premium interaction layer").
 - `app/app/_layout.tsx`, 22 December 2026 (Phase 2, the approved extra sign-in step): a person who has an authenticator app sees the code screen before anything else. Nothing changes for anyone without one.
 
+## Investor and Founder colours and screens, 23 December 2026
+
+The founder approved the colour preview and on 23 December asked for all the work to be completed. Member looks exactly as before.
+
+- `app/src/lib/mode.ts`: one added function (`onModeChange`) so the colour layer knows which environment is open. No behaviour changes.
+- `app/src/components/ui.tsx`, `app/src/components/ModeSwitch.tsx`, `app/src/components/Header.tsx`: text on a filled accent button or badge is white in Investor and Founder mode. In Member mode it is the same dark colour as before.
+
 ## Decisions the founder approved on 22 December 2026 (ecosystem plan, used in later phases)
 
 - The placement map in `docs/ECOSYSTEM_PLAN.md`, section 5, as proposed, including the new lines in the More menu.

@@ -44,6 +44,17 @@ export function performance(list: Investment[], days: number, today = iso(new Da
   return { gain: r2(gain), pct: base ? r2((gain / base) * 100) : 0, base: r2(base), points };
 }
 
+/** Gain between two chosen dates. Money first put in during the period is not counted as profit. */
+export function gainBetween(list: Investment[], from: string, to: string) {
+  let base = 0, gain = 0;
+  for (const i of list) {
+    if (i.invested_on > to) continue;
+    const b = i.invested_on > from ? i.amount : valueOn(i, from);
+    base += b; gain += valueOn(i, to) - b;
+  }
+  return { gain: r2(gain), pct: base ? r2((gain / base) * 100) : 0, base: r2(base) };
+}
+
 /** Each holding's gain in the period, best first. Holdings that did not earn are included with a negative or zero gain. */
 export function contributors(list: Investment[], days: number, today = iso(new Date())) {
   return list.filter((i) => i.invested_on <= today).map((i) => ({ id: i.id, name: i.name, category: i.category, ...gainOver(i, days, today) })).sort((a, b) => b.gain - a.gain);

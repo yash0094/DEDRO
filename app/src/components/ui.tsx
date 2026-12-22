@@ -8,6 +8,7 @@ import { makeNavScroll } from '../lib/navbar';
 import { motion } from '../lib/prefs';
 import { tick } from '../lib/haptics';
 import { accents, bp, c, MAX_W, NAV_CLEARANCE, num, r, s, sp } from '../theme';
+import { onAccent } from '../lib/modeColours';
 import { Glyph, iconMatch } from './icons';
 
 /*
@@ -82,7 +83,7 @@ export function Button({ title, onPress, kind = 'primary', busy, disabled, style
   const press = () => { const t = Date.now(); if (t - last.current < 700) return; last.current = t; if (k === 'primary') tick(); onPress(); };
   const bg = k === 'primary' ? c.amethyst : k === 'light' ? '#FFFFFF' : k === 'danger' ? 'rgba(255,122,122,0.10)' : c.surface2;
   const border = k === 'primary' ? c.amethyst : k === 'light' ? '#FFFFFF' : k === 'danger' ? 'rgba(255,122,122,0.5)' : c.line;
-  const fg = k === 'primary' ? c.obsidian : k === 'light' ? '#050812' : k === 'danger' ? c.loss : c.ink;
+  const fg = k === 'primary' ? onAccent : k === 'light' ? '#050812' : k === 'danger' ? c.loss : c.ink;
   return (
     <Pressable
       accessibilityRole="button"

@@ -1,0 +1,3 @@
+// The colour of each environment is set up before any screen is read, so this import must stay first.
+import './src/lib/modeColours';
+import 'expo-router/entry';

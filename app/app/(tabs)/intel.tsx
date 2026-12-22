@@ -4,6 +4,7 @@ import { Text, View } from 'react-native';
 import { Donut } from '../../src/components/Donut';
 import { Header } from '../../src/components/Header';
 import { HubGrid, type HubGroup } from '../../src/components/Hub';
+import { InvestorAttention } from '../../src/components/InvestorAttention';
 import { ago } from '../../src/components/kit';
 import { Badge, Button, Card, Empty, ErrorText, ListRow, Notice, PageTitle, Panel, Screen, SectionHeader, Shimmer, StatTile } from '../../src/components/ui';
 import { useAuth } from '../../src/lib/auth';
@@ -29,6 +30,7 @@ const TOOLS: HubGroup[] = [
   { title: 'Companies', tiles: [
     { label: 'Businesses', desc: 'Company directory', href: '/businesses', icon: 'building' },
     { label: 'Ventures', desc: 'Startups by stage', href: '/ventures', icon: 'rocket' },
+    { label: 'Sourced records', desc: 'Bengaluru, with sources. Not live', href: '/archive', icon: 'folder' },
     { label: 'Company updates', desc: 'From companies you follow', href: '/updates', icon: 'mail' },
     { label: 'Investors', desc: 'Who else is investing', href: '/investors', icon: 'users' },
   ] },
@@ -90,6 +92,8 @@ export default function Intel() {
           {hits.map((h, i) => <Text key={i} style={{ color: c.ink, fontSize: 13.5 }}>{h.text}</Text>)}
         </Card>
       ) : null}
+
+      <InvestorAttention />
 
       <Panel id="intel-alloc" title="How your money is spread" caption={alloc.length ? `${alloc.length} categor${alloc.length === 1 ? 'y' : 'ies'}` : undefined} action="Capital" onAction={() => router.push('/portfolio')}>
         {!data ? <Shimmer width="100%" height={120} radius={12} /> : alloc.length === 0 ? <Text style={{ color: c.muted }}>Nothing recorded yet. Add an investment in CAPITAL to see it here.</Text> : <Donut items={alloc} fmt={inrShort} />}

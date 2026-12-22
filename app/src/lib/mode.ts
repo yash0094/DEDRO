@@ -42,6 +42,13 @@ export function rememberTab(m: Mode, route: string) {
 /** The page to open when switching to an environment: the tab you were last on there, or its home. */
 export const pathFor = (m: Mode) => { const t = validTab(m, lastTab[m]); return t ? tabPath(t) : HOME[m]; };
 
+/** Call f now and whenever the environment changes. */
+export function onModeChange(f: (m: Mode) => void) {
+  const g = () => f(current);
+  subs.add(g); g();
+  return () => { subs.delete(g); };
+}
+
 export function setMode(m: Mode) {
   saved = true;
   if (m === current) return;

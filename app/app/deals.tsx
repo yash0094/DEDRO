@@ -6,6 +6,8 @@ import { Pills, Sheet, dayTime } from '../src/components/kit';
 import { TextAction } from '../src/components/TextAction';
 import { Badge, Button, Card, Chip, Empty, ErrorText, Field, ListRow, Notice, PageTitle, Screen, Segmented, Shimmer, StatTile } from '../src/components/ui';
 import { useAuth } from '../src/lib/auth';
+import { DealRoom } from '../src/components/DealRoom';
+import { DealSteps } from '../src/components/DealSteps';
 import { type Check, byCategory, CATEGORIES, isLive, nextStage, pipelineSummary, progress, STARTER, stageLabel, stagesFor, type Stage, type Category } from '../src/lib/dealstages';
 import { memo } from '../src/lib/dealmath';
 import { rupees } from '../src/lib/discovery';
@@ -121,6 +123,7 @@ export default function Deals() {
 
       {d.data && tab === 'pipeline' ? (
         <>
+          <DealSteps deals={all} />
           <Segmented value={stage} onChange={setStage} options={stageOpts} />
           <View style={{ flexDirection: 'row', gap: sp.sm, flexWrap: 'wrap' }}>
             <Button title="Add a deal" onPress={() => open(null)} style={{ flexGrow: 1 }} />
@@ -175,6 +178,7 @@ export default function Deals() {
               </View>
             ) : null}
             <Text style={{ color: c.muted, fontSize: 13, fontWeight: '600' }}>Stage</Text>
+            <DealSteps stage={sel.stage} />
             <Pills value={sel.stage} onChange={(k) => move(k)} options={stagesFor(ready)} />
             {next ? <Button title={`Move to ${stageLabel(next)}`} kind="secondary" onPress={() => move(next)} /> : null}
 
@@ -211,6 +215,7 @@ export default function Deals() {
                   <Text key={e.id} style={{ color: c.muted, fontSize: 13 }}>{dayTime(e.created_at)} · {e.kind === 'created' ? `Added as ${stageLabel(e.to_stage ?? 'sourced')}` : `Moved from ${stageLabel(e.from_stage ?? '')} to ${stageLabel(e.to_stage ?? '')}`}</Text>))}
               </>
             ) : null}
+            <DealRoom dealId={sel.id} />
             <View style={{ flexDirection: 'row', gap: sp.sm }}>
               <Button title="Download memo" kind="secondary" style={{ flex: 1 }} onPress={() => {
                 const open = myChecks.filter((x) => !x.done).map((x) => x.label);

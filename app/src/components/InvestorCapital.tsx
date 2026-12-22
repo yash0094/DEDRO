@@ -2,13 +2,14 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { csv, currentValue, inr, maxDrawdown, series, split, totals, volatility, type Investment } from '../lib/calc';
-import { daysOf, performance, PERIODS, type Period } from '../lib/vault';
+import { daysOf, gainBetween, performance, PERIODS, type Period } from '../lib/vault';
+import { isDate, realisedSplit } from '../lib/investorExtras';
 import { download } from '../lib/download';
 import { inrShort } from '../lib/format';
 import { rupees } from '../lib/discovery';
 import { byMonth, concentration, drift, FLOW_LABEL, incomeLast12, riskAlerts, stress, summary, type Flow, type FlowKind } from '../lib/invest';
 import { NEEDS_UPDATE } from '../lib/missing';
-import { useWorkspaceReady } from '../lib/ready';
+import { useUpdate20, useWorkspaceReady } from '../lib/ready';
 import { errorText, supabase } from '../lib/supabase';
 import { rows, useLoad } from '../lib/useLoad';
 import { useAuth } from '../lib/auth';
@@ -23,7 +24,7 @@ import { Badge, Button, Card, Chip, Empty, ErrorText, Field, ListRow, Notice, Se
 
 type Inv = Investment & { portfolio_id?: string | null };
 type Port = { id: string; name: string; kind: string; note: string; targets: Record<string, number> };
-type FlowRow = Flow & { id: string };
+type FlowRow = Flow & { id: string; cost_rupees?: number | null };
 type View_ = 'overview' | 'holdings' | 'portfolios' | 'risk' | 'cash' | 'reports' | 'wallet';
 const VIEWS: [View_, string][] = [['overview', 'Overview'], ['holdings', 'Holdings'], ['portfolios', 'Portfolios'], ['risk', 'Risk'], ['cash', 'Cash flow'], ['reports', 'Reports'], ['wallet', 'Wallet']];
 const CATS = ['Private company', 'Equity', 'Mutual fund', 'Bonds', 'Commodity', 'Other'] as const;
@@ -38,6 +39,7 @@ const Label = ({ t }: { t: string }) => <Text style={{ color: c.faint, fontSize:
 export function InvestorCapital() {
   const { uid } = useAuth();
   const ready = useWorkspaceReady();
+  const ready20 = useUpdate20();
   const params = useLocalSearchParams<{ view?: string }>();
   const first = (VIEWS.some(([k]) => k === params.view) ? params.view : 'overview') as View_;
   const [view, setView] = useState<View_>(first);
@@ -51,15 +53,15 @@ export function InvestorCapital() {
     if (ready === null) return null;
     const inv = await supabase.from('investments').select('*, valuations(valued_on,value)').eq('user_id', uid).order('invested_on', { ascending: false }).limit(500);
     const [fl, pf] = ready ? await Promise.all([
-      supabase.from('investment_flows').select('id,investment_id,kind,amount,flow_on,note').eq('user_id', uid).order('flow_on', { ascending: false }).limit(1500),
+      supabase.from('investment_flows').select(ready20 ? 'id,investment_id,kind,amount,flow_on,note,cost_rupees' : 'id,investment_id,kind,amount,flow_on,note').eq('user_id', uid).order('flow_on', { ascending: false }).limit(1500),
       supabase.from('portfolios').select('id,name,kind,note,targets').eq('user_id', uid).order('created_at').limit(20),
     ]) : [null, null];
     return {
       inv: rows(inv).map((x) => ({ ...x, amount: Number(x.amount), valuations: (x.valuations ?? []).map((v: { valued_on: string; value: number }) => ({ ...v, value: Number(v.value) })) })) as unknown as Inv[],
-      flows: (fl ? rows(fl) : []).map((x) => ({ ...x, amount: Number(x.amount) })) as unknown as FlowRow[],
+      flows: (fl ? (rows(fl) as unknown as Record<string, unknown>[]) : []).map((x) => ({ ...x, amount: Number(x.amount), cost_rupees: x.cost_rupees == null ? null : Number(x.cost_rupees) })) as unknown as FlowRow[],
       ports: (pf ? rows(pf) : []) as unknown as Port[],
     };
-  }, [uid, ready]);
+  }, [uid, ready, ready20]);
 
   const all = d.data?.inv ?? [];
   const allFlows = d.data?.flows ?? [];
@@ -96,7 +98,7 @@ export function InvestorCapital() {
           {view === 'holdings' ? <Holdings inv={all} ports={ports} onAdd={() => setForm(true)} hide={hide} /> : null}
           {view === 'portfolios' ? <Portfolios ready={ready === true} all={all} flows={allFlows} ports={ports} reload={d.reload} /> : null}
           {view === 'risk' ? <Risk inv={inv} /> : null}
-          {view === 'cash' ? <Cash ready={ready === true} inv={all} flows={flows} reload={d.reload} income12={incomeLast12(flows)} /> : null}
+          {view === 'cash' ? <Cash ready={ready === true} ready20={ready20 === true} inv={all} flows={flows} reload={d.reload} income12={incomeLast12(flows)} /> : null}
           {view === 'reports' ? <Reports inv={inv} flows={flows} s={s} /> : null}
         </>
       )}
@@ -109,6 +111,10 @@ function Overview({ inv, s, flows, hide, setHide, m, onAdd, goHoldings }: { inv:
   const [period, setPeriod] = useState<Period>('30D');
   const perf = useMemo(() => performance(inv, daysOf(period)), [inv, period]);
   const cat = split(inv, 'category');
+  const places = inv.some((i) => i.region) ? split(inv.map((i) => ({ ...i, region: i.region || 'Not set' })), 'region') : [];
+  const parts = realisedSplit(s.valueNow, s.moneyIn, flows);
+  const [range, setRange] = useState({ open: false, from: '', to: today() });
+  const custom = range.open && isDate(range.from) && isDate(range.to) && range.from <= range.to ? gainBetween(inv, range.from, range.to) : null;
   const alerts = riskAlerts(inv);
   if (!inv.length) return <Empty title="No investments yet" body="Record money you invested in companies, funds or shares to see your value, returns and risk." action={<Button title="New investment" onPress={onAdd} />} />;
   return (
@@ -126,7 +132,15 @@ function Overview({ inv, s, flows, hide, setHide, m, onAdd, goHoldings }: { inv:
         <StatTile label="INCOME RECEIVED" value={m(s.income)} sub={`${m(incomeLast12(flows))} in the last 12 months`} />
         <StatTile label="SALE PROCEEDS" value={m(s.proceeds)} sub="Cash back from sales" />
       </View>
-      <Text style={{ color: c.faint, fontSize: 11.5 }}>Total gain = value now + income + sale proceeds − money in. It is not split into realised and unrealised, because the cost of the part sold is not tracked.</Text>
+      {parts ? (
+        <>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: sp.md }}>
+            <StatTile label="REALISED GAIN" value={hide ? '••••' : sgn(parts.realised, inrShort)} sub="Sales less their cost, plus income" tone={tone(parts.realised)} />
+            <StatTile label="UNREALISED GAIN" value={hide ? '••••' : sgn(parts.unrealised, inrShort)} sub="On what you still hold" tone={tone(parts.unrealised)} />
+          </View>
+          <Text style={{ color: c.faint, fontSize: 11.5 }}>Total gain = value now + income + sale proceeds − money in = realised + unrealised.</Text>
+        </>
+      ) : <Text style={{ color: c.faint, fontSize: 11.5 }}>Total gain = value now + income + sale proceeds − money in. It is not split into realised and unrealised until every sale you record has what that part cost you.</Text>}
 
       {alerts.length ? (
         <Card style={{ gap: 6, borderColor: c.caution }}>
@@ -146,7 +160,19 @@ function Overview({ inv, s, flows, hide, setHide, m, onAdd, goHoldings }: { inv:
         <Text style={[{ color: perf.gain === 0 ? c.muted : perf.gain > 0 ? c.gain : c.loss, fontSize: 20, fontWeight: '800' }, num]}>{hide ? '••••' : `${perf.gain >= 0 ? '+' : '−'}${inr(Math.abs(perf.gain))} (${perf.pct}%)`}</Text>
         {hide ? null : <LineChart points={perf.points} height={190} />}
         <Text style={{ color: c.faint, fontSize: 11.5 }}>Moves in recorded values only. Income and sales are not in this chart.</Text>
+        <Button title={range.open ? 'Close custom dates' : 'Custom dates'} size="sm" kind="secondary" onPress={() => setRange((x) => ({ ...x, open: !x.open }))} />
+        {range.open ? (
+          <View style={{ gap: sp.sm }}>
+            <Field label="From" value={range.from} onChangeText={(from) => setRange({ ...range, from })} placeholder="YYYY-MM-DD" />
+            <Field label="To" value={range.to} onChangeText={(to) => setRange({ ...range, to })} placeholder="YYYY-MM-DD" />
+            {custom ? <Text style={[{ color: c.ink, fontWeight: '800' }, num]}>{hide ? '••••' : `${sgn(custom.gain, inr)} (${sgn(custom.pct, (n) => `${n.toFixed(1)}%`)}) from ${range.from} to ${range.to}`}</Text> : <Text style={{ color: c.faint, fontSize: 12 }}>Enter both dates, earliest first.</Text>}
+          </View>
+        ) : null}
       </Card>
+
+      {places.length ? (
+        <Card style={{ gap: sp.md }}><SectionHeader title="By place" caption="Share of value" />{places.map((x) => <Progress key={x.name} label={x.name} right={`${x.pct}%`} value={x.pct / 100} />)}</Card>
+      ) : null}
 
       {(['sector', 'stage'] as const).map((k) => { const g = split(inv.filter((i) => i[k]), k); return g.length ? (
         <Card key={k} style={{ gap: sp.md }}><SectionHeader title={k === 'sector' ? 'By sector' : 'By stage'} />{g.map((x) => <Progress key={x.name} label={x.name} right={`${x.pct}%`} value={x.pct / 100} />)}</Card>) : null; })}
@@ -329,7 +355,8 @@ function Risk({ inv }: { inv: Inv[] }) {
   );
 }
 
-function Cash({ ready, inv, flows, reload, income12 }: { ready: boolean; inv: Inv[]; flows: FlowRow[]; reload: () => void; income12: number }) {
+function Cash({ ready, ready20, inv, flows, reload, income12 }: { ready: boolean; ready20: boolean; inv: Inv[]; flows: FlowRow[]; reload: () => void; income12: number }) {
+  const [cost, setCost] = useState('');
   const [open, setOpen] = useState(false);
   const [f, setF] = useState({ inv: '', kind: 'dividend' as FlowKind, amount: '', on: today(), note: '' });
   const [err, setErr] = useState<string | null>(null);
@@ -346,11 +373,13 @@ function Cash({ ready, inv, flows, reload, income12 }: { ready: boolean; inv: In
     if (!/^\d{4}-\d{2}-\d{2}$/.test(f.on) || Number.isNaN(Date.parse(f.on))) return setErr('Write the date like 2026-06-30.');
     if (f.on > today()) return setErr('The date cannot be in the future.');
     if (f.on < target.invested_on) return setErr(`The date cannot be before the investment (${target.invested_on}).`);
+    const paid = ready20 && f.kind === 'proceeds' && cost.trim() ? rupees(cost) : null;
+    if (paid !== null && (paid === undefined || Number.isNaN(paid))) return setErr('What it cost must be a number, zero or more.');
     setBusy(true); setErr(null);
-    const { error } = await supabase.from('investment_flows').insert({ investment_id: target.id, kind: f.kind, amount, flow_on: f.on, note: f.note.trim() });
+    const { error } = await supabase.from('investment_flows').insert({ investment_id: target.id, kind: f.kind, amount, flow_on: f.on, note: f.note.trim(), ...(paid === null ? {} : { cost_rupees: paid }) });
     setBusy(false);
     if (error) return setErr(errorText(error));
-    setF({ ...f, amount: '', note: '' }); setOpen(false); reload();
+    setF({ ...f, amount: '', note: '' }); setCost(''); setOpen(false); reload();
   }
   async function remove(id: string) {
     const { error } = await supabase.from('investment_flows').delete().eq('id', id);
@@ -387,6 +416,7 @@ function Cash({ ready, inv, flows, reload, income12 }: { ready: boolean; inv: In
         <Label t="What happened" />
         <Pills value={f.kind} onChange={(k) => setF({ ...f, kind: k })} options={FLOW_KINDS.map((k) => [k, FLOW_LABEL[k]] as [FlowKind, string])} />
         <Field label="Amount (₹)" value={f.amount} onChangeText={(x) => setF({ ...f, amount: x })} keyboardType="decimal-pad" />
+        {ready20 && f.kind === 'proceeds' ? <Field label="What that part had cost you (₹, optional)" hint="Fill this in to see realised and unrealised gain separately." value={cost} onChangeText={setCost} keyboardType="decimal-pad" /> : null}
         <Field label="Date" value={f.on} onChangeText={(x) => setF({ ...f, on: x })} placeholder="YYYY-MM-DD" />
         <Field label="Note (optional)" value={f.note} onChangeText={(x) => setF({ ...f, note: x })} maxLength={200} />
         <Text style={{ color: c.faint, fontSize: 11.5 }}>If you sell part of a holding, also update its value on the investment page so Value now stays right.</Text>

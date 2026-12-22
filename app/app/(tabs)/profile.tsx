@@ -1,4 +1,5 @@
 import { Header } from '../../src/components/Header';
+import { InvestorActivity } from '../../src/components/InvestorActivity';
 import { InvestorCard } from '../../src/components/InvestorCard';
 import { ProfileView } from '../../src/components/ProfileView';
 import { ErrorText, Screen, Shimmer } from '../../src/components/ui';
@@ -25,6 +26,7 @@ export default function MyProfile() {
       {!d.data?.profile ? <Shimmer width="100%" height={320} radius={12} /> : (
         <ProfileView own p={d.data.profile} exp={d.data.exp} stats={d.data.stats} activity={d.data.activity} onChanged={d.reload} />
       )}
+      {mode === 'investor' ? <InvestorActivity /> : null}
     </Screen>
   );
 }

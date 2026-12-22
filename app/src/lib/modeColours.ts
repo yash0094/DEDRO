@@ -1,0 +1,29 @@
+/**
+ * The colour of each environment, on the website. Member keeps DEDRO's own colours exactly; Investor is Stellar Blue and
+ * Founder is Quantum Violet. The theme file is not changed: its accent entries are pointed at CSS variables whose fallback
+ * is the original value, and the variables are only set while Investor or Founder mode is open.
+ */
+import { accents, c } from '../theme';
+import { onModeChange } from './mode';
+
+const web = typeof document !== 'undefined';
+const VARS = { amethyst: 'accent', teal: 'accent', amethystBright: 'bright', amethystDeep: 'deep', blue: 'second', ice: 'ice', obsidian: 'bg' } as const;
+export const PALETTES = {
+  investor: { accent: '#2F6CB3', bright: '#5B9BE0', deep: '#234F86', second: '#2F6CB3', ice: '#E1EAF5', bg: '#080F1C', 'on-accent': '#FFFFFF', glow: '91,155,224' },
+  founder: { accent: '#7650D9', bright: '#A58AFF', deep: '#5A3BB0', second: '#45BFEF', ice: '#D9CEFF', bg: '#100B20', 'on-accent': '#FFFFFF', glow: '165,138,255' },
+};
+/** Text on a filled accent button. */
+export const onAccent: string = web ? `var(--dd-on-accent, ${c.obsidian})` : c.obsidian;
+
+if (web) {
+  const was = { ...c };
+  for (const [key, v] of Object.entries(VARS) as [keyof typeof VARS, string][]) c[key] = `var(--dd-${v}, ${was[key]})`;
+  accents.forEach((a, i) => { const key = (Object.keys(VARS) as (keyof typeof VARS)[]).find((k) => was[k] === a); if (key) accents[i] = c[key]; });
+  const style = document.createElement('style');
+  style.textContent = Object.entries(PALETTES).map(([mode, p]) =>
+    `html[data-dd-mode="${mode}"] { ${Object.entries(p).map(([k, v]) => `--dd-${k}: ${v};`).join(' ')} }
+html[data-dd-mode="${mode}"] :is(body, #root) { background-image: radial-gradient(90% 50% at 15% -10%, rgba(${p.glow},0.10), rgba(5,8,18,0) 60%) !important; }
+html[data-dd-mode="${mode}"] ::selection { background: rgba(${p.glow},0.35); }`).join('\n');
+  document.head.appendChild(style);
+  onModeChange((m) => { if (m === 'user') delete document.documentElement.dataset.ddMode; else document.documentElement.dataset.ddMode = m; });
+}

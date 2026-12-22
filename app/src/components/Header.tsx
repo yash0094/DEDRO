@@ -11,6 +11,7 @@ import { HOME } from '../lib/tabs';
 import { LogoMark } from './Logo';
 import { ModeSheet } from './ModeSheet';
 import { SectionTabs } from './SectionTabs';
+import { onAccent } from '../lib/modeColours';
 
 function IconBtn({ label, onPress, children }: { label: string; onPress: () => void; children: React.ReactNode }) {
   const tiny = useWindowDimensions().width < 340;                 // the smallest phones: four icons still fit next to the name
@@ -50,7 +51,7 @@ export function Header({ variant = 'home', title, crown = false }: { variant?: '
           <IconBtn label="Search" onPress={() => router.push('/search')}><Glyph name="search" size={21} /></IconBtn>
           <IconBtn label={`Notifications, ${unread} unread`} onPress={() => router.push('/notifications')}>
             <Glyph name="bell" size={21} />
-            {unread ? <View style={st.badge}><Text style={{ color: c.obsidian, fontSize: 9, fontWeight: '800' }}>{unread > 9 ? '9+' : unread}</Text></View> : null}
+            {unread ? <View style={st.badge}><Text style={{ color: onAccent, fontSize: 9, fontWeight: '800' }}>{unread > 9 ? '9+' : unread}</Text></View> : null}
           </IconBtn>
           <IconBtn label="More, everything on DEDRO" onPress={() => router.push('/menu')}><Glyph name="grid" size={20} /></IconBtn>
         </View>

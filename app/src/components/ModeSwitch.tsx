@@ -3,6 +3,7 @@ import { MODES, setMode, useMode, type Mode } from '../lib/mode';
 import { supabase } from '../lib/supabase';
 import { Pressable, Text, View } from 'react-native';
 import { c, sp } from '../theme';
+import { onAccent } from '../lib/modeColours';
 
 /** Investor / Founder / User switch. It changes what DEDRO shows first, never what you are allowed to do. */
 export function ModeSwitch() {
@@ -17,7 +18,7 @@ export function ModeSwitch() {
         return (
           <Pressable key={k} onPress={() => pick(k)} accessibilityRole="radio" aria-checked={on} accessibilityLabel={`${MODES.find((m) => m[0] === k)![1]} mode`}
             style={{ paddingHorizontal: sp.md, paddingVertical: 7, borderRadius: 999, backgroundColor: on ? c.amethyst : 'transparent' }}>
-            <Text style={{ color: on ? c.obsidian : c.muted, fontWeight: '700', fontSize: 12.5 }}>{MODES.find((m) => m[0] === k)![1]}</Text>
+            <Text style={{ color: on ? onAccent : c.muted, fontWeight: '700', fontSize: 12.5 }}>{MODES.find((m) => m[0] === k)![1]}</Text>
           </Pressable>
         );
       })}

@@ -15,7 +15,7 @@ const CSS = `
   [role=button], [role=tab], [role=link], [role=switch], [role=radio], [role=checkbox], a[href] {
     transition: opacity 140ms ease, transform 140ms cubic-bezier(.2,.8,.2,1), background-color 180ms ease, border-color 180ms ease, box-shadow 220ms ease, color 180ms ease;
   }
-  [data-dedro-glow="1"]:hover { box-shadow: 0 0 0 1px rgba(32,209,255,.28), 0 8px 22px -6px rgba(32,209,255,.42); }
+  [data-dedro-glow="1"]:hover { box-shadow: 0 0 0 1px rgba(var(--dd-glow,32,209,255),.28), 0 8px 22px -6px rgba(var(--dd-glow,32,209,255),.42); }
 }
 @media (prefers-reduced-motion: no-preference) {
   html:not(.dedro-reduce-motion) :is([role=button], [role=tab]):active { transform: scale(.985); }
@@ -23,7 +23,7 @@ const CSS = `
 /* Depth: a thin line of light along the top edge of cards and a soft shadow underneath. Colours and shapes are unchanged. */
 [data-dedro-card] { box-shadow: inset 0 1px 0 rgba(190,231,255,.055), 0 10px 26px -18px rgba(0,0,0,.75); }
 @media (hover: hover) {
-  [data-dedro-lift]:hover { transform: translateY(-1px); box-shadow: inset 0 1px 0 rgba(190,231,255,.09), 0 14px 28px -16px rgba(32,209,255,.30); }
+  [data-dedro-lift]:hover { transform: translateY(-1px); box-shadow: inset 0 1px 0 rgba(190,231,255,.09), 0 14px 28px -16px rgba(var(--dd-glow,32,209,255),.30); }
 }
 /* Menus and sheets: lifted off the page. On wider screens they rise into place and the page behind softens. */
 [data-dedro-sheet] { box-shadow: 0 -10px 40px -8px rgba(0,0,0,.55), inset 0 1px 0 rgba(190,231,255,.07); }
@@ -37,7 +37,7 @@ const CSS = `
 [data-dedro-shimmer]::after { content: ""; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, rgba(190,231,255,.12), transparent); animation: dedro-sweep 1.3s ease-in-out infinite; }
 @keyframes dedro-sweep { to { transform: translateX(100%); } }
 /* Empty screens and error messages */
-[data-dedro-halo] { box-shadow: 0 0 0 1px rgba(32,209,255,.14), 0 0 28px -4px rgba(32,209,255,.30); }
+[data-dedro-halo] { box-shadow: 0 0 0 1px rgba(var(--dd-glow,32,209,255),.14), 0 0 28px -4px rgba(var(--dd-glow,32,209,255),.30); }
 [data-dedro-alert] { animation: dedro-in 220ms ease both; }
 @keyframes dedro-in { from { opacity: 0; transform: translateY(-3px); } to { opacity: 1; transform: none; } }
 /* Progress bars move to their new value; the chosen tab's icon settles into place. */

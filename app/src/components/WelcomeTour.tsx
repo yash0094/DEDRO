@@ -5,6 +5,7 @@ import { Pressable, Text, View } from 'react-native';
 import { useAuth } from '../lib/auth';
 import { DemoMoney } from './ui';
 import { c, r, sp } from '../theme';
+import { onAccent } from '../lib/modeColours';
 
 const KEY = 'dedro.tour.v1';
 const STEPS: [string, string, string][] = [
@@ -38,7 +39,7 @@ export function WelcomeTour() {
             onPress={() => { if (!on) save({ ...state, ticked: [...state.ticked, id] }); router.push(href as never); }}
             style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, paddingHorizontal: 12, borderRadius: r.sm, backgroundColor: pressed ? c.elevated : c.input })}>
             <View style={{ width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: on ? c.gain : c.amethystBright, backgroundColor: on ? c.gain : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
-              {on ? <Text style={{ color: c.obsidian, fontWeight: '900', fontSize: 13 }}>✓</Text> : null}
+              {on ? <Text style={{ color: onAccent, fontWeight: '900', fontSize: 13 }}>✓</Text> : null}
             </View>
             <Text style={{ color: c.ink, flex: 1, fontWeight: '600' }}>{label}</Text>
             <Text style={{ color: c.faint }}>›</Text>

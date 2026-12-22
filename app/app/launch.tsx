@@ -6,6 +6,7 @@ import { Card, Field, Notice, PageTitle, Screen, Segmented } from '../src/compon
 import { inrShort } from '../src/lib/format';
 import { FORMATION, revenueRange, runwayMonths, startupNeed } from '../src/lib/launch';
 import { c, r, sp } from '../src/theme';
+import { onAccent } from '../src/lib/modeColours';
 
 const KEY = 'dedro.formation';
 const n = (s: string) => { const x = Number(s.replace(/[,\s₹]/g, '')); return Number.isFinite(x) && x >= 0 ? x : 0; };
@@ -46,7 +47,7 @@ export default function Launch() {
             <Pressable key={k} onPress={() => tick(k)} accessibilityRole="checkbox" aria-checked={done.includes(k)}
               style={{ flexDirection: 'row', gap: sp.md, alignItems: 'center', minHeight: 48, paddingVertical: 6 }}>
               <View style={{ width: 22, height: 22, borderRadius: r.sm, borderWidth: 0, borderColor: done.includes(k) ? c.amethyst : c.line, backgroundColor: done.includes(k) ? c.amethyst : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
-                {done.includes(k) ? <Text style={{ color: c.obsidian, fontWeight: '900' }}>✓</Text> : null}</View>
+                {done.includes(k) ? <Text style={{ color: onAccent, fontWeight: '900' }}>✓</Text> : null}</View>
               <Text style={{ color: done.includes(k) ? c.faint : c.ink, flex: 1, lineHeight: 20 }}>{l}</Text>
             </Pressable>))}
         </Card>) : null}

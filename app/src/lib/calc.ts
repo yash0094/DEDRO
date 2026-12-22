@@ -3,6 +3,7 @@ export type Point = { month: string; value: number }; // month = YYYY-MM
 export type Investment = {
   id: string; name: string; category: string; sector: string; stage: string; risk: string; notes: string;
   amount: number; invested_on: string; company_id: string | null; valuations: { valued_on: string; value: number }[];
+  region?: string;
 };
 
 export const inr = (n: number) => '₹' + n.toLocaleString('en-IN', { maximumFractionDigits: 2 });
@@ -38,7 +39,7 @@ export function totals(list: Investment[]) {
 }
 
 /** Share of total value per group (category, sector, stage). Sorted biggest first. */
-export function split(list: Investment[], key: 'category' | 'sector' | 'stage') {
+export function split(list: Investment[], key: 'category' | 'sector' | 'stage' | 'region') {
   const sum = list.reduce((s, i) => s + currentValue(i), 0) || 1;
   const m = new Map<string, number>();
   for (const i of list) m.set(i[key] || 'Other', (m.get(i[key] || 'Other') ?? 0) + currentValue(i));
