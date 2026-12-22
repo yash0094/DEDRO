@@ -43,7 +43,7 @@ Remaining risks: Supabase limits code guesses to 15 a minute per address and tha
 
 ## E. Database
 
-Update **0016** (prelaunch): 6 new tables (complaints, complaint updates, e-mail choices, e-mail outbox, incidents, status checks), new settings columns, 24 functions, two changed functions (`is_admin`, `is_staff`), guests read-only on every new table, every permission written out. It keeps all data and was tested from an empty database and through the update file (`update` suite). File: `step13_update_0016.sql`. The group-chat update moves to **0017** on `ecosystem`.
+Update **0016** (prelaunch): 6 new tables (complaints, complaint updates, e-mail choices, e-mail outbox, incidents, status checks), new settings columns, 24 functions, two changed functions (`is_admin`, `is_staff`), guests read-only on every new table, every permission written out. It keeps all data and was tested from an empty database and through the update file (`update` suite). File: `step14_update_0016_prelaunch.sql`. The group-chat update moves to **0017** on `ecosystem`.
 
 ## F. Test ecosystem (unchanged from this morning, re-run)
 
@@ -89,7 +89,7 @@ Real membership payments, real fundraising or investment, real KYC with a provid
 
 1. [ ] Supabase SQL Editor: run `step11_update.sql` (0007 to 0015). Every line says "done".
 2. [ ] Say **publish** (I merge `readiness` and `prelaunch` into `main`; Render deploys).
-3. [ ] Run `step13_update_0016.sql`. From now on admin tools need the second step.
+3. [ ] Run `step14_update_0016_prelaunch.sql`. From now on admin tools need the second step.
 4. [ ] Sign in as admin, open Admin, set up your authenticator app, add a backup (OPERATIONS 10a).
 5. [ ] Connect an e-mail sender and set the URLs (OPERATIONS 10b).
 6. [ ] Switch on pg_cron and add the GitHub secret for the status history (OPERATIONS 10d).

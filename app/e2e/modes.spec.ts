@@ -11,7 +11,11 @@ const co = (id: string, name: string, extra: Record<string, unknown> = {}) => ({
 const sum = (id: string, extra: Record<string, unknown> = {}) => ({ company_id: id, income: 100000, expense: 40000, receivable: 5000, pipeline: 25000, projects_active: 2, tasks_open: 4, tasks_overdue: 1, team: 3, ...extra });
 const tabs = (page: Page) => page.getByRole('tab');
 // earlier tabs stay mounted underneath the new one, so use the header button of the screen on top (the last one)
-const sw = (page: Page) => page.getByLabel(/Switch mode/).last();
+// With screens loading in parts (app.json asyncRoutes), a newly opened screen can take a moment to appear; wait until its header is the one on top.
+const sw = (page: Page) => ({ click: async () => {
+  await expect.poll(() => page.evaluate(() => { const b = Array.from(document.querySelectorAll('[aria-label*="Switch mode"]')) as HTMLElement[]; const x = b[b.length - 1]; if (!x) return false; const r = x.getBoundingClientRect(); return x.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); })).toBe(true);
+  await page.getByLabel(/Switch mode/).last().click();
+} });
 // the menu of the screen you just left may still be fading out, so always pick inside the open dialog
 const radio = (page: Page, name: RegExp) => page.getByRole('dialog').getByRole('radio', { name });
 const BAR = /^(CORE|CIRCLE|EXPLORE|CREDO|INTEL|DEALS|CAPITAL|PULSE|VENTURE|EXECUTE)$/;
