@@ -68,11 +68,12 @@ Reduced motion is respected from the system and from Appearance. The keyboard fo
 | Older staging suites | pre-launch and experience 11 of 11, every screen 6 of 6, 50 people 24 of 24, journeys 16 of 16, launch 23 of 23 |
 | Every button as 4 kinds of people | 2,862 presses, 1 problem (an empty moment on the first press, about a second after opening; fixed, see the pre-launch report) |
 
+**After joining the second part (this branch, same day):** effect, pre-launch and launch tests 30 of 30, every screen 6 of 6, journeys 16 of 16, 50 people 24 of 24, small code tests 244 of 244, type check clean. The figures in the table above, including every button, are from before the second part; every button was repeated on the second part alone (branch `effects`: 2,440 presses, 0 problems).
+
 ## 8. Outstanding
 
 - Not tested on a real Android phone, Safari or Firefox (needs you; `docs/TEST_CHECKLIST.md`).
 - A phone app build gets the opening, reduced motion, the pop on actions, chart and AI label changes. Depth, shadows, hover light, easing, loading light, dots, buzz and "/" are website-only.
-- The figures in the table above are from before the second part. The second part was tested alone on the live code (branch `effects`, same report there).
 
 ## 9. Preserved
 
