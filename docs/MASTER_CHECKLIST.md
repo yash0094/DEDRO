@@ -9,22 +9,22 @@ Priority 1 is the most urgent.
 
 | Class | Complete | Incomplete | Blocked | Not tested |
 |---|---|---|---|---|
-| REQUIRED FOR DEMO | 12 | 6 | 0 | 2 |
-| REQUIRED FOR PUBLIC LAUNCH | 12 | 14 | 8 | 3 |
-| POST-LAUNCH IMPROVEMENT | 1 | 6 | 2 | 0 |
+| REQUIRED FOR DEMO | 11 | 7 | 0 | 2 |
+| REQUIRED FOR PUBLIC LAUNCH | 13 | 15 | 8 | 3 |
+| POST-LAUNCH IMPROVEMENT | 1 | 7 | 2 | 0 |
 | REQUIRED BEFORE REAL-MONEY FEATURES | 0 | 1 | 3 | 0 |
 
 ## A. The demo on 24 December
 
 | # | Item | Class | Status | Priority | Who | Needs first | Evidence | Done when |
 |---|---|---|---|---|---|---|---|---|
-| 1 | Database update 0007 to 0014 run in Supabase | REQUIRED FOR DEMO | **INCOMPLETE** | 1 | You | Backup | Tested here from every older version, and twice | The last table says done on every line |
+| 1 | Database update 0007 to 0015 run in Supabase (one file, `step11_update.sql`) | REQUIRED FOR DEMO | **INCOMPLETE** | 1 | You | Backup | Tested here from every older version, and twice | The last table says done on every line |
 | 2 | Backup before the update | REQUIRED FOR DEMO | **INCOMPLETE** | 1 | You | — | Tool and restore proven here (`OPERATIONS.md`) | A backup file is on your computer |
 | 3 | Supabase project is awake, not paused | REQUIRED FOR DEMO | **INCOMPLETE** | 1 | You | — | — | The dashboard opens the day before |
 | 4 | 50 test accounts loaded | REQUIRED FOR DEMO | **INCOMPLETE** | 2 | You | Database update | Loaded, used and removed here: 21 of 21 checks | You can sign in as one of them |
 | 5 | Demo script, spare account, screenshots | REQUIRED FOR DEMO | **INCOMPLETE** | 1 | You | Accounts | `DEMO_SCRIPT.md` | You walked through it once with a clock |
-| 6 | Terms page agreed once on each demo account | REQUIRED FOR DEMO | **INCOMPLETE** | 2 | You | New version live | Terms version 2026-12b | The page does not appear on stage |
-| 7 | App is live with all fixes | REQUIRED FOR DEMO | **COMPLETE** | 1 | Claude | Green checks | Render deploy | The site shows the new version |
+| 6 | Terms page agreed once on each demo account | REQUIRED FOR DEMO | **INCOMPLETE** | 2 | You | New version live | Terms version 2026-12c | The page does not appear on stage |
+| 7 | Newest app published (it waits on the branch `readiness`) | REQUIRED FOR DEMO | **INCOMPLETE** | 1 | You say "publish", then Claude | Row 1 | All checks green on `readiness` | The site shows Admin > Rounds |
 | 8 | Emergency plan if something fails on stage | REQUIRED FOR DEMO | **COMPLETE** | 2 | Claude | — | `DEMO_SCRIPT.md` | Written |
 | 9 | AI assistant answers on stage | REQUIRED FOR DEMO | **NOT TESTED** | 3 | You | Functions and key in place | Only the switched-off message was tested | One real question gets an answer, or it is left out |
 
@@ -47,12 +47,12 @@ Priority 1 is the most urgent.
 | 17 | Feed, reactions, comments, shares, polls, reports | REQUIRED FOR DEMO | **COMPLETE** | 1 | Claude | — | 50-account run | Pass |
 | 18 | Communities with owners and moderators | REQUIRED FOR DEMO | **COMPLETE** | 2 | Claude | 0011 | 50-account run | Pass |
 | 19 | Events, tickets, refunds, sold out | REQUIRED FOR DEMO | **COMPLETE** | 1 | Claude | — | 100 people, 30 seats | No seat sold twice |
-| 20 | Ideas, funding rounds, pledges (demo money) | REQUIRED FOR DEMO | **COMPLETE** | 1 | Claude | 0014 | 50-account run | Pass |
+| 20 | Funding rounds: application, review with six points, approval, interest, pledges with demo money | REQUIRED FOR DEMO | **COMPLETE** | 1 | Claude | 0015 | `launch.mjs` 129 checks, `launch.spec.ts` | Pass |
 | 21 | Work & Earn | REQUIRED FOR DEMO | **COMPLETE** | 1 | Claude | — | 50-account run | Pass |
 | 22 | Investor and Founder modes | REQUIRED FOR DEMO | **COMPLETE** | 1 | Claude | — | 96 screens as 6 people | Pass |
-| 23 | Memberships: dates, ending, gift | REQUIRED FOR PUBLIC LAUNCH | **COMPLETE** | 2 | Claude | 0011 | 50-account run | Pass |
+| 23 | Memberships for three kinds: limits, renew, cancel, failed renewal, receipts (all ₹0) | REQUIRED FOR PUBLIC LAUNCH | **COMPLETE** | 2 | Claude | 0015 | `launch.mjs`, 50-account run | Pass |
 | 24 | Notifications for comments, replies, followers, chats, cancelled events, closed rounds | REQUIRED FOR PUBLIC LAUNCH | **COMPLETE** | 1 | Claude | 0014 | `testing.mjs` | Pass |
-| 25 | Admin: people, checks, content, wallets, log, storage warning | REQUIRED FOR DEMO | **COMPLETE** | 1 | Claude | 0011 | `admin.mjs` | Pass |
+| 25 | Admin: people, moderators, checks, rounds, plans, numbers, maintenance, content, wallets, log | REQUIRED FOR DEMO | **COMPLETE** | 1 | Claude | 0015 | `admin.mjs`, `launch.spec.ts` | Pass |
 | 26 | Group chats, private communities, booking approval | POST-LAUNCH IMPROVEMENT | **INCOMPLETE** | 3 | Claude | Your decision | `TEST_REPORT.md` 2D | You say yes to a design |
 | 27 | Founder: HR, payroll, purchasing, stock, approvals | POST-LAUNCH IMPROVEMENT | **INCOMPLETE** | 3 | Claude | After the demo | Database part on branch `phase3-founder-ops` | Screens built and tested |
 | 28 | Phone push messages | POST-LAUNCH IMPROVEMENT | **INCOMPLETE** | 3 | Claude | Phone app | — | A phone shows a message |
@@ -61,7 +61,7 @@ Priority 1 is the most urgent.
 
 | # | Item | Class | Status | Priority | Who | Needs first | Evidence | Done when |
 |---|---|---|---|---|---|---|---|---|
-| 29 | Rules in the database on every table | REQUIRED FOR PUBLIC LAUNCH | **COMPLETE** | 1 | Claude | — | 3,151 checks, 43 attacks | Pass |
+| 29 | Rules in the database on every table | REQUIRED FOR PUBLIC LAUNCH | **COMPLETE** | 1 | Claude | — | {{DB}} checks, 43 attacks, 312 access attempts | Pass |
 | 30 | Security re-check on the live site | REQUIRED FOR PUBLIC LAUNCH | **INCOMPLETE** | 1 | You | Update run | `scripts/live-attack.mjs`, read-only | No open finding |
 | 31 | Independent security test | REQUIRED FOR PUBLIC LAUNCH | **INCOMPLETE** | 1 | Outside expert | Money for it | — | Report without high findings |
 | 32 | Delete my account, download my data | REQUIRED FOR PUBLIC LAUNCH | **COMPLETE** | 1 | Claude | 0011 | API and screen tests | Pass |
@@ -117,6 +117,7 @@ Priority 1 is the most urgent.
 | 62 | Support answers and admin guide | REQUIRED FOR PUBLIC LAUNCH | **COMPLETE** | 2 | Claude | — | `OPERATIONS.md` | Written; you have read it |
 | 63 | Go back to an older version | REQUIRED FOR DEMO | **COMPLETE** | 1 | Claude | — | Branch `checkpoint-2026-12-22`; Render keeps old versions | One click in Render |
 | 64 | Emergency stop for demo money | REQUIRED FOR DEMO | **COMPLETE** | 1 | Claude | 0011 | Screen test | Pass |
+| 74 | Render keeps the app file in the browser (`Cache-Control` for `/_expo/static/*`) | REQUIRED FOR PUBLIC LAUNCH | **INCOMPLETE** | 3 | You | — | The header is in `render.yaml` | A second visit does not download it again |
 | 65 | Render waits for the green checks | REQUIRED FOR PUBLIC LAUNCH | **INCOMPLETE** | 1 | You | — | Today it publishes at once | Setting is on |
 | 66 | First 72 hours watch list | REQUIRED FOR PUBLIC LAUNCH | **COMPLETE** | 2 | Claude | — | `OPERATIONS.md` | Written |
 | 67 | Support person and hours | REQUIRED FOR PUBLIC LAUNCH | **INCOMPLETE** | 2 | You | — | — | Named on the contact page |
@@ -128,6 +129,8 @@ Priority 1 is the most urgent.
 | 68 | Names on all buttons, no sideways scrolling | REQUIRED FOR PUBLIC LAUNCH | **COMPLETE** | 2 | Claude | — | 96 screens, 320 to 1440 pixels | Pass |
 | 69 | Checked by a person who uses a screen reader | REQUIRED FOR PUBLIC LAUNCH | **NOT TESTED** | 2 | You | — | — | Main journeys work |
 | 70 | iPhone, Safari, Firefox | REQUIRED FOR PUBLIC LAUNCH | **NOT TESTED** | 2 | You | — | Only Chrome was tested | Main journeys work |
+| 72 | Long lists open to the end, long chats show the newest message | REQUIRED FOR PUBLIC LAUNCH | **COMPLETE** | 2 | Claude | 0015 | `launch.spec.ts` 12, 13 | Pass |
+| 73 | App loads in parts instead of all at once | POST-LAUNCH IMPROVEMENT | **INCOMPLETE** | 2 | Claude | After the demo | {{BUNDLE}} on the first visit | First visit under 300 KB |
 | 71 | Licences of fonts, icons and packages | REQUIRED FOR PUBLIC LAUNCH | **COMPLETE** | 2 | Claude | — | `LICENCES.md` | No forbidden licence |
 
 ## Scope is frozen

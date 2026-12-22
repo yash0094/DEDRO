@@ -1,6 +1,6 @@
 # Button checklist (test every button on a real phone)
 
-> **22 December 2026:** a program pressed every button on every screen as four kinds of people (2,364 presses, 0 problems) and 50 made-up people used every feature: `TEST_REPORT.md`. This list is for what a program cannot do: a **real phone**, camera, fingerprint, location, Google sign-in. Some names below are older; the bottom tabs are now CORE, CIRCLE, EXPLORE, CREDO.
+> **22 December 2026:** a program pressed every button on every screen as four kinds of people ({{BTN}} presses, {{BTNBAD}} problems) and 50 made-up people used every feature: `TEST_REPORT.md`. This list is for what a program cannot do: a **real phone**, camera, fingerprint, location, Google sign-in. Some names below are older; the bottom tabs are now CORE, CIRCLE, EXPLORE, CREDO.
 
 Tick each box. If something fails, write the screen name and what happened, and send it to me. Do it once as a **guest**, once as a **normal user**, once as the **admin**.
 First run the setup SQL in Supabase (`ADMIN_EMAIL=... bash scripts/make-setup-sql.sh`; it resets the data), then sign in again.
@@ -159,3 +159,13 @@ First run the setup SQL in Supabase (`ADMIN_EMAIL=... bash scripts/make-setup-sq
 - [ ] Research Centre: new note with a kind; it appears under the right filter; delete it
 - [ ] CREDO (Investor mode): set up the investor profile with a category and credentials; the card shows "DEDRO has not checked it"; another member sees the card only if you made it visible
 - [ ] Before 0010 is run: the screens still open, show a plain "needs the database update" message, and deals are added without errors
+
+## Launch readiness (after database update 0015)
+- [ ] Founder: Owner tools > Fundraising: a half-filled round says what is missing; a full one can be sent; the badge changes
+- [ ] Admin > Rounds: six ticks, ask a question, approve; the investor sees the round only after that
+- [ ] Round page: "Who is behind it", "not a recommendation", "I want to know more" without money
+- [ ] Membership: switch, "Renew by itself", cancel, keep, receipts with ₹0, limits table
+- [ ] Admin > Numbers: totals look right; maintenance on and off with a second account open
+- [ ] Reject a company with a reason; the founder reads it and sends it again
+- [ ] Report a person, a company and a comment
+- [ ] A long chat opens at the newest message; "Show earlier messages" works

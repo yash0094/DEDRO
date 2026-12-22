@@ -2,7 +2,7 @@
 
 | Path | What is in it |
 |---|---|
-| `app/app/` | One file per screen (77 files incl. layouts and detail screens) |
+| `app/app/` | One file per screen (98 files incl. layouts and detail screens) |
 | `app/src/components/` | Shared pieces (`ui.tsx`, `kit.tsx`, Wallet, FounderDash, MeetupsSection) |
 | `app/src/lib/` | Logic: Supabase client and error codes, wallet kinds, finance maths, auth |
 | `supabase/migrations/` | The database, as numbered steps (0001 baseline, then one file per change). Each keeps data and refuses a second run |
@@ -13,13 +13,17 @@
 | `supabase/tests/run.mjs` | 342 database attack and logic tests (PGlite) |
 | `supabase/tests/money.mjs` | Random money test: 5 seeds x 400 actions, three money rules checked after every action |
 | **`docs/MASTER_CHECKLIST.md`** | **The one list that decides: what is done, open, blocked, not tested** |
+| **`docs/LAUNCH_READINESS_REPORT.md`** | **Audit, tests, security, performance, missing features and scorecard (22 December)** |
+| `docs/ACCESS_MATRIX.md` | Who may do what, from real attempts (`scripts/staging/access.mjs`) |
 | `docs/TEST_REPORT.md` | What was tested, with real numbers, including the 50 test accounts |
 | `docs/OPERATIONS.md` | Running DEDRO: support, admin, backup, going back, emergency, first 72 hours |
 | `docs/LEGAL_LAUNCH_CHECKLIST.md`, `docs/MUMBAI_MIGRATION.md`, `docs/LICENCES.md`, `docs/AUDIT.md` | Company and law, move to India, licences, audit |
 | `scripts/testers/` | The 50 made-up people: who they are, what they do, how they are loaded and removed |
 | `scripts/bi/`, `DEDRO_BENGALURU_BUSINESS_INTELLIGENCE/` | Business data with sources, and its tools |
 | `scripts/staging/` | The private copy for tests, 100-people test |
-| `supabase/tests/business.mjs`, `testing.mjs`, `admin.mjs`, `update.mjs` | 33, 27, 93 and 11 checks |
+| `supabase/tests/business.mjs`, `testing.mjs`, `admin.mjs`, `update.mjs`, `launch.mjs` | 33, 27, 93, 11 and 129 checks |
+| `app/e2e-staging/launch.spec.ts` | 17 journeys through reviews, memberships, maintenance, moderators, long lists and sessions |
+| `scripts/staging/scale.sql`, `scale.mjs` | Fills the private copy with 1,000 to 100,000 members and times the screens |
 | `docs/BREACH_PLAN.md` | What to do if personal data leaks (72-hour report) |
 | `docs/DATA_RETENTION.md` | How long each kind of data is kept, and how to run the cleanup |
 | `supabase/tests/compliance.mjs` | 22 checks: 18+, download my data, cleanup |

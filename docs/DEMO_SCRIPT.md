@@ -7,7 +7,8 @@
 - [ ] The 50 test accounts are loaded (`step12_test_accounts.sql`) and you copied the password it showed
 - [ ] Three accounts ready: **Admin** (you), **Founder** = Kiran Shetty (`kiran.shetty.t50@example.com`, two companies, one hired person), **Investor** = Aditi Bose (`aditi.bose.t50@example.com`). Spare pair: Bhavna Reddy and Komal Agarwal
 - [ ] Sign in to each once. The Terms page appears one time after this update: agree, so it does not appear on stage
-- [ ] As Kiran, make two things (2 minutes): a paid event (₹500, next week), and a funding round for Tuesday Roast Company with a small target (₹10,000, minimum ₹1,000)
+- [ ] As Kiran, make two things (4 minutes): a paid event (₹500, next week), and a funding round for Tuesday Roast Company with a small target (₹10,000, minimum ₹1,000): Companies > Tuesday Roast Company > Owner tools > Fundraising. Fill in all boxes and press **Send for review**
+- [ ] As Admin: **Admin > Rounds**, tick the six points of that round, **Approve round**. Only then can the investor see it
 - [ ] Nothing else to prepare: wallets, posts, messages and the hired person (Jatin Arora) are there
 - [ ] Walk through the table below once with a clock
 - [ ] Save 6 screenshots (Home, Events ticket, Wallet, Funding round, Admin, Founder page) on the phone as a last resort
@@ -25,8 +26,8 @@ Charge everything. Use your phone's hotspot as a second internet. Open the site 
 | 2:35 | "Target reached: the founder receives it. If not, everybody is refunded." (Founder) | Close round > Wallet |
 | 3:05 | "Work and Earn." (Founder) | Hiring > the hired person > pay ₹1,500 |
 | 3:30 | "A founder runs the company here." | Founder mode: PULSE, then VENTURE |
-| 4:00 | "And we can keep it safe." | Admin > Wallets (point at the emergency switch, do not press) > People > Activity log |
-| 4:35 | "Every rule is enforced in the database and checked by more than 3,500 automatic tests. No real money moves." | Back to CORE |
+| 4:00 | "And we can keep it safe. A person at DEDRO reads every round before anybody sees it." | Admin > Rounds (two are waiting: show the six points) > Numbers > Activity log |
+| 4:35 | "Every rule is enforced in the database and checked by more than 3,000 automatic checks. No real money moves." | Back to CORE |
 | 5:00 | Questions | |
 
 ## If something goes wrong

@@ -20,6 +20,9 @@ services:
         source: /*
         destination: /index.html
     headers:
+      - path: /_expo/static/*          # file names change with every version, so browsers may keep them for a year
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
       - path: /*
         name: X-Frame-Options
         value: DENY

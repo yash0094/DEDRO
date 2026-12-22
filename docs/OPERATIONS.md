@@ -7,12 +7,15 @@ Open DEDRO signed in as an admin, then Menu > Admin.
 
 | Tab | Use it for |
 |---|---|
-| Companies | Approve, approve and verify, or reject new companies |
+| Companies | Approve, approve and verify, or reject new companies. Rejecting needs a reason: the founder reads it, corrects the company and sends it again |
 | KYC | Look at the ID photo (the link lasts 1 minute), approve or reject with a note |
+| Rounds | Read a funding round, open its papers, tick six points, then approve, ask a question or refuse. You cannot review your own company's round: a second admin must |
+| Plans | Prices and limits of the memberships, and practising a failed renewal |
+| Numbers | How many people, how active, what waits for you, database size and errors, and the **maintenance switch** |
 | Wallets | See entries, freeze, unfreeze, reset to ₹0. The **red switch at the top pauses all demo money for everybody** |
-| Reports | Open, release or delete a reported post, then mark resolved |
+| Reports | Reported posts, comments, people, companies and listings: open, release or delete, then mark resolved |
 | Support | Answer people. They get a notification |
-| People | Search, make or remove an admin, pause or resume an account, give a free plan |
+| People | Search, make or remove an admin or a **moderator** (a helper who sees only reports about posts and comments), pause or resume an account, give a free plan |
 | Live content | Verify or take down companies, cancel events (buyers are refunded), delete communities, close funding rounds |
 | Activity log | What every admin did, and what broke in the app. Nobody can edit or delete it |
 | Screen time | Only people who switched sharing on |
@@ -24,7 +27,7 @@ Rules built into the database: every action checks that you are an admin, needs 
 ## 2. Putting out a new version
 1. Changes go to a side branch first (for example `readiness`). GitHub runs all checks. All must be green.
 2. Test on the private staging copy: `bash scripts/staging/up.sh`, `node scripts/staging/journeys.mjs`, then `cd app && npm run staging:build && npm run staging:test`.
-3. Save a backup (section 4). If there is a database step, run it **before** the new app goes live. The app also works when the step has not been run yet: the new parts just stay hidden or say so.
+3. Save a backup (section 4). If there is a database step, switch **maintenance** on (Admin > Numbers), run it **before** the new app goes live, then switch maintenance off. The app also works when the step has not been run yet: the new parts just stay hidden or say so.
 4. Merge to `main`. Render builds it by itself in about 2 minutes. Open the site and try sign-in, Home, Wallet, Events.
 5. Write one line in `docs/CHANGES.md`.
 
@@ -33,7 +36,7 @@ Setting worth changing: Render > dedro > Settings > Auto-Deploy > "After CI Chec
 ## 3. Going back (rollback)
 - **Website:** Render > dedro > Events > find the last good deploy > Rollback. It takes about a minute. Then tell me which version was bad.
 - **Code:** every phase has a safe point on GitHub, for example the branch `checkpoint-2026-12-22`.
-- **Database:** updates only add things, so an older app keeps working on a newer database. To undo a database update we write a new one that reverses it. If data was damaged, restore the backup into a new Supabase project (section 4).
+- **Database:** updates only add things, so an older app keeps working on a newer database. One exception: with update 0015 a new funding round needs a review, and an app from before 22 December has no button to send it in. To undo a database update we write a new one that reverses it. If data was damaged, restore the backup into a new Supabase project (section 4).
 
 ## 4. Backup and restore
 The free Supabase plan has **no automatic backups**. The Pro plan (from $25 a month) keeps daily backups for 7 days (supabase.com/pricing).
@@ -65,6 +68,7 @@ The file lands in the `backups` folder on your computer. It holds personal data:
 | An admin login is stolen | Another admin: People > Remove as admin. No other admin: Supabase > Authentication > Users > that person > ban or reset password |
 | AI does not answer | Everything else keeps working. The AI page says it is resting. Check the Gemini quota in Google AI Studio |
 | Bot check (Cloudflare) is down | Nobody can sign in. People already signed in are fine. Supabase > Authentication > Attack Protection > switch CAPTCHA off for a short time |
+| Something is wrong and people should not save anything | Admin > Numbers > **Switch maintenance on**. People can look around and see your note |
 | Everything must stop | Supabase > Project Settings > Pause project |
 
 ## 6. Support and complaints
