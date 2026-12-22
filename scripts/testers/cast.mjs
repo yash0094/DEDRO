@@ -3,6 +3,7 @@
 const table = (cols, text) => text.trim().split('\n').map((l) => { const v = l.split('|').map((x) => x.trim()); if (v.length !== cols.length) throw new Error(`${cols.length} parts expected: ${l}`); return Object.fromEntries(cols.map((c, i) => [c, v[i]])); });
 export const BATCH = 'T50';
 
+// 20 Members, 15 Investors (10 plus the 5 "multi", who also switched on Founder), 15 Founders.
 // kind: user, founder, investor, multi · plan: free, pro, business · badge: verified, waiting, refused, none · face: full, part (unfinished profile)
 export const PEOPLE = table(['key', 'name', 'kind', 'plan', 'badge', 'face', 'city', 'headline', 'bio', 'skills', 'open', 'school', 'work'], `
 asha | Asha Nambiar | user | free | verified | full | Bengaluru | Chartered accountant for small shops | I help shop owners keep clean books and sleep well in March. | Accounting, GST filing, Tally | Freelance, Mentoring | B.Com, Test College of Commerce | Accountant, Nambiar Books (test)
@@ -150,6 +151,32 @@ paisapath | Lessons in three more languages | 400000 | 1000 | 18 | open | Writer
 harbourpine | A showroom | 800000 | 10000 | 4 | missed | A small showroom so people can try the desks. | komal 30000, devendra 20000
 rainright | Survey team for the monsoon | 300000 | 2000 | 25 | open | Two survey teams for the season when every block calls at once. | ishita 45000, jeevan 5000
 medley | Nurse training room | 1000000 | 10000 | 30 | open | A practice room with beds and dummies, so nurses train before they visit homes. | elina 60000, rohan 40000, gautam 80000
+`);
+// What a founder also has to write before a round can be sent in. use | who pays | risks
+export const ROUND_TEXT = Object.fromEntries(table(['co', 'use', 'pays', 'risks'], `
+leafloop | ₹9 lakh for the press, ₹4 lakh for moulds, ₹2 lakh for wiring and permits. | Food brands and caterers pay per box, every month, in advance of delivery. | A wet season raises the price of dry waste. One customer is a third of our sales.
+tiffintrail | ₹4 lakh deposit, ₹3 lakh stoves and cold room, ₹2 lakh for two months of wages. | Offices pay per desk per month. Cooks are paid weekly from that. | Offices can switch to remote work. A kitchen can fail an inspection.
+minutes | Two engineers for eight months, and a security check by an outside firm. | Teams pay per seat each month. Hospitals would pay by the year. | Bigger companies may add the same feature. Courts decide slowly.
+boxful | 500 tablets, cases and memory cards, bought together. | Schools pay once a year per box, trusts often pay for them. | Tablets can break in transit. School budgets come late.
+mitti | Probes, travel and a season of field staff in four talukas. | Farmer groups pay per test, shops pay for a probe. | One bad monsoon can hide the result of the trial.
+swapnest | Batteries for 40 points, cabinets and insurance. | Riders buy a pass of 30 swaps. Shops get a share of each swap. | Battery prices move. Rules for swap points may change.
+paisapath | Three writers, voice artists and one year of hosting. | Employers pay for half-day workshops. Lessons stay free. | People may not finish lessons. Workshops depend on a few employers.
+harbourpine | Rent and fittings for a small showroom, for one year. | People pay when they order, the rest on delivery. | Rent stays when sales are slow.
+rainright | Two survey teams, one van and tools for five months. | Housing societies pay for a survey, then for the work. | Work stops when it rains hard. Societies decide in yearly meetings.
+medley | Beds, dummies, a trainer and six months of rent. | Families pay per visit, hospitals pay per month. | Trained nurses may leave for hospitals.
+precision | A second CNC lathe, tooling and three months of steel. | Pump and tractor makers pay in 45 days, by the piece. | Steel prices. Two customers are half of our orders.
+kettle | Six people for a year and a move to a bigger server. | Shops pay ₹799 a month. | Shops close often, so we must keep finding new ones.
+beanline | Three kiosks and their first stock. | Offices pay rent for a kiosk, visitors pay for coffee. | If a building empties, the kiosk earns nothing.
+halfload | Two used trucks and tracking devices. | Senders pay per tonne, half before loading. | Fuel prices and empty return trips.
+fifthday | A tax lead and new office for ten people. | Agencies pay every month for closed books. | People trust an accountant they know, so growth is slow.
+`).map((x) => [x.co, x]));
+// Rounds that are not open yet: one for every answer DEDRO can give. state: submitted, under_review, more_info, rejected, draft
+export const REVIEWS = table(['co', 'title', 'goal', 'min', 'days', 'state', 'about', 'note'], `
+precision | A second lathe | 1800000 | 10000 | 40 | submitted | Our one lathe runs two shifts. A second one lets us say yes to the orders we send away. |
+kettle | Shops outside the metros | 4000000 | 25000 | 50 | under_review | We want to open in twelve smaller cities, with one trainer in each. |
+beanline | Three kiosks in tech parks | 1200000 | 10000 | 35 | more_info | Three parks have asked for a kiosk. We need the first three built. | Please say which three parks, and add one line about the rent agreement.
+halfload | Two trucks, money back in a year | 2500000 | 20000 | 30 | rejected | Everybody who joins gets their money back in twelve months, plus a third on top. | A round cannot promise a return. Remove the promise and explain the risks, then send it again.
+fifthday | A tax team | 900000 | 5000 | 60 | draft | Two more people who only do tax, so the bookkeeping team can finish on time. |
 `);
 export const IDEAS = table(['who', 'title', 'category', 'problem', 'solution', 'details', 'needs', 'fans'], `
 nadia | Café kitchen for hire at night | Food and beverage | Café kitchens sit empty from 10 pm, while home bakers have no legal kitchen to use. | Rent the kitchen by the hour at night, with a checklist and a cleaner included. | Customers: home bakers and caterers. Money: hourly rent, shared with the café. Stage: talking to two cafés. | Co-founder, Legal help | kiran, aditi
