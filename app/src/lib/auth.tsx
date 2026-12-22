@@ -2,6 +2,7 @@ import type { Session } from '@supabase/supabase-js';
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { supabase } from './supabase';
 import { warmTabs } from './warm';
+import './webPolish';
 
 export type Profile = {
   id: string; full_name: string; username: string | null; headline: string; bio: string; location: string; website: string;

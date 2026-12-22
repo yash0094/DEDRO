@@ -1,0 +1,54 @@
+import { expect, test } from '@playwright/test';
+import { signIn } from './people';
+
+// The premium experience layer (22 December 2026): the opening, hover light, easing, "/" for Search, and reduced motion.
+const block = /https:\/\/(challenges\.cloudflare|accounts\.google|fonts\.g|android\.clients).*/;
+
+test('the opening shows the mark, the word and the tagline, and closes by itself in about 2.5 seconds', async ({ page }) => {
+  await page.route(block, (r) => r.abort());
+  const t0 = Date.now(); await page.goto('/welcome');
+  await expect(page.getByRole('button', { name: 'Enter DEDRO' })).toBeVisible();
+  await expect(page.getByLabel('The integrated world of business')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Enter DEDRO' })).toHaveCount(0, { timeout: 6000 });
+  const ms = Date.now() - t0; console.log('opening closed after', ms, 'ms');
+  expect(ms).toBeLessThan(4000);   // was about 4.2 s before; includes loading the page
+});
+
+test('tapping the opening enters at once', async ({ page }) => {
+  await page.route(block, (r) => r.abort());
+  await page.goto('/welcome'); await page.getByRole('button', { name: 'Enter DEDRO' }).click({ position: { x: 20, y: 20 } });
+  await expect(page.getByRole('button', { name: 'Enter DEDRO' })).toHaveCount(0, { timeout: 1500 });
+  await page.reload(); await page.waitForTimeout(800);
+  await expect(page.getByRole('button', { name: 'Enter DEDRO' })).toHaveCount(0);   // once per visit
+});
+
+test('with "reduce motion" the opening does not move, and presses do not animate', async ({ browser }) => {
+  const ctx = await browser.newContext({ reducedMotion: 'reduce' }); const page = await ctx.newPage(); await page.route(block, (r) => r.abort());
+  await page.goto('/welcome');
+  await expect(page.getByLabel('The integrated world of business')).toBeVisible();
+  await expect(page.getByText('THE INTEGRATED WORLD OF BUSINESS')).toBeVisible({ timeout: 600 });   // the whole tagline at once, not typed
+  await expect(page.getByRole('button', { name: 'Enter DEDRO' })).toHaveCount(0, { timeout: 6000 });
+  const d = await page.evaluate(() => { const b = document.querySelector('[role=button]') as HTMLElement; return parseFloat(getComputedStyle(b).transitionDuration); });
+  expect(d).toBeLessThan(0.01);
+  await ctx.close();
+});
+
+test('primary buttons light up softly under the pointer; colours ease instead of jumping', async ({ page }) => {
+  await signIn(page, 'member', 'user'); await page.goto('/communities'); await page.waitForTimeout(1500);
+  const btn = page.locator('[data-dedro-glow="1"]').filter({ visible: true }).first();   // "Create a community"
+  await btn.scrollIntoViewIfNeeded();
+  const before = await btn.evaluate((e) => getComputedStyle(e).boxShadow);
+  await btn.hover(); await page.waitForTimeout(400);
+  const after = await btn.evaluate((e) => getComputedStyle(e).boxShadow);
+  expect(before).toBe('none'); expect(after).toContain('rgba(32, 209, 255');
+  expect(await btn.evaluate((e) => getComputedStyle(e).transitionProperty)).toContain('box-shadow');
+});
+
+test('"/" opens Search from anywhere, but not while typing', async ({ page }) => {
+  await signIn(page, 'member', 'user'); await page.goto('/wallet'); await page.waitForTimeout(1500);
+  await page.keyboard.press('/'); await page.waitForTimeout(1200);
+  await expect(page).toHaveURL(/\/search/);
+  await page.goto('/complaints'); await page.waitForTimeout(1200);
+  await page.getByLabel('Short title').fill('ab/c'); await page.waitForTimeout(400);
+  await expect(page).toHaveURL(/\/complaints/); await expect(page.getByLabel('Short title')).toHaveValue('ab/c');
+});

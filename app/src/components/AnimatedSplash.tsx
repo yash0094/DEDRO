@@ -11,6 +11,8 @@ import { LogoMark } from './Logo';
  * It closes by itself a moment after it is ready; a tap closes it at once (and plays the intro sound if
  * sound is on in settings; browsers only allow sound after a tap).
  * Shown once per app launch on phones, and once per browser visit on the website.
+ * About 2.4 seconds in all (December 2026): the mark appears, a light passes through the crystal once, the word and the tagline follow.
+ * With "reduce motion" (Appearance, or the system setting) everything is shown at once, without movement.
  */
 const WORD = 'DEDRO'.split('');
 const TAGLINE = 'THE INTEGRATED WORLD OF BUSINESS';
@@ -51,6 +53,7 @@ export function AnimatedSplash() {
   const spin = useRef(new Animated.Value(0)).current;
   const drift = useRef(new Animated.Value(0)).current;
   const out = useRef(new Animated.Value(1)).current;
+  const sweep = useRef(new Animated.Value(0)).current;   // light passing through the crystal, once
   const closing = useRef(false);
   const motes = useMemo(() => Array.from({ length: 34 }, (_, i) => ({
     x: rnd(i, 1) * W, y: H * (0.45 + rnd(i, 2) * 0.55), size: 2 + rnd(i, 3) * 3, dur: 3800 + rnd(i, 4) * 3800, delay: rnd(i, 5) * 3000, rise: H * (0.25 + rnd(i, 6) * 0.3), v: new Animated.Value(0),
@@ -66,14 +69,15 @@ export function AnimatedSplash() {
       ...motes.map((m) => Animated.loop(Animated.sequence([Animated.delay(m.delay), Animated.timing(m.v, { toValue: 1, duration: m.dur, easing: Easing.out(Easing.quad), useNativeDriver: nd }), Animated.timing(m.v, { toValue: 0, duration: 0, useNativeDriver: nd })]))),
     ];
     loops.forEach((l) => l.start());
+    Animated.sequence([Animated.delay(380), Animated.timing(sweep, { toValue: 1, duration: 950, easing: Easing.inOut(Easing.cubic), useNativeDriver: nd })]).start();
     Animated.sequence([
-      Animated.timing(mark, { toValue: 1, duration: 800, easing: Easing.out(Easing.cubic), useNativeDriver: nd }),
-      Animated.stagger(110, letters.map((v) => Animated.timing(v, { toValue: 1, duration: 420, easing: Easing.out(Easing.quad), useNativeDriver: nd }))),
+      Animated.timing(mark, { toValue: 1, duration: 600, easing: Easing.out(Easing.cubic), useNativeDriver: nd }),
+      Animated.stagger(80, letters.map((v) => Animated.timing(v, { toValue: 1, duration: 360, easing: Easing.out(Easing.quad), useNativeDriver: nd }))),
     ]).start();
     let i = 0;
     let typer: ReturnType<typeof setInterval> | undefined;
-    const startTyping = setTimeout(() => { typer = setInterval(() => { i += 1; setTyped(i); if (i >= TAGLINE.length) { if (typer) clearInterval(typer); setReady(true); } }, 42); }, 1300);
-    const safety = setTimeout(() => { setReady(true); setTyped(TAGLINE.length); }, 4500);
+    const startTyping = setTimeout(() => { typer = setInterval(() => { i += 2; setTyped(Math.min(i, TAGLINE.length)); if (i >= TAGLINE.length) { if (typer) clearInterval(typer); setReady(true); } }, 34); }, 850);
+    const safety = setTimeout(() => { setReady(true); setTyped(TAGLINE.length); }, 3000);
     return () => { loops.forEach((l) => l.stop()); clearTimeout(startTyping); clearTimeout(safety); if (typer) clearInterval(typer); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -83,12 +87,12 @@ export function AnimatedSplash() {
     closing.current = true;
     if (withSound) isVoiceOn().then((on) => { if (on) playIntroSound(); });
     markSeen();
-    Animated.timing(out, { toValue: 0, duration: 450, easing: Easing.in(Easing.quad), useNativeDriver: nd }).start(() => setVisible(false));
+    Animated.timing(out, { toValue: 0, duration: 380, easing: Easing.in(Easing.quad), useNativeDriver: nd }).start(() => setVisible(false));
   }
   // Closes by itself once the tagline is typed and the app has loaded.
   useEffect(() => {
     if (!visible || !ready || loading) return;
-    const t = setTimeout(() => close(false), 1100);
+    const t = setTimeout(() => close(false), 450);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible, ready, loading]);
@@ -119,10 +123,20 @@ export function AnimatedSplash() {
         <Animated.View style={[styles.disc, { width: 230, height: 230, backgroundColor: 'rgba(32,209,255,0.035)' }, pulse(0.7, 1)]} />
         <Animated.View style={[styles.disc, { width: 170, height: 170, backgroundColor: 'rgba(32,209,255,0.055)' }, pulse(0.6, 1)]} />
         <Animated.View style={[styles.disc, { width: 120, height: 120, backgroundColor: 'rgba(32,209,255,0.09)' }, pulse(0.5, 1)]} />
+        <Animated.View style={[styles.disc, { width: 110, height: 110, backgroundColor: 'rgba(32,209,255,0.16)', opacity: sweep.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0, 1, 0] }) }]} />
         {orbit(150, [0, 120, 240], 1, 5)}
         {orbit(200, [60, 200], -1, 4)}
         <Animated.View style={{ opacity: mark, transform: [{ scale: mark.interpolate({ inputRange: [0, 1], outputRange: [0.7, 1] }) }] }}>
           <LogoMark size={76} />
+          {/* refraction: a soft white band and a thin cyan one cross the mark at an angle, inside a circle the size of the mark */}
+          <View pointerEvents="none" style={{ position: 'absolute', left: -6, top: -6, width: 88, height: 88, borderRadius: 44, overflow: 'hidden' }}>
+            <Animated.View style={{ position: 'absolute', top: -30, left: 0, width: 22, height: 150, backgroundColor: 'rgba(255,255,255,0.22)',
+              opacity: sweep.interpolate({ inputRange: [0, 0.15, 0.85, 1], outputRange: [0, 1, 1, 0] }),
+              transform: [{ translateX: sweep.interpolate({ inputRange: [0, 1], outputRange: [-60, 130] }) }, { rotate: '24deg' }] }} />
+            <Animated.View style={{ position: 'absolute', top: -30, left: 0, width: 5, height: 150, backgroundColor: 'rgba(32,209,255,0.55)',
+              opacity: sweep.interpolate({ inputRange: [0, 0.2, 0.9, 1], outputRange: [0, 1, 1, 0] }),
+              transform: [{ translateX: sweep.interpolate({ inputRange: [0, 1], outputRange: [-34, 156] }) }, { rotate: '24deg' }] }} />
+          </View>
         </Animated.View>
       </View>
 

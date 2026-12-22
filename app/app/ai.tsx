@@ -105,9 +105,10 @@ export default function Ai() {
       {msgs.map((m, i) => (
         <View key={i} style={{ alignSelf: m.role === 'user' ? 'flex-end' : 'flex-start', maxWidth: '90%', backgroundColor: m.role === 'user' ? c.amethystDeep : c.surface, borderWidth: 0, borderColor: m.role === 'user' ? c.amethyst : c.lineSubtle, borderRadius: r.md, padding: 14 }}>
           <Text style={{ color: m.role === 'user' ? c.ink : c.muted, lineHeight: 21 }} selectable>{m.role === 'assistant' ? bold(m.content) : m.content}</Text>
+          {m.role === 'assistant' ? <Text style={{ color: c.faint, fontSize: 11, marginTop: 8 }}>AI suggestion · not checked by DEDRO</Text> : null}
         </View>
       ))}
-      {busy ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: sp.md }}><Text style={{ color: c.faint }}>Thinking…</Text><Button title="Stop" size="sm" kind="secondary" onPress={stop} /></View> : null}
+      {busy ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: sp.md }} accessibilityLiveRegion="polite"><Text style={{ color: c.faint }}>Thinking…</Text><Dots /><Button title="Stop" size="sm" kind="secondary" onPress={stop} /></View> : null}
       {!busy && msgs.length > 1 ? <View style={{ flexDirection: 'row', gap: sp.sm }}><Button title="Regenerate" size="sm" kind="secondary" onPress={regenerate} /><Button title="Copy chat" size="sm" kind="secondary" onPress={() => exportChat({ id: chatId, title: '', ws, msgs, at: 0 })} /></View> : null}
       <ErrorText text={err} />
       <Field label={ws === 'documents' ? 'Paste text and your question' : 'Your question'} value={q} onChangeText={setQ} multiline maxLength={4000} />
@@ -136,5 +137,14 @@ export default function Ai() {
       <SectionHeader title="" />
       <Badge label="Gemini via a DEDRO server function; your key never reaches the app" />
     </Screen>
+  );
+}
+
+/** Three small cyan dots that breathe while the answer is written (website: CSS, see webPolish.ts; still with reduced motion). */
+function Dots() {
+  return (
+    <View style={{ flexDirection: 'row', gap: 4 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      {['1', '2', '3'].map((k) => <View key={k} {...({ dataSet: { dedroDot: k } } as object)} style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: c.amethystBright, opacity: 0.6 }} />)}
+    </View>
   );
 }

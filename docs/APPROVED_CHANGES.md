@@ -8,6 +8,8 @@ Format: one line per file, with the file in backticks, what changes, and the dat
 
 - `app/app.json`, 22 December 2026: one build setting, `asyncRoutes` for the website in production, so each screen's program loads when the screen is opened instead of all at once. Nothing on screen changes (no colours, words, icons, names or layout); the phone app is not affected. Asked for in the founder's master prompt of 22 December, 14:54, section 8.5 ("code splitting, lazy loading, dynamic imports").
 
+- `app/src/components/ui.tsx`, 22 December 2026: Button gets one invisible marker (`data-dedro-glow` on primary buttons) so the website can light it softly when the pointer is over it. Its look at rest, its words, sizes and behaviour are unchanged (resting screenshots compared before and after). Asked for in the founder's premium experience prompt of 22 December, 16:27 ("if an enhancement requires modifying an established component, preserve its original behaviour and appearance while adding only the necessary premium interaction layer").
+
 ## Decisions the founder approved on 22 December 2026 (ecosystem plan, used in later phases)
 
 - The placement map in `docs/ECOSYSTEM_PLAN.md`, section 5, as proposed, including the new lines in the More menu.
