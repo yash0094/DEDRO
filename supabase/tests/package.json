@@ -20,7 +20,8 @@
     "admin": "node admin.mjs",
     "update": "node update.mjs",
     "business": "node business.mjs",
-    "testing": "node testing.mjs"
+    "testing": "node testing.mjs",
+    "launch": "node launch.mjs"
   },
   "dependencies": {
     "@electric-sql/pglite": "0.6.3"

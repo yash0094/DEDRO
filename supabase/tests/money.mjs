@@ -6,7 +6,8 @@
 //   3. No balance is ever negative.
 // The money is simulated, but the rules are the ones a real wallet needs. A failure prints the seed, so it can be replayed:
 //   cd supabase/tests && MONEY_SEED=123 node money.mjs        (defaults: 5 seeds x 400 actions; MONEY_SEEDS, MONEY_OPS)
-import { db, U, as, q, val, S, ok } from './harness.mjs';
+import { db, U, as, q, val, S, ok, openRound } from './harness.mjs';
+await db.exec(`update public.entitlements set free_limit = null, pro_limit = null, business_limit = null`);   // plan limits have their own tests (launch.mjs)
 
 const SEEDS = Number(process.env.MONEY_SEEDS || 5), OPS = Number(process.env.MONEY_OPS || 400);
 const FIRST = process.env.MONEY_SEED ? Number(process.env.MONEY_SEED) : 1;
@@ -60,7 +61,7 @@ for (let s = 0; s < SEEDS; s++) {
       else if (roll < 0.44) { name = 'create_event'; const h = pick(['a', 'c']); const id = await as(h, () => val(`insert into public.events (title, starts_at, price_rupees, capacity) values ('Random event', now() + interval '10 days', ${pick([0, 100, 500, 2500, 20000])}, ${rupees(1, 4)}) returning id`)); events.push({ id, host: h }); result = 'ok'; }
       else if (roll < 0.56 && events.length) { name = 'book'; result = await as(who, () => val(`select public.book_event('${pick(events).id}')`)); }
       else if (roll < 0.60 && events.length) { name = 'cancel_event'; const e = pick(events); const r = await as(e.host, () => q(`delete from public.events where id = '${e.id}' returning id`)); if (r.length) events.splice(events.indexOf(e), 1); result = r.length ? 'ok' : 'none'; }
-      else if (roll < 0.64) { name = 'create_round'; const o = pick(owners); const id = await as(o.who, () => val(`insert into public.campaigns (company_id, title, target_rupees, closes_on) values ('${o.co}', 'Random round', ${rupees(5000, 60000)}, '${isoDay(30)}') returning id`)); camps.push({ id, owner: o.who }); result = 'ok'; }
+      else if (roll < 0.64) { name = 'create_round'; const o = pick(owners); const id = await as(o.who, () => val(`insert into public.campaigns (company_id, title, target_rupees, closes_on) values ('${o.co}', 'Random round', ${rupees(5000, 60000)}, '${isoDay(30)}') returning id`)); await openRound(id); camps.push({ id, owner: o.who }); result = 'ok'; }
       else if (roll < 0.76 && camps.length) { name = 'pledge'; result = await as(who, () => val(`select public.pledge_campaign('${pick(camps).id}', ${rupees(500, 30000)}, '')`)); }
       else if (roll < 0.80 && camps.length) { name = 'withdraw_pledge'; result = await as(who, () => val(`select public.withdraw_pledge('${pick(camps).id}')`)); }
       else if (roll < 0.86 && camps.length) { name = 'close_round'; const c = pick(camps); result = await as(c.owner, () => val(`select public.close_campaign('${c.id}')`)); }

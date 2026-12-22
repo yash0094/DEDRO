@@ -1,4 +1,4 @@
-import { db, U, S, as, q, ok, blocked, val } from './harness.mjs';
+import { db, U, S, as, q, ok, blocked, val, openRound } from './harness.mjs';
 
 // Reset
 ok('reset removed old table', (await q(`select 1 from pg_tables where schemaname='public' and tablename='old_stuff'`)).length === 0);
@@ -84,7 +84,7 @@ await blocked('add valuation to someone else', () => as('b', async () => { const
 await blocked('bad watchlist symbol', () => as('a', () => q(`insert into public.watchlist (symbol) values ('drop table')`)));
 
 // Capital, marketplace, partnerships
-const camp = await as('a', () => val(`insert into public.campaigns (company_id, title, target_rupees, closes_on) values ('${coA}', 'Seed round', 5000000, '2027-03-01') returning id`));
+const camp = await as('a', () => val(`insert into public.campaigns (company_id, title, target_rupees, closes_on) values ('${coA}', 'Seed round', 5000000, '2027-03-01') returning id`)); await openRound(camp);
 await as('b', () => q(`select public.wallet_add(100000)`));
 ok('pledge holds demo money', (await as('b', () => val(`select public.pledge_campaign('${camp}', 25000, 'in')`))) === 'ok');
 ok('other investors cannot see who pledged', (await as('c', () => q(`select * from public.campaign_interests`))).length === 0);
@@ -435,17 +435,17 @@ ok('withdraw refunds the held money', (await as('b', () => val(`select public.wi
 ok('pledge again then close below target refunds', (await as('b', () => val(`select public.pledge_campaign('${camp}', 25000, 'again')`))) === 'ok' && (await as('a', () => val(`select public.close_campaign('${camp}')`))) === 'ok_refunded' && (await bal('b')) === bP + 2500000 && (await val(`select settled from public.campaign_interests where user_id='${U.b}' and campaign_id='${camp}'`)) === 'refunded');
 ok('closed round takes no pledge', (await as('c', () => val(`select public.pledge_campaign('${camp}', 20000, '')`))) === 'round_closed');
 ok('refunded pledge is not counted', (await as('c', () => val(`select interested from public.campaign_progress('${camp}')`))) == 0);
-const camp2 = await as('a', () => val(`insert into public.campaigns (company_id, title, target_rupees, closes_on) values ('${coA}', 'Bridge', 10000, '${new Date(Date.now() + 40 * 86400000).toISOString().slice(0, 10)}') returning id`));
+const camp2 = await as('a', () => val(`insert into public.campaigns (company_id, title, target_rupees, closes_on) values ('${coA}', 'Bridge', 10000, '${new Date(Date.now() + 40 * 86400000).toISOString().slice(0, 10)}') returning id`)); await openRound(camp2);
 const aBefore = await bal('a');
 ok('pledge to a small round', (await as('b', () => val(`select public.pledge_campaign('${camp2}', 10000, '')`))) === 'ok');
 ok('round that reached its target is full', (await as('c', () => val(`select public.pledge_campaign('${camp2}', 10000, '')`))) === 'round_full');
 ok('closing at target pays the company', (await as('a', () => val(`select public.close_campaign('${camp2}')`))) === 'ok' && (await bal('a')) === aBefore + 1000000 && (await val(`select settled from public.campaign_interests where campaign_id='${camp2}'`)) === 'released');
 ok('released money cannot be withdrawn', (await as('b', () => val(`select public.withdraw_pledge('${camp2}')`))) === 'round_closed');
-const camp3 = await as('a', () => val(`insert into public.campaigns (company_id, title, target_rupees, closes_on) values ('${coA}', 'Removed', 5000000, '${new Date(Date.now() + 40 * 86400000).toISOString().slice(0, 10)}') returning id`));
+const camp3 = await as('a', () => val(`insert into public.campaigns (company_id, title, target_rupees, closes_on) values ('${coA}', 'Removed', 5000000, '${new Date(Date.now() + 40 * 86400000).toISOString().slice(0, 10)}') returning id`)); await openRound(camp3);
 const bQ = await bal('b'); await as('b', () => val(`select public.pledge_campaign('${camp3}', 10000, '')`));
 await as('a', () => q(`delete from public.campaigns where id='${camp3}'`));
 ok('removing a round refunds what is held', (await bal('b')) === bQ);
-const campOld = await as('a', () => val(`insert into public.campaigns (company_id, title, target_rupees, closes_on) values ('${coA}', 'Late', 50000, current_date) returning id`));
+const campOld = await as('a', () => val(`insert into public.campaigns (company_id, title, target_rupees, closes_on) values ('${coA}', 'Late', 50000, current_date) returning id`)); await openRound(campOld);
 await db.exec(`update public.campaigns set closes_on = current_date - 1 where id='${campOld}'`);
 ok('a round past its date takes no pledge', (await as('b', () => val(`select public.pledge_campaign('${campOld}', 10000, '')`))) === 'round_closed');
 

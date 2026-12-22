@@ -40,3 +40,6 @@ if (process.env.DEMO_SEED) {
   const { loadInto } = await import('../../scripts/demo/load.mjs');
   await loadInto(async (sql, p) => (await db.query(sql, p)).rows, { scale: Number(process.env.DEMO_SEED), log: () => {} });
 }
+
+/** Stands for "an admin read this round and approved it" (the review itself is tested in launch.mjs). */
+export const openRound = async (id) => { await db.query(`update public.campaigns set review_status = 'approved' where id = $1`, [id]); return id; };

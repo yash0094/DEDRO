@@ -1,6 +1,7 @@
 // DEDRO investor workspace tests (migration 0010): portfolios, cash flows, research notes, deal pipeline, notes and history.
 // Run: cd supabase/tests && node workspace.mjs
-import { db, U, as, q, val, S, ok, blocked } from './harness.mjs';
+import { db, U, as, q, val, S, ok, blocked, openRound } from './harness.mjs';
+await db.exec(`update public.entitlements set free_limit = null, pro_limit = null, business_limit = null`);   // plan limits have their own tests (launch.mjs)
 
 const money = (n) => Number(n);
 
@@ -8,7 +9,7 @@ const money = (n) => Number(n);
 const CO = await as('a', () => val(`insert into public.companies (name, industry, status, verified) values ('Orbit Labs', 'Tech', 'approved', true) returning id`));
 await as('admin', () => q(`update public.companies set status='approved', verified=true where id='${CO}'`));
 const HIDDEN = await as('a', () => val(`insert into public.companies (name, industry) values ('Secret Stealth', 'Tech') returning id`)); // stays pending: only a can see it
-const CAMP = await as('a', () => val(`insert into public.campaigns (company_id, title, target_rupees, closes_on) values ('${CO}', 'Seed round', 5000000, '2027-06-01') returning id`));
+const CAMP = await as('a', () => val(`insert into public.campaigns (company_id, title, target_rupees, closes_on) values ('${CO}', 'Seed round', 5000000, '2027-06-01') returning id`)); await openRound(CAMP);
 
 // ---- Portfolios ----
 const P1 = await as('b', () => val(`insert into public.portfolios (name, kind) values ('Long term', 'personal') returning id`));

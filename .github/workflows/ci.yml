@@ -70,6 +70,10 @@ jobs:
       - name: Tests from the 50-account run (notifications, photos, batch removal)
         working-directory: supabase/tests
         run: node testing.mjs
+
+      - name: Launch readiness (reviewed rounds, membership limits, maintenance, moderators)
+        working-directory: supabase/tests
+        run: node launch.mjs
       - name: Demo data (load, integrity, privacy rules, wipe)
         working-directory: supabase/tests
         run: |

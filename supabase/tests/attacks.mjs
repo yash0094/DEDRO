@@ -1,6 +1,6 @@
 // DEDRO attack suite. Each attack is something a real attacker would try. "Defended" = the attack was refused or had no effect.
 // Runs on a throw-away copy of the real schema (never on the live database). Run: cd supabase/tests && node attacks.mjs
-import { db, U, S, as, q, val } from './harness.mjs';
+import { db, U, S, as, q, val, openRound } from './harness.mjs';
 
 const results = [];
 async function attack(id, owasp, name, fn) {
@@ -111,7 +111,7 @@ await attack(37, 'A06', 'Spend more than the balance, or spend from a frozen wal
   await as('admin', () => q(`select public.admin_set_frozen('${U.b}', false, 'test')`)); return r !== 'ok' && f !== 'ok';
 });
 await attack(38, 'A06', 'Pledge or ticket abuse: negative pledge, someone else\'s pledge, closing a campaign you do not own', async () => {
-  const camp = await as('a', () => val(`insert into public.campaigns (company_id, title, summary, target_rupees, min_ticket, closes_on) values ('${co}', 'Round', 'A round of funding', 1000000, 1000, '2027-06-01') returning id`)).catch(() => null);
+  const camp = await as('a', () => val(`insert into public.campaigns (company_id, title, summary, target_rupees, min_ticket, closes_on) values ('${co}', 'Round', 'A round of funding', 1000000, 1000, '2027-06-01') returning id`)).catch(() => null); await openRound(camp);
   if (!camp) return 'could not create campaign in test';
   const neg = await as('b', () => val(`select public.pledge_campaign('${camp}', -1000)`)).catch(() => 'err');
   const cl = await as('b', () => val(`select public.close_campaign('${camp}')`)).catch(() => 'err');

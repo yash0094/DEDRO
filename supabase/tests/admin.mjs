@@ -1,6 +1,6 @@
 // DEDRO admin and safety tests (migration 0011): roles, paused accounts, money pause, activity log, moderators, membership dates, error log, files.
 // Run: cd supabase/tests && node admin.mjs
-import { db, U, as, q, val, S, ok, blocked, refused } from './harness.mjs';
+import { db, U, as, q, val, S, ok, blocked, refused, openRound } from './harness.mjs';
 const one = (who, sql) => as(who, async () => { const r = await q(sql); return r.length ? Object.values(r[0])[0] : null; });
 const n = async (who, sql) => Number(await one(who, sql));
 const logs = async (action) => Number(await val(`select count(*) from public.admin_log where action='${action}'`));
@@ -56,7 +56,7 @@ const co = await one('c', `insert into public.companies (name, industry) values 
 await as('c', () => q(`select public.wallet_open('User C')`));
 const ev = await one('c', `insert into public.events (title, starts_at, venue, price_rupees) values ('Paid talk', now() + interval '5 days', 'Hall', 100) returning id`);
 ok('b buys a ticket before the pause', (await one('b', `select public.book_event('${ev}')`)) === 'ok');
-const round = await one('c', `insert into public.campaigns (company_id, title, target_rupees, min_ticket, closes_on) values ('${co}', 'Round', 100000, 1000, current_date + 10) returning id`);
+const round = await one('c', `insert into public.campaigns (company_id, title, target_rupees, min_ticket, closes_on) values ('${co}', 'Round', 100000, 1000, current_date + 10) returning id`); await openRound(round);
 ok('b pledges before the pause', (await one('b', `select public.pledge_campaign('${round}', 100000)`)) === 'ok');
 ok('a member cannot pause money', (await one('a', `select public.admin_set_demo_money(false, 'test')`)) === 'not allowed');
 ok('a reason is needed', (await one('admin', `select public.admin_set_demo_money(false, '')`)) === 'reason_required');
@@ -101,9 +101,9 @@ ok('the owner removes the role again', (await one('a', `select public.set_commun
 // ---- 8. Membership dates ----
 ok('choosing Pro runs 30 days and costs nothing', (await one('a', `select public.set_plan('pro')`)) === 'ok' && (await val(`select (expires_at between now() + interval '29 days' and now() + interval '31 days' and amount_rupees = 0)::text from public.membership_history where user_id='${U.a}' order by id desc limit 1`)) === 'true');
 ok('renewing too early is refused', (await one('a', `select public.set_plan('pro')`)) === 'renew_later');
-await db.exec(`update public.membership_history set expires_at = now() + interval '3 days' where user_id='${U.a}'`);
+await db.exec(`update public.subscriptions set period_end = now() + interval '3 days' where user_id='${U.a}'`);
 ok('renewing in the last week adds 30 days to the end', (await one('a', `select public.set_plan('pro')`)) === 'ok' && (await val(`select (expires_at > now() + interval '32 days')::text from public.membership_history where user_id='${U.a}' order by id desc limit 1`)) === 'true');
-await db.exec(`update public.membership_history set expires_at = now() - interval '1 hour' where user_id='${U.a}'`);
+await db.exec(`update public.subscriptions set period_end = now() - interval '1 hour' where user_id='${U.a}'`);
 ok('after the last day the plan goes back to Member', (await one('a', `select public.my_membership()`)).plan === 'free' && (await val(`select plan from public.profiles where id='${U.a}'`)) === 'free' && (await val(`select source from public.membership_history where user_id='${U.a}' order by id desc limit 1`)) === 'ended');
 ok('looking again changes nothing more', (await one('a', `select public.my_membership()`)).plan === 'free' && (await n('a', `select count(*) from public.membership_history where source='ended'`)) === 1);
 await db.exec(`select set_config('dedro.plan_change','on',false); update public.profiles set plan='business' where id='${U.c}'; select set_config('dedro.plan_change','',false)`);
@@ -112,7 +112,7 @@ await blocked('dates cannot be written by hand', () => as('a', async () => { con
 await blocked('the internal function is closed', () => as('a', () => q(`select public.membership_set('${U.a}', 'business', null, 'self', '')`)));
 ok('members cannot give free plans', (await one('a', `select public.admin_set_plan('${U.a}', 'pro', 90, 'me please')`)) === 'not allowed');
 ok('an admin gives a complimentary plan, logged', (await one('admin', `select public.admin_set_plan('${U.b}', 'pro', 90, 'Beta tester')`)) === 'ok' && (await one('b', `select public.my_membership()`)).source === 'admin' && (await logs('set_plan')) === 1);
-await db.exec(`update public.membership_history set expires_at = now() - interval '1 day' where user_id='${U.b}'`); const pr = await one('admin', 'select public.purge_old_data()');
+await db.exec(`update public.subscriptions set period_end = now() - interval '1 day' where user_id='${U.b}'`); const pr = await one('admin', 'select public.purge_old_data()');
 ok('the clean-up button ends old plans too and still reports watch rows', pr.ended_plans === 1 && 'old_watch_rows' in pr && (await val(`select plan from public.profiles where id='${U.b}'`)) === 'free');
 
 // ---- 9. Error log ----
@@ -132,7 +132,7 @@ await blocked('a very large total is refused', async () => { await put('c', 'mot
 const vp = await one('c', `insert into public.posts (body, topic, format, video_path, duration_s) values ('Clip', 'business', 'video', '${U.c}/v.mp4', 10) returning id`); await as('admin', () => q(`delete from public.posts where id='${vp}'`));
 ok('the admin who removes a post can remove its file as well', (await as('admin', () => q(`delete from storage.objects where name='${U.c}/v.mp4' returning id`))).length === 1);
 ok('but not other files', (await as('admin', () => q(`delete from storage.objects where name='${U.c}/kyc/id.png' returning id`))).length === 0);
-const r2 = await one('c', `insert into public.campaigns (company_id, title, target_rupees, min_ticket, closes_on) values ('${co}', 'Second', 900000, 1000, current_date + 10) returning id`); await as('b', () => q(`select public.pledge_campaign('${r2}', 5000)`)); const bb = Number(await val(`select balance_paise from public.wallets where user_id='${U.b}'`));
+const r2 = await one('c', `insert into public.campaigns (company_id, title, target_rupees, min_ticket, closes_on) values ('${co}', 'Second', 900000, 1000, current_date + 10) returning id`); await openRound(r2); await as('b', () => q(`select public.pledge_campaign('${r2}', 5000)`)); const bb = Number(await val(`select balance_paise from public.wallets where user_id='${U.b}'`));
 ok('deleting an account works with today\'s Supabase file rule', (await one('c', 'select public.delete_my_account()')) === 'ok' && Number(await val(`select count(*) from auth.users where id='${U.c}'`)) === 0 && Number(await val(`select count(*) from storage.objects where name like '${U.c}/%'`)) === 0);
 ok('and money held in that person\'s funding round goes back to the investor', Number(await val(`select balance_paise from public.wallets where user_id='${U.b}'`)) === bb + 500000);
 await blocked('a plain SQL delete on files is still refused for everyone', async () => { await db.exec(`insert into storage.objects (bucket_id, name) values ('public-media', 'x/y.png')`); await db.exec(`delete from storage.objects`); });
