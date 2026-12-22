@@ -2,19 +2,23 @@
 
 Everything here was run on a **private copy** of DEDRO: a real Postgres database, the real API program, the real app in a real browser. It was **not** run on your live Supabase project, which cannot be reached from the workspace.
 
-## 1. In one table
+## 1. In one table (updated in the evening run of 22 December, after the launch-readiness work)
 
 | Test | Checks | Passed | Failed |
 |---|---|---|---|
-| Database rules (17 suites) | 3,151 | 3,151 | 0 |
+| Database rules (18 suites) | 3,294 | 3,294 | 0 |
 | Small code tests | 244 | 244 | 0 |
 | Screen tests with a pretend server | 70 | 70 | 0 |
-| Whole journeys through the API | 124 | 124 | 0 |
-| Whole journeys by tapping the screens | 41 | 41 | 0 |
-| 50 made-up people using every feature | 3,849 actions | 3,849 | 0 |
+| Whole journeys through the API | 128 | 128 | 0 |
+| Who may do what (real attempts, `ACCESS_MATRIX.md`) | 312 | 312 | 0 |
+| Whole journeys by tapping the screens | 58 | 58 | 0 |
+| 50 made-up people using every feature | 4,015 actions | 4,015 | 0 |
 | Load, check and remove the 50 people | 21 | 21 | 0 |
-| Every button on every screen, as 4 kinds of people | 2,364 presses | 2,364 | 0 |
-| Every screen (96) as 6 of the 50 people | 576 screens | 576 | 0 |
+| Every button on every screen, as 4 kinds of people | 2,990 presses | 2,990 | 0 |
+| Every screen (96) as 12 people | 1,152 screens | 1,152 | 0 |
+| 100 people at the same moment | 4,020 calls | 4,020 | 0 |
+
+**Correction:** the first version of this report said the button test made 2,364 presses with 0 problems. The real result of that run was 2,429 presses and 2 problems (the Archive page was missing from the older build). The row above is the new run on the new build.
 
 "Failed 0" is the state **after** the fixes. What went wrong first is in section 4.
 
@@ -25,11 +29,11 @@ Everything here was run on a **private copy** of DEDRO: a real Postgres database
 | | |
 |---|---|
 | Created | 50 |
-| By kind | 20 members, 15 founders, 10 investors, 5 with all three modes |
+| By kind | 20 members, 15 investors (5 of them also switched on Founder), 15 founders |
 | By plan | 26 Member, 14 Pro, 10 Business |
 | Full profiles / unfinished | 45 / 5 |
 | Verified / waiting / refused / not asked | 22 / 2 / 2 / 24 |
-| Special cases | 1 paused account, 1 frozen wallet, 1 reset wallet, 2 ended plans, 3 plans ending within 3 days, 1 free plan from the admin, 1 hidden investor profile |
+| Special cases | 1 paused account, 1 frozen wallet, 1 reset wallet, 2 ended plans, 3 plans ending within 3 days, 3 renewing by themselves, 1 failed renewal, 1 cancelled to its last day, 1 going down from Business to Pro, 1 free plan from the admin, 1 hidden investor profile, 1 company refused with a reason |
 
 Your list names five plans (Access, Plus, Premium, Elite, Signature). **DEDRO has three: Member, Pro, Business.** You also asked for no new plans, so the three real ones were used.
 
@@ -43,11 +47,11 @@ Your list names five plans (Access, Plus, Premium, Elite, Signature). **DEDRO ha
 | Communities | 10, with 161 members | Discussions and replies | 63 |
 | Companies | 20 (17 approved, 2 waiting, 1 rejected) | Products and services | 17 |
 | Events | 12 | Bookings | 132 |
-| Ideas | 10, with 21 interested | Funding rounds | 10, with 29 pledges |
+| Ideas | 10, with 21 interested | Funding rounds | 15: 10 public with 29 pledges, and 1 each draft, sent, being read, question asked, refused; 8 "want to know more" |
 | Investor deals | 43, with 129 checks | Practice investments | 45 |
 | Jobs | 20 | Applications | 33 |
-| Private messages | 93 | Notifications | 1,015 |
-| Simulated money movements | 294 | All records | about 4,800 |
+| Private messages | 93 | Notifications | 1,039 |
+| Simulated money movements | 294 | All records | 4,920 |
 
 **C. Features**
 

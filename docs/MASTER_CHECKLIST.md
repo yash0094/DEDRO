@@ -61,7 +61,7 @@ Priority 1 is the most urgent.
 
 | # | Item | Class | Status | Priority | Who | Needs first | Evidence | Done when |
 |---|---|---|---|---|---|---|---|---|
-| 29 | Rules in the database on every table | REQUIRED FOR PUBLIC LAUNCH | **COMPLETE** | 1 | Claude | — | {{DB}} checks, 43 attacks, 312 access attempts | Pass |
+| 29 | Rules in the database on every table | REQUIRED FOR PUBLIC LAUNCH | **COMPLETE** | 1 | Claude | — | 3,294 checks, 43 attacks, 312 access attempts | Pass |
 | 30 | Security re-check on the live site | REQUIRED FOR PUBLIC LAUNCH | **INCOMPLETE** | 1 | You | Update run | `scripts/live-attack.mjs`, read-only | No open finding |
 | 31 | Independent security test | REQUIRED FOR PUBLIC LAUNCH | **INCOMPLETE** | 1 | Outside expert | Money for it | — | Report without high findings |
 | 32 | Delete my account, download my data | REQUIRED FOR PUBLIC LAUNCH | **COMPLETE** | 1 | Claude | 0011 | API and screen tests | Pass |
@@ -130,7 +130,7 @@ Priority 1 is the most urgent.
 | 69 | Checked by a person who uses a screen reader | REQUIRED FOR PUBLIC LAUNCH | **NOT TESTED** | 2 | You | — | — | Main journeys work |
 | 70 | iPhone, Safari, Firefox | REQUIRED FOR PUBLIC LAUNCH | **NOT TESTED** | 2 | You | — | Only Chrome was tested | Main journeys work |
 | 72 | Long lists open to the end, long chats show the newest message | REQUIRED FOR PUBLIC LAUNCH | **COMPLETE** | 2 | Claude | 0015 | `launch.spec.ts` 12, 13 | Pass |
-| 73 | App loads in parts instead of all at once | POST-LAUNCH IMPROVEMENT | **INCOMPLETE** | 2 | Claude | After the demo | {{BUNDLE}} on the first visit | First visit under 300 KB |
+| 73 | App loads in parts instead of all at once | POST-LAUNCH IMPROVEMENT | **INCOMPLETE** | 2 | Claude | After the demo | 2.4 MB on the first visit | First visit under 300 KB |
 | 71 | Licences of fonts, icons and packages | REQUIRED FOR PUBLIC LAUNCH | **COMPLETE** | 2 | Claude | — | `LICENCES.md` | No forbidden licence |
 
 ## Scope is frozen
