@@ -18,8 +18,10 @@ await db.exec(`update public.profiles set username = 'user_a' where id = '${U.a}
                update public.profiles set role = 'admin' where id = '${U.admin}';`);
 
 export const S = { pass: 0, fail: 0 };
-export const as = async (who, fn) => {
-  const claims = who === 'anon' ? { role: 'anon' } : { sub: U[who], role: 'authenticated', is_anonymous: who === 'g' };
+// Everybody signs in with the second step done (aal2), as admins must since update 0016; asLevel(who, 'aal1', fn) tries the password-only sign-in.
+export const as = async (who, fn) => asLevel(who, 'aal2', fn);
+export const asLevel = async (who, aal, fn) => {
+  const claims = who === 'anon' ? { role: 'anon' } : { sub: U[who] ?? who, role: 'authenticated', is_anonymous: who === 'g', aal };
   await db.exec(`reset role; select set_config('request.jwt.claims', '${JSON.stringify(claims)}', false); set role ${who === 'anon' ? 'anon' : 'authenticated'};`);
   try { return await fn(); } finally { await db.exec(`reset role; select set_config('request.jwt.claims', '', false);`); }
 };

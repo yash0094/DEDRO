@@ -102,6 +102,7 @@ The file lands in the `backups` folder on your computer. It holds personal data:
 | Cloudflare Turnstile | Bot check | See section 5 | Secret: Supabase. Site key is public |
 | Google Gemini | AI answers | AI page says it is resting | Supabase > Edge Functions > Secrets |
 | Razorpay | **Not connected.** Nothing in DEDRO can take a payment | - | - |
+| E-mail service (for example Resend) | **Not connected yet** (section 10b). E-mails wait on the list | E-mails wait and are tried again | Supabase > Edge Functions > Secrets |
 | GitHub | Code and checks | No new versions | - |
 
 Check once a year: who can open each dashboard, two-step sign-in is on for all of them, and no old keys are left.
@@ -114,3 +115,40 @@ Check once a year: who can open each dashboard, two-step sign-in is on for all o
 | Production | A **new** Supabase project (Mumbai) | Real people only | Not made yet |
 
 Safety: staging refuses any database that is not on this computer. The demo loader and the wipe touch only rows marked `is_demo`, and refuse to run when the database is marked as production (`app_settings.environment`). Never copy the demo database into production.
+
+## 10. Before launch: second step, e-mail, complaints, status (update 0016)
+
+### 10a. Admin second sign-in step (authenticator app)
+After update 0016 an admin who signs in with the password only has **no admin powers** (the database checks it, not the screen). The Admin page then shows only "Second sign-in step".
+- [ ] Sign in as admin, open Admin, press **Set up an authenticator app**, scan the code with Google Authenticator, Microsoft Authenticator or your password manager, type the 6-digit code, press **Turn it on**.
+- [ ] Add a **backup app** (a second phone or a password manager) in Security > Second sign-in step.
+- [ ] Every other admin does the same. Admin > Status is not needed for this; Security shows "On · signed in with it".
+- Wrong codes: after 5 wrong codes in 15 minutes the app makes the person wait 15 minutes, and each attempt is in the Activity log (second_step_*). Supabase itself allows at most 15 code attempts per minute per address, bursts up to 30, and this cannot be changed (Supabase docs, Auth rate limits). A stricter limit per person on the server needs Supabase's "MFA verification hook"; check whether your plan has it before relying on it.
+- **Lost every phone** (recovery): sign in to the Supabase dashboard (protect that account with its own two-step sign-in), SQL Editor, run
+  `delete from auth.mfa_factors where user_id = (select id from auth.users where email = 'YOUR-ADMIN-EMAIL');`
+  then sign in to DEDRO again and set up a new app. Write down in the Activity log why you did it.
+- Switching the rule off (only in an emergency, only in the SQL Editor): `update public.app_settings set admin_second_step = false;` and back on with `true`. There is no button for it on purpose.
+
+### 10b. E-mail
+DEDRO puts important e-mails on a list (Admin > Status shows how many wait). Nothing is sent until you connect an e-mail service. Test accounts (example.com, staging.test, demo data) never get e-mails.
+- [ ] Supabase > Authentication > Emails > SMTP: connect a real sender (for example Resend; it has a free plan) so sign-up and password e-mails are not limited to **2 per hour** (Supabase's built-in sender).
+- [ ] Supabase > Authentication > Email Templates: paste the five files in `supabase/email-templates/` (the subject is on the first line of each file).
+- [ ] Supabase > Authentication > URL Configuration: Site URL `https://dedro.onrender.com`, Redirect URLs `https://dedro.onrender.com/reset-password` and `https://dedro.onrender.com/**`.
+- [ ] E-mails from DEDRO itself: deploy the function (`supabase functions deploy send-email --no-verify-jwt`), then add the Supabase secrets `RESEND_API_KEY`, `EMAIL_FROM` (for example `DEDRO <hello@your-domain>`, a domain you verified at the e-mail service), `SEND_EMAIL_SECRET` (a long random word) and `SITE_URL`.
+- [ ] Run it every 5 minutes: Supabase > Integrations > Cron, new job, HTTP request to `https://zjcppkxbucjyitfaeeil.supabase.co/functions/v1/send-email`, header `Authorization: Bearer <SEND_EMAIL_SECRET>`.
+- First try it with the secret `EMAIL_MODE=sandbox`: it marks e-mails as done without sending, so you can see the list move. Then remove that secret.
+- If sending fails it tries again after 5, 10, 20 and 40 minutes, then marks the e-mail "failed" (Admin > Status counts them). The same thing is never put on the list twice.
+
+### 10c. Complaints and the grievance officer
+- People make complaints on the Complaints page (from Contact, or Security). Each gets a number like DED-2026-000001, a time to answer (24 hours) and a time to resolve (15 days). If DEDRO does not solve it in time, or the person is not happy, they can escalate it.
+- Admin > Complaints: open one, choose a status, write the answer (the person reads it and gets an e-mail) or a team note (only admins see it).
+- [ ] Fill in the **grievance officer** in Admin > Complaints only with a real, named person a lawyer has confirmed. Until then the pages say the officer is being appointed.
+- [ ] Ask the lawyer about: the 24-hour and 15-day times, a faster time for some removal requests (72 hours in the 2022 changes to the IT Rules), and telling people they can appeal to the Grievance Appellate Committee within 30 days. Change the times in Admin > Complaints if needed.
+
+### 10d. Status and monitoring
+- Admin > Status: **Check now** measures the website, the server, sign-in and files from your device and saves the times; **Run the inside checks** looks at database space, file space and app errors. It also shows errors, sign-ins, e-mails waiting and late complaints, 14 days of history, and incidents.
+- Incidents: **Report an incident** when something is wrong. Public ones show on the Contact page while open and for 14 days after.
+- Every signed-in person's app also reports once how long the server took to answer (at most once per 10 minutes per person), so Admin > Status shows typical and slow times.
+- [ ] Inside checks every 10 minutes: Supabase > Database > Extensions, switch on `pg_cron`, then in the SQL Editor run `select cron.schedule('dedro-status-checks', '*/10 * * * *', 'select public.run_status_checks()');`
+- [ ] Outside checker with alerts: the GitHub workflow "Status check" (`.github/workflows/status.yml`) checks the website, the server and sign-in every 30 minutes once it is on the main branch. If one does not answer, the run fails and GitHub e-mails you. Open the file on GitHub and save it once yourself, so the alerts go to you.
+- [ ] To keep its results in Admin > Status: make a long random word, add it in GitHub > Settings > Secrets > Actions as `STATUS_TOKEN`, and in the Supabase SQL Editor run `update public.app_settings set status_token_hash = encode(extensions.digest('THE-SAME-WORD', 'sha256'), 'hex');`

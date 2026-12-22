@@ -21,7 +21,8 @@
     "update": "node update.mjs",
     "business": "node business.mjs",
     "testing": "node testing.mjs",
-    "launch": "node launch.mjs"
+    "launch": "node launch.mjs",
+    "prelaunch": "node prelaunch.mjs"
   },
   "dependencies": {
     "@electric-sql/pglite": "0.6.3"

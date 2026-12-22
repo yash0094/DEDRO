@@ -43,6 +43,9 @@ const CODES: Record<string, string> = {
   round_date: 'Choose a closing date at least 3 days from now.', round_documents: 'One of the papers is not in this company\'s documents any more. Untick it and try again.', already_sent: 'This round was already sent.', already_decided: 'Someone already decided on this round. Open the page again to see it.',
   checks_open: 'Tick all six checks first.', own_round: 'This is your own company. Another admin must review it.', round_not_reviewed: 'This round is not open yet.',
   bad_audience: 'Switch on that mode in your profile first.', no_year_price: 'There is no yearly price for this plan yet.', already_cancelled: 'This plan is already set to end.', bad_limits: 'A bigger plan can never have a smaller limit.', not_in_production: 'This practice button is switched off on the real site.',
+  // Update 0016: complaints, second sign-in step
+  complaint_incomplete: 'Write a short title (at least 5 letters) and what happened (at least 20 letters).', escalate_later: 'You can escalate once DEDRO has answered, or when the time to resolve it has passed.',
+  complaint_closed: 'This complaint is closed. Make a new one if something else happened.', bad_email: 'That e-mail address does not look right.', too_many_codes: 'Too many wrong codes. Try again in 15 minutes.',
   invalid: 'That value is not valid.', own_wallet: 'You cannot reset your own wallet.', reason_required: 'Write a short reason (at least 3 letters).', rate_limited: 'You are doing that too fast. Please wait a while and try again.', 'not allowed': 'You are not allowed to do that.',
 };
 const LIMITED: Record<string, string> = { events_open: 'coming events', communities: 'communities', deals: 'deals in your deal flow', portfolios: 'portfolios', watchlist: 'watched companies', research_notes: 'research notes', companies: 'companies', team_members: 'team members', open_roles: 'open roles', open_rounds: 'rounds at the same time' };

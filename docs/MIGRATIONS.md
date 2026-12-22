@@ -36,6 +36,7 @@ One file brings any version from 0006 to today's: `node scripts/make-update-sql.
 | 0013 | Test batches and the safe remove command |
 | 0014 | Fixes from the test with 50 accounts |
 | 0015 | Launch readiness: reviewed funding rounds, memberships with limits, moderators, maintenance, numbers, complete lists, reasons for refused companies, an index for every link |
+| 0016 | Before launch: admins need the second sign-in step (an authenticator app) for every admin power; complaints with reference numbers, status, escalation and the grievance officer's details; e-mail outbox with choices, no duplicates, retries and a delivery log; status checks, history and incidents. Adds only; nothing is removed. Branch `prelaunch` |
 
 ## Every time you want a database change (this is what I do for you)
 1. `bash scripts/new-migration.sh add_resume_column` creates `supabase/migrations/0002_add_resume_column.sql` with the safety guard in it.

@@ -4,6 +4,8 @@ import { Switch, Text, View } from 'react-native';
 import { Header } from '../src/components/Header';
 import { Badge, Button, Card, ErrorText, Field, ListRow, Notice, PageTitle, Screen, SectionHeader, Segmented } from '../src/components/ui';
 import { TextAction } from '../src/components/TextAction';
+import { EmailChoices } from '../src/components/EmailChoices';
+import { SecondStep } from '../src/components/SecondStep';
 import { useAuth } from '../src/lib/auth';
 import { errorText, rpcOk, supabase } from '../src/lib/supabase';
 import { removeMyFiles } from '../src/lib/upload';
@@ -105,6 +107,8 @@ export default function Security() {
       </Card>
       {isGuest ? <Notice text="You are a guest. Sign out and create an account with email or Google to keep your data and use the wallet." /> : null}
       {profile?.role === 'admin' || profile?.role === 'moderator' ? <Button title={profile.role === 'admin' ? 'Open admin console' : 'Open moderation'} kind="secondary" onPress={() => router.push('/admin')} /> : null}
+      {profile?.role === 'admin' || profile?.role === 'moderator' ? <SecondStep /> : null}
+      {!isGuest && uid ? <EmailChoices uid={uid} /> : null}
       {blocked.data?.length ? (
         <Card style={{ gap: 0 }}><SectionHeader title="People you blocked" caption="You do not see their posts, comments or messages, and they cannot write to you or ask to connect." />
           {blocked.data.map((x, i) => <ListRow key={x.blocked_id} first={i === 0} title={x.person?.full_name || 'Member'} right={<TextAction label="Unblock" style={{ color: c.amethystBright, fontWeight: '600' }} onPress={async () => { await supabase.from('blocks').delete().eq('blocked_id', x.blocked_id); blocked.reload(); }} />} />)}</Card>
@@ -113,6 +117,7 @@ export default function Security() {
         <SectionHeader title="Your data" caption="Download a copy of everything DEDRO holds about you (profile, posts, messages, wallet entries, applications and more) as one file. To correct something, edit it in Settings. To remove it all, delete your account below." />
         <Button title="Download my data" kind="secondary" busy={dl} onPress={downloadMine} />
         <Text style={{ color: c.faint, fontSize: 12 }}>Questions or complaints about your data: see the Privacy Policy for the contact.</Text>
+        <Button title="Make a complaint or follow one" kind="secondary" size="sm" onPress={() => router.push('/complaints')} />
       </Card>
       <Button title="Sign out" kind="secondary" onPress={signOut} />
       <Card style={{ gap: sp.sm, borderColor: 'rgba(255,122,122,0.4)' }}>

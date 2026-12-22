@@ -77,6 +77,9 @@ jobs:
       - name: Launch readiness (reviewed rounds, membership limits, maintenance, moderators)
         working-directory: supabase/tests
         run: node launch.mjs
+      - name: Before launch (admin second step, complaints, e-mails, status)
+        working-directory: supabase/tests
+        run: node prelaunch.mjs
       - name: Demo data (load, integrity, privacy rules, wipe)
         working-directory: supabase/tests
         run: |

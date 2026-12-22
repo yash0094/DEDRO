@@ -14,6 +14,13 @@
 | `supabase/tests/money.mjs` | Random money test: 5 seeds x 400 actions, three money rules checked after every action |
 | **`docs/MASTER_CHECKLIST.md`** | **The one list that decides: what is done, open, blocked, not tested** |
 | **`docs/LAUNCH_READINESS_REPORT.md`** | **Audit, tests, security, performance, missing features and scorecard (22 December)** |
+| **`docs/PRELAUNCH_REPORT.md`** | **The final report (A to N) after the five pre-launch items (22 December, evening)** |
+| `docs/OPERATIONS.md` section 10 | Your steps for the second sign-in step, e-mail, complaints and status |
+| `supabase/tests/prelaunch.mjs` | 86 checks of update 0016 (second step, complaints, e-mails, status) |
+| `supabase/functions/send-email/`, `supabase/functions/_shared/email.ts`, `supabase/email-templates/` | E-mail sender (not active until set up), the e-mail layout, Supabase sign-in e-mail templates |
+| `scripts/email/sandbox.mjs` | Staging e-mail sandbox: writes the e-mails that are due as files |
+| `.github/workflows/status.yml` | Outside status check every 30 minutes, with GitHub alert e-mails |
+| `docs/APPROVED_CHANGES.md` | Changes to protected files and the founder's approvals |
 | `docs/ACCESS_MATRIX.md` | Who may do what, from real attempts (`scripts/staging/access.mjs`) |
 | `docs/TEST_REPORT.md` | What was tested, with real numbers, including the 50 test accounts |
 | `docs/OPERATIONS.md` | Running DEDRO: support, admin, backup, going back, emergency, first 72 hours |

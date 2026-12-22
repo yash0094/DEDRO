@@ -2,6 +2,15 @@
 
 `scripts/preserve-check.mjs` refuses a change to DEDRO's theme, shared components, navigation, menus, wording file or branding unless the file is listed here with the founder's approval.
 
-Format: one line per file, with the file in backticks, what changes, and the date of approval.
+Format: one line per file, with the file in backticks, what changes, and the date of approval. A file is put in backticks only when it is actually changed, so the guard keeps protecting it until then.
 
-(Nothing approved yet.)
+## Protected files changed so far
+
+- `app/app.json`, 22 December 2026: one build setting, `asyncRoutes` for the website in production, so each screen's program loads when the screen is opened instead of all at once. Nothing on screen changes (no colours, words, icons, names or layout); the phone app is not affected. Asked for in the founder's master prompt of 22 December, 14:54, section 8.5 ("code splitting, lazy loading, dynamic imports").
+
+## Decisions the founder approved on 22 December 2026 (ecosystem plan, used in later phases)
+
+- The placement map in `docs/ECOSYSTEM_PLAN.md`, section 5, as proposed, including the new lines in the More menu.
+- Meetings are called **"Boardroom"** on screen.
+- The Search screen is titled **"DEDRO ONE"** (Phase 2).
+- New More-menu lines (Phase 2 to 6): Meetings (Network), Studio (Member "Work and learn", Investor "Research"), Departments, Approvals, Budgets, Payroll, Stock (Operations). The menu file (app/src/lib/nav.ts) gets its line here, in backticks, in the phase that changes it.
