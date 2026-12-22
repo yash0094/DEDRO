@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { Platform } from 'react-native';
 
 /*
@@ -57,14 +56,5 @@ if (Platform.OS === 'web' && typeof document !== 'undefined' && !document.getEle
   el.id = 'dedro-polish-css';
   el.textContent = CSS;
   document.head.appendChild(el);
-  document.addEventListener('keydown', (e) => {
-    if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
-    const t = e.target as HTMLElement | null;
-    if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
-    if (document.querySelector('[aria-modal="true"], [role="dialog"]')) return;   // a sheet or menu is open
-    e.preventDefault();
-    const here = document.querySelector<HTMLInputElement>('input[aria-label^="Search"]');
-    if (here) here.focus(); else router.push('/search');
-  });
 }
 export {};
