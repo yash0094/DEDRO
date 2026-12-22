@@ -16,3 +16,11 @@ Format: one line per file, with the file in backticks, what changes, and the dat
 - Meetings are called **"Boardroom"** on screen.
 - The Search screen is titled **"DEDRO ONE"** (Phase 2).
 - New More-menu lines (Phase 2 to 6): Meetings (Network), Studio (Member "Work and learn", Investor "Research"), Departments, Approvals, Budgets, Payroll, Stock (Operations). The menu file (app/src/lib/nav.ts) gets its line here, in backticks, in the phase that changes it.
+
+## Effects, second part, 22 December 2026 (asked for in the "Premium technology experience" brief, which allows adding the interaction layer to established components if their behaviour and appearance are preserved)
+
+- `app/src/components/BottomNav.tsx`: a very short buzz when the tab changes (website on phones that support it) and the chosen tab's icon settles into place on the website. Same tabs, order, words and positions.
+- `app/src/components/kit.tsx`: invisible markers so the website can lift menus and sheets, soften the page behind a dialog and let progress bars glide. Same words, sizes and behaviour.
+- `app/src/components/ui.tsx` (also above): markers for card depth, loading light, empty and error states, and the buzz on primary buttons. Cards gain a soft shadow on the website; colours, sizes and words are unchanged.
+
+Checked by comparing every word's position, size, font and colour with the live version at phone width.
