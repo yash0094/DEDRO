@@ -20,15 +20,28 @@ The prompt mentions "Tap to Enter, Skip and sound-toggle" on the opening. The cu
 | AI | Three breathing dots while an answer is written. Every AI answer is labelled "AI suggestion · not checked by DEDRO", so answers are never mistaken for checked facts |
 | One timing for all movement | `src/lib/motion.ts` (120, 180, 260, 380 ms; one easing) for new and future work |
 
-Not added, on purpose: haptics (needs a new package, `expo-haptics`; it belongs with the phone build), toast messages (DEDRO shows results in place; toasts would be new wording and a new pattern), more effects on cards (the prompt asks for restraint, and cards already have depth through their surfaces).
+Second part (the brief was checked again line by line, and these were still missing):
+
+| Area | What |
+|---|---|
+| Depth (website) | Cards have a thin line of light on the top edge and a soft shadow. Number tiles that can be pressed lift by 1 px under the pointer |
+| Menus and sheets (website) | A deeper shadow. On wider screens the dialog rises into place and the page behind softens. Phones keep their slide |
+| Loading | A band of light passes over the grey loading bars (website) |
+| Empty and error states (website) | A soft cyan halo around the empty-screen icon; error messages fade in |
+| Feed actions | A small pop when Appreciate or Bookmark is switched on |
+| Navigation and bars (website) | The chosen tab's icon settles into place; progress bars glide to their new value |
+| Price charts | A soft fade when the range or the chart type changes |
+| Haptics | A very short buzz on main buttons, tab changes, Appreciate and Bookmark, on the website in phone browsers that support it (Android; iPhone browsers do not allow it). No package added. None with Reduce motion |
+
+Not added: toast pop-ups (DEDRO has none to refine; adding them would be a new pattern with new wording), and vibration inside a phone app (needs a new package, `expo-haptics`).
 
 ## 2. Screens and components changed
 
-Opening (`AnimatedSplash.tsx`), every button (through `ui.tsx` and the web layer), every chart (`LineChart.tsx`), the AI page (`app/ai.tsx`). Everything else reacts through the web layer without its file changing.
+Opening, the shared building blocks every screen uses (buttons, cards, number tiles, loading bars, empty and error states, sheets, progress bars), feed post cards and their action icons, bottom navigation, both chart types and the AI page. VAULT, CIRCLE, CORE and CREDO pick the effects up through these shared pieces; a screen that draws its own box instead of the shared card does not get the card shadow.
 
 ## 3. Files
 
-New: `src/lib/motion.ts`, `src/lib/webPolish.ts`, `e2e-staging/experience.spec.ts`. Changed: `src/components/AnimatedSplash.tsx`, `src/components/LineChart.tsx`, `src/components/ui.tsx` (one invisible marker on primary buttons, recorded in `APPROVED_CHANGES.md`), `src/lib/prefs.ts`, `src/lib/auth.tsx` (loads the web layer), `app/ai.tsx`.
+All under `app/`. New: `src/lib/motion.ts`, `src/lib/webPolish.ts`, `src/lib/haptics.ts`, `e2e-staging/experience.spec.ts`. Changed: `src/components/AnimatedSplash.tsx`, `ActionIcon.tsx`, `BottomNav.tsx`, `CandleChart.tsx`, `LineChart.tsx`, `PostCard.tsx`, `kit.tsx`, `ui.tsx`, `src/lib/prefs.ts`, `src/lib/auth.tsx` (loads the web layer), `app/ai.tsx`. Test tooling: `scripts/staging/journeys.mjs` (also makes one test listing). Rolling back means returning to the live commit 265f54d.
 
 ## 4. Dependencies
 
@@ -36,26 +49,34 @@ None added. Everything is React Native's own animation and plain CSS.
 
 ## 5. Performance
 
-No new download (the CSS is about 1.2 KB inside the existing program). Animations use opacity and transform only (GPU-friendly), the light passes once, nothing loops except what looped before. The opening is shorter, so people reach DEDRO about 1.7 seconds sooner.
+The program grows by 8.9 KB (2.9 KB compressed), from 2,306,045 to 2,314,902 bytes. No new download. Movement uses opacity and transform, except progress bars (width) and shadows on hover. The only new loop is the light on loading bars, which exists only while something loads. The opening is shorter, so people reach DEDRO about 2 seconds sooner. Speed on a low-end phone has not been measured on a real device.
 
 ## 6. Accessibility
 
 Reduced motion is respected from the system and from Appearance. The keyboard focus ring is unchanged. The thinking dots are hidden from screen readers; "Thinking…" stays readable and is announced. The AI label is plain text. Contrast of resting screens is unchanged.
 
-## 7. Tests (22 December, staging copy, real Chrome)
+## 7. Tests (22 December, this exact version, private staging copy, real Chrome)
 
 | Test | Result |
 |---|---|
-| Resting screenshots, 18 screens × (phone member, desktop founder), before and after | at most 0.07% of pixels differ; two captures of the same build differ by up to 0.19%, so no visible change |
-| Experience tests (opening time, tap to enter, reduced motion, hover light, "/") | 5 of 5 passed |
+| Every word on 91 screens × 4 kinds of user, live version against this one: position, size, font and colour (phone width) | 16,057 compared. The only difference: the Markets list is in another order, because its prices are simulated and move |
+| Effect tests (opening, tap to enter, reduced motion, hover light, "/", card depth, rising sheet, buzz) | 7 of 7 passed |
+| Every screen opens, 6 kinds of user | 6 of 6 passed |
+| Sign-up, admin and money journeys in the browser | 16 of 16 passed |
+| Same journeys through the server | 124 of 124 passed |
+| Business data approval | 1 of 1 passed |
 | Mock browser tests | 70 of 70 passed |
-| Small code tests | 244 passed |
-| Baseline of 6,197 labels, older browser suites, every button | see the reply |
+| Small code tests, type check | 244 passed, no errors |
+| Every button on every screen (member, investor, founder, admin) | 2,440 presses, 0 problems |
+| The 50 made-up accounts using the real screens | 24 of 24 passed |
+
+Database tests were not repeated: this version changes no database, permission or money rule.
 
 ## 8. Outstanding
 
 - Not tested on a real Android phone, Safari or Firefox (needs you; `docs/TEST_CHECKLIST.md`).
-- The phone app gets the opening, reduced motion, chart and AI label changes; the hover light, the easing, the breathing dots and "/" are website-only (on phones the dots are still).
+- A phone app build gets the opening, reduced motion, the pop on actions, chart and AI label changes. Depth, shadows, hover light, easing, loading light, dots, buzz and "/" are website-only.
+- The word-by-word comparison was at phone width. The second part was not compared on a desktop width.
 
 ## 9. Preserved
 
