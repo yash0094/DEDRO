@@ -677,6 +677,25 @@ exception when others then raise notice 'Quick search was skipped: %', sqlerrm; 
 -- 7. Education and work are different things on a profile.
 alter table public.experiences add column kind text not null default 'work' check (kind in ('work', 'education'));
 
+-- 7b. Two doors that stood too far open. An admin changes a plan only with admin_set_plan (so it has an end date, a receipt and a log line), and visitors
+-- who are not signed in read only the shop-window columns of a company, not its address, map point, registration number or owner.
+create or replace function public.guard_profile() returns trigger
+language plpgsql set search_path = public as $$
+begin
+  if new.plan is distinct from old.plan and current_user in ('anon', 'authenticated') then raise exception 'not allowed'; end if;
+  if not public.is_trusted() and (new.role is distinct from old.role or new.id is distinct from old.id
+     or (new.plan is distinct from old.plan and coalesce(current_setting('dedro.plan_change', true), '') <> 'on')
+     or (new.kyc_verified is distinct from old.kyc_verified and coalesce(current_setting('dedro.kyc_sync', true), '') <> 'on')
+     or ((new.terms_accepted_at is distinct from old.terms_accepted_at or new.terms_version is distinct from old.terms_version
+          or new.adult_confirmed_at is distinct from old.adult_confirmed_at)
+         and coalesce(current_setting('dedro.terms', true), '') <> 'on')) then
+    raise exception 'not allowed';
+  end if;
+  return new;
+end $$;
+revoke select on public.companies from anon;
+grant select (id, name, tagline, industry, city, logo_path, verified, status) on public.companies to anon;
+
 -- 8. The clean-up button also brings every membership up to date.
 create or replace function public.purge_old_data() returns jsonb
 language plpgsql security definer set search_path = public, auth as $$

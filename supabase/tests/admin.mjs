@@ -142,6 +142,6 @@ await blocked('flooding support', async () => { for (let i = 0; i < 12; i++) awa
 await blocked('flooding companies', async () => { for (let i = 0; i < 12; i++) await as('b', () => q(`insert into public.companies (name, industry) values ('Flood ${i}', 'Tech')`)); });
 const closed = await db.query(`select c.relname from pg_class c where c.relnamespace = 'public'::regnamespace and c.relkind = 'r' and c.relname <> 'schema_migrations' and not has_table_privilege('authenticated', c.oid, 'select')`);
 ok('every table with rules can be reached without Supabase\'s old automatic permissions', closed.rows.length === 0, JSON.stringify(closed.rows));
-const anon = await db.query(`select table_name from information_schema.role_table_grants where grantee='anon' and table_schema='public' group by 1`); ok('signed-out visitors reach only the company list', JSON.stringify(anon.rows) === '[{"table_name":"companies"}]', JSON.stringify(anon.rows));
+const anon = await db.query(`select table_name from information_schema.column_privileges where grantee='anon' and table_schema='public' group by 1`); ok('signed-out visitors reach only the company list', JSON.stringify(anon.rows) === '[{"table_name":"companies"}]', JSON.stringify(anon.rows));
 
 console.log(`admin: ${S.pass} passed, ${S.fail} failed`); process.exit(S.fail ? 1 : 0);
