@@ -30,7 +30,7 @@ export default function Company() {
       supabase.from('posts').select(POST_SELECT).eq('company_id', id).order('created_at', { ascending: false }).limit(20),
       supabase.from('follows').select('user_id', { count: 'exact', head: true }).eq('company_id', id),
       supabase.from('follows').select('user_id').eq('company_id', id).eq('user_id', uid),
-      supabase.from('communities').select('id').eq('company_id', id).maybeSingle(),   // the company's channel (update 0016); before it, none
+      supabase.from('communities').select('id').eq('company_id', id).maybeSingle(),   // the company's channel (update 0017); before it, none
     ]);
     return {
       co: co.data, jobs: rows(jobs) as { id: string; title: string; work_mode: string; location: string; is_open: boolean }[],

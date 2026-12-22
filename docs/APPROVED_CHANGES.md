@@ -6,9 +6,9 @@ Format: one line per file, with the file in backticks, what changes, and the dat
 
 ## Protected files changed so far
 
-(None. Phase 1 changed no protected file.)
+- `app/app.json`, 22 December 2026: one build setting, `asyncRoutes` for the website in production, so each screen's program loads when the screen is opened instead of all at once. Nothing on screen changes (no colours, words, icons, names or layout); the phone app is not affected. Asked for in the founder's master prompt of 22 December, 14:54, section 8.5 ("code splitting, lazy loading, dynamic imports").
 
-## Decisions the founder approved on 22 December 2026 (to be used in later phases)
+## Decisions the founder approved on 22 December 2026 (ecosystem plan, used in later phases)
 
 - The placement map in `docs/ECOSYSTEM_PLAN.md`, section 5, as proposed, including the new lines in the More menu.
 - Meetings are called **"Boardroom"** on screen.

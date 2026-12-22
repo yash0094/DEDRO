@@ -28,7 +28,7 @@ export default function Community() {
       supabase.from('community_members').select('user_id', { count: 'exact', head: true }).eq('community_id', id),
       supabase.from('community_members').select('user_id').eq('community_id', id).eq('role', 'moderator'),   // before database update 0011 this is an error: no moderators yet
     ]);
-    // Private communities, company channels and join requests (update 0016). Before it these all answer "nothing", and the page is as before.
+    // Private communities, company channels and join requests (update 0017). Before it these all answer "nothing", and the page is as before.
     const [mine, asks, start] = await Promise.all([
       supabase.from('community_requests').select('community_id').eq('community_id', id).eq('user_id', uid),
       supabase.from('community_requests').select('user_id,note,created_at,p:profiles(full_name,avatar_path)').eq('community_id', id).neq('user_id', uid).order('created_at'),

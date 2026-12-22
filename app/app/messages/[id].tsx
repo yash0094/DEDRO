@@ -16,7 +16,7 @@ const PAGE = 200;
 type M = ChatMsg & { recipient_id: string; read_at: string | null };
 
 /** One conversation. Sent and seen marks; new messages arrive every few seconds while open.
- *  Since update 0016: replies, reactions, files, voice and video messages, deleting your own message and reporting one. */
+ *  Since update 0017: replies, reactions, files, voice and video messages, deleting your own message and reporting one. */
 export default function Thread() {
   const { id, m: jump } = useLocalSearchParams<{ id: string; m?: string }>();
   const { uid, isGuest } = useAuth();
@@ -31,7 +31,7 @@ export default function Thread() {
   const [reporting, setReporting] = useState<M | null>(null);
   const [reactions, setReactions] = useState<Reaction[]>([]);
   const [lit, setLit] = useState<string | null>(jump ?? null);
-  // Reactions on the newest 100 messages (before update 0016 there are none, and nothing breaks).
+  // Reactions on the newest 100 messages (before update 0017 there are none, and nothing breaks).
   const loadReactions = async (list: M[]) => { const ids = list.slice(-100).map((x) => x.id); if (!ids.length) return; const res = await supabase.from('chat_reactions').select('id,user_id,emoji,dm_id').in('dm_id', ids); if (!res.error) { const set = new Set(ids); setReactions((old) => [...old.filter((x) => !set.has(x.dm_id ?? '')), ...((res.data ?? []) as Reaction[])]); } };
   const [take, setTake] = useState(PAGE);          // newest first from the database, so a long chat always opens at its end
   const pair = `and(sender_id.eq.${uid},recipient_id.eq.${id}),and(sender_id.eq.${id},recipient_id.eq.${uid})`;

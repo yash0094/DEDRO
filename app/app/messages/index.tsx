@@ -19,7 +19,7 @@ export default function Messages() {
   const { uid, isGuest } = useAuth();
   const [q, setQ] = useState('');
   const [hits, setHits] = useState<Hit[] | null>(null);
-  // Group chats (update 0016). Before that update the list is simply empty.
+  // Group chats (update 0017). Before that update the list is simply empty.
   const g = useLoad(async () => { const res = await supabase.rpc('my_groups'); return res.error ? [] : ((res.data ?? []) as G[]); }, [uid]);
   useEffect(() => {
     const t = q.trim(); if (t.length < 2) { setHits(null); return; }

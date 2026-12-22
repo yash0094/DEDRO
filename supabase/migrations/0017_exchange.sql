@@ -1,16 +1,16 @@
 -- =============================================================================
--- Migration 0016: exchange
+-- Migration 0017: exchange (group chats and private communities; first written as 0016, renumbered before it ran anywhere live)
 -- Run once in Supabase > SQL Editor. It keeps all data. Running it twice is refused. Never edit it after it has run anywhere.
 -- =============================================================================
 do $$ begin
   if to_regclass('public.schema_migrations') is null then
     raise exception 'Run the earlier migrations first: this database has no migration log yet (run supabase/adopt-baseline.sql once).';
   end if;
-  if not exists (select 1 from public.schema_migrations where version = '0015') then
-    raise exception 'Run the earlier migrations first: this database is not at 0015 yet.';
+  if not exists (select 1 from public.schema_migrations where version = '0016') then
+    raise exception 'Run the earlier migrations first: this database is not at 0016 yet.';
   end if;
-  if exists (select 1 from public.schema_migrations where version = '0016') then
-    raise exception 'Migration 0016 was already applied. Nothing was changed.';
+  if exists (select 1 from public.schema_migrations where version = '0017') then
+    raise exception 'Migration 0017 was already applied. Nothing was changed.';
   end if;
 end $$;
 
@@ -608,4 +608,4 @@ grant execute on function public.conv_role(uuid), public.is_conv_member(uuid), p
 
 -- ---- keep these last two lines ----
 notify pgrst, 'reload schema';
-insert into public.schema_migrations (version, name) values ('0016', 'exchange');
+insert into public.schema_migrations (version, name) values ('0017', 'exchange');

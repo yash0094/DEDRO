@@ -169,3 +169,17 @@ First run the setup SQL in Supabase (`ADMIN_EMAIL=... bash scripts/make-setup-sq
 - [ ] Reject a company with a reason; the founder reads it and sends it again
 - [ ] Report a person, a company and a comment
 - [ ] A long chat opens at the newest message; "Show earlier messages" works
+
+## Real devices and browsers (you, before launch)
+Do each line on: an Android phone (Chrome), an iPhone or Mac (Safari), a computer (Firefox), and a slow connection (phone on mobile data, or Chrome > DevTools > Network > Slow 4G).
+- [ ] Open https://dedro.onrender.com for the first time: the welcome page shows within a few seconds; note the time.
+- [ ] Create an account, accept the terms, choose a mode, finish onboarding.
+- [ ] Sign out, sign in, "Forgot password?" (the e-mail arrives, the link opens the reset page).
+- [ ] Switch Member, Investor, Founder: the four tabs change; nothing private shows in the wrong mode.
+- [ ] Post with a photo, like, comment, share, save; open a company; book a free event; apply for a job.
+- [ ] Send a message to a connection and see "Seen" on the other device.
+- [ ] Wallet: add demo money, send it, see the history.
+- [ ] Complaints: make one, see the reference number, open it again later.
+- [ ] Admin (your account): sign in, Admin asks for the authenticator code, then opens; Admin > Status > Check now shows "Working" for all four.
+- [ ] Rotate the phone, make the text bigger in the phone's settings: nothing overlaps or is cut.
+- [ ] Write down anything slow, broken or confusing, with the device, browser and time.

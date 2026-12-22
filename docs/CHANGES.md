@@ -118,7 +118,7 @@ Not built yet (need your decision or a new Android build): push notifications, r
 
 | What | Where |
 |---|---|
-| Group chats: start one with your connections, names on messages, owner and admins, add and remove people, only-admins-post, mute, leave (the owner hands over) | `0016_exchange.sql`, `app/messages/new-group.tsx`, `app/messages/group/[id].tsx` |
+| Group chats: start one with your connections, names on messages, owner and admins, add and remove people, only-admins-post, mute, leave (the owner hands over) | `0017_exchange.sql`, `app/messages/new-group.tsx`, `app/messages/group/[id].tsx` |
 | In every chat: reply to a message, six reactions, files and photos (15 MB), voice messages (1 minute) and video messages (30 seconds) recorded in the browser, delete your own message, report a message | `src/components/ChatParts.tsx`, `src/lib/chat.ts`, `app/messages/[id].tsx` |
 | Polls in group chats (2 to 10 answers, one or several, optional closing time) | `0016`, group chat screen |
 | Search your messages (one-to-one and groups) | `search_my_messages`, Messages screen |
@@ -126,3 +126,11 @@ Not built yet (need your decision or a new Android build): push notifications, r
 | Private communities (people ask, the owner or a moderator lets them in), topics, company channels where only the company's team starts discussions | `0016`, `communities.tsx`, `community/[id].tsx`, `company/[id].tsx` |
 | Microphone and camera allowed for DEDRO's own pages only | `render.yaml` |
 | Guard for protected files, baseline of 6,197 labels, browser tests for all of the above | `scripts/preserve-check.mjs`, `e2e-staging/baseline.spec.ts`, `e2e-staging/exchange.spec.ts` |
+
+## 22 December 2026, evening: the five pre-launch items (branch `prelaunch`, not live)
+
+| Admins need the second sign-in step (an authenticator app) for every admin power; set up, backup app, wrong-code lock, Activity log, security e-mail; staging sign-in server answers like Supabase | `0016_prelaunch.sql`, `SecondStep.tsx`, `admin.tsx`, `security.tsx`, `auth.tsx`, `scripts/staging/gateway.mjs`, `totp.mjs` |
+| Complaints page: categories, reference numbers, dates, status, history, add information, escalate; admin answers and team notes; grievance officer's details as settings (none invented) | `0016`, `app/complaints.tsx`, `AdminCare.tsx`, `Grievance.tsx`, `contact.tsx` |
+| E-mail: outbox with choices, no duplicates, retries, delivery log, membership reminder; sender function (not active until set up), layout, Supabase sign-in templates, staging sandbox | `0016`, `supabase/functions/send-email`, `_shared/email.ts`, `supabase/email-templates/`, `scripts/email/sandbox.mjs`, `EmailChoices.tsx` |
+| Status: checks from the browser, the database and GitHub, 14-day history, incidents, admin Status tab, service status on Contact | `0016`, `AdminCare.tsx`, `Grievance.tsx`, `.github/workflows/status.yml` |
+| Smaller first download: screens load when opened (web only) | `app.json` (one build setting, recorded in `APPROVED_CHANGES.md`) |

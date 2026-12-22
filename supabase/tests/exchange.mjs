@@ -1,4 +1,4 @@
-// Phase 1 of the ecosystem plan (migration 0016): group chats, replies, reactions, polls, files, message search, reports of chat messages,
+// Phase 1 of the ecosystem plan (migration 0017): group chats, replies, reactions, polls, files, message search, reports of chat messages,
 // private communities and company channels. Run: cd supabase/tests && node exchange.mjs
 import { db, U, as, q, val, S, ok, blocked } from './harness.mjs';
 

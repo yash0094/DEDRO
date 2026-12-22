@@ -1,7 +1,7 @@
 # Ecosystem Phase 1: Talk (EXCHANGE and SOCIAL), report
 
 Branch `ecosystem`, 22 December 2026. **Not live.** The live site (`main`) is unchanged.
-To go live it needs, in this order: the `readiness` update (0007 to 0015) run on the live database, then the 0016 update, then "publish".
+To go live it needs, in this order: the `readiness` update (0007 to 0015) and the `prelaunch` update (0016) run on the live database, then this update (0017, first written as 0016), then "publish".
 
 ## What is new
 
@@ -26,7 +26,7 @@ To go live it needs, in this order: the `readiness` update (0007 to 0015) run on
 - No protected file changed: theme, fonts, colours, shared components, header, bottom bar, sidebar, mode switch, logo, tabs, More menu, wording file, app settings and pictures. `node scripts/preserve-check.mjs` passes.
 - Every existing label: a fresh staging copy compared with the baseline of 6,197 labels on 91 screens in 4 environments lost **0**.
 - The Messages screen keeps its title "Messages", its line "Direct chats with your connections." and its empty text. The one-to-one chat keeps "Message", "Write a message", "Send", "Show earlier messages", "Seen", "Sent", "No messages yet. Say hello." and the same bubble colours and corners. The new parts use DEDRO's existing buttons, sheets, chips and colours.
-- Nothing was removed and no data is changed by the update. 0016 only adds tables, columns, rules and functions.
+- Nothing was removed and no data is changed by the update. 0017 only adds tables, columns, rules and functions.
 - The new controls were named so that the older browser tests still find the message box by its name.
 
 Existing files changed (8): `app/app/admin.tsx`, `communities.tsx`, `community/[id].tsx`, `company/[id].tsx`, `messages/[id].tsx`, `messages/index.tsx`, `app/src/lib/supabase.ts` (new error sentences only), `app/src/lib/upload.ts` (deleting your account also deletes your chat files). Plus `render.yaml` (below).
@@ -42,7 +42,7 @@ Existing files changed (8): `app/app/admin.tsx`, `communities.tsx`, `community/[
 
 | Test | Result |
 |---|---|
-| Database rules for 0016 (`supabase/tests/exchange.mjs`) | 109 passed, 0 failed |
+| Database rules for 0017 (`supabase/tests/exchange.mjs`) | 109 passed, 0 failed |
 | All other database suites (18) | all passed; money 2,006; attacks 43 of 43 defended |
 | Access matrix on staging | 400 as intended, 0 not |
 | New browser journeys (`e2e-staging/exchange.spec.ts`), real screens on the staging copy | 10 of 10 passed |
@@ -70,5 +70,5 @@ None new. Files use the existing Supabase storage (free plan: 1 GB in total for 
 
 ## How to put it live (when you say "publish")
 
-1. Run `step11_update.sql` (0007 to 0015) if not done yet, then `step13_update_0016.sql`, in Supabase → SQL Editor. Each shows a table where every line says "done".
-2. Merge `readiness` and `ecosystem` into `main`. Render deploys by itself.
+1. Run `step11_update.sql` (0007 to 0015) and `step13_update_0016.sql` (pre-launch) if not done yet, then `step14_update_0017.sql`, in Supabase → SQL Editor. Each shows a table where every line says "done".
+2. Merge `ecosystem` (which contains `readiness` and `prelaunch`) into `main`. Render deploys by itself.

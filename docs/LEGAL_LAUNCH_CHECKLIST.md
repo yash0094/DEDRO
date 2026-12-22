@@ -24,6 +24,8 @@ I am not a lawyer or a chartered accountant. This list says what to ask them. No
 | GST | Depends on turnover, state and how you sell. Selling through a marketplace can change the answer | CA |
 | Google Play account | An organisation account avoids the rule for new personal accounts: 12 testers for 14 days in a row before you may publish (support.google.com/googleplay, answer 14151465). A one-time fee applies | You |
 | Named grievance officer and postal address on the Contact page | Needed for online platforms under the IT Rules 2021 | Lawyer |
+| Complaint times and appeal | DEDRO shows: answer within 24 hours, resolve within 15 days (IT Rules 2021, rule 3(2)). Ask whether some removal requests need 72 hours (2022 amendment) and whether to tell people about the Grievance Appellate Committee (appeal within 30 days). Both can be changed in Admin > Complaints and on the page | Lawyer |
+| E-mails to members | Only about their own account (security, decisions, membership, messages, tickets, complaints); each kind can be turned off except security and complaints. Ask whether anything else is needed (address in the footer, unsubscribe wording) | Lawyer |
 
 ## 3. Needs somebody outside to say yes
 | Item | Note | Who |

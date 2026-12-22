@@ -19,7 +19,7 @@ export default function Communities() {
   const [err, setErr] = useState<string | null>(null);
   type C = { id: string; name: string; description: string; visibility?: 'public' | 'private'; topic?: string; company_id?: string | null; community_members: { count: number }[] };
   const d = useLoad(async () => {
-    // Private communities, topics and company channels come with database update 0016; before it, the old list still shows.
+    // Private communities, topics and company channels come with database update 0017; before it, the old list still shows.
     let cs: { data: unknown; error: unknown } = await supabase.from('communities').select('id,name,description,visibility,topic,company_id,community_members(count)').order('created_at', { ascending: false });
     if (cs.error) cs = await supabase.from('communities').select('id,name,description,community_members(count)').order('created_at', { ascending: false });
     const [ms, rq] = await Promise.all([supabase.from('community_members').select('community_id').eq('user_id', uid), supabase.from('community_requests').select('community_id').eq('user_id', uid)]);

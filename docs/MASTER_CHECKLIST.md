@@ -34,9 +34,9 @@ Priority 1 is the most urgent.
 |---|---|---|---|---|---|---|---|---|
 | 10 | Register, sign in, sign out, refresh | REQUIRED FOR DEMO | **COMPLETE** | 1 | Claude | — | API and screen tests | All pass |
 | 11 | Forgot password | REQUIRED FOR PUBLIC LAUNCH | **INCOMPLETE** | 1 | You | Redirect address in Supabase | Works on the private copy | A real e-mail brings you to the new-password page |
-| 12 | Own e-mail sender | REQUIRED FOR PUBLIC LAUNCH | **INCOMPLETE** | 1 | You | Domain | Supabase's own sender allows only a few e-mails an hour | 100 e-mails an hour are possible |
+| 12 | Own e-mail sender | REQUIRED FOR PUBLIC LAUNCH | **INCOMPLETE** (outbox, templates, sender and sandbox built; nothing sends until you connect a service) | 1 | You | Domain, e-mail service account | Outbox tested (prelaunch.mjs); sandbox wrote the e-mails on staging; no real e-mail was sent | A real e-mail arrives (OPERATIONS 10b) |
 | 13 | Google sign-in and bot check | REQUIRED FOR DEMO | **NOT TESTED** | 1 | You | — | Cannot be reached from the workspace | Works on a phone and a computer |
-| 14 | Two-step sign-in for the admin | REQUIRED FOR PUBLIC LAUNCH | **INCOMPLETE** | 1 | You | — | — | Admin needs a second code |
+| 14 | Two-step sign-in for the admin | REQUIRED FOR PUBLIC LAUNCH | **INCOMPLETE** (built and tested on `prelaunch`; you still set up your app) | 1 | You | Update 0016 live | prelaunch.mjs 86/0; browser tests: password-only admin is refused, a new admin sets it up; access matrix 441/0 with a password-only admin | You signed in with a code on the live site (OPERATIONS 10a) |
 | 15 | Pause and restart an account, make an admin | REQUIRED FOR PUBLIC LAUNCH | **COMPLETE** | 1 | Claude | 0011 | `admin.mjs` 93 checks | Pass |
 | 16 | 18+ check and terms | REQUIRED FOR PUBLIC LAUNCH | **COMPLETE** | 1 | Claude | — | `compliance.mjs` | Pass; the lawyer confirms the text (section E) |
 
@@ -84,7 +84,7 @@ Priority 1 is the most urgent.
 | 44 | Trademark search and filing for DEDRO | REQUIRED FOR PUBLIC LAUNCH | **INCOMPLETE** | 1 | Lawyer | — | Not checked by us | Search result and filing number |
 | 45 | Privacy, terms, refund and complaints pages | REQUIRED FOR PUBLIC LAUNCH | **INCOMPLETE** | 1 | Lawyer | — | Pages are live as drafts | Lawyer's approval in writing |
 | 46 | Privacy law (DPDP) duties | REQUIRED FOR PUBLIC LAUNCH | **INCOMPLETE** | 1 | Lawyer | — | Export, delete, consent, breach plan exist | Lawyer's list is done |
-| 47 | Named grievance officer | REQUIRED FOR PUBLIC LAUNCH | **INCOMPLETE** | 1 | You | Company | The page exists, the name is missing | Name and address are shown |
+| 47 | Named grievance officer | REQUIRED FOR PUBLIC LAUNCH | **INCOMPLETE** | 1 | You | Company, lawyer | Complaints page with numbers, status and escalation built and tested; the officer is a setting, still empty | Name and address are shown (Admin > Complaints) |
 | 48 | CERT-In six-hour report plan | REQUIRED FOR PUBLIC LAUNCH | **INCOMPLETE** | 2 | You | — | `BREACH_PLAN.md` | You know who sends it |
 | 49 | May DEDRO show funding rounds at all? | REQUIRED FOR PUBLIC LAUNCH | **BLOCKED** | 1 | Lawyer | — | Demo only, no securities offered | Written opinion |
 | 50 | Licence for market prices | REQUIRED FOR PUBLIC LAUNCH | **BLOCKED** | 2 | You | — | Prices are test data | Licence, or the feature is off |
@@ -130,7 +130,7 @@ Priority 1 is the most urgent.
 | 69 | Checked by a person who uses a screen reader | REQUIRED FOR PUBLIC LAUNCH | **NOT TESTED** | 2 | You | — | — | Main journeys work |
 | 70 | iPhone, Safari, Firefox | REQUIRED FOR PUBLIC LAUNCH | **NOT TESTED** | 2 | You | — | Only Chrome was tested | Main journeys work |
 | 72 | Long lists open to the end, long chats show the newest message | REQUIRED FOR PUBLIC LAUNCH | **COMPLETE** | 2 | Claude | 0015 | `launch.spec.ts` 12, 13 | Pass |
-| 73 | App loads in parts instead of all at once | POST-LAUNCH IMPROVEMENT | **INCOMPLETE** | 2 | Claude | After the demo | 2.4 MB on the first visit | First visit under 300 KB |
+| 73 | App loads in parts instead of all at once | POST-LAUNCH IMPROVEMENT | **COMPLETE** on `prelaunch` (first visit 1.72 MB instead of 2.39 MB; 473 KB instead of 644 KB compressed) | 2 | Claude | — | Measured in a browser on staging; slow network 9.7 s instead of 12.6 s | Under 300 KB would need more work inside shared files |
 | 71 | Licences of fonts, icons and packages | REQUIRED FOR PUBLIC LAUNCH | **COMPLETE** | 2 | Claude | — | `LICENCES.md` | No forbidden licence |
 
 ## Scope is frozen

@@ -1,10 +1,12 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Linking, Text, View } from 'react-native';
 import { AdminContent, AdminLog, AdminPeople, MoneySwitch } from '../src/components/AdminTools';
 import { AdminBusiness } from '../src/components/AdminBusiness';
 import { AdminNumbers, AdminPlans } from '../src/components/AdminOps';
 import { AdminRounds } from '../src/components/RoundTools';
+import { AdminComplaints, AdminStatus } from '../src/components/AdminCare';
+import { SecondStep } from '../src/components/SecondStep';
 import { Header } from '../src/components/Header';
 import { ago, Sheet } from '../src/components/kit';
 import { Badge, Button, Card, Empty, ErrorText, Field, ListRow, Notice, PageTitle, Screen, Segmented, Shimmer, StatTile } from '../src/components/ui';
@@ -47,8 +49,10 @@ function WalletEntries({ userId }: { userId?: string }) {
 
 /** Admin console: approve companies, handle reports, answer support. The database only lets admins do these. */
 export default function Admin() {
-  const { profile, uid } = useAuth();
-  const [pickedTab, setTab] = useState<'companies' | 'kyc' | 'wallets' | 'reports' | 'tickets' | 'time' | 'people' | 'content' | 'log' | 'business' | 'rounds' | 'plans' | 'numbers'>('companies');
+  const { profile, uid, adminLocked } = useAuth();
+  const asked = useLocalSearchParams<{ tab?: string }>().tab;
+  const [pickedTab, setTab] = useState<'companies' | 'kyc' | 'wallets' | 'reports' | 'tickets' | 'time' | 'people' | 'content' | 'log' | 'business' | 'rounds' | 'plans' | 'numbers' | 'complaints' | 'status'>(
+    (['complaints', 'status'] as const).find((x) => x === asked) ?? 'companies');
   const [look, setLook] = useState<WalletRow | null>(null);
   const [fz, setFz] = useState<WalletRow | null>(null);
   const [freezeWhy, setFreezeWhy] = useState('');
@@ -59,7 +63,7 @@ export default function Admin() {
   const [reply, setReply] = useState<Record<string, string>>({});
   const [err, setErr] = useState<string | null>(null);
   const [clean, setClean] = useState<'idle' | 'sure' | string>('idle');
-  const isAdmin = profile?.role === 'admin', helper = profile?.role === 'moderator';
+  const isAdmin = profile?.role === 'admin' && !adminLocked, helper = profile?.role === 'moderator';
   const d = useLoad(async () => {
     if (!isAdmin && !helper) return null;            // the database refuses anyway; this just does not ask
     const withText = async (reps: { id: string; target_type: string; target_id: string; reason: string; created_at: string }[]) => {
@@ -85,6 +89,8 @@ export default function Admin() {
       kyc: rows(kyc) as unknown as { user_id: string; legal_name: string; dob: string; id_type: string; doc_path: string; submitted_at: string; person: { full_name: string; username: string | null } | null }[] };
   }, [isAdmin, helper]);
   const tab = helper ? 'reports' : pickedTab;
+  // Update 0016: an admin who signed in with the password only gets the second step here, and nothing else.
+  if (adminLocked) return <Screen header={<Header variant="inner" />} withNav={false}><PageTitle title="Admin" /><SecondStep gate /></Screen>;
   if (profile && !isAdmin && !helper) return <Screen header={<Header variant="inner" />} withNav={false}><Empty title="Admins only" body="This area is for DEDRO administrators." /></Screen>;
   const act = async (p: PromiseLike<{ error: unknown }>) => { const { error } = await p; if (error) setErr(errorText(error)); else { setErr(null); d.reload(); } };
   const reviewCo = async (id: string, status: 'approved' | 'rejected', verified: boolean) => {
@@ -100,9 +106,9 @@ export default function Admin() {
         <StatTile label="KYC to review" value={String(d.data?.kyc.length ?? '—')} /><StatTile label="Open reports" value={String(d.data?.reps.length ?? '—')} /><StatTile label="Open tickets" value={String(d.data?.tks.length ?? '—')} /><StatTile label="Rounds to review" value={String(d.data?.rounds ?? '—')} />
       </View>}
       {d.data?.usage ? <StorageWarning u={d.data.usage} /> : null}
-      {helper ? null : <Segmented value={tab} onChange={setTab} options={[['companies', 'Companies'], ['kyc', 'KYC'], ['rounds', 'Rounds'], ['wallets', 'Wallets'], ['reports', 'Reports'], ['tickets', 'Support'], ['people', 'People'], ['content', 'Live content'], ['business', 'Business data'], ['plans', 'Plans'], ['numbers', 'Numbers'], ['log', 'Activity log'], ['time', 'Screen time']]} />}
+      {helper ? null : <Segmented value={tab} onChange={setTab} options={[['companies', 'Companies'], ['kyc', 'KYC'], ['rounds', 'Rounds'], ['wallets', 'Wallets'], ['reports', 'Reports'], ['tickets', 'Support'], ['people', 'People'], ['content', 'Live content'], ['business', 'Business data'], ['plans', 'Plans'], ['numbers', 'Numbers'], ['log', 'Activity log'], ['time', 'Screen time'], ['complaints', 'Complaints'], ['status', 'Status']]} />}
       <ErrorText text={err || d.err} />
-      {tab === 'people' ? <AdminPeople uid={uid} /> : tab === 'content' ? <AdminContent /> : tab === 'log' ? <AdminLog /> : tab === 'business' ? <AdminBusiness /> : tab === 'rounds' ? <AdminRounds uid={uid} /> : tab === 'plans' ? <AdminPlans /> : tab === 'numbers' ? <AdminNumbers /> : !d.data ? <Shimmer width="100%" height={160} radius={12} /> : tab === 'companies' ? (d.data.cos.length === 0 ? <Empty title="Nothing to review" body="New companies appear here." /> : d.data.cos.map((x) => (
+      {tab === 'status' ? <AdminStatus /> : tab === 'complaints' ? <AdminComplaints /> : tab === 'people' ? <AdminPeople uid={uid} /> : tab === 'content' ? <AdminContent /> : tab === 'log' ? <AdminLog /> : tab === 'business' ? <AdminBusiness /> : tab === 'rounds' ? <AdminRounds uid={uid} /> : tab === 'plans' ? <AdminPlans /> : tab === 'numbers' ? <AdminNumbers /> : !d.data ? <Shimmer width="100%" height={160} radius={12} /> : tab === 'companies' ? (d.data.cos.length === 0 ? <Empty title="Nothing to review" body="New companies appear here." /> : d.data.cos.map((x) => (
         <Card key={x.id} style={{ gap: sp.sm }}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}><Text style={{ color: c.ink, fontWeight: '800', flex: 1 }} onPress={() => router.push(`/company/${x.id}`)}>{x.name}</Text><Badge label={x.status} tone={x.status === 'pending' ? 'caution' : 'loss'} /></View>
           <Text style={{ color: c.faint, fontSize: 12.5 }}>{x.industry} · {x.city} · {ago(x.created_at)}</Text>

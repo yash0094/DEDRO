@@ -20,7 +20,7 @@ type Poll = { message_id: string; options: string[]; multiple: boolean; closes_a
 type Vote = { message_id: string; user_id: string; option: number };
 const chunks = <T,>(a: T[], n: number) => Array.from({ length: Math.ceil(a.length / n) }, (_, i) => a.slice(i * n, i * n + n));
 
-/** A group chat (update 0016): names on messages, replies, reactions, polls, files, voice and video messages. New messages arrive every few seconds. */
+/** A group chat (update 0017): names on messages, replies, reactions, polls, files, voice and video messages. New messages arrive every few seconds. */
 export default function GroupChat() {
   const { id, m: jump } = useLocalSearchParams<{ id: string; m?: string }>();
   const { uid, isGuest } = useAuth();

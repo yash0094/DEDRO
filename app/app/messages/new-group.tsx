@@ -11,7 +11,7 @@ import { c, r, sp } from '../../src/theme';
 
 type P = { id: string; full_name: string; avatar_path: string | null; headline: string | null };
 
-/** Start a group chat with some of your connections (update 0016). You become its owner. */
+/** Start a group chat with some of your connections (update 0017). You become its owner. */
 export default function NewGroup() {
   const { uid, isGuest } = useAuth();
   const [title, setTitle] = useState('');

@@ -2,7 +2,7 @@ import * as DocumentPicker from 'expo-document-picker';
 import { Platform } from 'react-native';
 import { supabase } from './supabase';
 
-// Chats (database update 0016): files, voice and video messages, reactions. Files go to the private "chat-files" folder of the sender;
+// Chats (database update 0017): files, voice and video messages, reactions. Files go to the private "chat-files" folder of the sender;
 // only people who can read the message can open them, through a link that works for one hour.
 
 export * from './chatText';

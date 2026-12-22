@@ -1,6 +1,7 @@
 // A small stand-in for the Supabase front door, for the PRIVATE STAGING copy only (never used by the live site).
 // Real parts: Postgres with DEDRO's own migrations and rules, and PostgREST (the same API server Supabase uses).
 // Pretend parts: sign-in (email + password, guest), file storage and the AI functions. Google sign-in, captcha and e-mail cannot be tested here.
+import { check as totpOk, newSecret } from './totp.mjs';
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { createServer, request } from 'node:http';
 import { createRequire } from 'node:module';
@@ -17,15 +18,17 @@ const pool = new pg.Pool({ connectionString: DB, max: 20 });
 const b64 = (x) => Buffer.from(x).toString('base64url');
 const sign = (claims) => { const h = b64('{"alg":"HS256","typ":"JWT"}'), p = b64(JSON.stringify(claims)); return `${h}.${p}.${createHmac('sha256', JWT_SECRET).update(`${h}.${p}`).digest('base64url')}`; };
 const read = (t) => { try { const [h, p, s] = String(t).split('.'); const w = createHmac('sha256', JWT_SECRET).update(`${h}.${p}`).digest(); const g = Buffer.from(s, 'base64url'); if (w.length !== g.length || !timingSafeEqual(w, g)) return null; const c = JSON.parse(Buffer.from(p, 'base64url')); return c.exp > Date.now() / 1000 ? c : null; } catch { return null; } };
-await pool.query('create schema if not exists staging; create table if not exists staging.logins (user_id uuid primary key references auth.users(id) on delete cascade, password text); create table if not exists staging.refresh (token text primary key, user_id uuid references auth.users(id) on delete cascade)');
+await pool.query('create schema if not exists staging; create table if not exists staging.logins (user_id uuid primary key references auth.users(id) on delete cascade, password text); create table if not exists staging.refresh (token text primary key, user_id uuid references auth.users(id) on delete cascade); alter table staging.refresh add column if not exists aal text not null default \'aal1\'; create table if not exists staging.challenges (id uuid primary key default gen_random_uuid(), factor_id uuid references auth.mfa_factors(id) on delete cascade, at timestamptz default now())');
 
 const json = (r, code, body, extra = {}) => { r.writeHead(code, { 'content-type': 'application/json', ...extra }); r.end(body === undefined ? '' : JSON.stringify(body)); };
 const body = (q) => new Promise((ok) => { const a = []; q.on('data', (d) => a.push(d)); q.on('end', () => ok(Buffer.concat(a))); });
-const userJson = (u) => ({ id: u.id, aud: 'authenticated', role: 'authenticated', email: u.email ?? '', is_anonymous: u.is_anonymous, app_metadata: { provider: u.is_anonymous ? 'anonymous' : 'email' }, user_metadata: u.raw_user_meta_data ?? {}, created_at: u.created_at });
-async function session(u) {
+// Like Supabase: the user carries their authenticator apps, and the sign-in token says how strong the sign-in was (aal1 password, aal2 second step).
+const factorsOf = async (id) => (await pool.query("select id, friendly_name, factor_type::text, status::text, created_at, updated_at from auth.mfa_factors where user_id = $1 order by created_at", [id])).rows;
+const userJson = async (u) => ({ id: u.id, aud: 'authenticated', role: 'authenticated', email: u.email ?? '', is_anonymous: u.is_anonymous, app_metadata: { provider: u.is_anonymous ? 'anonymous' : 'email' }, user_metadata: u.raw_user_meta_data ?? {}, created_at: u.created_at, factors: await factorsOf(u.id) });
+async function session(u, aal = 'aal1') {
   const now = Math.floor(Date.now() / 1000), refresh = randomBytes(12).toString('hex');
-  await pool.query('insert into staging.refresh values ($1, $2)', [refresh, u.id]); await pool.query('update auth.users set last_sign_in_at = now() where id = $1', [u.id]);
-  return { access_token: sign({ sub: u.id, role: 'authenticated', aud: 'authenticated', is_anonymous: u.is_anonymous, email: u.email ?? '', iat: now, exp: now + 3600 }), token_type: 'bearer', expires_in: 3600, expires_at: now + 3600, refresh_token: refresh, user: userJson(u) };
+  await pool.query('insert into staging.refresh (token, user_id, aal) values ($1, $2, $3)', [refresh, u.id, aal]); await pool.query('update auth.users set last_sign_in_at = now() where id = $1', [u.id]);
+  return { access_token: sign({ sub: u.id, role: 'authenticated', aud: 'authenticated', is_anonymous: u.is_anonymous, email: u.email ?? '', aal, amr: [{ method: 'password', timestamp: now }, ...(aal === 'aal2' ? [{ method: 'totp', timestamp: now }] : [])], iat: now, exp: now + 3600 }), token_type: 'bearer', expires_in: 3600, expires_at: now + 3600, refresh_token: refresh, user: await userJson(u) };
 }
 /** Runs one statement as the signed-in person, so the real storage rules decide. */
 async function asPerson(claims, sql, params) {
@@ -61,10 +64,38 @@ createServer(async (q, r) => {
         const x = (await pool.query('select a.* from auth.users a left join staging.logins l on l.user_id = a.id where a.email = $1 and (l.password = $2 or a.encrypted_password = extensions.crypt($2, a.encrypted_password))', [b.email, b.password])).rows[0];
         return x ? json(r, 200, await session(x)) : json(r, 400, { code: 'invalid_credentials', msg: 'Invalid login credentials' });
       }
-      if (a === 'token') { const x = (await pool.query('delete from staging.refresh where token = $1 returning user_id', [b.refresh_token])).rows[0]; const y = x && (await pool.query('select * from auth.users where id = $1', [x.user_id])).rows[0]; return y ? json(r, 200, await session(y)) : json(r, 400, { code: 'refresh_token_not_found', msg: 'Invalid Refresh Token' }); }
+      if (a === 'token') { const x = (await pool.query('delete from staging.refresh where token = $1 returning user_id, aal', [b.refresh_token])).rows[0]; const y = x && (await pool.query('select * from auth.users where id = $1', [x.user_id])).rows[0]; return y ? json(r, 200, await session(y, x.aal)) : json(r, 400, { code: 'refresh_token_not_found', msg: 'Invalid Refresh Token' }); }
       if (a === 'recover') { const x = (await pool.query('select * from auth.users where email = $1', [b.email])).rows[0]; if (x) await pool.query('create table if not exists staging.mail (email text, token text, at timestamptz default now())').then(async () => pool.query('insert into staging.mail values ($1, $2)', [b.email, (await session(x)).access_token])); return json(r, 200, {}); }   // the "e-mail" is a row the tests can read
-      if (a === 'user' && q.method === 'PUT') { const y = claims && (await pool.query('select * from auth.users where id = $1', [claims.sub])).rows[0]; if (!y) return json(r, 401, { msg: 'invalid JWT' }); if (b.password) { if (b.password.length < 8) return json(r, 422, { code: 'weak_password', msg: 'Password should be at least 8 characters' }); await pool.query('insert into staging.logins values ($1, $2) on conflict (user_id) do update set password = excluded.password', [y.id, b.password]); } return json(r, 200, userJson(y)); }
-      if (a === 'user') { const y = claims && (await pool.query('select * from auth.users where id = $1', [claims.sub])).rows[0]; return y ? json(r, 200, userJson(y)) : json(r, 401, { msg: 'invalid JWT' }); }
+      if (a === 'user' && q.method === 'PUT') { const y = claims && (await pool.query('select * from auth.users where id = $1', [claims.sub])).rows[0]; if (!y) return json(r, 401, { msg: 'invalid JWT' }); if (b.password) { if (b.password.length < 8) return json(r, 422, { code: 'weak_password', msg: 'Password should be at least 8 characters' }); await pool.query('insert into staging.logins values ($1, $2) on conflict (user_id) do update set password = excluded.password', [y.id, b.password]); } return json(r, 200, await userJson(y)); }
+      if (a === 'user') { const y = claims && (await pool.query('select * from auth.users where id = $1', [claims.sub])).rows[0]; return y ? json(r, 200, await userJson(y)) : json(r, 401, { msg: 'invalid JWT' }); }
+      // Second sign-in step (TOTP), the same requests and answers as Supabase Auth.
+      if (a.startsWith('factors')) {
+        if (!claims) return json(r, 401, { msg: 'invalid JWT' });
+        const [, fid, act] = a.split('/'); const mine = fid && (await pool.query('select * from auth.mfa_factors where id = $1 and user_id = $2', [fid, claims.sub]).catch(() => ({ rows: [] }))).rows[0];
+        if (!fid && q.method === 'POST') {
+          const verified = (await factorsOf(claims.sub)).filter((f) => f.status === 'verified').length;
+          if (verified && claims.aal !== 'aal2') return json(r, 422, { code: 'insufficient_aal', msg: 'AAL2 required to enroll a new factor' });
+          await pool.query("delete from auth.mfa_factors where user_id = $1 and status = 'unverified'", [claims.sub]);
+          const secret = newSecret(), f = (await pool.query("insert into auth.mfa_factors (user_id, friendly_name, factor_type, status, secret) values ($1, $2, 'totp', 'unverified', $3) returning id", [claims.sub, b.friendly_name ?? null, secret])).rows[0];
+          const uri = `otpauth://totp/DEDRO:${encodeURIComponent(claims.email || 'admin')}?secret=${secret}&issuer=${encodeURIComponent(b.issuer ?? 'DEDRO')}`;
+          return json(r, 200, { id: f.id, type: 'totp', friendly_name: b.friendly_name ?? '', totp: { qr_code: `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><rect width="160" height="160" fill="#fff"/><text x="80" y="84" font-size="12" text-anchor="middle">QR (staging)</text></svg>`, secret, uri } });
+        }
+        if (!mine) return json(r, 404, { code: 'mfa_factor_not_found', msg: 'Factor not found' });
+        if (act === 'challenge') { const ch = (await pool.query('insert into staging.challenges (factor_id) values ($1) returning id, at', [fid])).rows[0]; return json(r, 200, { id: ch.id, type: 'totp', expires_at: Math.floor(new Date(ch.at).getTime() / 1000) + 300 }); }
+        if (act === 'verify') {
+          const ch = (await pool.query("delete from staging.challenges where id = $1 and factor_id = $2 and at > now() - interval '5 minutes' returning id", [b.challenge_id, fid])).rows[0];
+          if (!ch) return json(r, 422, { code: 'mfa_challenge_expired', msg: 'Challenge has expired, verify against another challenge or create a new factor.' });
+          if (!totpOk(mine.secret, b.code)) return json(r, 422, { code: 'mfa_verification_failed', msg: 'Invalid TOTP code entered' });
+          await pool.query("update auth.mfa_factors set status = 'verified', updated_at = now() where id = $1", [fid]);
+          return json(r, 200, await session((await pool.query('select * from auth.users where id = $1', [claims.sub])).rows[0], 'aal2'));
+        }
+        if (q.method === 'DELETE') {
+          if (mine.status === 'verified' && claims.aal !== 'aal2') return json(r, 422, { code: 'insufficient_aal', msg: 'AAL2 required to unenroll a verified factor' });
+          await pool.query('delete from auth.mfa_factors where id = $1', [fid]); return json(r, 200, { id: fid });
+        }
+        return json(r, 404, { msg: 'not part of staging' });
+      }
+      if (a === 'health') return json(r, 200, { name: 'GoTrue', description: 'staging' });
       if (a === 'logout') { if (claims) await pool.query('delete from staging.refresh where user_id = $1', [claims.sub]); return json(r, 204); }
       return json(r, 404, { msg: 'not part of staging' });
     }

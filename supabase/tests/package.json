@@ -22,6 +22,7 @@
     "business": "node business.mjs",
     "testing": "node testing.mjs",
     "launch": "node launch.mjs",
+    "prelaunch": "node prelaunch.mjs",
     "exchange": "node exchange.mjs"
   },
   "dependencies": {
