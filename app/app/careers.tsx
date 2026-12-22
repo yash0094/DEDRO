@@ -7,6 +7,7 @@ import { Badge, Button, Card, Chip, Empty, ErrorText, ListRow, PageTitle, Screen
 import { useAuth } from '../src/lib/auth';
 import { errorText, supabase } from '../src/lib/supabase';
 import { rows, useLoad } from '../src/lib/useLoad';
+import { plain, usePages, useSettled } from '../src/lib/usePages';
 import { c, r, sp } from '../src/theme';
 
 type J = { id: string; title: string; kind: string; work_mode: string; location: string; pay: string; created_at: string; company: { name: string } | null };
@@ -18,20 +19,25 @@ export default function Careers() {
   const [kind, setKind] = useState('all');
   const [saved, setSaved] = useState(false);
   const [err, setErr] = useState<string | null>(null);
-  const d = useLoad(async () => {
-    const [jobs, sv, ap] = await Promise.all([
-      supabase.from('jobs').select('id,title,kind,work_mode,location,pay,created_at,company:companies(name)').eq('is_open', true).order('created_at', { ascending: false }).limit(200),
-      supabase.from('saved_jobs').select('job_id').eq('user_id', uid),
-      supabase.from('applications').select('job_id').eq('applicant_id', uid),
-    ]);
-    return { jobs: rows(jobs) as unknown as J[], saved: new Set(rows(sv).map((x) => x.job_id as string)), applied: new Set(rows(ap).map((x) => x.job_id as string)) };
+  const typed = useSettled(plain(q));
+  const m = useLoad(async () => {
+    const [sv, ap] = await Promise.all([supabase.from('saved_jobs').select('job_id').eq('user_id', uid), supabase.from('applications').select('job_id').eq('applicant_id', uid)]);
+    return { saved: new Set(rows(sv).map((x) => x.job_id as string)), applied: new Set(rows(ap).map((x) => x.job_id as string)) };
   }, [uid]);
-  const shown = (d.data?.jobs ?? []).filter((j) => (mode === 'all' || j.work_mode === mode) && (kind === 'all' || j.kind === kind) && (!saved || d.data!.saved.has(j.id))
-    && (!q.trim() || `${j.title} ${j.company?.name} ${j.location}`.toLowerCase().includes(q.trim().toLowerCase())));
+  // Searched and filtered by the database, so every open role can be found, not only the newest ones.
+  const d = usePages(async (from, to) => {
+    let r = supabase.from('jobs').select('id,title,kind,work_mode,location,pay,created_at,company:companies(name)').eq('is_open', true);
+    if (mode !== 'all') r = r.eq('work_mode', mode);
+    if (kind !== 'all') r = r.eq('kind', kind);
+    if (saved) { const ids = rows(await supabase.from('saved_jobs').select('job_id').eq('user_id', uid)).map((x) => x.job_id as string); if (!ids.length) return []; r = r.in('id', ids); }
+    if (typed) { const cos = rows(await supabase.from('companies').select('id').eq('status', 'approved').ilike('name', `%${typed}%`).limit(40)).map((x) => x.id as string); r = r.or([`title.ilike.%${typed}%`, `location.ilike.%${typed}%`, ...(cos.length ? [`company_id.in.(${cos.join(',')})`] : [])].join(',')); }
+    return rows(await r.order('created_at', { ascending: false }).order('id').range(from, to)) as unknown as J[];
+  }, [uid, mode, kind, saved, typed], 40);
+  const shown = d.list ?? [], has = m.data ?? { saved: new Set<string>(), applied: new Set<string>() };
   async function toggle(id: string) {
-    const on = d.data!.saved.has(id);
+    const on = has.saved.has(id);
     const res = on ? await supabase.from('saved_jobs').delete().eq('job_id', id).eq('user_id', uid) : await supabase.from('saved_jobs').insert({ job_id: id });
-    if (res.error) setErr(errorText(res.error)); else d.reload();
+    if (res.error) setErr(errorText(res.error)); else { setErr(null); m.reload(); if (saved) d.reload(); }
   }
   return (
     <Screen header={<Header variant="inner" />} withNav={false}>
@@ -49,14 +55,15 @@ export default function Careers() {
         <Chip label="Saved" active={saved} onPress={() => setSaved(!saved)} />
       </View>
       <ErrorText text={err || d.err} />
-      {!d.data ? <Shimmer width="100%" height={200} radius={12} /> : shown.length === 0 ? <Empty title="No roles match" body="Try another filter." /> : (
+      {!d.list ? <Shimmer width="100%" height={200} radius={12} /> : shown.length === 0 ? <Empty title="No roles match" body="Try another filter." /> : (
         <Card style={{ gap: 0, paddingVertical: sp.sm }}>
           {shown.map((j, i) => (
             <ListRow key={j.id} first={i === 0} lead={j.company?.name ?? 'J'} title={j.title} subtitle={[j.company?.name, j.work_mode, j.location, j.pay, ago(j.created_at)].filter(Boolean).join(' · ')} onPress={() => router.push(`/job/${j.id}`)}
-              right={<View style={{ flexDirection: 'row', gap: 6, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'flex-end', flexShrink: 1 }}>{d.data!.applied.has(j.id) ? <Badge label="Applied" tone="gain" /> : null}<Button title={d.data!.saved.has(j.id) ? 'Saved' : 'Save'} size="sm" kind="secondary" onPress={() => toggle(j.id)} /></View>} />
+              right={<View style={{ flexDirection: 'row', gap: 6, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'flex-end', flexShrink: 1 }}>{has.applied.has(j.id) ? <Badge label="Applied" tone="gain" /> : null}<Button title={has.saved.has(j.id) ? 'Saved' : 'Save'} size="sm" kind="secondary" onPress={() => toggle(j.id)} /></View>} />
           ))}
         </Card>
       )}
+      {shown.length && !d.end ? <Button title="Show more roles" kind="secondary" busy={d.busy} onPress={d.more} /> : null}
     </Screen>
   );
 }

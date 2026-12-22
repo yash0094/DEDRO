@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { Header } from '../../../src/components/Header';
 import { Pills, Sheet } from '../../../src/components/kit';
+import { OwnerRounds } from '../../../src/components/RoundTools';
 import { Badge, Button, Card, ErrorText, Field, ListRow, Notice, PageTitle, Screen, SectionHeader, Segmented, Shimmer } from '../../../src/components/ui';
 import { useAuth } from '../../../src/lib/auth';
 import { errorText, supabase } from '../../../src/lib/supabase';
@@ -12,29 +13,26 @@ import { c, sp } from '../../../src/theme';
 type Tab = 'roles' | 'listings' | 'capital' | 'partners';
 /** Owner tools for one company. Every write is checked by the database (you must own the company). */
 export default function Manage() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, tab: first } = useLocalSearchParams<{ id: string; tab?: string }>();
   const { uid } = useAuth();
-  const [tab, setTab] = useState<Tab>('roles');
+  const [tab, setTab] = useState<Tab>(first === 'capital' || first === 'listings' || first === 'partners' ? first : 'roles');
   const [sheet, setSheet] = useState<Tab | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [job, setJob] = useState({ title: '', description: '', kind: 'job', work_mode: 'hybrid', location: '', pay: '' });
   const [lst, setLst] = useState({ title: '', description: '', category: 'Service', price: '' });
-  const [camp, setCamp] = useState({ title: '', summary: '', target_rupees: '', min_ticket: '10000', closes_on: '' });
   const [part, setPart] = useState({ title: '', body: '', to_company: '' });
   const [replies, setReplies] = useState<Record<string, string>>({});
   const d = useLoad(async () => {
     const co = await supabase.from('companies').select('*').eq('id', id).maybeSingle();
     if (co.error) throw co.error;
-    const [jobs, lis, camps, parts, others] = await Promise.all([
+    const [jobs, lis, parts, others] = await Promise.all([
       supabase.from('jobs').select('id,title,is_open,work_mode,applications(count)').eq('company_id', id).order('created_at', { ascending: false }),
       supabase.from('listings').select('id,title,price,status,enquiries(id,message,reply,created_at)').eq('company_id', id).order('created_at', { ascending: false }),
-      supabase.from('campaigns').select('id,title,target_rupees,status,closes_on').eq('company_id', id),
       supabase.from('partnerships').select('*').or(`from_company.eq.${id},to_company.eq.${id}`).order('created_at', { ascending: false }),
       supabase.from('companies').select('id,name').eq('status', 'approved').neq('id', id).order('name').limit(100),
     ]);
     return { co: co.data, jobs: rows(jobs) as unknown as { id: string; title: string; is_open: boolean; work_mode: string; applications: { count: number }[] }[],
       listings: rows(lis) as unknown as { id: string; title: string; price: string; status: string; enquiries: { id: string; message: string; reply: string; created_at: string }[] }[],
-      camps: rows(camps) as { id: string; title: string; target_rupees: number; status: string; closes_on: string }[],
       parts: rows(parts) as { id: string; from_company: string; to_company: string | null; title: string; body: string; status: string }[],
       others: rows(others) as { id: string; name: string }[] };
   }, [id]);
@@ -94,16 +92,7 @@ export default function Manage() {
         </>
       ) : null}
 
-      {tab === 'capital' ? (
-        <Card style={{ gap: 0 }}>
-          <SectionHeader title="Fundraising" caption="Investors pledge demo money, held until you close the round." />
-          <View style={{ height: sp.sm }} />
-          {d.data.camps.map((x, i) => <ListRow key={x.id} first={i === 0} title={x.title} subtitle={`Target ₹${Number(x.target_rupees).toLocaleString('en-IN')} · closes ${x.closes_on}`} onPress={() => router.push(`/campaign/${x.id}`)}
-            right={<Button title={x.status === 'open' ? 'Close' : 'Reopen'} size="sm" kind="secondary" onPress={() => run(supabase.from('campaigns').update({ status: x.status === 'open' ? 'closed' : 'open' }).eq('id', x.id), false)} />} />)}
-          <View style={{ height: sp.md }} />
-          <Button title="Start fundraising" onPress={() => setSheet('capital')} />
-        </Card>
-      ) : null}
+      {tab === 'capital' ? <OwnerRounds companyId={id} /> : null}
 
       {tab === 'partners' ? (
         <Card style={{ gap: 0 }}>
@@ -139,16 +128,6 @@ export default function Manage() {
         <Field label="Price (optional)" value={lst.price} onChangeText={(v) => setLst({ ...lst, price: v })} maxLength={40} placeholder="e.g. ₹6,000 a month" />
         <ErrorText text={err} />
         <Button title="Create listing" disabled={lst.title.trim().length < 3} onPress={() => run(supabase.from('listings').insert({ ...lst, company_id: id }))} />
-      </Sheet>
-      <Sheet open={sheet === 'capital'} onClose={() => setSheet(null)} title="Start fundraising" subtitle="Investors pledge demo money, held until you close the round. DEDRO is not a regulated intermediary.">
-        <Field label="Round name" value={camp.title} onChangeText={(v) => setCamp({ ...camp, title: v })} maxLength={100} placeholder="e.g. Seed round" />
-        <Field label="Summary" value={camp.summary} onChangeText={(v) => setCamp({ ...camp, summary: v })} multiline maxLength={1500} />
-        <Field label="Target (₹)" value={camp.target_rupees} onChangeText={(v) => setCamp({ ...camp, target_rupees: v })} keyboardType="number-pad" />
-        <Field label="Minimum ticket (₹)" value={camp.min_ticket} onChangeText={(v) => setCamp({ ...camp, min_ticket: v })} keyboardType="number-pad" />
-        <Field label="Closes on" value={camp.closes_on} onChangeText={(v) => setCamp({ ...camp, closes_on: v })} placeholder="YYYY-MM-DD" />
-        <ErrorText text={err} />
-        <Button title="Start" disabled={!camp.title.trim() || !Number(camp.target_rupees) || !/^\d{4}-\d{2}-\d{2}$/.test(camp.closes_on)}
-          onPress={() => run(supabase.from('campaigns').insert({ company_id: id, title: camp.title.trim(), summary: camp.summary.trim(), target_rupees: Number(camp.target_rupees), min_ticket: Number(camp.min_ticket) || 10000, closes_on: camp.closes_on }))} />
       </Sheet>
       <Sheet open={sheet === 'partners'} onClose={() => setSheet(null)} title="Partnership request">
         <Field label="Title" value={part.title} onChangeText={(v) => setPart({ ...part, title: v })} maxLength={100} placeholder="e.g. Distribution partner wanted" />

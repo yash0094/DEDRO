@@ -27,6 +27,7 @@ import { c, r, sp } from '../../src/theme';
 
 const WIDGETS: [string, string][] = [['overview', 'Financial overview'], ['markets', 'Markets'], ['opportunities', 'Opportunities'], ['events', 'Events'], ['trending', 'Trending'], ['people', 'People you may know'], ['business', 'New businesses']];
 const WKEY = 'dedro.homeWidgets';
+const PAGE = 60;
 
 type Story = { id: string; user_id: string; caption: string; image_path: string | null; created_at: string; author: { full_name: string; avatar_path: string | null } | null };
 type Dash = {
@@ -91,10 +92,11 @@ export default function Home() {
     };
   }, [uid]);
 
+  const [take, setTake] = useState(PAGE);          // how many posts are open; "Show more" adds a page
   const feed = useLoad(async () => {
     const [sig, ps, fo, bm, hp, st, cn] = await Promise.all([
       loadSignals(uid, !!profile?.feed_personalise),
-      supabase.from('posts').select(POST_SELECT).order('created_at', { ascending: false }).limit(60),
+      supabase.from('posts').select(POST_SELECT).order('created_at', { ascending: false }).limit(take),
       supabase.from('follows').select('company_id').eq('user_id', uid),
       supabase.from('bookmarks').select('post_id').eq('user_id', uid),
       supabase.from('hidden_posts').select('post_id').eq('user_id', uid),
@@ -105,9 +107,9 @@ export default function Home() {
       connected: new Set(rows(cn).flatMap((x) => [x.requester_id as string, x.addressee_id as string]).filter((x) => x !== uid)),
       posts: rows(ps) as unknown as FeedPost[], follows: new Set(rows(fo).map((x) => x.company_id as string)),
       bookmarks: new Set(rows(bm).map((x) => x.post_id as string)), hidden: new Set(rows(hp).map((x) => x.post_id as string)),
-      stories: rows(st) as unknown as Story[], sig,
+      stories: rows(st) as unknown as Story[], sig, take,
     };
-  }, [uid]);
+  }, [uid, take]);
 
   const d = dash.data;
   const t = totals(d?.inv ?? []);
@@ -120,10 +122,12 @@ export default function Home() {
     const shown = f.posts.filter((p) => !f.hidden.has(p.id) && !hidden.includes(p.id));
     const ctx = { connected: f.connected, followedCompanies: f.follows, followedPeople: f.sig.followed };
     const inCat = shown.filter((p) => inCategory(p, filter, ctx));
+    const pageOf = new Map(f.posts.map((p, i) => [p.id, Math.floor(i / PAGE)]));
     if (filter === 'foryou') {       // Ranked by what you follow, like and save, plus freshness, then nudged by your view. Nothing hidden, nothing paid.
       const sig: Signals = { ...f.sig, hidden: new Set([...f.sig.hidden, ...hidden]) };
       const by = new Map(inCat.map((p) => [p.id, p]));
-      return modeBoost(rank(inCat.map(asRankable), sig).map((x) => by.get(x.id)!), mode);
+      // Each page is ranked on its own, so "Show more" adds below and never moves what you already read.
+      return [...new Set(pageOf.values())].flatMap((n) => modeBoost(rank(inCat.filter((p) => pageOf.get(p.id) === n).map(asRankable), sig).map((x) => by.get(x.id)!), mode));
     }
     return inCat;
   }, [feed.data, filter, hidden, mode]);
@@ -296,6 +300,7 @@ export default function Home() {
           {posts === null ? <><Shimmer width="100%" height={160} radius={12} /><Shimmer width="100%" height={160} radius={12} /></>
             : posts.length === 0 ? <Empty title="Nothing here yet" body={filter === 'connected' ? 'Connect with people and follow companies to see their posts here.' : 'Be the first to post.'} action={<Button title="Write a post" size="sm" onPress={() => router.push('/compose')} />} />
             : posts.map((p) => <PostCard key={p.id} post={p} bookmarked={!!feed.data?.bookmarks.has(p.id)} onChanged={feed.reload} onHide={(id) => setHidden((h) => [...h, id])} />)}
+          {posts && feed.data && feed.data.posts.length >= feed.data.take && take < 600 ? <Button title={feed.data.take < take ? 'Loading…' : 'Show more posts'} kind="secondary" busy={feed.data.take < take} onPress={() => setTake(take + PAGE)} /> : null}
         </>
       )}
 

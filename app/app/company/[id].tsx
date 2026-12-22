@@ -5,7 +5,10 @@ import { Header } from '../../src/components/Header';
 import { Avatar, Progress } from '../../src/components/kit';
 import { PostCard, POST_SELECT, type FeedPost } from '../../src/components/PostCard';
 import { Badge, Button, Card, Empty, ErrorText, ListRow, Notice, Screen, SectionHeader, Segmented, Shimmer, StatTile } from '../../src/components/ui';
+import { ReportLink } from '../../src/components/ReportLink';
 import { useAuth } from '../../src/lib/auth';
+import { loadCampaigns, type Campaign } from '../../src/lib/campaigns';
+import { useSeen } from '../../src/lib/recent';
 import { errorText, supabase } from '../../src/lib/supabase';
 import { rows, useLoad } from '../../src/lib/useLoad';
 import { c, sp } from '../../src/theme';
@@ -19,24 +22,23 @@ export default function Company() {
   const d = useLoad(async () => {
     const co = await supabase.from('companies').select('*').eq('id', id).maybeSingle();
     if (co.error) throw co.error;
-    if (!co.data) return { co: null, jobs: [], listings: [], camps: [], posts: [], followers: 0, following: false };
+    if (!co.data) return { co: null, jobs: [], listings: [], camps: [] as Campaign[], posts: [], followers: 0, following: false };
     const [jobs, lis, camps, posts, fol, me] = await Promise.all([
       supabase.from('jobs').select('id,title,work_mode,location,is_open').eq('company_id', id).order('created_at', { ascending: false }),
       supabase.from('listings').select('id,title,price,category,status').eq('company_id', id),
-      supabase.from('campaigns').select('id,title,target_rupees,closes_on,status').eq('company_id', id),
+      loadCampaigns({ company: String(id) }),
       supabase.from('posts').select(POST_SELECT).eq('company_id', id).order('created_at', { ascending: false }).limit(20),
       supabase.from('follows').select('user_id', { count: 'exact', head: true }).eq('company_id', id),
       supabase.from('follows').select('user_id').eq('company_id', id).eq('user_id', uid),
     ]);
-    const cps = rows(camps) as { id: string; title: string; target_rupees: number; closes_on: string; status: string }[];
-    const prog = await Promise.all(cps.map((x) => supabase.rpc('campaign_progress', { p: x.id })));
     return {
       co: co.data, jobs: rows(jobs) as { id: string; title: string; work_mode: string; location: string; is_open: boolean }[],
       listings: rows(lis) as { id: string; title: string; price: string; category: string; status: string }[],
-      camps: cps.map((x, i) => ({ ...x, raised: Number((prog[i].data as { interested: number }[] | null)?.[0]?.interested ?? 0) })),
+      camps,
       posts: rows(posts) as unknown as FeedPost[], followers: fol.count ?? 0, following: rows(me).length > 0,
     };
   }, [id, uid]);
+  useSeen(uid, 'company', id, d.data?.co?.name);
   if (!d.data) return <Screen header={<Header variant="inner" />} withNav={false}><ErrorText text={d.err} /><Shimmer width="100%" height={240} radius={12} /></Screen>;
   const { co } = d.data;
   if (!co) return <Screen header={<Header variant="inner" />} withNav={false}><Empty title="Company not found" body="It may be waiting for approval or removed." /></Screen>;
@@ -91,9 +93,10 @@ export default function Company() {
       {tab === 'capital' ? (d.data.camps.length ? d.data.camps.map((x) => (
         <Card key={x.id} style={{ gap: sp.sm }}>
           <SectionHeader title={x.title} caption={`Closes ${new Date(x.closes_on).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}`} action="Open" onAction={() => router.push(`/campaign/${x.id}`)} />
-          <Progress value={x.raised / x.target_rupees} label={`₹${x.raised.toLocaleString('en-IN')} interest`} right={`of ₹${Number(x.target_rupees).toLocaleString('en-IN')}`} />
+          <Progress value={x.raised / x.target_rupees} label={`₹${x.raised.toLocaleString('en-IN')} pledged (demo)`} right={`of ₹${Number(x.target_rupees).toLocaleString('en-IN')}`} />
         </Card>
       )) : <Empty title="Not raising" body="This company has no open fundraising." />) : null}
+      {owner ? null : <ReportLink type="company" id={String(id)} what="this company" label="Report this company" />}
     </Screen>
   );
 }

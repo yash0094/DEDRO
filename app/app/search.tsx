@@ -3,18 +3,19 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Text, TextInput, View } from 'react-native';
 import { Header } from '../src/components/Header';
-import { Badge, Card, Chip, ListRow, Loading, Screen } from '../src/components/ui';
+import { Badge, Card, Chip, ErrorText, ListRow, Loading, Screen } from '../src/components/ui';
 import { useAuth } from '../src/lib/auth';
 import { ASSETS } from '../src/lib/market';
 import { NAV } from '../src/lib/nav';
-import { supabase } from '../src/lib/supabase';
+import { errorText, supabase } from '../src/lib/supabase';
+import { plain } from '../src/lib/usePages';
 import { c, r, sp } from '../src/theme';
 
 /** Discover: one search over people, companies, jobs, events, campaigns, posts, markets and pages. */
-type Kind = 'people' | 'companies' | 'jobs' | 'events' | 'campaigns' | 'posts' | 'assets' | 'pages';
+type Kind = 'people' | 'companies' | 'jobs' | 'events' | 'campaigns' | 'posts' | 'communities' | 'assets' | 'pages';
 type Hit = { id: string; kind: Kind; title: string; sub?: string; href: string };
-const KINDS: [Kind | 'all', string][] = [['all', 'All'], ['people', 'People'], ['companies', 'Companies'], ['jobs', 'Jobs'], ['events', 'Events'], ['campaigns', 'Capital'], ['posts', 'Posts'], ['assets', 'Markets'], ['pages', 'Pages']];
-const LABEL: Record<Kind, string> = { people: 'Person', companies: 'Company', jobs: 'Job', events: 'Event', campaigns: 'Raising', posts: 'Post', assets: 'Simulated', pages: 'Page' };
+const KINDS: [Kind | 'all', string][] = [['all', 'All'], ['people', 'People'], ['companies', 'Companies'], ['jobs', 'Jobs'], ['events', 'Events'], ['campaigns', 'Capital'], ['posts', 'Posts'], ['communities', 'Communities'], ['assets', 'Markets'], ['pages', 'Pages']];
+const LABEL: Record<Kind, string> = { people: 'Person', companies: 'Company', jobs: 'Job', events: 'Event', campaigns: 'Raising', posts: 'Post', communities: 'Community', assets: 'Simulated', pages: 'Page' };
 const TRENDING = ['Seed', 'Fintech', 'Climate', 'Bengaluru', 'Remote', 'Angel', 'Hiring', 'Series A'];
 const ACTIONS: [string, string][] = [['Ask DEDRO AI', '/ai'], ['Create a post', '/compose'], ['Add funds', '/portfolio?view=wallet&do=add'], ['Transfer money', '/portfolio?view=wallet&do=send'], ['Set a price alert', '/watchlist'], ['Post a job', '/companies'], ['New financial goal', '/goals']];
 const KEY = 'dedro.recentSearches';
@@ -25,24 +26,28 @@ export default function Search() {
   const [q, setQ] = useState(typeof params.q === 'string' ? params.q : '');
   const [kind, setKind] = useState<Kind | 'all'>('all');
   const [hits, setHits] = useState<Hit[] | null>(null);
+  const [err, setErr] = useState<string | null>(null);
   const [recent, setRecent] = useState<string[]>([]);
   useEffect(() => { AsyncStorage.getItem(KEY).then((v) => v && setRecent(JSON.parse(v))).catch(() => {}); }, []);
   const remember = (t: string) => { const n = [t, ...recent.filter((x) => x.toLowerCase() !== t.toLowerCase())].slice(0, 8); setRecent(n); AsyncStorage.setItem(KEY, JSON.stringify(n)).catch(() => {}); };
 
   useEffect(() => {
-    const term = q.trim().replace(/[%,()*]/g, '');
+    const term = plain(q);
     if (term.length < 2) { setHits(null); return; }
-    setHits(null);
+    setHits(null); setErr(null); let live = true;             // an old, slow answer never replaces a newer one
     const t = setTimeout(async () => {
-      const like = `%${term}%`, low = term.toLowerCase();
-      const [pe, co, jo, ev, ca, po] = await Promise.all([
-        supabase.from('profiles').select('id,full_name,headline').or(`full_name.ilike.${like},username.ilike.${like},headline.ilike.${like}`).neq('id', uid).limit(8),
-        supabase.from('companies').select('id,name,tagline,industry').eq('status', 'approved').or(`name.ilike.${like},tagline.ilike.${like},industry.ilike.${like}`).limit(8),
-        supabase.from('jobs').select('id,title,work_mode,company:companies(name)').eq('is_open', true).ilike('title', like).limit(8),
-        supabase.from('events').select('id,title,starts_at').ilike('title', like).limit(6),
-        supabase.from('campaigns').select('id,title,target_rupees').eq('status', 'open').ilike('title', like).limit(6),
-        supabase.from('posts').select('id,body').ilike('body', like).order('created_at', { ascending: false }).limit(6),
+      const n = kind === 'all' ? 8 : 40, like = `%${term}%`, low = term.toLowerCase();
+      const [pe, co, jo, ev, ca, po, cm] = await Promise.all([
+        supabase.from('profiles').select('id,full_name,headline').or(`full_name.ilike.${like},username.ilike.${like},headline.ilike.${like}`).neq('id', uid).limit(n),
+        supabase.from('companies').select('id,name,tagline,industry').eq('status', 'approved').or(`name.ilike.${like},tagline.ilike.${like},industry.ilike.${like}`).limit(n),
+        supabase.from('jobs').select('id,title,work_mode,company:companies(name)').eq('is_open', true).ilike('title', like).limit(n),
+        supabase.from('events').select('id,title,starts_at').ilike('title', like).limit(n),
+        supabase.from('campaigns').select('id,title,target_rupees').eq('status', 'open').ilike('title', like).limit(n),
+        supabase.from('posts').select('id,body').ilike('body', like).order('created_at', { ascending: false }).limit(n),
+        supabase.from('communities').select('id,name,description').or(`name.ilike.${like},description.ilike.${like}`).limit(n),
       ]);
+      if (!live) return;
+      const bad = [pe, co, jo, ev, ca, po, cm].find((x) => x.error); if (bad) setErr(errorText(bad.error));
       setHits([
         ...(pe.data ?? []).map((x) => ({ id: x.id, kind: 'people' as const, title: x.full_name || 'Member', sub: x.headline || undefined, href: `/person/${x.id}` })),
         ...(co.data ?? []).map((x) => ({ id: x.id, kind: 'companies' as const, title: x.name, sub: [x.industry, x.tagline].filter(Boolean).join(' · '), href: `/company/${x.id}` })),
@@ -50,12 +55,13 @@ export default function Search() {
         ...(ev.data ?? []).map((x) => ({ id: x.id, kind: 'events' as const, title: x.title, sub: new Date(x.starts_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }), href: `/event/${x.id}` })),
         ...(ca.data ?? []).map((x) => ({ id: x.id, kind: 'campaigns' as const, title: x.title, sub: `Target ₹${Number(x.target_rupees).toLocaleString('en-IN')}`, href: `/campaign/${x.id}` })),
         ...(po.data ?? []).map((x) => ({ id: x.id, kind: 'posts' as const, title: String(x.body).slice(0, 80), href: `/post/${x.id}` })),
+        ...(cm.data ?? []).map((x) => ({ id: x.id, kind: 'communities' as const, title: x.name, sub: x.description || undefined, href: `/community/${x.id}` })),
         ...ASSETS.filter((a) => a.symbol.toLowerCase().includes(low) || a.name.toLowerCase().includes(low)).map((a) => ({ id: a.symbol, kind: 'assets' as const, title: `${a.symbol} · ${a.name}`, sub: a.sector, href: `/markets?s=${a.symbol}` })),
         ...NAV.flatMap((g) => g.items.map((i) => ({ g, i }))).filter(({ i }) => `${i.label} ${i.desc}`.toLowerCase().includes(low)).map(({ g, i }) => ({ id: String(i.href), kind: 'pages' as const, title: i.label, sub: `${g.title} · ${i.desc}`, href: String(i.href) })),
       ]);
     }, 280);
-    return () => clearTimeout(t);
-  }, [q, uid]);
+    return () => { live = false; clearTimeout(t); };
+  }, [q, uid, kind]);
 
   const term = q.trim();
   const shown = (hits ?? []).filter((h) => kind === 'all' || h.kind === kind);
@@ -70,6 +76,7 @@ export default function Search() {
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: sp.sm }}>
             {KINDS.map(([k, l]) => (k === 'all' || !hits || count(k) ? <Chip key={k} label={k === 'all' || !hits ? l : `${l} ${count(k)}`} active={kind === k} onPress={() => setKind(k)} /> : null))}
           </View>
+          <ErrorText text={err} />
           <Card style={{ gap: 0, paddingVertical: sp.sm }}>
             <ListRow first title={`Ask DEDRO AI about “${term}”`} subtitle="Live AI answer" right={<Badge label="AI" tone="blue" />} onPress={() => { remember(term); router.push({ pathname: '/ai', params: { q: term } }); }} />
             {hits === null ? <Loading /> : shown.length === 0 ? <Text style={{ color: c.faint, paddingVertical: sp.md }}>No matches.</Text> : null}

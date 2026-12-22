@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Text } from 'react-native';
 import { Header } from '../../src/components/Header';
 import { Badge, Button, Card, Empty, ErrorText, Field, PageTitle, Screen, SectionHeader, Shimmer } from '../../src/components/ui';
+import { ReportLink } from '../../src/components/ReportLink';
 import { useAuth } from '../../src/lib/auth';
 import { errorText, supabase } from '../../src/lib/supabase';
 import { rows, useLoad } from '../../src/lib/useLoad';
@@ -39,6 +40,7 @@ export default function Listing() {
           <Button title="Send enquiry" disabled={msg.trim().length < 2} onPress={send} />
         </Card>
       )}
+      {own ? null : <ReportLink type="listing" id={String(id)} what="this listing" label="Report this listing" />}
     </Screen>
   );
 }

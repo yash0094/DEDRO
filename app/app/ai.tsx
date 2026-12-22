@@ -115,7 +115,7 @@ export default function Ai() {
         <Button title="Ask" onPress={() => ask()} busy={busy} disabled={!q.trim()} style={{ flex: 1 }} />
         {Platform.OS === 'web' ? <Button title="Attach text file" kind="secondary" onPress={attach} /> : null}
       </View>
-      <Notice text="Answers are general information from Gemini, not financial advice. 20 questions a day. Chats are saved on this device only." />
+      <Notice text="Answers are general information from Gemini, not financial advice. 20 questions a day, more with Pro (see Membership). Chats are saved on this device only." />
 
       <Sheet open={showHistory} onClose={() => setShowHistory(false)} title="Saved conversations" subtitle="On this device only">
         <TextInput value={find} onChangeText={setFind} placeholder="Search chats" placeholderTextColor={c.faint} style={{ minHeight: 44, borderRadius: r.sm + 2, borderWidth: 0, borderColor: c.line, backgroundColor: c.input, color: c.ink, paddingHorizontal: 12 }} />

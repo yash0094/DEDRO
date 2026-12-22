@@ -13,10 +13,10 @@ export const PRIVACY: Section[] = [
     'Location (optional): your phone asks first. It is used while the app is open to show businesses near you, and is not stored.',
     'Screen time (optional, off by default): if you switch on "share my screen time" in Security, the app sends how long it is open each day to the DEDRO admin. Only the time is sent, never what you do. Switch it off any time and your saved time is deleted.',
     'Problems in the app: if a screen breaks, the app sends a short technical line (which screen, what kind of problem, phone or website). It holds no names and nothing you typed; e-mail addresses, ids and long numbers are blanked out. Admins use it to fix faults. It is deleted after 30 days.',
-    'On your device only: AI chats, recent searches, appearance settings, and the app lock choice. The app lock uses your phone\u2019s own fingerprint or PIN; DEDRO never sees them.'] },
+    'On your device only: AI chats, recent searches, the pages you opened last, appearance settings, and the app lock choice. The app lock uses your phone\u2019s own fingerprint or PIN; DEDRO never sees them.'] },
   { title: 'Your yes for each purpose', body: ['You agree to these Terms and this Policy when you sign up. Optional things (resume, KYC, location, screen time sharing, app lock) each ask separately, and you can withdraw each one: remove the resume or withdraw the application, switch off screen time sharing in Security, turn off location in your phone settings, or delete your account.'] },
   { title: 'Cookies and tracking', body: ['DEDRO uses no advertising or analytics cookies and does not track you across other websites. The website keeps a few items in your own browser so it can work: your sign-in, your chosen view, and settings such as reduced motion. Signing out or clearing your browser data removes them. Cloudflare may set a short-lived item when it checks that you are not a bot, and Google does so if you choose Google sign-in.'] },
-  { title: 'Who sees what', body: ['Signed-in members see profiles, posts and approved companies. Messages are visible only to the two people in them. Your wallet, investments, goals and applications are visible only to you (and, for applications, to the company you applied to). Admins can see what they need to run DEDRO, such as reports, support tickets and KYC requests.',
+  { title: 'Who sees what', body: ['Signed-in members see profiles, posts and approved companies. Messages are visible only to the two people in them. Your wallet, investments, goals and applications are visible only to you (and, for applications, to the company you applied to). Admins can see what they need to run DEDRO, such as reports, support tickets, KYC requests, funding rounds sent for review and the papers attached to them. Moderators chosen by an admin see only public posts, comments and reports about them.',
     'Every rule is enforced by the database itself (row-level security), not only by the app.'] },
   { title: 'Our service providers', body: ['We use Supabase (database, sign-in and files), Render (the website), Cloudflare (bot check at sign-in) and Google (Google sign-in and the AI answers). They process data for us under their own security terms, on servers that may be outside India (the database is in Southeast Asia today). Questions you send to DEDRO AI go to Google Gemini through our server, so do not paste personal or confidential information. We do not sell your data and do not show ads based on it.'] },
   { title: 'How we protect it', body: ['Data is encrypted in transit and stored by our providers with encryption at rest. Every table has access rules, private files sit in private folders, and admin wallet actions are recorded in a log. No system is perfectly safe.'] },
@@ -30,12 +30,14 @@ export const TERMS: Section[] = [
   { title: 'A demo product', body: ['DEDRO is a demo. Money in the wallet is simulated, market prices are simulated, and some pages use fictional data labelled as such.',
     'Test data: to try DEDRO at realistic size, it also holds made-up members, companies, posts, events and wallet entries. They are not real people or businesses and cannot sign in. Prices and quarterly results shown for listed companies come from public sources and are for testing only. Photos of people are illustrated avatars, and company logos are generated letters. Test data is kept apart from real data and can be removed in one step.'] },
   { title: 'No advice, no investment service', body: ['Nothing on DEDRO is financial, legal or tax advice. DEDRO is not a regulated intermediary; a pledge in a fundraising round uses demo money only. It is not an investment, gives no shares, loan, interest or return, and no real money moves through DEDRO.'] },
+  { title: 'Funding rounds', body: ['A company writes its round and sends it in. DEDRO reads it before others can see it, and may ask questions or refuse. Once it is public its text cannot be changed.', 'Reading a round is not a recommendation and not a promise that what it says is true. Every round uses demo money. Real fundraising is not offered.'] },
+  { title: 'Membership', body: ['Plans change how much you can do, for example how many companies or portfolios you can have. Every plan costs \u20b90 in the demo.', 'A plan runs for 30 days (or a year where that is offered). It renews by itself only if you switch that on. If you cancel, you keep it until its last day. When a plan ends you keep everything you made; you only cannot add more than the Member plan allows.'] },
   { title: 'Who can use DEDRO', body: ['You must be 18 or older. By signing up you confirm that you are. We may close accounts that are not.'] },
   { title: 'Your account', body: ['Use your real name. Keep your sign-in safe. You are responsible for what you post.'] },
   { title: 'Community rules', body: ['Be respectful. No scams, spam, harassment, hate, impersonation, or illegal content. Do not post other people\u2019s personal information.',
-    'Companies must describe themselves honestly. Admins can remove content that breaks these rules and can pause an account. If yours is paused you are told why, and you can still look around, download your data, write to Support and delete your account.',
+    'Companies must describe themselves honestly. Admins and moderators can remove content that breaks these rules, and admins can pause an account. If yours is paused you are told why, and you can still look around, download your data, write to Support and delete your account.',
     'Community owners and the moderators they choose can remove discussions in their community.'] },
-  { title: 'Complaints', body: [`To report a post or a person, use the report button or Support in the app, or write to ${SUPPORT_EMAIL}. See Contact and complaints for how we handle it.`] },
+  { title: 'Complaints', body: [`To report a post, comment, person, company or listing, use Report on its page, Support in the app, or write to ${SUPPORT_EMAIL}. See Contact and complaints for how we handle it.`] },
   { title: 'Changes', body: ['We may update these terms. We will show the date of the latest version here.'] },
 ];
 
@@ -44,7 +46,7 @@ export const REFUNDS: Section[] = [
   { title: 'Event tickets', body: ['If the host cancels an event before it starts, everyone who bought a ticket gets the full demo amount back in their wallet, by itself.', 'A buyer cannot cancel a paid ticket. Ask the host, or write to Support. A free booking can be cancelled any time.'] },
   { title: 'Funding pledges', body: ['Your demo money is held while the round is open. You can withdraw the pledge and get all of it back at any time until the round closes.', 'If the round closes below its target, or the company leaves DEDRO, everyone is refunded in full by itself.'] },
   { title: 'Work payments and transfers', body: ['Demo money you send to another person cannot be pulled back. Ask the person, or write to Support.'] },
-  { title: 'Membership', body: ['Plans cost \u20b90 in the demo. A plan runs for 30 days, does not renew by itself, and you can go back to Member at any time.'] },
+  { title: 'Membership', body: ['Plans cost \u20b90 in the demo. A plan runs for 30 days and renews by itself only if you switch that on. You can cancel at any time and keep it until its last day.'] },
   { title: 'Before real payments start', body: ['Real payments are switched off. Before they start, this page will be replaced by a full refund and cancellation policy, checked by a professional, and you will be asked to agree to it.'] },
 ];
 export const CONTACT: Section[] = [
@@ -55,4 +57,4 @@ export const CONTACT: Section[] = [
 ];
 
 /** Bump this when Terms or Privacy change in a way people must agree to again. The app asks everyone to accept the new version. */
-export const TERMS_VERSION = '2026-12b';
+export const TERMS_VERSION = '2026-12c';

@@ -5250,7 +5250,7 @@ language sql stable security invoker set search_path = public as $$
 -- One line per chat, newest first, however many messages there are.
 create function public.my_chats() returns table (peer uuid, body text, mine boolean, created_at timestamptz, unread bigint)
 language sql stable security definer set search_path = public as $$
-  with m as (select case when sender_id = auth.uid() then recipient_id else sender_id end p, * from public.messages where sender_id = auth.uid() or recipient_id = auth.uid()),
+  with m as (select case when sender_id = auth.uid() then recipient_id else sender_id end p, * from public.messages where (sender_id = auth.uid() or recipient_id = auth.uid()) and not exists (select 1 from public.blocks b where b.blocker_id = auth.uid() and b.blocked_id = sender_id)),
   l as (select distinct on (p) p, m.body, m.sender_id = auth.uid() mine, m.created_at from m order by p, m.created_at desc)
   select l.p, l.body, l.mine, l.created_at, (select count(*) from m where m.p = l.p and m.recipient_id = auth.uid() and m.read_at is null) from l order by l.created_at desc limit 200 $$;
 -- Quick "contains" search in names. Skipped where the extension is not available: search then works as before, only slower.

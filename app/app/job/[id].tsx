@@ -10,6 +10,7 @@ import { type Picked } from '../../src/lib/docs';
 import { pickResume } from '../../src/lib/resume';
 import { errorText, supabase } from '../../src/lib/supabase';
 import { STAGE_LABEL, stageProgress, type Stage } from '../../src/lib/stages';
+import { useSeen } from '../../src/lib/recent';
 import { useLoad } from '../../src/lib/useLoad';
 import { c } from '../../src/theme';
 
@@ -29,6 +30,7 @@ export default function Job() {
     if (j.error) throw j.error;
     return { job: j.data, app: a.data as { id: string; status: Stage; resume_path: string | null } | null };
   }, [id, uid]);
+  useSeen(uid, 'job', id, d.data?.job?.title);
   if (!d.data) return <Screen header={<Header variant="inner" />} withNav={false}><ErrorText text={d.err} /><Shimmer width="100%" height={200} radius={12} /></Screen>;
   const { job, app } = d.data;
   if (!job) return <Screen header={<Header variant="inner" />} withNav={false}><Empty title="Role not found" body="It may be closed." /></Screen>;

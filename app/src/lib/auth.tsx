@@ -5,7 +5,7 @@ import { supabase } from './supabase';
 export type Profile = {
   id: string; full_name: string; username: string | null; headline: string; bio: string; location: string; website: string;
   linkedin: string; x_handle: string; skills: string[]; open_to: string[]; avatar_path: string | null; cover_path: string | null;
-  role: 'user' | 'admin'; plan: 'free' | 'pro' | 'business'; created_at: string;
+  role: 'user' | 'moderator' | 'admin'; plan: 'free' | 'pro' | 'business'; created_at: string;
   account_type: 'user' | 'investor' | 'founder' | null; modes?: string[]; kyc_verified: boolean;
   terms_accepted_at: string | null; terms_version: string | null; adult_confirmed_at: string | null; show_investor_count: boolean; feed_personalise: boolean;
 };

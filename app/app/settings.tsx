@@ -6,7 +6,7 @@ import { Glyph } from '../src/components/icons';
 import { ModeSheet } from '../src/components/ModeSheet';
 import { activeModes, MODES, useMode } from '../src/lib/mode';
 import { Avatar } from '../src/components/kit';
-import { Badge, Button, Card, ErrorText, Field, ListRow, Notice, PageTitle, Screen, SectionHeader } from '../src/components/ui';
+import { Badge, Button, Card, Chip, ErrorText, Field, ListRow, Notice, PageTitle, Screen, SectionHeader } from '../src/components/ui';
 import { useAuth } from '../src/lib/auth';
 import { errorText, supabase } from '../src/lib/supabase';
 import { pickImage } from '../src/lib/upload';
@@ -26,7 +26,8 @@ export default function Settings() {
   const [msg, setMsg] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [e, setE] = useState({ title: '', org: '', started: '', ended: '', description: '' });
-  const exp = useLoad(async () => rows(await supabase.from('experiences').select('*').eq('user_id', uid).order('created_at', { ascending: false })) as { id: string; title: string; org: string; started: string; ended: string }[], [uid]);
+  const [kind, setKind] = useState<'work' | 'education'>('work');
+  const exp = useLoad(async () => rows(await supabase.from('experiences').select('*').eq('user_id', uid).order('created_at', { ascending: false })) as { id: string; title: string; org: string; started: string; ended: string; kind?: string }[], [uid]);
 
   useEffect(() => {
     if (!profile) return;
@@ -75,7 +76,8 @@ export default function Settings() {
     try { const p = await pickImage(uid, k === 'avatar_path' ? [1, 1] : [3, 1]); if (p) setImg({ ...img, [k]: p }); } catch (x) { setErr(errorText(x)); }
   }
   async function addExp() {
-    const { error } = await supabase.from('experiences').insert(e);
+    let { error } = await supabase.from('experiences').insert({ ...e, kind });
+    if (error && /kind/.test(error.message)) ({ error } = await supabase.from('experiences').insert(e));      // before database update 0015
     if (error) return setErr(errorText(error));
     setE({ title: '', org: '', started: '', ended: '', description: '' }); exp.reload();
   }
@@ -154,22 +156,23 @@ export default function Settings() {
       </Card>
 
       <Card style={{ gap: sp.md }}>
-        <SectionHeader title="Experience" />
+        <SectionHeader title="Work and education" />
         {(exp.data ?? []).map((x, i) => (
-          <ListRow key={x.id} first={i === 0} title={x.title} subtitle={`${x.org}${x.started ? ' · ' + x.started + ' to ' + (x.ended || 'Present') : ''}`}
+          <ListRow key={x.id} first={i === 0} title={x.title} subtitle={`${x.kind === 'education' ? 'Education · ' : ''}${x.org}${x.started ? ' · ' + x.started + ' to ' + (x.ended || 'Present') : ''}`}
             right={<Text onPress={async () => { const { error } = await supabase.from('experiences').delete().eq('id', x.id); if (error) setErr(errorText(error)); exp.reload(); }} style={{ color: c.faint, paddingLeft: 8 }} accessibilityRole="button" accessibilityLabel={`Remove ${x.title}`}>✕</Text>} />
         ))}
-        <Field label="Role" value={e.title} onChangeText={(v) => setE({ ...e, title: v })} maxLength={80} />
-        <Field label="Organisation" value={e.org} onChangeText={(v) => setE({ ...e, org: v })} maxLength={80} />
+        <View style={{ flexDirection: 'row', gap: sp.sm }}><Chip label="Work" active={kind === 'work'} onPress={() => setKind('work')} /><Chip label="Education" active={kind === 'education'} onPress={() => setKind('education')} /></View>
+        <Field label={kind === 'work' ? 'Role' : 'Degree or course'} value={e.title} onChangeText={(v) => setE({ ...e, title: v })} maxLength={80} />
+        <Field label={kind === 'work' ? 'Organisation' : 'School or college'} value={e.org} onChangeText={(v) => setE({ ...e, org: v })} maxLength={80} />
         <View style={{ flexDirection: 'row', gap: sp.sm }}>
           <View style={{ flex: 1 }}><Field label="From" value={e.started} onChangeText={(v) => setE({ ...e, started: v })} placeholder="2025" maxLength={20} /></View>
           <View style={{ flex: 1 }}><Field label="To" value={e.ended} onChangeText={(v) => setE({ ...e, ended: v })} placeholder="Present" maxLength={20} /></View>
         </View>
         <Field label="What you did (optional)" value={e.description} onChangeText={(v) => setE({ ...e, description: v })} multiline maxLength={500} />
-        <Button title="Add experience" kind="secondary" disabled={e.title.trim().length < 2 || e.org.trim().length < 2} onPress={addExp} />
+        <Button title={kind === 'work' ? 'Add experience' : 'Add education'} kind="secondary" disabled={e.title.trim().length < 2 || e.org.trim().length < 2} onPress={addExp} />
       </Card>
       <Notice text={`Plan: ${profile?.plan ?? 'free'}. Change it in Membership.`} />
-      <Badge label={profile?.role === 'admin' ? 'Admin account' : 'Standard account'} />
+      <Badge label={profile?.role === 'admin' ? 'Admin account' : profile?.role === 'moderator' ? 'Moderator account' : 'Standard account'} />
     </Screen>
   );
 }

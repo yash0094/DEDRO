@@ -3,6 +3,8 @@ import { useState } from 'react';
 import { Linking, Text, View } from 'react-native';
 import { AdminContent, AdminLog, AdminPeople, MoneySwitch } from '../src/components/AdminTools';
 import { AdminBusiness } from '../src/components/AdminBusiness';
+import { AdminNumbers, AdminPlans } from '../src/components/AdminOps';
+import { AdminRounds } from '../src/components/RoundTools';
 import { Header } from '../src/components/Header';
 import { ago, Sheet } from '../src/components/kit';
 import { Badge, Button, Card, Empty, ErrorText, Field, ListRow, Notice, PageTitle, Screen, Segmented, Shimmer, StatTile } from '../src/components/ui';
@@ -46,7 +48,7 @@ function WalletEntries({ userId }: { userId?: string }) {
 /** Admin console: approve companies, handle reports, answer support. The database only lets admins do these. */
 export default function Admin() {
   const { profile, uid } = useAuth();
-  const [tab, setTab] = useState<'companies' | 'kyc' | 'wallets' | 'reports' | 'tickets' | 'time' | 'people' | 'content' | 'log' | 'business'>('companies');
+  const [pickedTab, setTab] = useState<'companies' | 'kyc' | 'wallets' | 'reports' | 'tickets' | 'time' | 'people' | 'content' | 'log' | 'business' | 'rounds' | 'plans' | 'numbers'>('companies');
   const [look, setLook] = useState<WalletRow | null>(null);
   const [fz, setFz] = useState<WalletRow | null>(null);
   const [freezeWhy, setFreezeWhy] = useState('');
@@ -57,9 +59,16 @@ export default function Admin() {
   const [reply, setReply] = useState<Record<string, string>>({});
   const [err, setErr] = useState<string | null>(null);
   const [clean, setClean] = useState<'idle' | 'sure' | string>('idle');
-  const isAdmin = profile?.role === 'admin';
+  const isAdmin = profile?.role === 'admin', helper = profile?.role === 'moderator';
   const d = useLoad(async () => {
-    if (!isAdmin) return null;            // the database refuses anyway; this just does not ask
+    if (!isAdmin && !helper) return null;            // the database refuses anyway; this just does not ask
+    const withText = async (reps: { id: string; target_type: string; target_id: string; reason: string; created_at: string }[]) => {
+      const ids = reps.filter((x) => x.target_type === 'comment').map((x) => x.target_id);
+      const said = ids.length ? rows(await supabase.from('comments').select('id,body,post_id').in('id', ids)) as { id: string; body: string; post_id: string }[] : [];
+      return reps.map((x) => ({ ...x, comment: said.find((q) => q.id === x.target_id) }));
+    };
+    if (!isAdmin) return { time: [], wallets: [], usage: null, cos: [], tks: [], kyc: [], users: 0, rounds: 0, reps: await withText(rows(await supabase.from('reports').select('*').eq('status', 'open').order('created_at').limit(200)) as never) };
+    const rq = await supabase.from('campaigns').select('id', { count: 'exact', head: true }).in('review_status', ['submitted', 'under_review']);
     const [cos, reps, tks, users, wal, use, kyc, tm] = await Promise.all([
       supabase.from('companies').select('id,name,industry,city,status,verified,created_at').neq('status', 'approved').order('created_at'),
       supabase.from('reports').select('*').eq('status', 'open').order('created_at'),
@@ -71,23 +80,24 @@ export default function Admin() {
       supabase.rpc('admin_screen_time'),
     ]);
     return { time: (tm.data ?? []) as { person_id: string; full_name: string; username: string | null; today_s: number; week_s: number; month_s: number; shared_since: string }[], wallets: (wal.data ?? []) as WalletRow[], usage: (use.data ?? null) as Usage | null, cos: rows(cos) as { id: string; name: string; industry: string; city: string; status: string; created_at: string }[],
-      reps: rows(reps) as { id: string; target_type: string; target_id: string; reason: string; created_at: string }[],
+      reps: await withText(rows(reps) as { id: string; target_type: string; target_id: string; reason: string; created_at: string }[]), rounds: rq.error ? 0 : rq.count ?? 0,
       tks: rows(tks) as { id: string; kind: string; message: string; status: string; created_at: string }[], users: users.count ?? 0,
       kyc: rows(kyc) as unknown as { user_id: string; legal_name: string; dob: string; id_type: string; doc_path: string; submitted_at: string; person: { full_name: string; username: string | null } | null }[] };
-  }, [isAdmin]);
-  if (profile && !isAdmin) return <Screen header={<Header variant="inner" />} withNav={false}><Empty title="Admins only" body="This area is for DEDRO administrators." /></Screen>;
+  }, [isAdmin, helper]);
+  const tab = helper ? 'reports' : pickedTab;
+  if (profile && !isAdmin && !helper) return <Screen header={<Header variant="inner" />} withNav={false}><Empty title="Admins only" body="This area is for DEDRO administrators." /></Screen>;
   const act = async (p: PromiseLike<{ error: unknown }>) => { const { error } = await p; if (error) setErr(errorText(error)); else { setErr(null); d.reload(); } };
   return (
     <Screen header={<Header variant="inner" />} withNav={false}>
-      <PageTitle title="Admin" />
-      <View style={{ flexDirection: 'row', gap: sp.md, flexWrap: 'wrap' }}>
+      <PageTitle title={helper ? 'Moderation' : 'Admin'} subtitle={helper ? 'You can read reports about posts and comments, and remove or release them.' : undefined} />
+      {helper ? null : <View style={{ flexDirection: 'row', gap: sp.md, flexWrap: 'wrap' }}>
         <StatTile label="Members" value={String(d.data?.users ?? '—')} /><StatTile label="Companies waiting" value={String(d.data?.cos.filter((x) => x.status === 'pending').length ?? '—')} />
-        <StatTile label="KYC to review" value={String(d.data?.kyc.length ?? '—')} /><StatTile label="Open reports" value={String(d.data?.reps.length ?? '—')} /><StatTile label="Open tickets" value={String(d.data?.tks.length ?? '—')} />
-      </View>
+        <StatTile label="KYC to review" value={String(d.data?.kyc.length ?? '—')} /><StatTile label="Open reports" value={String(d.data?.reps.length ?? '—')} /><StatTile label="Open tickets" value={String(d.data?.tks.length ?? '—')} /><StatTile label="Rounds to review" value={String(d.data?.rounds ?? '—')} />
+      </View>}
       {d.data?.usage ? <StorageWarning u={d.data.usage} /> : null}
-      <Segmented value={tab} onChange={setTab} options={[['companies', 'Companies'], ['kyc', 'KYC'], ['wallets', 'Wallets'], ['reports', 'Reports'], ['tickets', 'Support'], ['people', 'People'], ['content', 'Live content'], ['business', 'Business data'], ['log', 'Activity log'], ['time', 'Screen time']]} />
+      {helper ? null : <Segmented value={tab} onChange={setTab} options={[['companies', 'Companies'], ['kyc', 'KYC'], ['rounds', 'Rounds'], ['wallets', 'Wallets'], ['reports', 'Reports'], ['tickets', 'Support'], ['people', 'People'], ['content', 'Live content'], ['business', 'Business data'], ['plans', 'Plans'], ['numbers', 'Numbers'], ['log', 'Activity log'], ['time', 'Screen time']]} />}
       <ErrorText text={err || d.err} />
-      {tab === 'people' ? <AdminPeople uid={uid} /> : tab === 'content' ? <AdminContent /> : tab === 'log' ? <AdminLog /> : tab === 'business' ? <AdminBusiness /> : !d.data ? <Shimmer width="100%" height={160} radius={12} /> : tab === 'companies' ? (d.data.cos.length === 0 ? <Empty title="Nothing to review" body="New companies appear here." /> : d.data.cos.map((x) => (
+      {tab === 'people' ? <AdminPeople uid={uid} /> : tab === 'content' ? <AdminContent /> : tab === 'log' ? <AdminLog /> : tab === 'business' ? <AdminBusiness /> : tab === 'rounds' ? <AdminRounds uid={uid} /> : tab === 'plans' ? <AdminPlans /> : tab === 'numbers' ? <AdminNumbers /> : !d.data ? <Shimmer width="100%" height={160} radius={12} /> : tab === 'companies' ? (d.data.cos.length === 0 ? <Empty title="Nothing to review" body="New companies appear here." /> : d.data.cos.map((x) => (
         <Card key={x.id} style={{ gap: sp.sm }}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}><Text style={{ color: c.ink, fontWeight: '800', flex: 1 }} onPress={() => router.push(`/company/${x.id}`)}>{x.name}</Text><Badge label={x.status} tone={x.status === 'pending' ? 'caution' : 'loss'} /></View>
           <Text style={{ color: c.faint, fontSize: 12.5 }}>{x.industry} · {x.city} · {ago(x.created_at)}</Text>
@@ -129,11 +139,14 @@ export default function Admin() {
         <Card key={x.id} style={{ gap: sp.sm }}>
           <Text style={{ color: c.ink, fontWeight: '700' }}>{x.target_type} · {ago(x.created_at)}</Text>
           <Text style={{ color: c.muted }}>{x.reason}</Text>
+          {x.target_type === 'comment' ? <Text style={{ color: c.ink }}>{x.comment ? `“${x.comment.body}”` : 'The comment is already gone.'}</Text> : null}
           <View style={{ flexDirection: 'row', gap: sp.sm }}>
             {x.target_type === 'post' ? <Button title="Open post" size="sm" kind="secondary" onPress={() => router.push(`/post/${x.target_id}`)} /> : null}
             {['company', 'profile', 'listing'].includes(x.target_type) ? <Button title={`Open ${x.target_type}`} size="sm" kind="secondary" onPress={() => router.push(`/${x.target_type === 'profile' ? 'person' : x.target_type}/${x.target_id}` as never)} /> : null}
             {x.target_type === 'post' ? <Button title="Release post" size="sm" kind="secondary" onPress={() => act(supabase.rpc('admin_release_post', { p_post: x.target_id }))} /> : null}
             {x.target_type === 'post' ? <Button title="Delete post" size="sm" kind="danger" onPress={async () => { await act(supabase.from('posts').delete().eq('id', x.target_id)); void purgeCleanup(supabase); }} /> : null}
+            {x.comment ? <Button title="Open the post" size="sm" kind="secondary" onPress={() => router.push(`/post/${x.comment!.post_id}`)} /> : null}
+            {x.comment ? <Button title="Delete comment" size="sm" kind="danger" onPress={() => act(supabase.from('comments').delete().eq('id', x.target_id))} /> : null}
             <Button title="Mark resolved" size="sm" onPress={() => act(supabase.from('reports').update({ status: 'resolved' }).eq('id', x.id))} />
           </View>
         </Card>
@@ -185,7 +198,7 @@ export default function Admin() {
           setErr(null); setRs0(null); d.reload();
         }} />
       </Sheet>
-      <Card style={{ gap: sp.sm }}>
+      {helper ? null : <Card style={{ gap: sp.sm }}>
         <Text style={{ color: c.ink, fontWeight: '700' }}>Data cleanup</Text>
         <Text style={{ color: c.faint, fontSize: 12.5 }}>Deletes guest accounts unused for 30 days, read notifications older than 180 days, closed tickets older than a year and screen time older than 60 days. Run it when you like (for example monthly).</Text>
         {clean !== 'idle' && clean !== 'sure' ? <Text style={{ color: c.gain, fontWeight: '700' }}>{clean}</Text> : null}
@@ -196,7 +209,7 @@ export default function Admin() {
           const r = data as { old_guest_accounts: number; old_read_notifications: number; old_closed_tickets: number; old_screen_time_days: number; ended_plans?: number };
           setClean(`Removed: ${r.old_guest_accounts} guest accounts, ${r.old_read_notifications} notifications, ${r.old_closed_tickets} tickets, ${r.old_screen_time_days} screen time days.`); d.reload();
         }} />
-      </Card>
+      </Card>}
     </Screen>
   );
 }

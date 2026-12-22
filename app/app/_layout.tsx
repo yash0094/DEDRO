@@ -13,6 +13,7 @@ import { reportError, watchErrors } from '../src/lib/errors';
 import { loadPrefs } from '../src/lib/prefs';
 import { TERMS_VERSION } from '../src/lib/legal';
 import { activeModes, modeFromProfile, setMode, useMode } from '../src/lib/mode';
+import { useMaintenance } from '../src/lib/site';
 import { supabase } from '../src/lib/supabase';
 import { bp, c, FONT } from '../src/theme';
 
@@ -58,6 +59,7 @@ const SOLO = ['sign-in', 'onboarding', 'accept-terms', 'reset-password']; // ful
 
 function Gate() {
   const { session, loading, profile, isGuest, paused } = useAuth();
+  const work = useMaintenance();
   const seg = useSegments();
   const { width } = useWindowDimensions();
   const first = seg[0] ?? '';
@@ -92,9 +94,11 @@ function Gate() {
 
   if (loading) return <Loading />;
   const screens = <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.obsidian }, animation: 'slide_from_right' }} />;
-  const stack = paused === null ? screens : (
+  const banner = work !== null ? `DEDRO is being worked on${work ? `: ${work}` : ''}. ${profile?.role === 'admin' ? 'Only admins can save things now.' : 'You can look around, but nothing can be saved until it is done.'}` : paused !== null ? `Your account is paused${paused ? `: ${paused}` : ''}. You can look around, download your data or write to us in Support.` : null;
+  // Always the same frame, so a banner that comes or goes never restarts the screen you are on.
+  const stack = (
     <View style={{ flex: 1, backgroundColor: c.obsidian }}>
-      <SafeAreaView edges={['top']} style={{ paddingHorizontal: 12, paddingTop: 8 }}><Notice tone="caution" text={`Your account is paused${paused ? `: ${paused}` : ''}. You can look around, download your data or write to us in Support.`} /></SafeAreaView>
+      {banner !== null ? <SafeAreaView edges={['top']} style={{ paddingHorizontal: 12, paddingTop: 8 }}><Notice tone="caution" text={banner} /></SafeAreaView> : null}
       <View style={{ flex: 1 }}>{screens}</View>
     </View>
   );

@@ -18,7 +18,7 @@ const day = (n, h = 12) => { const d = new Date(Date.now() + n * 86400000); d.se
 const STAFF = await makePeople(); T.admin = STAFF.admin.token; ID.admin = STAFF.admin.id; T.outsider = STAFF.member2.token; ID.outsider = STAFF.member2.id;
 
 area = 'Authentication';
-for (const p of C.PEOPLE) { let r = await post('/auth/v1/signup', { email: C.email(p.key), password: PW, data: { full_name: p.name } }); ok('register with e-mail and password', r.status === 200, JSON.stringify(r.body)); T[p.key] = r.body.access_token; ID[p.key] = r.body.user?.id; await rpc(p.key, 'accept_terms', { v: '2026-12b' }); await rpc(p.key, 'confirm_adult'); }
+for (const p of C.PEOPLE) { let r = await post('/auth/v1/signup', { email: C.email(p.key), password: PW, data: { full_name: p.name } }); ok('register with e-mail and password', r.status === 200, JSON.stringify(r.body)); T[p.key] = r.body.access_token; ID[p.key] = r.body.user?.id; await rpc(p.key, 'accept_terms', { v: '2026-12c' }); await rpc(p.key, 'confirm_adult'); }
 ok('the same e-mail cannot register twice', (await post('/auth/v1/signup', { email: C.email('asha'), password: PW, data: {} })).status === 422); ok('a wrong password is refused', (await post('/auth/v1/token?grant_type=password', { email: C.email('asha'), password: 'wrong-pass-9' })).status === 400); { const r = await post('/auth/v1/token?grant_type=password', { email: C.email('asha'), password: PW }); ok('sign in again', r.status === 200); T.asha = r.body.access_token; }
 
 area = 'Profile and CREDO'; const PIC = (n) => `site/t50/${n}.webp`;

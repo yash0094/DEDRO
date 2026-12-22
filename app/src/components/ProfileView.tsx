@@ -12,7 +12,7 @@ import { Highlights } from './Highlights';
 import { ProfileGrid } from './ProfileGrid';
 import { Badge, Button, Chip, ErrorText, ListRow, Segmented } from './ui';
 
-export type Experience = { id: string; title: string; org: string; started: string; ended: string; description: string };
+export type Experience = { id: string; title: string; org: string; started: string; ended: string; description: string; kind?: string };
 /** investors is null when the owner keeps it private (the server returns null), so the tile is not drawn at all. */
 export type ProfileStats = { posts: number; network: number; connected: number; reputation: number; investors: number | null };
 
@@ -124,8 +124,11 @@ export function ProfileView({ p, exp, stats, own, connect, onConnect, activity, 
       <Sheet open={about} onClose={() => setAbout(false)} title="About" subtitle={p.full_name}>
         {p.open_to.length ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}><Text style={{ color: c.faint, fontSize: 12.5 }}>Open to</Text>{p.open_to.map((x) => <Badge key={x} label={x} tone="blue" />)}</View> : null}
         {p.skills.length ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}><Text style={{ color: c.faint, fontSize: 12.5 }}>Skills</Text>{p.skills.map((x) => <Badge key={x} label={x} />)}</View> : null}
-        <Text style={{ color: c.faint, fontSize: 12, fontWeight: '800', letterSpacing: 1 }}>EXPERIENCE</Text>
-        {exp.length === 0 ? <Text style={{ color: c.faint }}>No experience added.</Text> : exp.map((e, i) => <ListRow key={e.id} first={i === 0} lead={e.org} title={e.title} subtitle={`${e.org}${e.started ? ' · ' + e.started + ' to ' + (e.ended || 'Present') : ''}${e.description ? '\n' + e.description : ''}`} />)}
+        {([['EXPERIENCE', exp.filter((e) => e.kind !== 'education')], ['EDUCATION', exp.filter((e) => e.kind === 'education')]] as const).map(([t, l]) => (t === 'EDUCATION' && !l.length ? null : (
+          <View key={t} style={{ gap: sp.sm }}>
+            <Text style={{ color: c.faint, fontSize: 12, fontWeight: '800', letterSpacing: 1 }}>{t}</Text>
+            {l.length === 0 ? <Text style={{ color: c.faint }}>No experience added.</Text> : l.map((e, i) => <ListRow key={e.id} first={i === 0} lead={e.org} title={e.title} subtitle={`${e.org}${e.started ? ' · ' + e.started + ' to ' + (e.ended || 'Present') : ''}${e.description ? '\n' + e.description : ''}`} />)}
+          </View>)))}
         <Text style={{ color: c.faint, fontSize: 12, fontWeight: '800', letterSpacing: 1 }}>ACHIEVEMENTS</Text>
         {badges.map(([t, on, d], i) => <ListRow key={t} first={i === 0} title={t} subtitle={d} right={<Badge label={on ? 'Earned' : 'Locked'} tone={on ? 'gain' : 'neutral'} />} />)}
         <Text style={{ color: c.faint, fontSize: 11.5 }}>Reputation {stats.reputation}: 10 per post, 5 per connection, 2 per reaction received.</Text>

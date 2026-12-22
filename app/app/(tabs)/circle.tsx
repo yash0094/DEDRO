@@ -34,14 +34,15 @@ export default function Circle() {
   const [hidden, setHidden] = useState<string[]>([]);
   const [err, setErr] = useState<string | null>(null);
 
+  const [take, setTake] = useState(80);
   const feed = useLoad(async () => {
     const [ps, bm, hp] = await Promise.all([
-      supabase.from('posts').select(POST_SELECT).order('created_at', { ascending: false }).limit(80),
+      supabase.from('posts').select(POST_SELECT).order('created_at', { ascending: false }).limit(take),
       supabase.from('bookmarks').select('post_id').eq('user_id', uid),
       supabase.from('hidden_posts').select('post_id').eq('user_id', uid),
     ]);
-    return { posts: rows(ps) as unknown as FeedPost[], bookmarks: new Set(rows(bm).map((x) => x.post_id as string)), hidden: new Set(rows(hp).map((x) => x.post_id as string)) };
-  }, [uid]);
+    return { posts: rows(ps) as unknown as FeedPost[], bookmarks: new Set(rows(bm).map((x) => x.post_id as string)), hidden: new Set(rows(hp).map((x) => x.post_id as string)), take };
+  }, [uid, take]);
 
   const people = useLoad(async () => {
     const cons = rows(await supabase.from('connections').select('id,requester_id,addressee_id,status')) as Con[];
@@ -96,6 +97,7 @@ export default function Circle() {
         {shown === null ? <Shimmer width="100%" height={160} radius={12} />
           : shown.length === 0 ? <Empty title="Nothing here yet" body="Be the first to start this conversation." action={<Button title="Start a discussion" size="sm" onPress={() => router.push('/compose?format=discussion')} />} />
           : shown.map((p) => <PostCard key={p.id} post={p} bookmarked={!!feed.data?.bookmarks.has(p.id)} onChanged={feed.reload} onHide={(id) => setHidden((h) => [...h, id])} />)}
+        {feed.data && feed.data.posts.length >= feed.data.take && take < 640 ? <Button title="Show more" kind="secondary" busy={feed.data.take < take} onPress={() => setTake(take + 80)} /> : null}
       </>) : null}
 
       {tab === 'people' ? (<>

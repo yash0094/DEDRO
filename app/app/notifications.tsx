@@ -7,6 +7,7 @@ import { Button, Card, Chip, Empty, ErrorText, ListRow, PageTitle, Screen, Shimm
 import { useAuth } from '../src/lib/auth';
 import { errorText, supabase } from '../src/lib/supabase';
 import { rows, useLoad } from '../src/lib/useLoad';
+import { usePages } from '../src/lib/usePages';
 import { c, sp } from '../src/theme';
 
 type N = { id: string; kind: string; title: string; body: string; link: string; read_at: string | null; created_at: string };
@@ -21,12 +22,16 @@ export default function Notifications() {
   const { uid } = useAuth();
   const [f, setF] = useState('all');
   const [err, setErr] = useState<string | null>(null);
-  const d = useLoad(async () => rows(await supabase.from('notifications').select('*').eq('user_id', uid).order('created_at', { ascending: false }).limit(150)) as N[], [uid]);
-  const list = (d.data ?? []).filter((n) => f === 'all' || (f === 'unread' ? !n.read_at : n.kind === f));
-  const unread = (d.data ?? []).filter((n) => !n.read_at).length;
+  const d = usePages(async (from, to) => {
+    let q = supabase.from('notifications').select('*').eq('user_id', uid);
+    if (f === 'unread') q = q.is('read_at', null); else if (f !== 'all') q = q.eq('kind', f);
+    return rows(await q.order('created_at', { ascending: false }).order('id').range(from, to)) as N[];
+  }, [uid, f], 60);
+  const u = useLoad(async () => (await supabase.from('notifications').select('id', { count: 'exact', head: true }).eq('user_id', uid).is('read_at', null)).count ?? 0, [uid]);
+  const list = d.list ?? [], unread = u.data ?? 0, again = () => { d.reload(); u.reload(); };
   const groups = ['Today', 'Yesterday', 'This week', 'Earlier'].map((g) => [g, list.filter((n) => group(n.created_at) === g)] as const).filter(([, l]) => l.length);
-  async function markAll() { const { error } = await supabase.rpc('mark_notifications_read', { p_ids: null }); setErr(error ? errorText(error) : null); d.reload(); }
-  async function open(n: N) { if (!n.read_at) await supabase.rpc('mark_notifications_read', { p_ids: [n.id] }); if (n.link) router.push(n.link as never); else d.reload(); }
+  async function markAll() { const { error } = await supabase.rpc('mark_notifications_read', { p_ids: null }); setErr(error ? errorText(error) : null); again(); }
+  async function open(n: N) { if (!n.read_at) await supabase.rpc('mark_notifications_read', { p_ids: [n.id] }); if (n.link) router.push(n.link as never); else again(); }
   return (
     <Screen header={<Header variant="inner" />} withNav={false}>
       <PageTitle title="Notifications" subtitle={`${unread} unread`}>
@@ -35,7 +40,7 @@ export default function Notifications() {
       </PageTitle>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: sp.sm }}>{KINDS.map(([k, l]) => <Chip key={k} label={l} active={f === k} onPress={() => setF(k)} />)}</View>
       <ErrorText text={err || d.err} />
-      {!d.data ? <Shimmer width="100%" height={200} radius={12} /> : list.length === 0 ? <Empty title="Nothing here" body="Connection requests, applications, money received and approvals appear here." /> : groups.map(([g, l]) => (
+      {!d.list ? <Shimmer width="100%" height={200} radius={12} /> : list.length === 0 ? <Empty title="Nothing here" body="Connection requests, applications, money received and approvals appear here." /> : groups.map(([g, l]) => (
         <View key={g} style={{ gap: sp.sm }}>
           <Text style={{ color: c.faint, fontSize: 12, fontWeight: '800', letterSpacing: 1 }}>{g.toUpperCase()}</Text>
           <Card style={{ gap: 0, paddingVertical: sp.sm }}>
@@ -46,6 +51,7 @@ export default function Notifications() {
           </Card>
         </View>
       ))}
+      {d.list?.length && !d.end ? <Button title="Show more" kind="secondary" busy={d.busy} onPress={d.more} /> : null}
     </Screen>
   );
 }

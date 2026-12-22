@@ -39,11 +39,21 @@ const CODES: Record<string, string> = {
   money_paused: 'Demo money is paused by DEDRO for now. Nothing was taken. Please try again later.',
   own_role: 'You cannot change your own account here. Ask another admin.', no_change: 'That is already the case.', is_admin: 'Remove the admin role first, then pause the account.',
   cannot_be_admin: 'Guests, test members and paused accounts cannot be admins.', not_a_member: 'That person has not joined this community.', already_owner: 'The owner already moderates this community.',
+  use_review: 'A round goes live after DEDRO has read it. Use Send for review.', round_locked: 'This round is being read or already public, so its text cannot change. Take it back first.', round_incomplete: 'Fill in the summary, what the money is for, who pays you and what could go wrong (at least 20 letters each).',
+  round_date: 'Choose a closing date at least 3 days from now.', round_documents: 'One of the papers is not in this company\'s documents any more. Untick it and try again.', already_sent: 'This round was already sent.', already_decided: 'Someone already decided on this round. Open the page again to see it.',
+  checks_open: 'Tick all six checks first.', own_round: 'This is your own company. Another admin must review it.', round_not_reviewed: 'This round is not open yet.',
+  bad_audience: 'Switch on that mode in your profile first.', no_year_price: 'There is no yearly price for this plan yet.', already_cancelled: 'This plan is already set to end.', bad_limits: 'A bigger plan can never have a smaller limit.', not_in_production: 'This practice button is switched off on the real site.',
   invalid: 'That value is not valid.', own_wallet: 'You cannot reset your own wallet.', reason_required: 'Write a short reason (at least 3 letters).', rate_limited: 'You are doing that too fast. Please wait a while and try again.', 'not allowed': 'You are not allowed to do that.',
 };
+const LIMITED: Record<string, string> = { events_open: 'coming events', communities: 'communities', deals: 'deals in your deal flow', portfolios: 'portfolios', watchlist: 'watched companies', research_notes: 'research notes', companies: 'companies', team_members: 'team members', open_roles: 'open roles', open_rounds: 'rounds at the same time' };
+/** Set while DEDRO is in maintenance, so a refused save says why. */
+export const site = { working: false };
 export function errorText(e: unknown): string {
   const raw = typeof e === 'string' ? e : e && typeof e === 'object' && 'message' in e ? String((e as { message: string }).message) : '';
+  if (site.working && (raw === 'sign_in_required' || /row-level security|permission denied/.test(raw))) return 'DEDRO is being worked on, so nothing can be saved right now. Please try again a little later.';
   if (CODES[raw]) return CODES[raw];
+  const lim = /plan_limit:([a-z_]+):(\d+)/.exec(raw);
+  if (lim) return `Your plan allows ${lim[2]} ${LIMITED[lim[1]] ?? 'of these'}. Remove one, or see Membership for more.`;
   if (/rate limit|too many requests|over_request_rate_limit|over_email_send_rate_limit|429/i.test(raw)) return 'Too many people are signing in right now, or you tried too many times. Please wait a minute and try again.';
   if (/failed to fetch|network request failed|networkerror|load failed|timed out|timeout/i.test(raw)) return 'No connection. Check your internet and try again.';
   if (/duplicate key/.test(raw)) return 'You have already done that.';

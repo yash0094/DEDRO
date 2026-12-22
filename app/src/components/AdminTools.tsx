@@ -14,7 +14,7 @@ const NEEDS = 'This needs database update 0011 (step 11). Until it is run, nothi
 const missing = (e: unknown) => /PGRST20[25]|42P01|42883|schema cache/i.test(JSON.stringify(e ?? '')) || /schema cache|does not exist/i.test(String((e as { message?: string })?.message ?? ''));
 
 type Person = { user_id: string; full_name: string; username: string | null; role: string; account_type: string | null; plan: string; kyc_verified: boolean; suspended_at: string | null; reason: string; created_at: string; is_demo: boolean; companies: number };
-type Ask = { p: Person; what: 'admin' | 'pause' | 'plan' };
+type Ask = { p: Person; what: 'admin' | 'pause' | 'plan' | 'helper' };
 
 /** Find a person, make or remove an admin, pause or resume an account, give a complimentary plan. Each needs a reason and is logged. */
 export function AdminPeople({ uid }: { uid: string }) {
@@ -29,13 +29,14 @@ export function AdminPeople({ uid }: { uid: string }) {
   const d = useLoad(async () => { const res = await supabase.rpc('admin_people', { p_search: q, p_filter: f }); if (res.error) { if (missing(res.error)) return null; throw res.error; } return (res.data ?? []) as Person[]; }, [q, f]);
   const [asked, setAsked] = useState(false);
   const open = (a: Ask) => { setAsk(a); setWhy(''); setErr(null); setDone(null); setAsked(false); };
-  const title = !ask ? '' : ask.what === 'admin' ? (ask.p.role === 'admin' ? 'Remove as admin?' : 'Make an admin?') : ask.what === 'pause' ? (ask.p.suspended_at ? 'Resume this account?' : 'Pause this account?') : 'Give a complimentary plan';
+  const title = !ask ? '' : ask.what === 'admin' ? (ask.p.role === 'admin' ? 'Remove as admin?' : 'Make an admin?') : ask.what === 'helper' ? (ask.p.role === 'moderator' ? 'Remove as moderator?' : 'Make a moderator?') : ask.what === 'pause' ? (ask.p.suspended_at ? 'Resume this account?' : 'Pause this account?') : 'Give a complimentary plan';
   const note = !ask ? '' : ask.what === 'admin' ? 'An admin can approve companies and KYC, remove posts, freeze wallets and make other admins. Give this only to someone you trust.'
-    : ask.what === 'pause' ? 'A paused person can look around, download their data, write to Support and delete their account. They cannot post, message or use demo money.' : 'Free for 30 days. Nothing is charged. It ends by itself.';
+    : ask.what === 'helper' ? 'A moderator can read reports about posts and comments and remove or release them. No people, no money, no approvals.' : ask.what === 'pause' ? 'A paused person can look around, download their data, write to Support and delete their account. They cannot post, message or use demo money.' : 'Free for 30 days. Nothing is charged. It ends by itself.';
   async function go() {
     if (!ask) return;
     if (ask.what === 'admin' && ask.p.role !== 'admin' && !asked) { setAsked(true); return; }
     const e = ask.what === 'admin' ? await rpcOk('admin_set_role', { p_user: ask.p.user_id, p_admin: ask.p.role !== 'admin', p_reason: why.trim() })
+      : ask.what === 'helper' ? await rpcOk('admin_set_moderator', { p_user: ask.p.user_id, p_on: ask.p.role !== 'moderator', p_reason: why.trim() })
       : ask.what === 'pause' ? await rpcOk('admin_set_suspended', { p_user: ask.p.user_id, p_on: !ask.p.suspended_at, p_reason: why.trim() })
         : await rpcOk('admin_set_plan', { p_user: ask.p.user_id, p_plan: plan, p_days: 30, p_reason: why.trim() });
     if (e) return setErr(e);
@@ -58,11 +59,12 @@ export function AdminPeople({ uid }: { uid: string }) {
               <Text style={{ color: c.faint, fontSize: 12.5 }}>{[p.account_type ?? 'no view chosen', p.plan === 'free' ? 'Member plan' : `${p.plan} plan`, p.kyc_verified ? 'KYC checked' : 'no KYC', Number(p.companies) ? `${p.companies} ${Number(p.companies) === 1 ? 'company' : 'companies'}` : '', `joined ${ago(p.created_at)}`].filter(Boolean).join(' · ')}</Text>
               {p.suspended_at ? <Text style={{ color: c.caution, fontSize: 12.5 }}>Paused {ago(p.suspended_at)}: {p.reason}</Text> : null}
             </View>
-            {p.role === 'admin' ? <Badge label="Admin" tone="blue" /> : p.is_demo ? <Badge label="Test data" /> : p.suspended_at ? <Badge label="Paused" tone="caution" /> : null}
+            {p.role === 'admin' ? <Badge label="Admin" tone="blue" /> : p.role === 'moderator' ? <Badge label="Moderator" tone="blue" /> : p.is_demo ? <Badge label="Test data" /> : p.suspended_at ? <Badge label="Paused" tone="caution" /> : null}
           </View>
           {p.user_id === uid ? <Text style={{ color: c.faint, fontSize: 12.5 }}>This is you.</Text> : p.is_demo ? null : (
             <View style={{ flexDirection: 'row', gap: sp.sm, flexWrap: 'wrap' }}>
               <Button title={p.role === 'admin' ? 'Remove as admin' : 'Make admin'} size="sm" kind="secondary" onPress={() => open({ p, what: 'admin' })} />
+              {p.role === 'admin' ? null : <Button title={p.role === 'moderator' ? 'Remove as moderator' : 'Make moderator'} size="sm" kind="secondary" onPress={() => open({ p, what: 'helper' })} />}
               {p.role === 'admin' ? null : <Button title={p.suspended_at ? 'Resume account' : 'Pause account'} size="sm" kind={p.suspended_at ? 'primary' : 'danger'} onPress={() => open({ p, what: 'pause' })} />}
               <Button title="Give a plan" size="sm" kind="secondary" onPress={() => open({ p, what: 'plan' })} />
             </View>
