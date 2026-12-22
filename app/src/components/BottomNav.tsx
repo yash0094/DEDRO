@@ -7,6 +7,7 @@ import { navHidden, showNav } from '../lib/navbar';
 import { activeTab, TABS } from '../lib/tabs';
 import { bp, c } from '../theme';
 import { Glyph } from './icons';
+import { tick } from '../lib/haptics';
 
 
 /** Floating bottom bar. Slides away on scroll down, back on scroll up. */
@@ -30,12 +31,13 @@ export function BottomNav({ state, navigation }: BottomTabBarProps) {
           return (
             <Pressable key={name} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={label}
               onPress={() => {
+                if (!on) tick();
                 showNav();
                 const e = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
                 if (!e.defaultPrevented) navigation.navigate(name, name === 'index' ? { tab: undefined } : undefined);
               }}
               style={st.item}>
-              <View style={[st.icon, on && { backgroundColor: c.active }]}>
+              <View {...({ dataSet: { dedroNavon: on ? '1' : '0' } } as object)} style={[st.icon, on && { backgroundColor: c.active }]}>
                 <Glyph name={icon} size={21} color={on ? c.amethystBright : c.faint} sw={on ? 2.1 : 1.8} />
               </View>
               <Text numberOfLines={1} style={[st.label, on && { color: c.ink }]}>{label}</Text>

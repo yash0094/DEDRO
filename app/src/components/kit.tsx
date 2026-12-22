@@ -23,8 +23,8 @@ export function Sheet({ open, onClose, title, subtitle, children }: { open: bool
   const wide = width >= bp.tablet;
   return (
     <Modal transparent visible={open} animationType={wide ? 'fade' : 'slide'} onRequestClose={onClose}>
-      <Pressable onPress={onClose} accessibilityLabel="Close" style={{ flex: 1, backgroundColor: 'rgba(4,7,12,0.72)', justifyContent: wide ? 'center' : 'flex-end', alignItems: 'center' }}>
-        <Pressable onPress={() => {}} style={{ width: '100%', maxWidth: wide ? 520 : undefined, maxHeight: '88%', backgroundColor: c.midnight, borderColor: c.line, borderWidth: 0,
+      <Pressable onPress={onClose} accessibilityLabel="Close" {...({ dataSet: { dedroScrim: '1' } } as object)} style={{ flex: 1, backgroundColor: 'rgba(4,7,12,0.72)', justifyContent: wide ? 'center' : 'flex-end', alignItems: 'center' }}>
+        <Pressable onPress={() => {}} {...({ dataSet: { dedroSheet: '1' } } as object)} style={{ width: '100%', maxWidth: wide ? 520 : undefined, maxHeight: '88%', backgroundColor: c.midnight, borderColor: c.line, borderWidth: 0,
           borderTopLeftRadius: r.lg + 4, borderTopRightRadius: r.lg + 4, borderBottomLeftRadius: wide ? r.lg + 4 : 0, borderBottomRightRadius: wide ? r.lg + 4 : 0, paddingBottom: insets.bottom + sp.md }}>
           {!wide ? <View style={{ alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: c.faint, marginTop: 8 }} /> : null}
           <View style={{ flexDirection: 'row', alignItems: 'flex-start', padding: sp.lg, paddingBottom: sp.sm, gap: sp.md }}>
@@ -67,7 +67,7 @@ export function Progress({ value, label, right, tone }: { value: number; label?:
         </View>
       ) : null}
       <View style={{ height: 6, borderRadius: 3, backgroundColor: c.active }}>
-        <View style={{ height: 6, borderRadius: 3, width: `${Math.max(pct ? 2 : 0, pct)}%`, backgroundColor: tone === 'gain' ? c.gain : c.amethyst }} />
+        <View {...({ dataSet: { dedroBar: '1' } } as object)} style={{ height: 6, borderRadius: 3, width: `${Math.max(pct ? 2 : 0, pct)}%`, backgroundColor: tone === 'gain' ? c.gain : c.amethyst }} />
       </View>
     </View>
   );

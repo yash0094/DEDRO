@@ -1,5 +1,7 @@
-import { createElement, type ReactNode } from 'react';
-import { Platform, Text, View } from 'react-native';
+import { createElement, useEffect, useRef, type ReactNode } from 'react';
+import { Animated, Platform, Text, View } from 'react-native';
+import { EASE, T } from '../lib/motion';
+import { motion } from '../lib/prefs';
 import { c } from '../theme';
 import { Glyph } from './icons';
 
@@ -24,10 +26,23 @@ export function Tip({ label, children }: { label: string; children: ReactNode })
 export function ActionIcon({ k, on, size = 20, n, color }: { k: ActionKey; on?: boolean; size?: number; n?: number | string; color?: string }) {
   const [name, label] = ACTION[k];
   const col = on ? c.amethystBright : color ?? c.muted;
+  // A small "pop" when an action is switched on by this press (not when a screen first shows it already on).
+  const scale = useRef(new Animated.Value(1)).current;
+  const was = useRef(!!on);
+  useEffect(() => {
+    const turnedOn = !!on && !was.current;
+    was.current = !!on;
+    if (!turnedOn || motion.reduced) return;
+    const native = Platform.OS !== 'web';
+    Animated.sequence([
+      Animated.timing(scale, { toValue: 1.25, duration: T.quick, easing: EASE.out, useNativeDriver: native }),
+      Animated.timing(scale, { toValue: 1, duration: T.base, easing: EASE.inOut, useNativeDriver: native }),
+    ]).start();
+  }, [on, scale]);
   return (
     <Tip label={label}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-        <Glyph name={name} size={size} color={col} />
+        <Animated.View style={{ transform: [{ scale }] }}><Glyph name={name} size={size} color={col} /></Animated.View>
         {n != null && n !== '' ? <Text style={{ color: col, fontSize: 12.5, fontWeight: '700' }}>{n}</Text> : null}
       </View>
     </Tip>
