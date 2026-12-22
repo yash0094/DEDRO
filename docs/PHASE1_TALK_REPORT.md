@@ -70,5 +70,5 @@ None new. Files use the existing Supabase storage (free plan: 1 GB in total for 
 
 ## How to put it live (when you say "publish")
 
-1. Run `step11_update.sql` (0007 to 0015) and `step13_update_0016.sql` (pre-launch) if not done yet, then `step14_update_0017.sql`, in Supabase → SQL Editor. Each shows a table where every line says "done".
+1. Run `step11_update.sql` (0007 to 0015) and `step14_update_0016_prelaunch.sql` (pre-launch) if not done yet, then `step15_update_0017_group_chats.sql`, in Supabase → SQL Editor. Each shows a table where every line says "done".
 2. Merge `ecosystem` (which contains `readiness` and `prelaunch`) into `main`. Render deploys by itself.
