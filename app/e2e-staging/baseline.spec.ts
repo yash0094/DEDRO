@@ -20,7 +20,7 @@ for (const [file, who, mode] of WHO) test(`${MODE} ${file}`, async ({ page }) =>
     if (/sign-in|welcome|reset-password|onboarding|accept-terms/.test(r)) continue;
     await page.goto(r); await page.waitForLoadState('networkidle').catch(() => {});
     const read = () => page.evaluate(() => {
-      const pick = (sel: string, kind: string) => [...document.querySelectorAll(sel)].filter((e) => (e as HTMLElement).offsetParent !== null).map((e) => `${kind}: ${(e.getAttribute('aria-label') || (e as HTMLElement).innerText || '').trim()}`);
+      const pick = (sel: string, kind: string) => Array.from(document.querySelectorAll(sel)).filter((e) => (e as HTMLElement).offsetParent !== null).map((e) => `${kind}: ${(e.getAttribute('aria-label') || (e as HTMLElement).innerText || '').trim()}`);
       return [...pick('[role=button]', 'button'), ...pick('[role=tab]', 'tab'), ...pick('a[href], [role=link]', 'link'), ...pick('[role=heading], h1, h2, h3', 'heading')];
     });
     let labels = await read();                                       // slow screens: wait until the labels stop changing (at most 10 s)
