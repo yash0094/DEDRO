@@ -1,4 +1,19 @@
-# DEDRO security report (20 Dec 2026)
+# DEDRO security report (20 Dec 2026, updated 22 Dec 2026)
+
+**Update of 22 December.** Two more rounds were done on a private copy with the real database and API: an audit (20 findings) and 50 made-up people using every feature (13 findings). The security ones, all fixed and tested:
+
+| Finding | Fixed in |
+|---|---|
+| "Delete my account" failed on today's Supabase; files of deleted accounts and posts stayed public | 0011, 0014 |
+| A guest could rename their own profile, for example "DEDRO Support" | 0011 |
+| New tables relied on Supabase opening them by itself | 0011: every permission is written out |
+| No way to pause a person or to stop demo money; most admin actions were not logged | 0011 |
+| Another company's owner tools could be opened by address (the database refused every change) | App |
+| Someone else's photo address could be used in a post | 0014 |
+| A company without approval could prepare a funding round | 0014 |
+| One account could fill the storage | 0011: 300 files or 150 MB per person |
+
+**No known critical or high finding is open in the code.** Still open: the check of the live site, a second sign-in step for the admin, and a test by an outside expert. Numbers in the text below are from 20 December; today's are in `TEST_REPORT.md`.
 
 Scope: our own app on a throw-away copy. Nothing was run against the live site, Supabase, Render or Google from here (those hosts are blocked from the workspace). Items marked LIVE must be run by you.
 

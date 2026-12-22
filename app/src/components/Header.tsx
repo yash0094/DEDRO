@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useAuth } from '../lib/auth';
 import { MODES, modeLabel, useMode } from '../lib/mode';
 import { supabase } from '../lib/supabase';
@@ -13,9 +13,10 @@ import { ModeSheet } from './ModeSheet';
 import { SectionTabs } from './SectionTabs';
 
 function IconBtn({ label, onPress, children }: { label: string; onPress: () => void; children: React.ReactNode }) {
+  const tiny = useWindowDimensions().width < 340;                 // the smallest phones: four icons still fit next to the name
   return (
     <Pressable onPress={onPress} accessibilityLabel={label} accessibilityRole="button" hitSlop={4}
-      style={({ pressed }) => [st.icon, pressed && { backgroundColor: c.elevated }]}>{children}</Pressable>
+      style={({ pressed }) => [st.icon, tiny && { width: 34 }, pressed && { backgroundColor: c.elevated }]}>{children}</Pressable>
   );
 }
 

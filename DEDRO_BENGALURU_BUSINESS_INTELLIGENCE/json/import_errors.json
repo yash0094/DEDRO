@@ -70,16 +70,6 @@
   "reason": "kept for manual checking, no feed post: date not confirmed"
  },
  {
-  "record": "Swiggy: Swiggy joins the stock market",
-  "file": "03_listings_closures.psv",
-  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
- },
- {
-  "record": "Ola Electric: Ola Electric joins the stock market",
-  "file": "03_listings_closures.psv",
-  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
- },
- {
   "record": "Shadowfax Technologies: Shadowfax Technologies reaches a milestone",
   "file": "03_listings_closures.psv",
   "reason": "kept for manual checking, no feed post: date not confirmed"
@@ -98,5 +88,390 @@
   "record": "Koo: Koo stops operations",
   "file": "03_listings_closures.psv",
   "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "Armanium: Armanium brings out Skullmate",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "Mountain Flower Animation: Mountain Flower Animation brings out Nammuru",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "Tad Aircon: Tad Aircon brings out Indoor Air Quality Improvement",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "uniQin.ai: uniQin.ai brings out uptick",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "Neofysis Biotech: Neofysis Biotech brings out Bio Traptor",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "Nikhilon India: Nikhilon India brings out High Speed ADC Board",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "Aspirar Sphere: Aspirar Sphere brings out Veachoc",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "Digitrii Solutions: Digitrii Solutions brings out One Communn",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "Mystic Clean Energy Tech: Mystic Clean Energy Tech brings out Oxygen generator",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "CED Labs: CED Labs brings out SODAN",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "Changepay MMS Technologies: Changepay MMS Technologies brings out Smart food delivery locker",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "DeepVisionTech: DeepVisionTech brings out Let'sTalkSign",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "Aeronuts: Aeronuts brings out Amphibious Drone",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "Vitra.ai: Vitra.ai brings out Translate.website",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "Wrixte Infosec: Wrixte Infosec brings out Wrixte SOC Suite",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "Impeccbale Innovations: Impeccbale Innovations brings out Sportify Celkey",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "Inferigence Quotient: Inferigence Quotient brings out I3MaP",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "Evoride Motors: Evoride Motors brings out EvoScoot",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "Dseide Healthcare Network: Dseide Healthcare Network brings out Dseide",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "Core Nano: Core Nano brings out Nano Edu Kit",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "Personal Air Quality Systems: Personal Air Quality Systems brings out Clean Air Helmet",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "Logy.AI: Logy.AI brings out Eye and oral screening",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "Qliclabs Technologies: Qliclabs Technologies brings out Eprise",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "DocTrue Technologies: DocTrue Technologies brings out Virtual queuing app",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "Smartgeniee Miniature FMS: Smartgeniee Miniature FMS brings out Smartgeniee",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "Rapture Innovation Labs: Rapture Innovation Labs brings out Sonic Lamb headphones",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "Iom Bioworks: Iom Bioworks brings out Iom Gut Sens",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "Kosha: Kosha brings out Kosha FibreSENSE",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "Autoyos: Autoyos brings out EyeD",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "QpiAI India: QpiAI India brings out QpiAISense and QpiAIMatter",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "Dreamfly Innovations: Dreamfly Innovations brings out Eionic battery",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "TelcoSolve Systems: TelcoSolve Systems brings out TelcoSolve platform",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "SecureDApp: SecureDApp brings out Solidity Shield",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "Harithavani Renewable Systems: Harithavani Renewable Systems brings out Vajra digester",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "Panjurli Labs: Panjurli Labs brings out Self-cleaning air purifier",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "Preset Building Systems: Preset Building Systems brings out Preset Building System",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "Advitiix Technovate: Advitiix Technovate brings out TipMatix",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "Nabhdrishti Aerospace: Nabhdrishti Aerospace brings out ND400 turbojet engine",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "ultraceuticals: ultraceuticals brings out DiscoveraAI and ReviveAI",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "Intessence Solutions: Intessence Solutions brings out Refirm dental implant",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "Xplorazzi: Xplorazzi brings out xTract AC",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "Medevplus Healthcare: Medevplus Healthcare brings out IXanner 7vn",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "Ecogenie Biotech: Ecogenie Biotech brings out Chitosan from silkworm waste",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "Zeuron.ai: Zeuron.ai brings out MiMo",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "DostBin Solutions: DostBin Solutions brings out Dostbin",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "Hertes Food Product: Hertes Food Product brings out Ecoplaswa",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "Explorer Poly Engineering: Explorer Poly Engineering brings out ZEWH water heater",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "PepperTree.AI: PepperTree.AI brings out GIROPie",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "Flextron: Flextron brings out FlexStack",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "Neuro Pixel AI Labs: Neuro Pixel AI Labs brings out LIFT",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "Ignomagine: Ignomagine brings out Enlightened Machine",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "EcoMorphosys Climate Tech: EcoMorphosys Climate Tech brings out Sustainability data platform",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "Cinebazzaar Nextlevel: Cinebazzaar Nextlevel brings out Cinebazzaar",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "Devic Earth: Devic Earth brings out Pure Skies",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "Addere Creations: Addere Creations brings out 3D printed cast",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "Algomox: Algomox brings out ITMox and Norra",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "Maitra Medtech Technology: Maitra Medtech Technology brings out Eye drop dispenser",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "TRAK-TFRC: TRAK-TFRC brings out Wild Mesh",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "Pentad Education: Pentad Education brings out Sukruthi Sarani",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "VividSparks IT Solutions: VividSparks IT Solutions brings out RacEr",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "Indronovation Labs: Indronovation Labs brings out Bolt",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "Rock Stance: Rock Stance brings out PyroStancer",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "Ecostrata Infra: Ecostrata Infra brings out Novacret",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "ProductDev Edge: ProductDev Edge brings out Mayai",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "Avay Biosciences: Avay Biosciences brings out Liquid Xpert",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "Karpine Technologies: Karpine Technologies brings out Digital twin for warehouses",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "eReleGo Technologies: eReleGo Technologies brings out Munshify",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "Bullwork Mobility: Bullwork Mobility brings out Beast electric tractor",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "Flo Mobility: Flo Mobility brings out Flo Atom",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "Defel Technology: Defel Technology brings out Satellite power units",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "MakerInMe Technology: MakerInMe Technology brings out Cretile TinyBot",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "Mocxa Health: Mocxa Health brings out Mocxa 360EEG",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "Genex Space: Genex Space brings out Space DIY Kits",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "DualSafe: DualSafe brings out Dual Helmet",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "YellowSense Technologies: YellowSense Technologies brings out Job matching for women",
+  "file": "05_product_launches.psv",
+  "reason": "kept for manual checking, no feed post: Bengaluru link needs a source"
+ },
+ {
+  "record": "Arctic Wolf: Arctic Wolf grows in Bengaluru",
+  "file": "06_offices_deals_products.psv",
+  "reason": "kept for manual checking, no feed post: date not confirmed"
+ },
+ {
+  "record": "HubSpot: HubSpot opens an office in Bengaluru",
+  "file": "06_offices_deals_products.psv",
+  "reason": "kept for manual checking, no feed post: date not confirmed"
  }
 ]

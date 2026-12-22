@@ -58,7 +58,7 @@ createServer(async (q, r) => {
         return json(r, 200, await session(u2));
       }
       if (a === 'token' && u.searchParams.get('grant_type') === 'password') {
-        const x = (await pool.query('select a.* from auth.users a join staging.logins l on l.user_id = a.id where a.email = $1 and l.password = $2', [b.email, b.password])).rows[0];
+        const x = (await pool.query('select a.* from auth.users a left join staging.logins l on l.user_id = a.id where a.email = $1 and (l.password = $2 or a.encrypted_password = extensions.crypt($2, a.encrypted_password))', [b.email, b.password])).rows[0];
         return x ? json(r, 200, await session(x)) : json(r, 400, { code: 'invalid_credentials', msg: 'Invalid login credentials' });
       }
       if (a === 'token') { const x = (await pool.query('delete from staging.refresh where token = $1 returning user_id', [b.refresh_token])).rows[0]; const y = x && (await pool.query('select * from auth.users where id = $1', [x.user_id])).rows[0]; return y ? json(r, 200, await session(y)) : json(r, 400, { code: 'refresh_token_not_found', msg: 'Invalid Refresh Token' }); }

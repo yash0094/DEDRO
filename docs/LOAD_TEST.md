@@ -5,7 +5,16 @@
 | Test | Where | Result | What it proves | What it does NOT prove |
 |---|---|---|---|---|
 | 100 people race for the last 10 seats of a paid event | `supabase/tests/run.mjs` (PGlite) | Exactly 10 seats sold, 90 told "full", host got exactly 10 tickets of money, no overbooking, money conserved | The booking and money logic is correct under a rush | Real server speed. PGlite runs one query at a time, so this checks correctness, not throughput |
-| 100 people reading the app at once | `scripts/loadtest.mjs` against your real Supabase | **Not run yet.** It needs your Supabase address and the public key, and this workspace cannot reach Supabase | (When you run it) how fast the real database answers 100 people | Writes (booking, posting). These are covered by the logic test above |
+| 100 people reading the app at once | `scripts/loadtest.mjs` against your real Supabase | Run on 20 December, see below. It needs your Supabase address and the public key, and this workspace cannot reach Supabase | (When you run it) how fast the real database answers 100 people | Writes (booking, posting). These are covered by the logic test above |
+
+## Update, 22 December 2026
+
+| Test | Where | Result |
+|---|---|---|
+| 100 people reading, 2,500 reads | **Live** Supabase, 20 December | 0 errors, 95 of 100 reads under 0.34 s |
+| 100 people signing in, reading, booking the same show, paying, commenting, posting, pledging: 4,020 calls | Private copy, 2 processors, full demo data | 0 errors, 256 calls a second, 30 of 30 seats sold and not one more, every wallet right |
+
+The second test proves correct numbers under pressure, not the speed of the live site. Run it again: `PEOPLE=100 node scripts/staging/load.mjs`.
 
 ## How to run the real one (2 minutes)
 

@@ -4,7 +4,7 @@ import { world } from './people';
 
 // The list of screens, read from the app folder, so a new screen is tested by itself.
 const ROOT = join(__dirname, '..', 'app');
-const IDS: Record<string, string> = { campaign: world.round, community: world.cm, company: world.co, 'company-intel': world.co, course: 'finance-basics', event: world.ev, idea: world.idea, investment: world.inv, job: world.job, listing: 'none', messages: world.ids.founder, person: world.ids.founder, post: world.po };
+const IDS: Record<string, string> = { campaign: world.round, community: world.cm, company: world.co, 'company-intel': world.co, course: 'finance-basics', event: world.ev, idea: world.idea, investment: world.inv, job: world.job, listing: (world as { listing?: string }).listing ?? 'none', messages: world.ids.founder, person: world.ids.founder, post: world.po };
 export function allRoutes(): string[] {
   const out: string[] = [];
   const walk = (dir: string, base: string) => {

@@ -4369,3 +4369,218 @@ create policy "start-ups of approved companies" on public.bi_startups for select
 -- ---- keep these last two lines ----
 notify pgrst, 'reload schema';
 insert into public.schema_migrations (version, name) values ('0012', 'business_intelligence');
+
+-- ##### 0013_test_batches.sql #####
+-- =============================================================================
+-- Migration 0013: test_batches
+-- Run once in Supabase > SQL Editor. It keeps all data. Running it twice is refused. Never edit it after it has run anywhere.
+-- =============================================================================
+do $$ begin
+  if to_regclass('public.schema_migrations') is null then
+    raise exception 'Run the earlier migrations first: this database has no migration log yet (run supabase/adopt-baseline.sql once).';
+  end if;
+  if not exists (select 1 from public.schema_migrations where version = '0012') then
+    raise exception 'Run the earlier migrations first: this database is not at 0012 yet.';
+  end if;
+  if exists (select 1 from public.schema_migrations where version = '0013') then
+    raise exception 'Migration 0013 was already applied. Nothing was changed.';
+  end if;
+end $$;
+
+-- Every invented test record can be traced to its batch and removed again, without touching real people or other demo data.
+-- Load a batch with its own file (supabase/test-data/T50.sql). Remove it in the SQL editor with:   select public.test_batch_reset('T50', 'DELETE T50');
+create table public.test_batches (
+  id         text primary key check (id ~ '^[A-Z0-9-]{2,20}$'),
+  label      text not null default '' check (char_length(label) <= 200),
+  created_at timestamptz not null default now()
+);
+-- One line per invented record: which batch, which table, which row, what it is, when it was made.
+create table public.test_records (
+  test_batch_id    text not null references public.test_batches(id) on delete cascade,
+  table_name       text not null,
+  record_id        text not null,
+  test_record_type text not null default '',
+  test_created_at  timestamptz not null default now(),
+  primary key (test_batch_id, table_name, record_id)
+);
+alter table public.test_batches enable row level security; alter table public.test_records enable row level security;
+create policy "admins read test batches" on public.test_batches for select to authenticated using (public.is_admin());
+create policy "admins read test records" on public.test_records for select to authenticated using (public.is_admin());
+do $$ declare t text; begin
+  foreach t in array array['test_batches', 'test_records'] loop
+    execute format('create policy "guests are read-only (insert)" on public.%I as restrictive for insert to authenticated with check (not public.is_guest())', t);
+    execute format('create policy "guests are read-only (update)" on public.%I as restrictive for update to authenticated using (not public.is_guest())', t);
+    execute format('create policy "guests are read-only (delete)" on public.%I as restrictive for delete to authenticated using (not public.is_guest())', t);
+  end loop;
+end $$;
+revoke all on public.test_batches, public.test_records from anon, authenticated; grant select on public.test_batches, public.test_records to authenticated;
+
+-- Removes ONE batch and nothing else. Only the database owner can run it (SQL editor), never the app. Returns a report: rows removed per table.
+create function public.test_batch_reset(p_batch text, p_confirm text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare people uuid[]; t record; n bigint; before jsonb := '{}'; report jsonb := '{}'; left_over bigint := 0; e text;
+begin
+  select environment into e from public.app_settings;
+  if e = 'production' then raise exception 'STOP: this database is marked as PRODUCTION. Nothing was changed.'; end if;
+  if p_confirm is distinct from 'DELETE ' || p_batch then raise exception 'Not confirmed. To remove this batch, the second value must be exactly: DELETE %', p_batch; end if;
+  if not exists (select 1 from public.test_batches where id = p_batch) then raise exception 'There is no test batch called %. Nothing was changed.', p_batch; end if;
+  select coalesce(array_agg(record_id::uuid), '{}') into people from public.test_records where test_batch_id = p_batch and table_name = 'profiles';
+  -- Second lock: every account must be a test account by its own data too, not only by this list.
+  if exists (select 1 from auth.users u join public.profiles p on p.id = u.id where u.id = any(people) and (not p.is_demo or p.role = 'admin' or u.email not like '%@example.com')) then
+    raise exception 'STOP: an account in this batch does not look like a test account. Nothing was changed.'; end if;
+
+  -- Real people who paid demo money into a test event or an open test round get it back.
+  with due as (
+    select r.user_id, r.paid_paise as paise from public.registrations r join public.events v on v.id = r.event_id where v.created_by = any(people) and not r.user_id = any(people) and r.paid_paise > 0
+    union all
+    select i.user_id, i.paid_paise from public.campaign_interests i join public.campaigns c on c.id = i.campaign_id join public.companies k on k.id = c.company_id where k.owner_id = any(people) and not i.user_id = any(people) and i.settled = 'held' and i.paid_paise > 0
+  ), sums as (select user_id, sum(paise) as paise from due group by user_id),
+  upd as (update public.wallets w set balance_paise = w.balance_paise + s.paise from sums s where w.user_id = s.user_id returning w.user_id, s.paise, w.balance_paise)
+  insert into public.wallet_entries (user_id, kind, amount_paise, balance_after, counterparty, note) select user_id, 'refund', paise, balance_paise, 'DEDRO', 'Test data was removed; your demo money is back' from upd;
+
+  for t in select c.relname as name from pg_class c where c.relnamespace = 'public'::regnamespace and c.relkind = 'r' and c.relname not in ('test_batches', 'test_records') order by 1 loop
+    execute format('select count(*) from public.%I', t.name) into n; before := before || jsonb_build_object(t.name, n);
+    execute format('alter table public.%I disable trigger user', t.name);   -- the app's own rules would, for example, refund tickets a second time
+  end loop;
+  -- First the listed rows, then the accounts. Everything that hangs on them goes with them through the foreign keys.
+  for t in select distinct r.table_name as name from public.test_records r join pg_attribute a on a.attrelid = to_regclass('public.' || quote_ident(r.table_name)) and a.attname = 'id'
+            where r.test_batch_id = p_batch and r.table_name <> 'profiles' order by 1 loop
+    execute format('delete from public.%I x using public.test_records r where r.test_batch_id = $1 and r.table_name = $2 and x.id::text = r.record_id', t.name) using p_batch, t.name;
+  end loop;
+  delete from public.company_audit where actor = any(people) or company_id in (select record_id::uuid from public.test_records where test_batch_id = p_batch and table_name = 'companies');   -- lines written after loading, too
+  delete from auth.users where id = any(people);
+  delete from public.profiles where id = any(people);
+  for t in select key as name, value::text::bigint as was from jsonb_each(before) loop
+    execute format('alter table public.%I enable trigger user', t.name);
+    execute format('select count(*) from public.%I', t.name) into n; if n <> t.was then report := report || jsonb_build_object(t.name, t.was - n); end if;
+  end loop;
+  select count(*) into left_over from auth.users where id = any(people);
+  delete from public.test_batches where id = p_batch;
+  return jsonb_build_object('batch', p_batch, 'accounts_removed', cardinality(people), 'accounts_left', left_over, 'rows_removed_by_table', report);
+end $$;
+revoke all on function public.test_batch_reset(text, text) from public, anon, authenticated;
+
+-- ---- keep these last two lines ----
+notify pgrst, 'reload schema';
+insert into public.schema_migrations (version, name) values ('0013', 'test_batches');
+
+-- ##### 0014_testing_fixes.sql #####
+-- =============================================================================
+-- Migration 0014: testing_fixes
+-- Run once in Supabase > SQL Editor. It keeps all data. Running it twice is refused. Never edit it after it has run anywhere.
+-- =============================================================================
+do $$ begin
+  if to_regclass('public.schema_migrations') is null then
+    raise exception 'Run the earlier migrations first: this database has no migration log yet (run supabase/adopt-baseline.sql once).';
+  end if;
+  if not exists (select 1 from public.schema_migrations where version = '0013') then
+    raise exception 'Run the earlier migrations first: this database is not at 0013 yet.';
+  end if;
+  if exists (select 1 from public.schema_migrations where version = '0014') then
+    raise exception 'Migration 0014 was already applied. Nothing was changed.';
+  end if;
+end $$;
+
+-- Gaps found by the test with 50 accounts.
+
+-- 1) A company must be approved before it opens a funding round. (Before: the round was stored but hidden, and went live by itself on approval.)
+create function public.guard_campaign_new() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_trusted() and not exists (select 1 from public.companies where id = new.company_id and status = 'approved') then raise exception 'company_not_approved'; end if;
+  return new;
+end $$;
+create trigger campaigns_new before insert on public.campaigns for each row execute function public.guard_campaign_new();
+
+-- 2) Photos in a post must be your own uploads.
+create function public.guard_post_images() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_trusted() and (tg_op = 'INSERT' or new.image_paths is distinct from old.image_paths)
+     and exists (select 1 from unnest(new.image_paths) x where split_part(x, '/', 1) is distinct from new.author_id::text or x ~ '\.\.' or char_length(x) > 300) then raise exception 'bad_image'; end if;
+  return new;
+end $$;
+create trigger posts_images before insert or update on public.posts for each row execute function public.guard_post_images();
+
+-- 3) When a post is deleted, its photos are deleted too. (Before: only its video and cover were.)
+create or replace function public.post_files_gone() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if old.video_path is not null then insert into public.file_cleanup (bucket, path, owner_id) values ('motion-media', old.video_path, old.author_id) on conflict (path) do nothing; end if;
+  if old.cover_path is not null then insert into public.file_cleanup (bucket, path, owner_id) values ('public-media', old.cover_path, old.author_id) on conflict (path) do nothing; end if;
+  insert into public.file_cleanup (bucket, path, owner_id) select distinct 'public-media', x, old.author_id from unnest(old.image_paths) x where split_part(x, '/', 1) = old.author_id::text on conflict (path) do nothing;
+  return old;
+end $$;
+
+-- 4) People are told when something happens to them. (Before: no message for comments, replies, reactions, new followers, chats, a cancelled event or a closed round.)
+-- One helper: never to yourself, never between people who blocked each other, and not a second time while the first one is still unread.
+create function public.tell(p_to uuid, p_from uuid, p_kind text, p_title text, p_body text, p_link text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if p_to is null or p_to = p_from then return; end if;
+  if exists (select 1 from public.blocks where (blocker_id = p_to and blocked_id = p_from) or (blocker_id = p_from and blocked_id = p_to)) then return; end if;
+  if exists (select 1 from public.notifications where user_id = p_to and read_at is null and link = left(p_link, 200) and title = left(p_title, 160)) then return; end if;
+  perform public.notify(p_to, p_kind, p_title, p_body, p_link);
+end $$;
+create function public.name_of(p uuid) returns text language sql stable security definer set search_path = public as $$ select coalesce(nullif(btrim(full_name), ''), 'Someone') from public.profiles where id = p $$;
+
+create function public.tell_comment() returns trigger language plpgsql security definer set search_path = public as $$
+declare author uuid; parent uuid; who text := public.name_of(new.user_id);
+begin
+  select author_id into author from public.posts where id = new.post_id;
+  if new.parent_id is not null then select user_id into parent from public.comments where id = new.parent_id; perform public.tell(parent, new.user_id, 'community', who || ' replied to you', left(new.body, 120), '/post/' || new.post_id); end if;
+  if author is distinct from parent then perform public.tell(author, new.user_id, 'community', who || ' commented on your post', left(new.body, 120), '/post/' || new.post_id); end if;
+  return new;
+end $$;
+create trigger comments_tell after insert on public.comments for each row execute function public.tell_comment();
+
+create function public.tell_reaction() returns trigger language plpgsql security definer set search_path = public as $$
+declare p public.posts;
+begin
+  select * into p from public.posts where id = new.post_id;
+  -- one message per post until it is read, so a popular post does not flood its writer
+  if not exists (select 1 from public.notifications where user_id = p.author_id and read_at is null and link = '/post/' || p.id and title like '% appreciated your post') then
+    perform public.tell(p.author_id, new.user_id, 'community', public.name_of(new.user_id) || ' appreciated your post', left(coalesce(nullif(p.title, ''), p.body), 120), '/post/' || p.id); end if;
+  return new;
+end $$;
+create trigger reactions_tell after insert on public.reactions for each row execute function public.tell_reaction();
+
+create function public.tell_follow() returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if not exists (select 1 from public.notifications where user_id = new.creator_id and link = '/person/' || new.follower_id and title like '% follows you' and created_at > now() - interval '7 days') then   -- follow, unfollow, follow: one message
+    perform public.tell(new.creator_id, new.follower_id, 'network', public.name_of(new.follower_id) || ' follows you', '', '/person/' || new.follower_id); end if;
+  return new;
+end $$;
+create trigger creator_follows_tell after insert on public.creator_follows for each row execute function public.tell_follow();
+
+create function public.tell_message() returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if tg_op = 'INSERT' then perform public.tell(new.recipient_id, new.sender_id, 'network', 'New message from ' || public.name_of(new.sender_id), '', '/messages/' || new.sender_id);
+  elsif new.read_at is not null and old.read_at is null then update public.notifications set read_at = now() where user_id = new.recipient_id and read_at is null and link = '/messages/' || new.sender_id; end if;   -- reading the chat clears its message
+  return new;
+end $$;
+create trigger messages_tell after insert or update of read_at on public.messages for each row execute function public.tell_message();
+
+create function public.tell_event_cancelled() returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if old.starts_at > now() then
+    insert into public.notifications (user_id, kind, title, body, link) select r.user_id, 'community', left('Cancelled: ' || old.title, 160), case when r.paid_paise > 0 then '₹' || (r.paid_paise / 100) || ' (demo money) is back in your wallet' else 'The host cancelled this event.' end, '/events' from public.registrations r where r.event_id = old.id and r.user_id <> old.created_by;
+  end if;
+  return old;
+end $$;
+create trigger events_tell_cancelled before delete on public.events for each row execute function public.tell_event_cancelled();
+
+create function public.tell_round_closed() returns trigger language plpgsql security definer set search_path = public as $$
+declare t text;
+begin
+  if old.settled = 'held' and new.settled in ('released', 'refunded') then select title into t from public.campaigns where id = new.campaign_id;
+    perform public.notify(new.user_id, 'finance', case when new.settled = 'released' then 'Round reached its goal: ' else 'Round closed below its goal: ' end || t, case when new.settled = 'released' then 'Your demo pledge went to the company.' else 'Your demo money is back in your wallet.' end, '/campaign/' || new.campaign_id); end if;
+  return new;
+end $$;
+create trigger campaign_interests_tell after update of settled on public.campaign_interests for each row execute function public.tell_round_closed();
+
+revoke all on function public.guard_campaign_new(), public.guard_post_images(), public.post_files_gone(), public.tell(uuid, uuid, text, text, text, text), public.name_of(uuid), public.tell_comment(), public.tell_reaction(), public.tell_follow(), public.tell_message(), public.tell_event_cancelled(), public.tell_round_closed() from public, anon, authenticated;
+
+-- ---- keep these last two lines ----
+notify pgrst, 'reload schema';
+insert into public.schema_migrations (version, name) values ('0014', 'testing_fixes');

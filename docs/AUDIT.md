@@ -1,6 +1,6 @@
 # DEDRO audit, 22 December 2026
 
-What was checked: every screen (81), every table (81) and its rules, 80 callable database functions, storage rules, sign-in, admin, AI functions, test data, hosting, GitHub checks. How: the code was read, then the app was run on a private staging copy with the **real** database, rules and API (not a pretend one).
+What was checked: every screen (96), every table (92) and its rules, 86 callable database functions, storage rules, sign-in, admin, AI functions, test data, hosting, GitHub checks. How: the code was read, then the app was run on a private staging copy with the **real** database, rules and API (not a pretend one).
 
 What could **not** be checked from the workspace: the live Supabase project and the live site while signed in (both are blocked from here), Google sign-in, the Cloudflare bot check, real e-mails, a real phone.
 
@@ -30,6 +30,9 @@ Registration for Member, Investor and Founder; terms and 18+; guest look-around;
 | 18 | On/off switches on the event pages had no name for screen readers | Low | Yes |
 | 19 | With no internet, Businesses waited 14 seconds before saying so | Low | Yes, 7 seconds |
 | 20 | No tested backup | High | Yes: tool written, restore proven |
+
+### Second round (50 test accounts)
+Thirteen more problems, none critical, all fixed: see `TEST_REPORT.md`, section 4.
 
 ## 3. Still incomplete
 - Founder: HR, payroll, purchasing, stock, approvals, automation. The database part is written and tested on the side branch `phase3-founder-ops`; it has no screens. Parked until after the demo.

@@ -4,6 +4,7 @@ import { Text, View } from 'react-native';
 import { Header } from '../src/components/Header';
 import { Pills, Sheet } from '../src/components/kit';
 import { Badge, Button, Card, Chip, Empty, ErrorText, Field, ListRow, Notice, PageTitle, Screen, Segmented, Shimmer, StatTile } from '../src/components/ui';
+import { inr } from '../src/lib/calc';
 import { inrShort } from '../src/lib/format';
 import { errorText, supabase } from '../src/lib/supabase';
 import { parseAmount, parseDate, useMyCompanies } from '../src/lib/useCompany';
@@ -104,7 +105,7 @@ export default function Books() {
           {d.data.ledger.length === 0 ? <Empty title="Nothing recorded" body="Add your first income or expense." /> : (
             <Card>{d.data.ledger.map((x, i) => (
               <ListRow key={x.id} first={i === 0} title={x.category} subtitle={`${x.on_date}${x.note ? ' · ' + x.note : ''}`}
-                value={`${x.kind === 'income' ? '+' : '−'}${inrShort(x.amount_rupees)}`} tone={x.kind === 'income' ? 'gain' : 'loss'}
+                value={`${x.kind === 'income' ? '+' : '−'}${inr(Number(x.amount_rupees))}`} tone={x.kind === 'income' ? 'gain' : 'loss'}
                 right={x.invoice_id ? <Badge label="Invoice" tone="blue" /> : rw ? <Button title="Delete" size="sm" kind="secondary" onPress={() => run(supabase.from('ledger').delete().eq('id', x.id))} /> : undefined} />))}
             </Card>)}
         </>
@@ -116,7 +117,7 @@ export default function Books() {
           {d.data.invoices.length === 0 ? <Empty title="No invoices" body="Create one, mark it sent, then paid. Paid invoices add income to the ledger." /> : d.data.invoices.map((x) => (
             <Card key={x.id} style={{ gap: sp.sm }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: sp.sm }}>
-                <Text style={{ color: c.ink, fontWeight: '700', flex: 1 }}>{x.number} · {inrShort(x.amount_rupees)}</Text>
+                <Text style={{ color: c.ink, fontWeight: '700', flex: 1 }}>{x.number} · {inr(Number(x.amount_rupees))}</Text>
                 <Badge label={x.status === 'sent' && x.due_on < today() ? 'Overdue' : x.status[0].toUpperCase() + x.status.slice(1)} tone={x.status === 'sent' && x.due_on < today() ? 'caution' : TONE[x.status]} />
               </View>
               <Text style={{ color: c.faint, fontSize: 12.5 }}>{x.crm_contacts?.name ?? 'No customer'} · due {x.due_on}</Text>

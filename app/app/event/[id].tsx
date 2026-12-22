@@ -57,7 +57,7 @@ export default function EventPage() {
     <Screen header={<Header variant="inner" />} withNav={false}>
       {e.cover_path ? <Image source={{ uri: mediaUrl(e.cover_path) }} accessibilityLabel={`${e.title} photo`} style={{ width: '100%', aspectRatio: 16 / 9, borderRadius: r.md, backgroundColor: c.active }} /> : null}
       {meetup ? <View style={{ alignSelf: 'flex-start' }}><Badge label="DEDRO Special · Founder meetup" tone="caution" /></View> : null}
-      <PageTitle title={e.title} icon={false} subtitle={new Date(e.starts_at).toLocaleString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' })} />
+      <PageTitle title={e.title} icon={false} subtitle={new Date(e.starts_at).toLocaleString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' }) + (!e.online && e.venue ? ` · ${e.venue}` : '')} />
       <View style={{ flexDirection: 'row', gap: sp.sm }}>
         <StatTile label="Where" value={e.online ? 'Online' : e.venue || 'TBA'} style={{ minWidth: 0 }} />
         <StatTile label="Ticket" value={price > 0 ? `₹${price.toLocaleString('en-IN')}` : 'Free'} style={{ minWidth: 0 }} />

@@ -515,9 +515,9 @@
   "verification_status": "multiple_sources",
   "sources": 2,
   "date_precision": "day",
-  "location": "needs a source",
-  "needs_manual_check": "Bengaluru link needs a source",
-  "feed_post": "no"
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
  },
  {
   "record_type": "event",
@@ -525,9 +525,9 @@
   "verification_status": "multiple_sources",
   "sources": 2,
   "date_precision": "month",
-  "location": "needs a source",
-  "needs_manual_check": "Bengaluru link needs a source",
-  "feed_post": "no"
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
  },
  {
   "record_type": "event",
@@ -688,5 +688,1325 @@
   "location": "needs a source",
   "needs_manual_check": "Bengaluru link needs a source",
   "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "acko-insurance-business-milestone-unicorn-2021",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "year",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "amagi-business-milestone-unicorn-2022",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "year",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "apna-business-milestone-unicorn-2021",
+  "verification_status": "multiple_sources",
+  "sources": 2,
+  "date_precision": "year",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "ather-energy-business-milestone-unicorn-2024",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "year",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "blackbuck-business-milestone-unicorn-2021",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "year",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "bluestone-business-milestone-unicorn-2025",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "year",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "coinswitch-business-milestone-unicorn-2021",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "year",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "cred-business-milestone-unicorn-2021",
+  "verification_status": "multiple_sources",
+  "sources": 2,
+  "date_precision": "year",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "cult-fit-business-milestone-unicorn-2021",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "year",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "dealshare-business-milestone-unicorn-2022",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "year",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "digit-insurance-business-milestone-unicorn-2021",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "year",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "drools-business-milestone-unicorn-2025",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "year",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "emergent-business-milestone-unicorn-2026",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "year",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "groww-business-milestone-unicorn-2021",
+  "verification_status": "multiple_sources",
+  "sources": 2,
+  "date_precision": "year",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "hasura-business-milestone-unicorn-2022",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "year",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "jumbotail-business-milestone-unicorn-2025",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "year",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "juspay-business-milestone-unicorn-2026",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "year",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "kreditbee-business-milestone-unicorn-2026",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "year",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "leadsquared-business-milestone-unicorn-2022",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "year",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "licious-business-milestone-unicorn-2021",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "year",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "livspace-business-milestone-unicorn-2022",
+  "verification_status": "multiple_sources",
+  "sources": 2,
+  "date_precision": "year",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "meesho-business-milestone-unicorn-2021",
+  "verification_status": "multiple_sources",
+  "sources": 2,
+  "date_precision": "year",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "mensa-brands-business-milestone-unicorn-2021",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "year",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "mobile-premier-league-business-milestone-unicorn-2021",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "year",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "money-view-business-milestone-unicorn-2024",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "year",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "netradyne-business-milestone-unicorn-2025",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "year",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "nobroker-business-milestone-unicorn-2021",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "year",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "ola-krutrim-business-milestone-unicorn-2024",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "year",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "open-business-milestone-unicorn-2022",
+  "verification_status": "multiple_sources",
+  "sources": 2,
+  "date_precision": "year",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "perfios-business-milestone-unicorn-2024",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "year",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "porter-business-milestone-unicorn-2025",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "year",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "rapido-business-milestone-unicorn-2024",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "year",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "sarvam-ai-business-milestone-unicorn-2026",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "year",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "shadowfax-business-milestone-unicorn-2026",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "year",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "sharechat-business-milestone-unicorn-2021",
+  "verification_status": "multiple_sources",
+  "sources": 2,
+  "date_precision": "year",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "slice-business-milestone-unicorn-2021",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "year",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "vedantu-business-milestone-unicorn-2021",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "year",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "zepto-business-milestone-unicorn-2023",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "year",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "zeta-business-milestone-unicorn-2021",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "year",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "zetwerk-business-milestone-unicorn-2021",
+  "verification_status": "multiple_sources",
+  "sources": 2,
+  "date_precision": "year",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "armanium-product-launch-skullmate-2023-11-30",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "mountain-flower-animation-product-launch-nammuru-2023-11-30",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "tad-aircon-product-launch-indoor-air-quality-improvement-2023-11-30",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "uniqin-ai-product-launch-uptick-2023-11-30",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "neofysis-biotech-product-launch-bio-traptor-2023-11-30",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "nikhilon-india-product-launch-high-speed-adc-board-2023-11-30",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "aspirar-sphere-product-launch-veachoc-2023-11-30",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "digitrii-solutions-product-launch-one-communn-2023-11-30",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "mystic-clean-energy-tech-product-launch-oxygen-generator-2023-11-30",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "ced-labs-product-launch-sodan-2023-11-30",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "changepay-mms-technologies-product-launch-smart-food-delivery-locker-2023-11-30",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "deepvisiontech-product-launch-let-stalksign-2023-11-30",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "aeronuts-product-launch-amphibious-drone-2023-11-30",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "vitra-ai-product-launch-translate-website-2023-11-30",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "wrixte-infosec-product-launch-wrixte-soc-suite-2023-11-30",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "impeccbale-innovations-product-launch-sportify-celkey-2023-11-30",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "inferigence-quotient-product-launch-i3map-2023-11-30",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "evoride-motors-product-launch-evoscoot-2023-11-30",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "dseide-healthcare-network-product-launch-dseide-2023-11-30",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "core-nano-product-launch-nano-edu-kit-2023-11-30",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "personal-air-quality-systems-product-launch-clean-air-helmet-2023-12-01",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "logy-ai-product-launch-eye-and-oral-screening-2023-12-01",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "qliclabs-technologies-product-launch-eprise-2023-12-01",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "doctrue-technologies-product-launch-virtual-queuing-app-2023-12-01",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "smartgeniee-miniature-fms-product-launch-smartgeniee-2023-12-01",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "rapture-innovation-labs-product-launch-sonic-lamb-headphones-2023-12-01",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "iom-bioworks-product-launch-iom-gut-sens-2023-12-01",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "kosha-product-launch-kosha-fibresense-2023-12-01",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "autoyos-product-launch-eyed-2023-12-01",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "qpiai-india-product-launch-qpiaisense-and-qpiaimatter-2023-12-01",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "dreamfly-innovations-product-launch-eionic-battery-2023-12-01",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "telcosolve-systems-product-launch-telcosolve-platform-2023-12-01",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "securedapp-product-launch-solidity-shield-2023-12-01",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "harithavani-renewable-systems-product-launch-vajra-digester-2024-11-20",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "panjurli-labs-product-launch-self-cleaning-air-purifier-2024-11-20",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "preset-building-systems-product-launch-preset-building-system-2024-11-20",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "advitiix-technovate-product-launch-tipmatix-2024-11-20",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "nabhdrishti-aerospace-product-launch-nd400-turbojet-engine-2024-11-20",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "ultraceuticals-product-launch-discoveraai-and-reviveai-2024-11-20",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "intessence-solutions-product-launch-refirm-dental-implant-2024-11-20",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "xplorazzi-product-launch-xtract-ac-2024-11-20",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "medevplus-healthcare-product-launch-ixanner-7vn-2024-11-20",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "ecogenie-biotech-product-launch-chitosan-from-silkworm-waste-2024-11-20",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "zeuron-ai-product-launch-mimo-2024-11-20",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "dostbin-solutions-product-launch-dostbin-2024-11-20",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "hertes-food-product-product-launch-ecoplaswa-2024-11-20",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "explorer-poly-engineering-product-launch-zewh-water-heater-2024-11-20",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "peppertree-ai-product-launch-giropie-2024-11-20",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "flextron-product-launch-flexstack-2024-11-20",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "neuro-pixel-ai-labs-product-launch-lift-2024-11-20",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "ignomagine-product-launch-enlightened-machine-2024-11-20",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "ecomorphosys-climate-tech-product-launch-sustainability-data-platform-2024-11-20",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "cinebazzaar-nextlevel-product-launch-cinebazzaar-2024-11-20",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "devic-earth-product-launch-pure-skies-2024-11-20",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "addere-creations-product-launch-3d-printed-cast-2024-11-20",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "algomox-product-launch-itmox-and-norra-2024-11-20",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "maitra-medtech-technology-product-launch-eye-drop-dispenser-2024-11-20",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "trak-tfrc-product-launch-wild-mesh-2024-11-20",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "pentad-education-product-launch-sukruthi-sarani-2024-11-20",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "vividsparks-it-solutions-product-launch-racer-2024-11-20",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "indronovation-labs-product-launch-bolt-2024-11-20",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "rock-stance-product-launch-pyrostancer-2024-11-20",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "ecostrata-infra-product-launch-novacret-2024-11-20",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "productdev-edge-product-launch-mayai-2024-11-20",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "avay-biosciences-product-launch-liquid-xpert-2024-11-20",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "karpine-technologies-product-launch-digital-twin-for-warehouses-2024-11-20",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "erelego-technologies-product-launch-munshify-2024-11-20",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "bullwork-mobility-product-launch-beast-electric-tractor-2024-11-20",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "flo-mobility-product-launch-flo-atom-2024-11-20",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "defel-technology-product-launch-satellite-power-units-2024-11-20",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "makerinme-technology-product-launch-cretile-tinybot-2024-11-20",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "mocxa-health-product-launch-mocxa-360eeg-2024-11-20",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "genex-space-product-launch-space-diy-kits-2024-11-20",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "dualsafe-product-launch-dual-helmet-2024-11-20",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "yellowsense-technologies-product-launch-job-matching-for-women-2024-11-20",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "needs a source",
+  "needs_manual_check": "Bengaluru link needs a source",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "rippling-new-office-x-2025-05-19",
+  "verification_status": "multiple_sources",
+  "sources": 2,
+  "date_precision": "day",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "rubrik-expansion-x-2025-01-08",
+  "verification_status": "multiple_sources",
+  "sources": 2,
+  "date_precision": "day",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "snowflake-new-office-x-2025-08-25",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "eightfold-ai-new-office-x-2025-11-12",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "solarwinds-new-office-x-2025-10",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "month",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "remitly-new-office-x-2025-06",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "month",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "arctic-wolf-expansion-x-undated",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "unknown",
+  "location": "stated by the source",
+  "needs_manual_check": "date not confirmed",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "ladera-technology-new-office-x-2025-03-24",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "hubspot-new-office-x-undated",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "unknown",
+  "location": "stated by the source",
+  "needs_manual_check": "date not confirmed",
+  "feed_post": "no"
+ },
+ {
+  "record_type": "event",
+  "record": "hyperface-partnership-zaggle-2024-01-24",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "trustcheckr-acquisition-x-2023",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "year",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "siply-acquisition-x-2023",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "year",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "stockone-acquisition-x-2023-10",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "month",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "dr-meat-acquisition-x-2023-07",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "month",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "betterplace-acquisition-x-2023-02",
+  "verification_status": "multiple_sources",
+  "sources": 2,
+  "date_precision": "month",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "mygate-product-launch-smart-door-locks-2024",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "year",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
+ },
+ {
+  "record_type": "event",
+  "record": "sarvam-ai-product-launch-ai-services-for-companies-2024-08-14",
+  "verification_status": "single_source",
+  "sources": 1,
+  "date_precision": "day",
+  "location": "stated by the source",
+  "needs_manual_check": "no",
+  "feed_post": "waiting for approval"
  }
 ]

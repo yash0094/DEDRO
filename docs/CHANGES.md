@@ -21,6 +21,20 @@
 | C3 | Attack tests: DB suite grew from 233 to 317 checks | `supabase/tests/run.mjs` |
 | C4 | 5-minute demo | `docs/DEMO_SCRIPT.md` |
 
+## 22 December 2026: readiness round
+
+| What | Where |
+|---|---|
+| Admin: people, live content, activity log, emergency stop for demo money, pause accounts, plans as a gift | `0011_admin_and_safety.sql`, `AdminTools.tsx` |
+| Forgot password, refund page, complaints page, "Try again" instead of a blank page, private error log | `app/reset-password.tsx`, `refunds.tsx`, `contact.tsx`, `src/lib/errors.ts` |
+| Community moderators, membership end dates | `0011`, `community/[id].tsx`, `membership.tsx` |
+| Bengaluru business data: review by an admin, archive for members. The EXPLORE page shows an "Archive" tile **only after** the first approval | `0012_business_intelligence.sql`, `AdminBusiness.tsx`, `archive.tsx`, `scripts/bi/` |
+| Test batches that can be removed | `0013_test_batches.sql`, `scripts/testers/`, `supabase/test-data/T50.sql` |
+| Notifications for comments, replies, reactions, followers, chats, cancelled events, closed rounds; photos go with the post; only approved companies raise | `0014_testing_fixes.sql` |
+| Private copy for tests, one-paste update, backup and restore | `scripts/staging/`, `scripts/make-update-sql.mjs`, `scripts/backup.mjs` |
+
+Not changed: logo, colours, theme, bottom tabs, names, prices.
+
 ## Money rules (all demo money, no real payments)
 - One internal mover (`wallet_move`) locks both wallets in a fixed order, checks frozen, balance and receiver cap. Nobody can call it directly.
 - Tickets are not refundable by the buyer; they are refunded automatically if the host deletes a future event (a host with no funds cannot delete).

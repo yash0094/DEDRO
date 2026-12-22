@@ -12,6 +12,14 @@
 | `supabase/functions/` | Edge Functions `ai-assistant`, `ai-poster` |
 | `supabase/tests/run.mjs` | 342 database attack and logic tests (PGlite) |
 | `supabase/tests/money.mjs` | Random money test: 5 seeds x 400 actions, three money rules checked after every action |
+| **`docs/MASTER_CHECKLIST.md`** | **The one list that decides: what is done, open, blocked, not tested** |
+| `docs/TEST_REPORT.md` | What was tested, with real numbers, including the 50 test accounts |
+| `docs/OPERATIONS.md` | Running DEDRO: support, admin, backup, going back, emergency, first 72 hours |
+| `docs/LEGAL_LAUNCH_CHECKLIST.md`, `docs/MUMBAI_MIGRATION.md`, `docs/LICENCES.md`, `docs/AUDIT.md` | Company and law, move to India, licences, audit |
+| `scripts/testers/` | The 50 made-up people: who they are, what they do, how they are loaded and removed |
+| `scripts/bi/`, `DEDRO_BENGALURU_BUSINESS_INTELLIGENCE/` | Business data with sources, and its tools |
+| `scripts/staging/` | The private copy for tests, 100-people test |
+| `supabase/tests/business.mjs`, `testing.mjs`, `admin.mjs`, `update.mjs` | 33, 27, 93 and 11 checks |
 | `docs/BREACH_PLAN.md` | What to do if personal data leaks (72-hour report) |
 | `docs/DATA_RETENTION.md` | How long each kind of data is kept, and how to run the cleanup |
 | `supabase/tests/compliance.mjs` | 22 checks: 18+, download my data, cleanup |

@@ -14,7 +14,8 @@ export const supabase = createClient(url, anonKey, {
 
 AppState.addEventListener('change', (s) => (s === 'active' ? supabase.auth.startAutoRefresh() : supabase.auth.stopAutoRefresh()));
 
-export const mediaUrl = (path?: string | null) => (path ? supabase.storage.from('public-media').getPublicUrl(path).data.publicUrl : undefined);
+/** Picture address. Paths that start with "site/" are drawings that ship with the website itself (used by test accounts); everything else is an upload. */
+export const mediaUrl = (path?: string | null) => (path?.startsWith('site/') && !path.includes('..') ? `${Platform.OS === 'web' ? '' : 'https://dedro.onrender.com'}/${path}` : path ? supabase.storage.from('public-media').getPublicUrl(path).data.publicUrl : undefined);
 
 /** Turns a database error or a function's error code into a sentence a person understands. */
 const CODES: Record<string, string> = {
@@ -33,6 +34,7 @@ const CODES: Record<string, string> = {
   use_close_campaign: 'Close the round with the Close round button.', round_has_pledges: 'Money is already held in this round, so the target cannot change.',
   not_hired: 'You can only pay someone after you mark them as hired.', pay_limit: 'You have reached the pay limit for this person (₹5,00,000).',
   bad_plan: 'Unknown plan.', same_plan: 'You already have this plan.', renew_later: 'You can renew in the last week of your plan.',
+  company_not_approved: 'Your company must be approved before you can open a round.', bad_image: 'Photos must be your own uploads. Please choose the photo again.',
   bi_not_verified: 'This needs better evidence first: its sources are missing, disagree or are out of date.', bi_no_location: 'Its link to Bengaluru is not confirmed yet. Correct the company first.', bi_company_not_approved: 'Approve the post with the Approve button, so its company is checked too.',
   money_paused: 'Demo money is paused by DEDRO for now. Nothing was taken. Please try again later.',
   own_role: 'You cannot change your own account here. Ask another admin.', no_change: 'That is already the case.', is_admin: 'Remove the admin role first, then pause the account.',
@@ -47,6 +49,7 @@ export function errorText(e: unknown): string {
   if (/duplicate key/.test(raw)) return 'You have already done that.';
   if (/row-level security|permission denied/.test(raw)) return 'You are not allowed to do that. If you are a guest, sign in with email or Google first.';
   if (/violates check constraint/.test(raw)) return 'Please check what you typed: something is too long, empty or in the wrong format.';
+  if (/invalid input syntax for type uuid/.test(raw)) return 'This link is not right, or the page was removed.';
   return raw || 'Something went wrong. Please try again.';
 }
 /** For functions that answer 'ok' or an error code. */

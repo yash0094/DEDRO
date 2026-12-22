@@ -4,6 +4,7 @@ import { Text, View } from 'react-native';
 import { Header } from '../../../src/components/Header';
 import { Pills, Sheet } from '../../../src/components/kit';
 import { Badge, Button, Card, ErrorText, Field, ListRow, Notice, PageTitle, Screen, SectionHeader, Segmented, Shimmer } from '../../../src/components/ui';
+import { useAuth } from '../../../src/lib/auth';
 import { errorText, supabase } from '../../../src/lib/supabase';
 import { rows, useLoad } from '../../../src/lib/useLoad';
 import { c, sp } from '../../../src/theme';
@@ -12,6 +13,7 @@ type Tab = 'roles' | 'listings' | 'capital' | 'partners';
 /** Owner tools for one company. Every write is checked by the database (you must own the company). */
 export default function Manage() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const { uid } = useAuth();
   const [tab, setTab] = useState<Tab>('roles');
   const [sheet, setSheet] = useState<Tab | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -39,7 +41,7 @@ export default function Manage() {
   const run = async (p: PromiseLike<{ error: unknown }>, close = true) => { const { error } = await p; if (error) { setErr(errorText(error)); return false; } setErr(null); if (close) setSheet(null); d.reload(); return true; };
   if (!d.data) return <Screen header={<Header variant="inner" />} withNav={false}><ErrorText text={d.err} /><Shimmer width="100%" height={200} radius={12} /></Screen>;
   const { co } = d.data;
-  if (!co) return <Screen header={<Header variant="inner" />} withNav={false}><Notice text="Company not found, or it is not yours." /></Screen>;
+  if (!co || co.owner_id !== uid) return <Screen header={<Header variant="inner" />} withNav={false}><Notice text="Company not found, or it is not yours." /></Screen>;
   const approved = co.status === 'approved';
   return (
     <Screen header={<Header variant="inner" />} withNav={false}>

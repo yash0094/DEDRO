@@ -50,8 +50,8 @@ event,mycaptain-acquisition-x-undated,single_source,1,unknown,stated by the sour
 event,jumbotail-acquisition-x-undated,single_source,1,unknown,stated by the source,date not confirmed,no
 event,rehook-ai-acquisition-x-undated,single_source,1,unknown,stated by the source,date not confirmed,no
 event,finalrun-acquisition-x-undated,single_source,1,unknown,stated by the source,date not confirmed,no
-event,swiggy-business-milestone-stock-market-listing-2024-11-13,multiple_sources,2,day,needs a source,Bengaluru link needs a source,no
-event,ola-electric-business-milestone-stock-market-listing-2024-08,multiple_sources,2,month,needs a source,Bengaluru link needs a source,no
+event,swiggy-business-milestone-stock-market-listing-2024-11-13,multiple_sources,2,day,stated by the source,no,waiting for approval
+event,ola-electric-business-milestone-stock-market-listing-2024-08,multiple_sources,2,month,stated by the source,no,waiting for approval
 event,ather-energy-business-milestone-stock-market-listing-2025-05-06,multiple_sources,2,day,stated by the source,no,waiting for approval
 event,groww-business-milestone-stock-market-listing-2025-11-12,multiple_sources,2,day,stated by the source,no,waiting for approval
 event,meesho-business-milestone-stock-market-listing-2025-12,multiple_sources,2,month,stated by the source,no,waiting for approval
@@ -68,3 +68,135 @@ event,niro-closure-x-2025,single_source,1,year,stated by the source,no,waiting f
 event,toplyne-closure-x-2024-10-11,single_source,1,day,stated by the source,no,waiting for approval
 event,mypickup-closure-x-2025,single_source,1,year,stated by the source,no,waiting for approval
 event,koo-closure-x-2024-07-03,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,acko-insurance-business-milestone-unicorn-2021,single_source,1,year,stated by the source,no,waiting for approval
+event,amagi-business-milestone-unicorn-2022,single_source,1,year,stated by the source,no,waiting for approval
+event,apna-business-milestone-unicorn-2021,multiple_sources,2,year,stated by the source,no,waiting for approval
+event,ather-energy-business-milestone-unicorn-2024,single_source,1,year,stated by the source,no,waiting for approval
+event,blackbuck-business-milestone-unicorn-2021,single_source,1,year,stated by the source,no,waiting for approval
+event,bluestone-business-milestone-unicorn-2025,single_source,1,year,stated by the source,no,waiting for approval
+event,coinswitch-business-milestone-unicorn-2021,single_source,1,year,stated by the source,no,waiting for approval
+event,cred-business-milestone-unicorn-2021,multiple_sources,2,year,stated by the source,no,waiting for approval
+event,cult-fit-business-milestone-unicorn-2021,single_source,1,year,stated by the source,no,waiting for approval
+event,dealshare-business-milestone-unicorn-2022,single_source,1,year,stated by the source,no,waiting for approval
+event,digit-insurance-business-milestone-unicorn-2021,single_source,1,year,stated by the source,no,waiting for approval
+event,drools-business-milestone-unicorn-2025,single_source,1,year,stated by the source,no,waiting for approval
+event,emergent-business-milestone-unicorn-2026,single_source,1,year,stated by the source,no,waiting for approval
+event,groww-business-milestone-unicorn-2021,multiple_sources,2,year,stated by the source,no,waiting for approval
+event,hasura-business-milestone-unicorn-2022,single_source,1,year,stated by the source,no,waiting for approval
+event,jumbotail-business-milestone-unicorn-2025,single_source,1,year,stated by the source,no,waiting for approval
+event,juspay-business-milestone-unicorn-2026,single_source,1,year,stated by the source,no,waiting for approval
+event,kreditbee-business-milestone-unicorn-2026,single_source,1,year,stated by the source,no,waiting for approval
+event,leadsquared-business-milestone-unicorn-2022,single_source,1,year,stated by the source,no,waiting for approval
+event,licious-business-milestone-unicorn-2021,single_source,1,year,stated by the source,no,waiting for approval
+event,livspace-business-milestone-unicorn-2022,multiple_sources,2,year,stated by the source,no,waiting for approval
+event,meesho-business-milestone-unicorn-2021,multiple_sources,2,year,stated by the source,no,waiting for approval
+event,mensa-brands-business-milestone-unicorn-2021,single_source,1,year,stated by the source,no,waiting for approval
+event,mobile-premier-league-business-milestone-unicorn-2021,single_source,1,year,stated by the source,no,waiting for approval
+event,money-view-business-milestone-unicorn-2024,single_source,1,year,stated by the source,no,waiting for approval
+event,netradyne-business-milestone-unicorn-2025,single_source,1,year,stated by the source,no,waiting for approval
+event,nobroker-business-milestone-unicorn-2021,single_source,1,year,stated by the source,no,waiting for approval
+event,ola-krutrim-business-milestone-unicorn-2024,single_source,1,year,stated by the source,no,waiting for approval
+event,open-business-milestone-unicorn-2022,multiple_sources,2,year,stated by the source,no,waiting for approval
+event,perfios-business-milestone-unicorn-2024,single_source,1,year,stated by the source,no,waiting for approval
+event,porter-business-milestone-unicorn-2025,single_source,1,year,stated by the source,no,waiting for approval
+event,rapido-business-milestone-unicorn-2024,single_source,1,year,stated by the source,no,waiting for approval
+event,sarvam-ai-business-milestone-unicorn-2026,single_source,1,year,stated by the source,no,waiting for approval
+event,shadowfax-business-milestone-unicorn-2026,single_source,1,year,stated by the source,no,waiting for approval
+event,sharechat-business-milestone-unicorn-2021,multiple_sources,2,year,stated by the source,no,waiting for approval
+event,slice-business-milestone-unicorn-2021,single_source,1,year,stated by the source,no,waiting for approval
+event,vedantu-business-milestone-unicorn-2021,single_source,1,year,stated by the source,no,waiting for approval
+event,zepto-business-milestone-unicorn-2023,single_source,1,year,stated by the source,no,waiting for approval
+event,zeta-business-milestone-unicorn-2021,single_source,1,year,stated by the source,no,waiting for approval
+event,zetwerk-business-milestone-unicorn-2021,multiple_sources,2,year,stated by the source,no,waiting for approval
+event,armanium-product-launch-skullmate-2023-11-30,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,mountain-flower-animation-product-launch-nammuru-2023-11-30,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,tad-aircon-product-launch-indoor-air-quality-improvement-2023-11-30,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,uniqin-ai-product-launch-uptick-2023-11-30,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,neofysis-biotech-product-launch-bio-traptor-2023-11-30,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,nikhilon-india-product-launch-high-speed-adc-board-2023-11-30,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,aspirar-sphere-product-launch-veachoc-2023-11-30,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,digitrii-solutions-product-launch-one-communn-2023-11-30,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,mystic-clean-energy-tech-product-launch-oxygen-generator-2023-11-30,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,ced-labs-product-launch-sodan-2023-11-30,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,changepay-mms-technologies-product-launch-smart-food-delivery-locker-2023-11-30,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,deepvisiontech-product-launch-let-stalksign-2023-11-30,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,aeronuts-product-launch-amphibious-drone-2023-11-30,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,vitra-ai-product-launch-translate-website-2023-11-30,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,wrixte-infosec-product-launch-wrixte-soc-suite-2023-11-30,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,impeccbale-innovations-product-launch-sportify-celkey-2023-11-30,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,inferigence-quotient-product-launch-i3map-2023-11-30,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,evoride-motors-product-launch-evoscoot-2023-11-30,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,dseide-healthcare-network-product-launch-dseide-2023-11-30,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,core-nano-product-launch-nano-edu-kit-2023-11-30,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,personal-air-quality-systems-product-launch-clean-air-helmet-2023-12-01,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,logy-ai-product-launch-eye-and-oral-screening-2023-12-01,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,qliclabs-technologies-product-launch-eprise-2023-12-01,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,doctrue-technologies-product-launch-virtual-queuing-app-2023-12-01,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,smartgeniee-miniature-fms-product-launch-smartgeniee-2023-12-01,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,rapture-innovation-labs-product-launch-sonic-lamb-headphones-2023-12-01,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,iom-bioworks-product-launch-iom-gut-sens-2023-12-01,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,kosha-product-launch-kosha-fibresense-2023-12-01,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,autoyos-product-launch-eyed-2023-12-01,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,qpiai-india-product-launch-qpiaisense-and-qpiaimatter-2023-12-01,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,dreamfly-innovations-product-launch-eionic-battery-2023-12-01,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,telcosolve-systems-product-launch-telcosolve-platform-2023-12-01,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,securedapp-product-launch-solidity-shield-2023-12-01,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,harithavani-renewable-systems-product-launch-vajra-digester-2024-11-20,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,panjurli-labs-product-launch-self-cleaning-air-purifier-2024-11-20,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,preset-building-systems-product-launch-preset-building-system-2024-11-20,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,advitiix-technovate-product-launch-tipmatix-2024-11-20,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,nabhdrishti-aerospace-product-launch-nd400-turbojet-engine-2024-11-20,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,ultraceuticals-product-launch-discoveraai-and-reviveai-2024-11-20,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,intessence-solutions-product-launch-refirm-dental-implant-2024-11-20,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,xplorazzi-product-launch-xtract-ac-2024-11-20,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,medevplus-healthcare-product-launch-ixanner-7vn-2024-11-20,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,ecogenie-biotech-product-launch-chitosan-from-silkworm-waste-2024-11-20,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,zeuron-ai-product-launch-mimo-2024-11-20,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,dostbin-solutions-product-launch-dostbin-2024-11-20,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,hertes-food-product-product-launch-ecoplaswa-2024-11-20,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,explorer-poly-engineering-product-launch-zewh-water-heater-2024-11-20,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,peppertree-ai-product-launch-giropie-2024-11-20,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,flextron-product-launch-flexstack-2024-11-20,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,neuro-pixel-ai-labs-product-launch-lift-2024-11-20,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,ignomagine-product-launch-enlightened-machine-2024-11-20,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,ecomorphosys-climate-tech-product-launch-sustainability-data-platform-2024-11-20,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,cinebazzaar-nextlevel-product-launch-cinebazzaar-2024-11-20,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,devic-earth-product-launch-pure-skies-2024-11-20,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,addere-creations-product-launch-3d-printed-cast-2024-11-20,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,algomox-product-launch-itmox-and-norra-2024-11-20,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,maitra-medtech-technology-product-launch-eye-drop-dispenser-2024-11-20,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,trak-tfrc-product-launch-wild-mesh-2024-11-20,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,pentad-education-product-launch-sukruthi-sarani-2024-11-20,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,vividsparks-it-solutions-product-launch-racer-2024-11-20,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,indronovation-labs-product-launch-bolt-2024-11-20,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,rock-stance-product-launch-pyrostancer-2024-11-20,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,ecostrata-infra-product-launch-novacret-2024-11-20,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,productdev-edge-product-launch-mayai-2024-11-20,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,avay-biosciences-product-launch-liquid-xpert-2024-11-20,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,karpine-technologies-product-launch-digital-twin-for-warehouses-2024-11-20,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,erelego-technologies-product-launch-munshify-2024-11-20,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,bullwork-mobility-product-launch-beast-electric-tractor-2024-11-20,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,flo-mobility-product-launch-flo-atom-2024-11-20,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,defel-technology-product-launch-satellite-power-units-2024-11-20,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,makerinme-technology-product-launch-cretile-tinybot-2024-11-20,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,mocxa-health-product-launch-mocxa-360eeg-2024-11-20,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,genex-space-product-launch-space-diy-kits-2024-11-20,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,dualsafe-product-launch-dual-helmet-2024-11-20,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,yellowsense-technologies-product-launch-job-matching-for-women-2024-11-20,single_source,1,day,needs a source,Bengaluru link needs a source,no
+event,rippling-new-office-x-2025-05-19,multiple_sources,2,day,stated by the source,no,waiting for approval
+event,rubrik-expansion-x-2025-01-08,multiple_sources,2,day,stated by the source,no,waiting for approval
+event,snowflake-new-office-x-2025-08-25,single_source,1,day,stated by the source,no,waiting for approval
+event,eightfold-ai-new-office-x-2025-11-12,single_source,1,day,stated by the source,no,waiting for approval
+event,solarwinds-new-office-x-2025-10,single_source,1,month,stated by the source,no,waiting for approval
+event,remitly-new-office-x-2025-06,single_source,1,month,stated by the source,no,waiting for approval
+event,arctic-wolf-expansion-x-undated,single_source,1,unknown,stated by the source,date not confirmed,no
+event,ladera-technology-new-office-x-2025-03-24,single_source,1,day,stated by the source,no,waiting for approval
+event,hubspot-new-office-x-undated,single_source,1,unknown,stated by the source,date not confirmed,no
+event,hyperface-partnership-zaggle-2024-01-24,single_source,1,day,stated by the source,no,waiting for approval
+event,trustcheckr-acquisition-x-2023,single_source,1,year,stated by the source,no,waiting for approval
+event,siply-acquisition-x-2023,single_source,1,year,stated by the source,no,waiting for approval
+event,stockone-acquisition-x-2023-10,single_source,1,month,stated by the source,no,waiting for approval
+event,dr-meat-acquisition-x-2023-07,single_source,1,month,stated by the source,no,waiting for approval
+event,betterplace-acquisition-x-2023-02,multiple_sources,2,month,stated by the source,no,waiting for approval
+event,mygate-product-launch-smart-door-locks-2024,single_source,1,year,stated by the source,no,waiting for approval
+event,sarvam-ai-product-launch-ai-services-for-companies-2024-08-14,single_source,1,day,stated by the source,no,waiting for approval

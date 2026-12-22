@@ -7,7 +7,8 @@ import { bp, c, r, sp } from '../theme';
 /** Round-cornered square avatar: photo if there is one, otherwise initials. */
 export function Avatar({ name, path, size = 40 }: { name: string; path?: string | null; size?: number }) {
   const initials = (name || '?').split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
-  if (path) return <Image source={{ uri: mediaUrl(path) }} style={{ width: size, height: size, borderRadius: size * 0.28, backgroundColor: c.active }} />;
+  const [lost, setLost] = useState<string | null>(null);                       // the picture was deleted or never arrived: show the initials instead of an empty box
+  if (path && lost !== path) return <Image source={{ uri: mediaUrl(path) }} onError={() => setLost(path)} style={{ width: size, height: size, borderRadius: size * 0.28, backgroundColor: c.active }} />;
   return (
     <View style={{ width: size, height: size, borderRadius: size * 0.28, backgroundColor: c.active, alignItems: 'center', justifyContent: 'center' }}>
       <Text style={{ color: c.ice, fontWeight: '800', fontSize: size * 0.36 }}>{initials}</Text>

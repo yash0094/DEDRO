@@ -17,10 +17,11 @@ as_pg "$BIN/initdb -D $D/pg -A trust -U postgres -E UTF8 --locale=C.UTF-8" >/dev
 as_pg "$BIN/pg_ctl -D $D/pg -w -o '-p $PGPORT_ -c listen_addresses=127.0.0.1 -c unix_socket_directories=$D -c max_connections=60 -c fsync=off' -l $D/pg.log start" >/dev/null
 psql -qX -v ON_ERROR_STOP=1 -c "create database dedro" ; export PGDATABASE=dedro
 node -e "import('$ROOT/supabase/tests/stub.mjs').then(m=>process.stdout.write(m.SUPABASE_STUB))" | psql -qX -v ON_ERROR_STOP=1
-psql -qX -v ON_ERROR_STOP=1 -c "create role authenticator login noinherit; grant anon, authenticated, service_role to authenticator; alter role anon set statement_timeout='3s'; alter role authenticated set statement_timeout='8s'; grant usage on schema storage to service_role; drop table public.old_stuff; drop function public.old_fn();"
+psql -qX -v ON_ERROR_STOP=1 -c "create role authenticator login noinherit; grant anon, authenticated, service_role to authenticator; alter role anon set statement_timeout='3s'; alter role authenticated set statement_timeout='8s'; grant usage on schema storage to service_role; drop table public.old_stuff; drop function public.old_fn(); create schema if not exists extensions; create extension if not exists pgcrypto schema extensions; alter table auth.users add column if not exists encrypted_password text;"
 for f in "$ROOT"/supabase/migrations/*.sql; do v="$(basename "$f" | cut -c1-4)"; if [ -n "${MIGRATE_TO:-}" ] && [ "$v" \> "$MIGRATE_TO" ]; then break; fi; psql -qX -v ON_ERROR_STOP=1 --single-transaction -f "$f" >/dev/null 2>"$D/sql.err" || { cat "$D/sql.err"; exit 1; }; done
 [ -f "$ROOT/supabase/seed-ideas.sql" ] && psql -qX -f "$ROOT/supabase/seed-ideas.sql" >/dev/null 2>&1 || true
 SCALE="${DEMO_SCALE:-0.05}"; if [ "$SCALE" != 0 ] && [ -z "${MIGRATE_TO:-}" ]; then (cd "$ROOT/scripts/demo" && DATABASE_URL="postgres://postgres@127.0.0.1:$PGPORT_/dedro" node load.mjs --scale "$SCALE") > "$D/demo.log" 2>&1 || { tail -5 "$D/demo.log"; exit 1; }; fi
+for f in ${LOAD_SQL:-}; do psql -qX -v ON_ERROR_STOP=1 -f "$f" > "$D/load.out" 2>"$D/sql.err" || { cat "$D/sql.err"; exit 1; }; done   # extra files, e.g. LOAD_SQL=supabase/test-data/T50.sql
 SECRET="$(head -c 32 /dev/urandom | base64 | tr -d '/+=')staging"
 cat > "$D/rest.conf" <<C
 db-uri = "postgres://authenticator@127.0.0.1:$PGPORT_/dedro"

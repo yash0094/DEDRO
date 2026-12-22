@@ -1,5 +1,7 @@
 # Button checklist (test every button on a real phone)
 
+> **22 December 2026:** a program pressed every button on every screen as four kinds of people (2,364 presses, 0 problems) and 50 made-up people used every feature: `TEST_REPORT.md`. This list is for what a program cannot do: a **real phone**, camera, fingerprint, location, Google sign-in. Some names below are older; the bottom tabs are now CORE, CIRCLE, EXPLORE, CREDO.
+
 Tick each box. If something fails, write the screen name and what happened, and send it to me. Do it once as a **guest**, once as a **normal user**, once as the **admin**.
 First run the setup SQL in Supabase (`ADMIN_EMAIL=... bash scripts/make-setup-sql.sh`; it resets the data), then sign in again.
 

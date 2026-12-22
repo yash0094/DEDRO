@@ -26,6 +26,16 @@ Your live Supabase was set up before migrations existed. Tell it so, once:
 2. It shows one row: `0001 baseline`. It changed no data and is safe to run twice.
 3. Then run `supabase/migrations/0002_job_application_resume.sql` the same way (resume upload), then `0003_screen_time_sharing.sql`, then `0004_compliance_basics.sql`, then `0005_investor_count_visibility.sql`, then `0006_feed_pulse_motion.sql`, then `0007_vault_circle_core_credo.sql`, then `0008_demo_data_support.sql`, then `0009_multi_venture.sql`, then `0010_investor_workspace.sql`. Each shows no rows; that is normal. Run each only once, in order.
 
+## The short way (22 December 2026)
+One file brings any version from 0006 to today's: `node scripts/make-update-sql.mjs 0007 > update.sql`, paste it, press Run. It looks which steps are already there and does only the missing ones. If something fails, that step is undone and named.
+
+| Step | What it adds |
+|---|---|
+| 0011 | Admin tools, pausing accounts, moderators, membership dates, error log, clean-up, written permissions for every table |
+| 0012 | Bengaluru business data |
+| 0013 | Test batches and the safe remove command |
+| 0014 | Fixes from the test with 50 accounts |
+
 ## Every time you want a database change (this is what I do for you)
 1. `bash scripts/new-migration.sh add_resume_column` creates `supabase/migrations/0002_add_resume_column.sql` with the safety guard in it.
 2. Write the change inside it (add a column, add a function, add a rule). Never delete a table that holds people's data.

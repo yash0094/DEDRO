@@ -4,16 +4,16 @@
 - [ ] Supabase dashboard opens and the project is **not paused**
 - [ ] Database update is done: the last table says "done" on every line
 - [ ] Backup made (`docs/OPERATIONS.md`, section 4)
-- [ ] Three accounts ready: **Founder/admin** (you), **Investor**, and a **spare** one with everything prepared the same way
+- [ ] The 50 test accounts are loaded (`step12_test_accounts.sql`) and you copied the password it showed
+- [ ] Three accounts ready: **Admin** (you), **Founder** = Kiran Shetty (`kiran.shetty.t50@example.com`, two companies, one hired person), **Investor** = Aditi Bose (`aditi.bose.t50@example.com`). Spare pair: Bhavna Reddy and Komal Agarwal
 - [ ] Sign in to each once. The Terms page appears one time after this update: agree, so it does not appear on stage
-- [ ] Founder: one approved company, wallet opened with ₹50,000, one paid event (₹500, date next week), one open funding round with a small target (₹10,000)
-- [ ] Investor: wallet opened with ₹50,000
-- [ ] One applicant already marked "Hired" for a job of the founder
+- [ ] As Kiran, make two things (2 minutes): a paid event (₹500, next week), and a funding round for Tuesday Roast Company with a small target (₹10,000, minimum ₹1,000)
+- [ ] Nothing else to prepare: wallets, posts, messages and the hired person (Jatin Arora) are there
 - [ ] Walk through the table below once with a clock
 - [ ] Save 6 screenshots (Home, Events ticket, Wallet, Funding round, Admin, Founder page) on the phone as a last resort
 
 ## On the day
-Charge everything. Use your phone's hotspot as a second internet. Open the site 10 minutes before. Two browsers or two phones: Founder on one, Investor on the other.
+Charge everything. Use your phone's hotspot as a second internet. Open the site 10 minutes before. Two browsers or two phones: Founder on one, Investor on the other, and a third window with your admin account.
 
 | Time | Say | Do |
 |---|---|---|
@@ -26,7 +26,7 @@ Charge everything. Use your phone's hotspot as a second internet. Open the site 
 | 3:05 | "Work and Earn." (Founder) | Hiring > the hired person > pay ₹1,500 |
 | 3:30 | "A founder runs the company here." | Founder mode: PULSE, then VENTURE |
 | 4:00 | "And we can keep it safe." | Admin > Wallets (point at the emergency switch, do not press) > People > Activity log |
-| 4:35 | "Every rule is enforced in the database and checked by about 3,900 automatic tests. No real money moves." | Back to CORE |
+| 4:35 | "Every rule is enforced in the database and checked by more than 3,500 automatic tests. No real money moves." | Back to CORE |
 | 5:00 | Questions | |
 
 ## If something goes wrong
@@ -39,4 +39,4 @@ Charge everything. Use your phone's hotspot as a second internet. Open the site 
 **Never show** the Supabase dashboard, any key, or the SQL editor. Do not press "Reset", "Delete" or "Pause all demo money" on stage.
 
 ## Setting it back to the start
-Wallets: Admin > Wallets > Reset to ₹0, then add demo money again. Test data: `node load.mjs wipe`, then `node load.mjs`. Everything: restore the backup into a new project (`OPERATIONS.md`).
+Wallets: Admin > Wallets > Reset to ₹0, then add demo money again. The 50 people: `select public.test_batch_reset('T50', 'DELETE T50');`, then run their file again (new password). Large test data: `node load.mjs wipe`, then `node load.mjs`. Everything: restore the backup into a new project (`OPERATIONS.md`).

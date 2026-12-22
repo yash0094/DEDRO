@@ -31,7 +31,7 @@ export function AdminBusiness() {
     return { p: rows(p) as unknown as ArchivePost[], co: rows(co) as Co[], s: rows(s) as { id: string; year: number; geography: string; metric_name: string; metric_value: number; metric_unit: string; reporting_period: string; source_url: string; publication_status: string; verification_status: string }[], so: rows(so) as { id: string; source_name: string; source_type: string; source_url: string; licence_name: string; commercial_reuse_allowed: boolean | null; usage_restrictions: string; notes: string }[], im: rows(im) as { id: number; source: string; collected_on: string; records_found: number; imported: number; rejected: number; needs_review: number; duplicates: number }[], ql: ql.data as Quality | null };
   }, [st, q]);
   const say = (e: string | null, ok: string) => { setErr(e); setDone(e ? null : ok); if (!e) d.reload(); };
-  if (d.data === 'later') return <Notice text="This needs database update 0012 (step 12) and the import file. Until then there is nothing to check." />;
+  if (d.data === 'later') return <Notice text="This needs the latest database update and the business data file. Until then there is nothing to check." />;
   const x = d.data;
   return (
     <>

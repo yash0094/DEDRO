@@ -1,6 +1,8 @@
 import { Header } from '../../src/components/Header';
 import { HubGrid, type HubGroup } from '../../src/components/Hub';
 import { PageTitle, Screen } from '../../src/components/ui';
+import { supabase } from '../../src/lib/supabase';
+import { useLoad } from '../../src/lib/useLoad';
 
 const GROUPS: HubGroup[] = [
   { title: 'Discover', tiles: [
@@ -31,10 +33,13 @@ const GROUPS: HubGroup[] = [
 
 /** EXPLORE (member): everything there is to discover on DEDRO, in one place. */
 export default function Explore() {
+  // The archive of past business events appears only once an admin has approved something for it.
+  const past = useLoad(async () => (await supabase.from('bi_feed_posts').select('id', { count: 'exact', head: true }).eq('publication_status', 'approved')).count ?? 0, []);
+  const groups = past.data ? GROUPS.map((g, i) => (i === 0 ? { ...g, tiles: [...g.tiles, { label: 'Archive', desc: 'Past business events', href: '/archive', icon: 'doc' } as HubGroup['tiles'][number]] } : g)) : GROUPS;
   return (
     <Screen header={<Header />}>
       <PageTitle title="EXPLORE" icon="search" subtitle="Find businesses, people, jobs, events and courses." />
-      <HubGrid groups={GROUPS} />
+      <HubGrid groups={groups} />
     </Screen>
   );
 }

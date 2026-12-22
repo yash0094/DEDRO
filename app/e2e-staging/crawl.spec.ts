@@ -7,7 +7,8 @@ import { allRoutes } from './routes';
 // Opens EVERY screen of the app as every kind of person and checks that it does not crash, does not show broken text
 // ("undefined", "NaN", "[object Object]"), fits a small phone without sideways scrolling, and gives every button a name.
 // The list of screens is read from the app folder, so a new screen is included by itself.
-const PEOPLE: [string, string, string | undefined][] = [
+// T50=1 walks through as the made-up people of test batch T50 instead (a filled app shows different problems than an empty one).
+const PEOPLE: [string, string, string | undefined][] = process.env.T50 ? [['T50 member', 'kavya.rao.t50@example.com', 'user'], ['T50 member with an unfinished profile', 'omkar.jadhav.t50@example.com', 'user'], ['T50 founder of two companies', 'kiran.shetty.t50@example.com', 'founder'], ['T50 investor', 'aditi.bose.t50@example.com', 'investor'], ['T50 everything', 'rohan.kamath.t50@example.com', 'investor'], ['T50 paused account', 'lalit.choudhary.t50@example.com', 'user']] : [
   ['guest', 'guest', undefined], ['member', 'member', 'user'], ['investor', 'investor', 'investor'], ['founder', 'founder', 'founder'], ['admin', 'admin', 'user'],
   ['new founder with nothing yet', 'founder2', 'founder'],
 ];
@@ -30,7 +31,8 @@ for (const [who, account, mode] of PEOPLE) {
     let now = '';
     page.on('response', async (x) => { if (x.status() >= 400 && x.url().includes('/rest/v1/')) bad.push(`${now}: API ${x.status()} ${decodeURIComponent(x.url().split('/rest/v1/')[1]).slice(0, 110)} -> ${(await x.text().catch(() => '')).slice(0, 140)}`); });
     page.on('pageerror', (e) => bad.push(`${now}: crash: ${e.message.slice(0, 160)}`));
-    page.on('console', (m) => { if (m.type() === 'error' && !/net::ERR|challenges\.cloudflare/.test(m.text())) bad.push(`${now}: console: ${m.text().slice(0, 200)}`); });
+    // (the bulk demo data's pictures are not uploaded to staging; the app shows initials then)
+    page.on('console', (m) => { if (m.type() === 'error' && !/net::ERR|challenges\.cloudflare/.test(m.text()) && !/public-media\/demo\//.test(m.location().url)) bad.push(`${now}: console: ${m.text().slice(0, 200)}`); });
     await page.setViewportSize({ width: 360, height: 740 });
     await signIn(page, account, mode);
     for (const r of allRoutes()) {

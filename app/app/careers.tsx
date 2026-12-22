@@ -53,7 +53,7 @@ export default function Careers() {
         <Card style={{ gap: 0, paddingVertical: sp.sm }}>
           {shown.map((j, i) => (
             <ListRow key={j.id} first={i === 0} lead={j.company?.name ?? 'J'} title={j.title} subtitle={[j.company?.name, j.work_mode, j.location, j.pay, ago(j.created_at)].filter(Boolean).join(' · ')} onPress={() => router.push(`/job/${j.id}`)}
-              right={<View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}>{d.data!.applied.has(j.id) ? <Badge label="Applied" tone="gain" /> : null}<Button title={d.data!.saved.has(j.id) ? 'Saved' : 'Save'} size="sm" kind="secondary" onPress={() => toggle(j.id)} /></View>} />
+              right={<View style={{ flexDirection: 'row', gap: 6, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'flex-end', flexShrink: 1 }}>{d.data!.applied.has(j.id) ? <Badge label="Applied" tone="gain" /> : null}<Button title={d.data!.saved.has(j.id) ? 'Saved' : 'Save'} size="sm" kind="secondary" onPress={() => toggle(j.id)} /></View>} />
           ))}
         </Card>
       )}
