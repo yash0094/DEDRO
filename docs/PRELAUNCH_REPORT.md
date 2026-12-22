@@ -72,8 +72,11 @@ The prompt's aim of about 600 KB compressed is met (about 475 KB with gzip). Whe
 | Access matrix on staging, 9 kinds of people incl. "admin, password only" | 441 as intended, 0 not |
 | Journeys through the API | 128 passed, 0 failed |
 | New browser tests for the five items | 6 of 6 passed |
-| Older browser tests (launch, business data, journeys, 50 people, every screen, every button) | see the reply |
-| Baseline comparison | see the reply |
+| Older browser tests on staging | launch 23 of 23, business data passed, journeys 16 of 16 (one check updated: a new admin has no admin powers until the second step), 50 people 24 of 24, every screen as 6 kinds of people 6 of 6 |
+| Mock browser tests (CI) | 70 of 70 (the mode test now waits for a screen that loads in parts) |
+| Every button, as member, investor, founder and admin (with the premium layer on top) | 2,862 presses: member 702, investor 705, admin 688 with 0 problems; founder 767 with 1 (the very first press, on a feed card about a second after opening, met a screen not fetched yet; fixed by fetching what the feed opens first) |
+| Baseline comparison, 6,197 labels on 91 screens in 4 environments | 0 lost |
+| GitHub checks | green on `prelaunch` |
 | Small code tests | 244 passed |
 | Android phone, Safari, Firefox, the live site | **not tested** (needs you; checklist in `docs/TEST_CHECKLIST.md`, "Real devices and browsers") |
 

@@ -19,7 +19,7 @@ The prompt mentions "Tap to Enter, Skip and sound-toggle" on the opening. The cu
 | Charts | When the numbers change, the line settles in over 380 ms instead of jumping |
 | AI | Three breathing dots while an answer is written. Every AI answer is labelled "AI suggestion · not checked by DEDRO", so answers are never mistaken for checked facts |
 | One timing for all movement | `src/lib/motion.ts` (120, 180, 260, 380 ms; one easing) for new and future work |
-| Switching modes | Since the first visit now loads screens in parts, the main tabs are fetched quietly once the first screen is up, so switching modes shows no empty moment |
+| No empty moments | Since the first visit now loads screens in parts, every screen is fetched quietly once the first screen is up (tabs and the most used first; all 102 files in about 2 s on the staging copy), so switching modes or opening a screen never shows an empty page. The every-button test found two such moments (More, and Complaints from Contact) before this fix |
 
 Not added, on purpose: haptics (needs a new package, `expo-haptics`; it belongs with the phone build), toast messages (DEDRO shows results in place; toasts would be new wording and a new pattern), more effects on cards (the prompt asks for restraint, and cards already have depth through their surfaces).
 
@@ -51,7 +51,9 @@ Reduced motion is respected from the system and from Appearance. The keyboard fo
 | Experience tests (opening time, tap to enter, reduced motion, hover light, "/") | 5 of 5 passed |
 | Mock browser tests | 70 of 70 passed |
 | Small code tests | 244 passed |
-| Baseline of 6,197 labels, older browser suites, every button | see the reply |
+| Baseline of 6,197 labels on 91 screens in 4 environments | 0 lost |
+| Older staging suites | pre-launch and experience 11 of 11, every screen 6 of 6, 50 people 24 of 24, journeys 16 of 16, launch 23 of 23 |
+| Every button as 4 kinds of people | 2,862 presses, 1 problem (an empty moment on the first press, about a second after opening; fixed, see the pre-launch report) |
 
 ## 8. Outstanding
 

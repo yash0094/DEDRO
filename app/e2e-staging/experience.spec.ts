@@ -26,7 +26,7 @@ test('with "reduce motion" the opening does not move, and presses do not animate
   const ctx = await browser.newContext({ reducedMotion: 'reduce' }); const page = await ctx.newPage(); await page.route(block, (r) => r.abort());
   await page.goto('/welcome');
   await expect(page.getByLabel('The integrated world of business')).toBeVisible();
-  await expect(page.getByText('THE INTEGRATED WORLD OF BUSINESS')).toBeVisible({ timeout: 600 });   // the whole tagline at once, not typed
+  await expect(page.getByLabel('The integrated world of business')).toHaveText('THE INTEGRATED WORLD OF BUSINESS', { timeout: 600 });   // the whole tagline at once, not typed
   await expect(page.getByRole('button', { name: 'Enter DEDRO' })).toHaveCount(0, { timeout: 6000 });
   const d = await page.evaluate(() => { const b = document.querySelector('[role=button]') as HTMLElement; return parseFloat(getComputedStyle(b).transitionDuration); });
   expect(d).toBeLessThan(0.01);
