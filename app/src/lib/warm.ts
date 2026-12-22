@@ -4,9 +4,10 @@ import { ctx } from 'expo-router/_ctx';
 
 // The website loads each screen's program when the screen is first opened (app.json, asyncRoutes), so the first visit is quick.
 // So that opening a screen later never waits on a download (an empty moment), every screen is fetched quietly once the first one is up:
-// first the tabs and the screens people open most, then the rest, one by one, while the browser is idle.
+// first what the home feed opens (ideas, posts, companies, events, people, rounds), the tabs and the screens people open most,
+// then the rest, one by one, while the browser is idle.
 // This is the same program the website used to download all at once before anything showed; now it comes after.
-const FIRST = ['(tabs)/index', '(tabs)/circle', '(tabs)/explore', '(tabs)/profile', '(tabs)/intel', '(tabs)/dealflow', '(tabs)/portfolio', '(tabs)/pulse', '(tabs)/venture',
+const FIRST = ['(tabs)/index', 'idea/[id]', 'post/[id]', 'company/[id]', 'event/[id]', 'person/[id]', 'campaign/[id]', '(tabs)/circle', '(tabs)/explore', '(tabs)/profile', '(tabs)/intel', '(tabs)/dealflow', '(tabs)/portfolio', '(tabs)/pulse', '(tabs)/venture',
   '(tabs)/execute', '(tabs)/events', '(tabs)/ideas', 'menu', 'search', 'notifications', 'messages/index', 'wallet', 'settings', 'security', 'communities', 'companies', 'contact', 'complaints'];
 let done = false;
 export function warmTabs() {
