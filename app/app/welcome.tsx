@@ -175,7 +175,7 @@ export default function Welcome() {
         <Text style={{ color: c.ink, fontSize: wide ? 34 : 26, fontWeight: '800', letterSpacing: -0.6 }}>Questions</Text>
         <View style={{ borderTopWidth: 0, borderTopColor: c.lineSubtle }}>
           {FAQ.map(([q, a], i) => (
-            <Pressable key={q} onPress={() => setOpen(open === i ? null : i)} accessibilityRole="button" accessibilityState={{ expanded: open === i }}
+            <Pressable key={q} onPress={() => setOpen(open === i ? null : i)} accessibilityRole="button" aria-expanded={open === i}
               style={{ borderBottomWidth: 0, borderBottomColor: c.lineSubtle, paddingVertical: sp.lg, gap: sp.sm }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: sp.md }}>
                 <Text style={{ color: c.ink, fontWeight: '700', fontSize: 15.5, flex: 1 }}>{q}</Text>

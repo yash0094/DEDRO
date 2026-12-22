@@ -119,7 +119,7 @@ export default function Venture() {
       ) : live.map(card)}
       {archived.length ? (
         <View style={{ gap: sp.sm }}>
-          <Pressable onPress={() => setShow((v) => !v)} accessibilityRole="button" accessibilityState={{ expanded: show }} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 36 }}>
+          <Pressable onPress={() => setShow((v) => !v)} accessibilityRole="button" aria-expanded={show} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 36 }}>
             <Glyph name="chevron" size={14} color={c.faint} />
             <Text style={{ color: c.faint, fontWeight: '800', fontSize: 12, letterSpacing: 1.4 }}>ARCHIVED ({archived.length})</Text>
           </Pressable>

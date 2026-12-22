@@ -22,7 +22,7 @@ export function Sidebar() {
   const item = (label: string, href: string, indent = false, group = '') => {
     const on = indent ? cur?.item.href === href : href === '/' ? path === '/' : path === href;
     return (
-      <Pressable key={label + href} onPress={() => router.push(href as never)} accessibilityRole="link" accessibilityState={{ selected: on }}
+      <Pressable key={label + href} onPress={() => router.push(href as never)} accessibilityRole="link" accessibilityState={{ selected: on }} {...({ 'aria-current': on ? 'page' : undefined } as object)}
         style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => ({ minHeight: 34, flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: indent ? sp.lg : sp.md, paddingRight: sp.md, borderRadius: r.sm,
           backgroundColor: on ? c.active : pressed || hovered ? c.elevated : 'transparent' })}>
         <Glyph name={iconFor(label, group)} size={17} color={on ? c.amethystBright : c.faint} />
@@ -37,7 +37,7 @@ export function Sidebar() {
         <View style={{ height: sp.md }} />
         {SERVICES.filter((g) => g.title !== 'Essentials').map((g) => (
           <View key={g.title} style={{ gap: 2 }}>
-            <Pressable onPress={() => setOpen((o) => ({ ...o, [g.title]: !isOpen(g.title) }))} accessibilityRole="button" accessibilityState={{ expanded: isOpen(g.title) }}
+            <Pressable onPress={() => setOpen((o) => ({ ...o, [g.title]: !isOpen(g.title) }))} accessibilityRole="button" aria-expanded={isOpen(g.title)}
               style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 32, paddingHorizontal: sp.md }}>
               <Text style={{ color: c.faint, fontSize: 11.5, fontWeight: '800', letterSpacing: 1 }}>{g.title.toUpperCase()}</Text>
               <Text style={{ color: c.faint, fontSize: 12 }}>{isOpen(g.title) ? '−' : '+'}</Text>

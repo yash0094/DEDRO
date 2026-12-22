@@ -16,7 +16,7 @@ export function HubGrid({ groups }: { groups: HubGroup[] }) {
           <Text accessibilityRole="header" style={{ color: c.faint, fontSize: 12, fontWeight: '800', letterSpacing: 1.6, textTransform: 'uppercase' }}>{g.title}</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: sp.sm }}>
             {g.tiles.map((t) => (
-              <Pressable key={g.title + t.label} disabled={!!t.locked} onPress={() => router.push(t.href)} accessibilityRole="link" accessibilityState={{ disabled: !!t.locked }}
+              <Pressable key={g.title + t.label} disabled={!!t.locked} onPress={() => router.push(t.href)} accessibilityRole="link" aria-disabled={!!t.locked}
                 accessibilityLabel={t.locked ? `${t.label}. ${t.locked}` : `${t.label}. ${t.desc}`}
                 style={({ pressed }) => ({ flexBasis: 150, flexGrow: 1, minHeight: 92, padding: sp.md, gap: 8, borderRadius: r.md, backgroundColor: pressed ? c.elevated : c.surface, opacity: t.locked ? 0.5 : 1 })}>
                 <View style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: c.active, alignItems: 'center', justifyContent: 'center' }}>

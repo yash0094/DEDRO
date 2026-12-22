@@ -49,7 +49,7 @@ export function ModeSheet({ open, onClose }: { open: boolean; onClose: () => voi
       {MODES.map(([k, l, ds, ic]) => {
         const on = mode === k, ready = have.includes(k);
         return (
-          <Pressable key={k} onPress={() => (ready ? go(k) : (setAsk(k), setErr(null)))} accessibilityRole="radio" accessibilityState={{ checked: on }}
+          <Pressable key={k} onPress={() => (ready ? go(k) : (setAsk(k), setErr(null)))} accessibilityRole="radio" aria-checked={on}
             accessibilityLabel={`${l}. ${ds}${ready ? '' : ' Not switched on yet.'}`}
             style={{ flexDirection: 'row', alignItems: 'center', gap: sp.md, padding: sp.md, borderRadius: 12, backgroundColor: on || ask === k ? c.active : c.input }}>
             <Glyph name={ic} size={20} color={on ? c.amethystBright : c.faint} />

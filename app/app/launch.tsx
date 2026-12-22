@@ -43,7 +43,7 @@ export default function Launch() {
         <Card style={{ gap: 4 }}>
           <Text style={{ color: c.muted, fontSize: 13, marginBottom: 6 }}>{done.length} of {FORMATION.length} done. A general checklist to discuss with a professional; rules vary by business.</Text>
           {FORMATION.map(([k, l]) => (
-            <Pressable key={k} onPress={() => tick(k)} accessibilityRole="checkbox" accessibilityState={{ checked: done.includes(k) }}
+            <Pressable key={k} onPress={() => tick(k)} accessibilityRole="checkbox" aria-checked={done.includes(k)}
               style={{ flexDirection: 'row', gap: sp.md, alignItems: 'center', minHeight: 48, paddingVertical: 6 }}>
               <View style={{ width: 22, height: 22, borderRadius: r.sm, borderWidth: 0, borderColor: done.includes(k) ? c.amethyst : c.line, backgroundColor: done.includes(k) ? c.amethyst : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
                 {done.includes(k) ? <Text style={{ color: c.obsidian, fontWeight: '900' }}>✓</Text> : null}</View>

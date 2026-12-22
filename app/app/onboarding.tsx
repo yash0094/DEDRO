@@ -89,7 +89,7 @@ export default function Onboarding() {
         {MODES.map(([k, l, ds, ic]) => {
           const on = role === k;
           return (
-            <Pressable key={k} onPress={() => setRole(k)} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={`${l}. ${ds}`}
+            <Pressable key={k} onPress={() => setRole(k)} accessibilityRole="radio" aria-checked={on} accessibilityLabel={`${l}. ${ds}`}
               style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: sp.md, padding: sp.lg, borderRadius: r.md, backgroundColor: on ? c.active : pressed ? c.elevated : c.surface })}>
               <View style={{ width: 48, height: 48, borderRadius: 14, backgroundColor: on ? c.amethyst : c.active, alignItems: 'center', justifyContent: 'center' }}>
                 <Glyph name={ic} size={24} color={on ? c.obsidian : c.amethystBright} />

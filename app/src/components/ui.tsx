@@ -85,7 +85,7 @@ export function Button({ title, onPress, kind = 'primary', busy, disabled, style
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ disabled: !!(disabled || busy), busy: !!busy }}
+      aria-disabled={!!(disabled || busy)} aria-busy={!!busy}
       onPress={press}
       disabled={disabled || busy}
       style={(state) => {
@@ -182,7 +182,7 @@ export function Panel({ id, title, caption, action, onAction, children, startFol
   return (
     <View style={[st.card, { gap: 0 }]}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: sp.md }}>
-        <Pressable onPress={flip} accessibilityRole="button" accessibilityState={{ expanded: !shut }} accessibilityLabel={`${title}, ${shut ? 'show' : 'hide'}`} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: sp.sm }}>
+        <Pressable onPress={flip} accessibilityRole="button" aria-expanded={!shut} accessibilityLabel={`${title}, ${shut ? 'show' : 'hide'}`} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: sp.sm }}>
           <View style={{ transform: [{ rotate: shut ? '-90deg' : '0deg' }] }}><Glyph name="chevron" size={16} color={c.faint} sw={2} /></View>
           <View style={{ flex: 1, gap: 2 }}>
             <Text style={st.h2}>{title}</Text>
@@ -242,7 +242,7 @@ export function Segmented<T extends string>({ value, options, onChange }: { valu
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 4, padding: 3, backgroundColor: c.input, borderRadius: r.md, borderWidth: 0, borderColor: c.lineSubtle }} style={{ flexGrow: 0, alignSelf: 'flex-start', maxWidth: '100%' }}>
       {options.map(([k, l]) => (
-        <Pressable key={k} onPress={() => onChange(k)} accessibilityRole="tab" accessibilityState={{ selected: value === k }}
+        <Pressable key={k} onPress={() => onChange(k)} accessibilityRole="tab" aria-selected={value === k}
           style={{ paddingHorizontal: 14, minHeight: 34, justifyContent: 'center', borderRadius: r.sm, backgroundColor: value === k ? c.active : 'transparent' }}>
           <Text style={{ color: value === k ? c.ink : c.faint, fontWeight: '700', fontSize: 13 }}>{l}</Text>
         </Pressable>
@@ -266,7 +266,7 @@ export function Empty({ title, body, action, icon = 'inbox' }: { title: string; 
 
 export function Chip({ label, active, onPress }: { label: string; active?: boolean; onPress: () => void }) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: !!active }} style={[st.chip, active && { backgroundColor: c.active, borderColor: c.amethyst }]}>
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: !!active }} {...({ 'aria-pressed': !!active } as object)} style={[st.chip, active && { backgroundColor: c.active, borderColor: c.amethyst }]}>
       <Text style={{ color: active ? c.ink : c.muted, fontWeight: '600', fontSize: 13 }}>{label}</Text>
     </Pressable>
   );

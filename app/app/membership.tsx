@@ -32,8 +32,9 @@ export default function Membership() {
   const [busy, setBusy] = useState(false);
   // Dates come with database update 0011; prices, limits and papers with 0015. Before those the answers are errors and the page shows what it can.
   const d = useLoad(async () => {
-    const [hist, mem, price, lim, inv] = await Promise.all([
-      supabase.from('membership_history').select('*').eq('user_id', uid).order('created_at', { ascending: false }).limit(50), supabase.rpc('my_membership'),
+    const mem = await supabase.rpc('my_membership');          // first: it ends or renews a plan whose time is up, and the rest shows the result
+    const [hist, price, lim, inv] = await Promise.all([
+      supabase.from('membership_history').select('*').eq('user_id', uid).order('created_at', { ascending: false }).limit(50),
       supabase.from('membership_prices').select('audience,plan,month_rupees,year_rupees'), supabase.rpc('my_entitlements'),
       supabase.from('membership_invoices').select('*').eq('user_id', uid).order('id', { ascending: false }).limit(50)]);
     if (mem.data?.source === 'ended') refreshProfile();

@@ -28,7 +28,7 @@ export function BottomNav({ state, navigation }: BottomTabBarProps) {
           if (!route) return null;
           const on = current === name;
           return (
-            <Pressable key={name} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={label}
+            <Pressable key={name} accessibilityRole="tab" aria-selected={on} accessibilityLabel={label}
               onPress={() => {
                 showNav();
                 const e = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });

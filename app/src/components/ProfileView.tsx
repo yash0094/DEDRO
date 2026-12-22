@@ -107,7 +107,7 @@ export function ProfileView({ p, exp, stats, own, connect, onConnect, activity, 
 
       <View style={{ flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: c.lineSubtle }}>
         {tabs.map(([k, l]) => (
-          <Pressable key={k} onPress={() => setTab(k)} accessibilityRole="tab" accessibilityState={{ selected: active === k }} style={{ flex: 1, alignItems: 'center', paddingVertical: 12, borderBottomWidth: 2, borderBottomColor: active === k ? c.amethyst : 'transparent' }}>
+          <Pressable key={k} onPress={() => setTab(k)} accessibilityRole="tab" aria-selected={active === k} style={{ flex: 1, alignItems: 'center', paddingVertical: 12, borderBottomWidth: 2, borderBottomColor: active === k ? c.amethyst : 'transparent' }}>
             <Text style={{ color: active === k ? c.ink : c.faint, fontWeight: '800', fontSize: 12, letterSpacing: 1.1 }}>{l}</Text>
           </Pressable>
         ))}

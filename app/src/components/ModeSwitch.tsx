@@ -15,7 +15,7 @@ export function ModeSwitch() {
       {order.map((k) => {
         const on = mode === k;
         return (
-          <Pressable key={k} onPress={() => pick(k)} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={`${MODES.find((m) => m[0] === k)![1]} mode`}
+          <Pressable key={k} onPress={() => pick(k)} accessibilityRole="radio" aria-checked={on} accessibilityLabel={`${MODES.find((m) => m[0] === k)![1]} mode`}
             style={{ paddingHorizontal: sp.md, paddingVertical: 7, borderRadius: 999, backgroundColor: on ? c.amethyst : 'transparent' }}>
             <Text style={{ color: on ? c.obsidian : c.muted, fontWeight: '700', fontSize: 12.5 }}>{MODES.find((m) => m[0] === k)![1]}</Text>
           </Pressable>

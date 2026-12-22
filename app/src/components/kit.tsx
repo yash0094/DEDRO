@@ -46,7 +46,7 @@ export function Pills<T extends string | number>({ options, value, onChange }: {
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: sp.sm }}>
       {options.map(([v, l]) => (
-        <Pressable key={String(v)} onPress={() => onChange(v)} accessibilityRole="button" accessibilityState={{ selected: value === v }}
+        <Pressable key={String(v)} onPress={() => onChange(v)} accessibilityRole="button" accessibilityState={{ selected: value === v }} {...({ 'aria-pressed': value === v } as object)}
           style={{ paddingHorizontal: 12, minHeight: 34, justifyContent: 'center', borderRadius: r.sm, borderWidth: 0, borderColor: value === v ? c.amethyst : c.line, backgroundColor: value === v ? c.active : c.surface }}>
           <Text style={{ color: value === v ? c.ink : c.muted, fontWeight: '600', fontSize: 13 }}>{l}</Text>
         </Pressable>
