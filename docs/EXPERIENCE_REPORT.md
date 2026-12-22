@@ -51,7 +51,9 @@ Reduced motion is respected from the system and from Appearance. The keyboard fo
 | Experience tests (opening time, tap to enter, reduced motion, hover light, "/") | 5 of 5 passed |
 | Mock browser tests | 70 of 70 passed |
 | Small code tests | 244 passed |
-| Baseline of 6,197 labels, older browser suites, every button | see the reply |
+| Baseline of 6,197 labels on 91 screens in 4 environments | 0 lost |
+| Older staging suites | pre-launch and experience 11 of 11, every screen 6 of 6, 50 people 24 of 24, journeys 16 of 16, launch 23 of 23 |
+| Every button as 4 kinds of people | 2,862 presses, 1 problem (an empty moment on the first press, about a second after opening; fixed, see the pre-launch report) |
 
 ## 8. Outstanding
 
