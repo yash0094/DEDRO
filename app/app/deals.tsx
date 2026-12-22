@@ -216,6 +216,8 @@ export default function Deals() {
               </>
             ) : null}
             <DealRoom dealId={sel.id} />
+            {/* Fills in the question on the AI screen; it is only sent if the person presses send there. Only the name and sector go with it. */}
+            <Button title="Ask AI what to check" kind="secondary" onPress={() => { setSheet(false); router.push(`/ai?ws=research&q=${encodeURIComponent(`What should I check before investing in ${f.name} (${f.sector || 'sector not set'})? List questions to ask. No advice on whether to invest.`)}`); }} />
             <View style={{ flexDirection: 'row', gap: sp.sm }}>
               <Button title="Download memo" kind="secondary" style={{ flex: 1 }} onPress={() => {
                 const open = myChecks.filter((x) => !x.done).map((x) => x.label);

@@ -7,7 +7,7 @@ import { Pills, Sheet, day, dayTime } from '../../src/components/kit';
 import { Badge, Button, Card, Empty, ErrorText, Field, ListRow, Notice, PageTitle, Screen, Shimmer } from '../../src/components/ui';
 import { useAuth } from '../../src/lib/auth';
 import { inrShort } from '../../src/lib/format';
-import { moduleByKey, toRow, toText, words, type Field as F, type Module } from '../../src/lib/ops';
+import { AI_DRAFT, cleanDraft, draftPrompt, moduleByKey, toRow, toText, words, type Field as F, type Module } from '../../src/lib/ops';
 import { NEEDS_FOUNDER_UPDATE, useUpdate19 } from '../../src/lib/ready';
 import { errorText, supabase } from '../../src/lib/supabase';
 import { useMyCompanies } from '../../src/lib/useCompany';
@@ -128,6 +128,18 @@ export default function Tool() {
     if (moved?.error) setErr(`The item was added at zero. The opening quantity was not saved: ${errorText(moved.error)}`);
   };
 
+  /** Puts an AI draft in the box for the person to read and change. Nothing is saved until they press Save. */
+  const draft = async (x: F) => {
+    const headline = (v[mo.heading] ?? '').trim();
+    if (!headline) return setErr(`Fill in "${field(mo.heading)?.l}" first, so the draft has a subject.`);
+    setBusy(true); setErr(null);
+    const { data, error } = await supabase.functions.invoke('ai-assistant', { body: { messages: [{ role: 'user', content: draftPrompt(mo, x.l, headline) }] } });
+    setBusy(false);
+    const text = !error && data && !data.error ? cleanDraft(String(data.text ?? '')) : '';
+    if (!text) return setErr(data?.error === 'daily_limit' ? "You've used today's AI questions. Try again tomorrow." : 'The AI is not available right now. You can write it yourself.');
+    setV((old) => ({ ...old, [x.k]: old[x.k]?.trim() ? `${old[x.k]}\n\n${text}` : text }));
+  };
+
   const status = String(sel?.status ?? '');
   const own = sel?.user_id === uid || sel?.created_by === uid;
   const actions: [string, () => void][] = [];
@@ -206,8 +218,16 @@ export default function Tool() {
               </View>
             );
           }
-          return <Field key={x.k} label={x.l} hint={x.hint} value={value} onChangeText={put} multiline={x.t === 'multi'} keyboardType={x.t === 'num' ? 'numbers-and-punctuation' : 'default'}
+          const box = <Field label={x.l} hint={x.hint} value={value} onChangeText={put} multiline={x.t === 'multi'} keyboardType={x.t === 'num' ? 'numbers-and-punctuation' : 'default'}
             placeholder={x.t === 'date' ? 'YYYY-MM-DD' : x.t === 'datetime' ? 'YYYY-MM-DD HH:MM' : undefined} />;
+          if (AI_DRAFT[mo.key] !== x.k) return <View key={x.k}>{box}</View>;
+          return (
+            <View key={x.k} style={{ gap: sp.xs }}>
+              {box}
+              <Button title="Draft with AI" kind="secondary" size="sm" busy={busy} onPress={() => draft(x)} />
+              <Text style={{ color: c.faint, fontSize: 11.5 }}>Only the headline you typed is sent to the AI. Check the draft before saving.</Text>
+            </View>
+          );
         })}
         {sel && status === 'pending' && (mo.table === 'leave_requests' || mo.table === 'approval_requests') ? <Field label="Note with your decision (optional)" value={note} onChangeText={setNote} maxLength={300} /> : null}
         {sel && typeof sel.decision_note === 'string' && sel.decision_note ? <Notice text={`Decision note: ${sel.decision_note}`} /> : null}

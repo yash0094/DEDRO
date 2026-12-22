@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
-import { GROUPS, MODULES, moduleByKey, toRow, toText, words } from './ops.ts';
+import { AI_DRAFT, cleanDraft, draftPrompt, GROUPS, MODULES, moduleByKey, toRow, toText, words } from './ops.ts';
 
 const sql = String(readFileSync('../supabase/schema.sql', 'utf8'));   // tests run from app/
 const columns = (table: string) => {
@@ -43,4 +43,11 @@ test('dates that the database would refuse are explained first', () => {
   assert.match(toRow(moduleByKey('bills')!, { description: 'x', amount_rupees: '1', due_on: '2020-01-01' }, false).error!, /bill date/);
   assert.match(toRow(moduleByKey('leave')!, { kind: 'sick', starts_on: '2026-01-05', ends_on: '2026-01-04', days: '1' }, false).error!, /before/);
   assert.match(toRow(moduleByKey('leave')!, { kind: 'sick', starts_on: '2026-01-05', ends_on: '2026-01-05', days: '3' }, false).error!, /more days/);
+});
+
+test('AI drafts: real text boxes only, nothing about people or pay, and the chat ending is removed', () => {
+  for (const [k, field] of Object.entries(AI_DRAFT)) assert.equal(moduleByKey(k)!.fields.find((f) => f.k === field)?.t, field === 'note' || field === 'body' || field === 'agenda' || field === 'mitigation' || field === 'description' ? 'multi' : '', k);
+  for (const k of ['employees', 'hr-notes', 'reviews', 'salaries', 'support']) assert.equal(AI_DRAFT[k], undefined);
+  assert.match(draftPrompt(moduleByKey('meetings')!, 'Agenda', 'Weekly review'), /Weekly review/);
+  assert.equal(cleanDraft('**Plan**\n- one\n\nNext you could ask: more?'), 'Plan\n- one');
 });

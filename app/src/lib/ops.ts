@@ -175,3 +175,11 @@ export function toText(x: Field, v: unknown): string {
   if (x.t === 'datetime') { const t = new Date(String(v)); const p = (n: number) => String(n).padStart(2, '0'); return `${t.getFullYear()}-${p(t.getMonth() + 1)}-${p(t.getDate())} ${p(t.getHours())}:${p(t.getMinutes())}`; }
   return String(v);
 }
+
+/** Text boxes where the AI may offer a first draft. People, pay and HR records are left out on purpose. */
+export const AI_DRAFT: Record<string, string> = { announcements: 'body', meetings: 'agenda', strategy: 'body', governance: 'body', risks: 'mitigation', expansion: 'note', campaigns: 'note', products: 'description' };
+/** Only what was just typed in the headline box is sent: no records from the company. */
+export const draftPrompt = (mo: Module, label: string, headline: string) =>
+  `Write a short first draft for the "${label}" box of a company's ${mo.title.toLowerCase()} record titled "${headline.slice(0, 200)}". Reply with the draft only, in plain text. Do not invent names, dates or figures: leave [blanks] for them.`;
+/** The assistant ends chat answers with a follow-up suggestion, which does not belong in a record. */
+export const cleanDraft = (text: string) => text.replace(/\n*\**Next you could ask\**:[\s\S]*$/i, '').replace(/\*\*/g, '').trim();
