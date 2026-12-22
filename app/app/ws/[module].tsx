@@ -111,7 +111,21 @@ export default function Tool() {
     if (!row) return setErr(error!);
     if (sel) return void set(row);
     const extra = mo.table === 'leave_requests' ? (v.employee_id ? { employee_id: v.employee_id } : { user_id: uid }) : {};
+    if (mo.table === 'inventory_items') return void addItem(row, co.id);
     write(supabase.from(mo.table).insert({ ...row, ...extra, company_id: co.id }).select('id'));
+  };
+
+  /** The database starts every item at zero and only movements change it, so an opening quantity is saved as the first movement. */
+  const addItem = async (row: Record<string, unknown>, company: string) => {
+    const opening = Number(row.qty ?? 0);
+    if (opening < 0) return setErr('Quantity cannot be below zero.');
+    setBusy(true); setErr(null);
+    const made = await supabase.from('inventory_items').insert({ ...row, qty: 0, company_id: company }).select('id').single();
+    const moved = !made.error && opening > 0 ? await supabase.from('stock_moves').insert({ company_id: company, item_id: made.data.id, kind: 'in', change: opening, note: 'Opening quantity' }) : null;
+    setBusy(false);
+    if (made.error) return setErr(errorText(made.error));
+    finish();
+    if (moved?.error) setErr(`The item was added at zero. The opening quantity was not saved: ${errorText(moved.error)}`);
   };
 
   const status = String(sel?.status ?? '');

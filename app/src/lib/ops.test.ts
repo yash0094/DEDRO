@@ -38,3 +38,9 @@ test('typed boxes become a row, and mistakes are named', () => {
   assert.equal(words('full_time'), 'Full time');
   assert.equal(toText({ k: 'done', l: 'Done', t: 'bool' }, true), 'yes');
 });
+
+test('dates that the database would refuse are explained first', () => {
+  assert.match(toRow(moduleByKey('bills')!, { description: 'x', amount_rupees: '1', due_on: '2020-01-01' }, false).error!, /bill date/);
+  assert.match(toRow(moduleByKey('leave')!, { kind: 'sick', starts_on: '2026-01-05', ends_on: '2026-01-04', days: '1' }, false).error!, /before/);
+  assert.match(toRow(moduleByKey('leave')!, { kind: 'sick', starts_on: '2026-01-05', ends_on: '2026-01-05', days: '3' }, false).error!, /more days/);
+});

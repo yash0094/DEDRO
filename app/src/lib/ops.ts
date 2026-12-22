@@ -154,6 +154,14 @@ export function toRow(mo: Module, v: Record<string, string>, editing: boolean): 
     }
     row[x.k] = x.t === 'choice' && /^\d+$/.test(raw) ? Number(raw) : raw;
   }
+  const before = (a: string, b: string) => (v[a] ?? '').trim() !== '' && (v[b] ?? '').trim() !== '' && v[b].trim() < v[a].trim();
+  if (mo.table === 'employees' && before('joined_on', 'exit_on')) return { error: 'The leaving date is before the joining date.' };
+  if (mo.table === 'leave_requests') {
+    if (before('starts_on', 'ends_on')) return { error: '"To" is before "From".' };
+    if (Number(row.days) > (Date.parse(String(row.ends_on)) - Date.parse(String(row.starts_on))) / 86400000 + 1) return { error: 'That is more days than the dates cover.' };
+  }
+  if (mo.table === 'marketing_campaigns' && before('starts_on', 'ends_on')) return { error: 'The end date is before the start date.' };
+  if (mo.table === 'bills' && !editing && row.due_on && String(row.due_on) < String(row.issued_on ?? new Date().toISOString().slice(0, 10))) return { error: 'The due date is before the bill date. For an old bill, fill in the bill date too.' };
   // a stock movement going out is typed as a plain quantity
   if (mo.table === 'stock_moves' && row.kind === 'out') row.change = -Math.abs(Number(row.change));
   if (mo.table === 'stock_moves' && row.kind === 'in') row.change = Math.abs(Number(row.change));
