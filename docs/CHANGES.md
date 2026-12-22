@@ -106,3 +106,30 @@ Not built yet (need your decision or a new Android build): push notifications, r
 - Same actions, same handlers, same layout; no database or API changes.
 - The view count is total views (shown to the post owner), so it is shown with the eye icon and labelled "Views", not "Reach".
 - Analytics page wording: Appreciations, Discussions, Bookmarks.
+
+## 22 December 2026: launch readiness (branch `readiness`, not live)
+- **Database update 0015**: funding rounds are written, sent in, read by an admin (six points) and only then public; what people read cannot change afterwards. Interest without money. Membership engine: three kinds, monthly and yearly, renew by itself, cancel to the last day, 7 extra days after a failed renewal, numbered ₹0 receipts. One table (`entitlements`) says what each plan allows, and the database enforces it. Maintenance switch. Moderator role. Numbers for the admin. A refused company gets a reason and can be sent in again. Education on profiles. An index for every link between tables. Visitors who are not signed in see only a company's shop window. An admin can change a plan only through the function that logs it.
+- **App**: owner tools > Fundraising (form, papers, answer, send again), round page (who is behind it, not a recommendation, "I want to know more"), Membership page, Admin tabs Rounds, Plans and Numbers, moderation page for helpers, maintenance banner, Report on people, companies, listings and comments, list of blocked people, companies you follow and recently viewed in Saved.
+- **Bugs fixed**: "Close" on the company's funding tab always failed; chats longer than 300 messages hid the newest ones; companies after the 300th, roles after the 200th, notifications after the 150th and posts after the 60th could not be reached; a slow old search answer could replace a newer one; a chat asked for the whole conversation every 5 seconds; on the website screen readers were not told what is ticked, chosen or open; a refused company had no reason and no way forward; the page restarted when the "paused" banner appeared.
+- Terms version 2026-12c (funding rounds, membership, moderators): everybody agrees once more.
+- The 50 test people are now 20 members, 15 investors, 15 founders, with rounds in every state (draft, sent, being read, question asked, refused, approved) and memberships in every state (active, renewing, cancelled, going down, failed renewal, ended, gift).
+
+## 22 December 2026, evening: the five pre-launch items (branch `prelaunch`, not live)
+
+| What | Where |
+|---|---|
+| Admins need the second sign-in step (an authenticator app) for every admin power; set up, backup app, wrong-code lock, Activity log, security e-mail; staging sign-in server answers like Supabase | `0016_prelaunch.sql`, `SecondStep.tsx`, `admin.tsx`, `security.tsx`, `auth.tsx`, `scripts/staging/gateway.mjs`, `totp.mjs` |
+| Complaints page: categories, reference numbers, dates, status, history, add information, escalate; admin answers and team notes; grievance officer's details as settings (none invented) | `0016`, `app/complaints.tsx`, `AdminCare.tsx`, `Grievance.tsx`, `contact.tsx` |
+| E-mail: outbox with choices, no duplicates, retries, delivery log, membership reminder; sender function (not active until set up), layout, Supabase sign-in templates, staging sandbox | `0016`, `supabase/functions/send-email`, `_shared/email.ts`, `supabase/email-templates/`, `scripts/email/sandbox.mjs`, `EmailChoices.tsx` |
+| Status: checks from the browser, the database and GitHub, 14-day history, incidents, admin Status tab, service status on Contact | `0016`, `AdminCare.tsx`, `Grievance.tsx`, `.github/workflows/status.yml` |
+| Smaller first download: screens load when opened (web only) | `app.json` (one build setting, recorded in `APPROVED_CHANGES.md`) |
+
+## 22 December 2026, late afternoon: premium experience layer (branch `experience`, not live)
+
+| What | Where |
+|---|---|
+| Opening: about 2.4 s instead of about 4.2 s, a light passes through the crystal mark once | `AnimatedSplash.tsx` |
+| Follows the system's "reduce motion" until the person chooses in Appearance | `prefs.ts`, `motion.ts` |
+| Website: presses and hovers ease in, a soft cyan light on primary buttons, "/" opens Search | `webPolish.ts`, `ui.tsx` (one marker) |
+| Charts settle in when numbers change; AI answers labelled "AI suggestion · not checked by DEDRO", breathing dots while writing | `LineChart.tsx`, `app/ai.tsx` |
+| Resting screenshots unchanged (at most 0.07% of pixels, within normal noise) | `EXPERIENCE_REPORT.md` |
