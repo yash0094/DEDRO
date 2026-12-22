@@ -115,3 +115,9 @@ test('16 the session: a refresh keeps you in, an expired sign-in sends you to th
   await p.goto('/wallet'); await expect(p).toHaveURL(/welcome|sign-in/, { timeout: 15000 }); await ctx.close();
   const v = await browser.newPage(); await v.goto('/portfolio'); await expect(v).toHaveURL(/welcome|sign-in/, { timeout: 15000 }); await v.close();
 });
+test('17 a refused company hears why, fixes it, and is approved', async ({ page, browser }) => {
+  sql(`delete from companies where name like 'Refused %'`); const c = sql(`insert into companies (owner_id, name, industry, city, status) values ('${idOf('founder2')}', 'Refused ${T}', 'Retail', 'Pune', 'pending') returning id`);
+  await signIn(page, 'admin'); await page.goto('/admin'); await expect(page.getByText(`Refused ${T}`)).toBeVisible(); const box = () => cardOf(page, `Refused ${T}`, 'Approve and verify'); await expect(box().getByRole('button', { name: 'Reject' })).toBeDisabled(); await box().getByLabel(/Why not/).fill('The website does not open.'); await box().getByRole('button', { name: 'Reject' }).click(); await page.waitForTimeout(1000);
+  const f = await other(browser, 'founder2', 'founder'); await f.goto('/company/manage/' + c); await expect(f.getByText('DEDRO did not approve this company')).toBeVisible(); await expect(f.getByText('The website does not open.')).toBeVisible(); await press(f, 'I fixed it, send it again'); await expect(f.getByText('Waiting for approval')).toBeVisible();
+  await page.reload(); await box().getByRole('button', { name: 'Approve and verify' }).click(); await page.waitForTimeout(1000); await f.reload(); await expect(f.getByText('Approved', { exact: true })).toBeVisible(); await f.context().close(); sql(`delete from companies where id = '${c}'`);
+});

@@ -87,6 +87,11 @@ export default function Admin() {
   const tab = helper ? 'reports' : pickedTab;
   if (profile && !isAdmin && !helper) return <Screen header={<Header variant="inner" />} withNav={false}><Empty title="Admins only" body="This area is for DEDRO administrators." /></Screen>;
   const act = async (p: PromiseLike<{ error: unknown }>) => { const { error } = await p; if (error) setErr(errorText(error)); else { setErr(null); d.reload(); } };
+  const reviewCo = async (id: string, status: 'approved' | 'rejected', verified: boolean) => {
+    const { data, error } = await supabase.rpc('admin_review_company', { p_company: id, p_decision: status, p_note: (note[id] ?? '').trim(), p_verified: verified });
+    if (error && /schema cache|PGRST202/i.test(`${error.code} ${error.message}`)) return act(supabase.from('companies').update(verified ? { status, verified } : { status }).eq('id', id));      // before database update 0015
+    if (error || data !== 'ok') return setErr(errorText(error ?? String(data))); setErr(null); d.reload();
+  };
   return (
     <Screen header={<Header variant="inner" />} withNav={false}>
       <PageTitle title={helper ? 'Moderation' : 'Admin'} subtitle={helper ? 'You can read reports about posts and comments, and remove or release them.' : undefined} />
@@ -101,10 +106,11 @@ export default function Admin() {
         <Card key={x.id} style={{ gap: sp.sm }}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}><Text style={{ color: c.ink, fontWeight: '800', flex: 1 }} onPress={() => router.push(`/company/${x.id}`)}>{x.name}</Text><Badge label={x.status} tone={x.status === 'pending' ? 'caution' : 'loss'} /></View>
           <Text style={{ color: c.faint, fontSize: 12.5 }}>{x.industry} · {x.city} · {ago(x.created_at)}</Text>
-          <View style={{ flexDirection: 'row', gap: sp.sm }}>
-            <Button title="Approve" size="sm" onPress={() => act(supabase.from('companies').update({ status: 'approved' }).eq('id', x.id))} />
-            <Button title="Approve and verify" size="sm" kind="secondary" onPress={() => act(supabase.from('companies').update({ status: 'approved', verified: true }).eq('id', x.id))} />
-            <Button title="Reject" size="sm" kind="danger" onPress={() => act(supabase.from('companies').update({ status: 'rejected' }).eq('id', x.id))} />
+          <Field label="Why not? (the founder reads it if you reject)" value={note[x.id] ?? ''} onChangeText={(v) => setNote({ ...note, [x.id]: v })} maxLength={300} />
+          <View style={{ flexDirection: 'row', gap: sp.sm, flexWrap: 'wrap' }}>
+            <Button title="Approve" size="sm" onPress={() => reviewCo(x.id, 'approved', false)} />
+            <Button title="Approve and verify" size="sm" kind="secondary" onPress={() => reviewCo(x.id, 'approved', true)} />
+            <Button title="Reject" size="sm" kind="danger" disabled={(note[x.id] ?? '').trim().length < 5 || x.status === 'rejected'} onPress={() => reviewCo(x.id, 'rejected', false)} />
           </View>
         </Card>
       ))) : tab === 'kyc' ? (d.data.kyc.length === 0 ? <Empty title="No KYC waiting" body="New identity checks appear here." icon="shield" /> : d.data.kyc.map((x) => (

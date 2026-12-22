@@ -5265,6 +5265,65 @@ exception when others then raise notice 'Quick search was skipped: %', sqlerrm; 
 -- 7. Education and work are different things on a profile.
 alter table public.experiences add column kind text not null default 'work' check (kind in ('work', 'education'));
 
+-- 7a. A refused company hears why, and can be corrected and sent in again. (Before: "was not approved" and no way forward.)
+alter table public.companies add column review_note text not null default '' check (char_length(review_note) <= 300);
+create or replace function public.guard_company() returns trigger
+language plpgsql set search_path = public as $$
+begin
+  if not public.is_trusted() then
+    if tg_op = 'INSERT' then
+      new.owner_id := auth.uid(); new.status := 'pending'; new.verified := false; new.review_note := '';
+    elsif new.verified is distinct from old.verified or new.owner_id is distinct from old.owner_id or new.review_note is distinct from old.review_note
+       or (new.status is distinct from old.status and not (old.status = 'rejected' and new.status = 'pending' and coalesce(current_setting('dedro.company_again', true), '') = 'on')) then
+      raise exception 'not allowed';
+    end if;
+  end if;
+  if new.status = 'approved' then new.review_note := ''; end if;       -- approved companies are public: no note stays on them
+  return new;
+end $$;
+create or replace function public.on_company_review() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.status is distinct from old.status and new.status in ('approved','rejected') then
+    perform public.notify(new.owner_id, 'business',
+      case when new.status = 'approved' then new.name || ' is approved and now public' else new.name || ' was not approved' end,
+      new.review_note, case when new.status = 'approved' then '/company/' || new.id else '/company/manage/' || new.id end);
+  end if;
+  return new;
+end $$;
+create function public.admin_review_company(p_company uuid, p_decision text, p_note text default '', p_verified boolean default false) returns text
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then return 'not allowed'; end if;
+  if p_decision not in ('approved', 'rejected') then return 'not_found'; end if;
+  if p_decision = 'rejected' and char_length(btrim(coalesce(p_note, ''))) < 5 then return 'reason_required'; end if;
+  update public.companies set status = p_decision, verified = case when p_decision = 'approved' then coalesce(p_verified, false) or verified else false end, review_note = case when p_decision = 'rejected' then left(btrim(p_note), 300) else '' end where id = p_company and status <> p_decision;
+  if not found then return case when exists (select 1 from public.companies where id = p_company) then 'no_change' else 'not_found' end; end if;
+  return 'ok';
+end $$;
+create function public.resubmit_company(p_company uuid) returns text
+language plpgsql security definer set search_path = public as $$
+declare co public.companies;
+begin
+  if auth.uid() is null or public.is_guest() then return 'sign_in_required'; end if;
+  select * into co from public.companies where id = p_company for update;
+  if not found or co.owner_id is distinct from auth.uid() then return 'not allowed'; end if;
+  if co.status <> 'rejected' then return 'no_change'; end if;
+  perform set_config('dedro.company_again', 'on', true);
+  update public.companies set status = 'pending' where id = p_company;
+  perform set_config('dedro.company_again', 'off', true);
+  return 'ok';
+end $$;
+
+-- 7aa. Every link between two tables gets an index, so opening a profile, a chat or a company, and deleting an account, stay quick when there are many rows.
+create index if not exists messages_pair_recent on public.messages (sender_id, recipient_id, created_at desc);
+create index if not exists posts_author_recent on public.posts (author_id, created_at desc);
+do $$ declare f record; begin
+  for f in select c.conrelid::regclass::text t, a.attname col from pg_constraint c join pg_attribute a on a.attrelid = c.conrelid and a.attnum = c.conkey[1]
+    where c.contype = 'f' and c.connamespace = 'public'::regnamespace and not exists (select 1 from pg_index i where i.indrelid = c.conrelid and i.indkey[0] = c.conkey[1]) group by 1, 2 order by 1, 2
+  loop execute format('create index if not exists %I on %s (%I)', replace(f.t, 'public.', '') || '_' || f.col || '_link', f.t, f.col); end loop;
+end $$;
+
 -- 7b. Two doors that stood too far open. An admin changes a plan only with admin_set_plan (so it has an end date, a receipt and a log line), and visitors
 -- who are not signed in read only the shop-window columns of a company, not its address, map point, registration number or owner.
 create or replace function public.guard_profile() returns trigger
@@ -5322,11 +5381,12 @@ do $$ declare f record; begin
   -- closed first, then the ones the app may call
   for f in select p.oid::regprocedure::text s from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('guard_campaign_review', 'round_step', 'submit_campaign', 'unsubmit_campaign', 'admin_check_campaign', 'admin_review_campaign', 'guard_pledge_review', 'round_open', 'tell_round_interest', 'doc_in_review',
     'campaigns_progress', 'membership_paper', 'cycle_days', 'membership_tick', 'plan_limit_of', 'plan_used', 'enforce_plan_limit', 'set_plan', 'set_auto_renew', 'retry_membership', 'my_entitlements', 'admin_set_price', 'admin_set_limit', 'admin_test_failed_renewal', 'site_status', 'admin_set_maintenance', 'is_staff',
-    'admin_set_moderator', 'admin_analytics', 'company_facets', 'companies_near', 'my_chats') loop execute 'revoke all on function ' || f.s || ' from public, anon, authenticated'; end loop;
+    'admin_set_moderator', 'admin_analytics', 'company_facets', 'companies_near', 'my_chats', 'admin_review_company', 'resubmit_company') loop execute 'revoke all on function ' || f.s || ' from public, anon, authenticated'; end loop;
 end $$;
 grant execute on function public.submit_campaign(uuid), public.unsubmit_campaign(uuid), public.admin_check_campaign(uuid, text, boolean, text), public.admin_review_campaign(uuid, text, text), public.round_open(uuid), public.doc_in_review(text), public.campaigns_progress(uuid[]),
   public.set_plan(text, text, text), public.set_auto_renew(boolean), public.retry_membership(), public.my_entitlements(), public.admin_set_price(text, text, int, int, text), public.admin_set_limit(text, int, int, int, text), public.admin_test_failed_renewal(uuid), public.site_status(),
-  public.admin_set_maintenance(boolean, text), public.is_staff(), public.admin_set_moderator(uuid, boolean, text), public.admin_analytics(boolean), public.company_facets(), public.companies_near(double precision, double precision, int, int), public.my_chats() to authenticated;
+  public.admin_set_maintenance(boolean, text), public.is_staff(), public.admin_set_moderator(uuid, boolean, text), public.admin_analytics(boolean), public.company_facets(), public.companies_near(double precision, double precision, int, int), public.my_chats(),
+  public.admin_review_company(uuid, text, text, boolean), public.resubmit_company(uuid) to authenticated;
 grant execute on function public.site_status() to anon;
 
 -- ---- keep these last two lines ----

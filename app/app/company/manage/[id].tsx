@@ -6,7 +6,7 @@ import { Pills, Sheet } from '../../../src/components/kit';
 import { OwnerRounds } from '../../../src/components/RoundTools';
 import { Badge, Button, Card, ErrorText, Field, ListRow, Notice, PageTitle, Screen, SectionHeader, Segmented, Shimmer } from '../../../src/components/ui';
 import { useAuth } from '../../../src/lib/auth';
-import { errorText, supabase } from '../../../src/lib/supabase';
+import { errorText, rpcOk, supabase } from '../../../src/lib/supabase';
 import { rows, useLoad } from '../../../src/lib/useLoad';
 import { c, sp } from '../../../src/theme';
 
@@ -48,7 +48,12 @@ export default function Manage() {
         <Button title="View public page" size="sm" kind="secondary" onPress={() => router.push(`/company/${id}`)} />
         <Button title="Post as company" size="sm" kind="secondary" disabled={!approved} onPress={() => router.push('/compose')} />
       </PageTitle>
-      {!approved ? <Notice tone="caution" text="Roles, listings and fundraising become visible to others once an admin approves the company." /> : null}
+      {co.status === 'rejected' ? (
+        <Card style={{ gap: sp.sm }}>
+          <SectionHeader title="DEDRO did not approve this company" caption={co.review_note || 'Check the name, the website and the description.'} />
+          {co.review_note !== undefined ? <Button title="I fixed it, send it again" size="sm" onPress={async () => { const m = await rpcOk('resubmit_company', { p_company: id }); setErr(m); if (!m) d.reload(); }} /> : null}
+        </Card>
+      ) : !approved ? <Notice tone="caution" text="Roles, listings and fundraising become visible to others once an admin approves the company." /> : null}
       <ErrorText text={err} />
       <Segmented value={tab} onChange={setTab} options={[['roles', 'Roles'], ['listings', 'Listings'], ['capital', 'Fundraising'], ['partners', 'Partnerships']]} />
 

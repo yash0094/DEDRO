@@ -48,8 +48,10 @@ export default function Company() {
     if (res.error) setErr(errorText(res.error)); else d.reload();
   }
   async function review(status: 'approved' | 'rejected', verified = co.verified) {
-    const { error } = await supabase.from('companies').update({ status, verified }).eq('id', id);
-    if (error) setErr(errorText(error)); else d.reload();
+    const { data, error } = await supabase.rpc('admin_review_company', { p_company: id, p_decision: status, p_note: status === 'rejected' ? 'Please check the name, website and description, then send it again.' : '', p_verified: verified });
+    if (error && /schema cache|PGRST202/i.test(`${error.code} ${error.message}`)) { const r = await supabase.from('companies').update({ status, verified }).eq('id', id); if (r.error) return setErr(errorText(r.error)); }      // before database update 0015
+    else if (error || data !== 'ok') return setErr(errorText(error ?? String(data)));
+    setErr(null); d.reload();
   }
   return (
     <Screen header={<Header variant="inner" />} withNav={false}>
