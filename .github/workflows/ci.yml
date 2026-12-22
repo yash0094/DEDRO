@@ -83,6 +83,9 @@ jobs:
       - name: Find and trust (second sign-in step, notification choices)
         working-directory: supabase/tests
         run: node find-trust.mjs
+      - name: Founder operations database tests (people, payroll records, approvals, privacy)
+        working-directory: supabase/tests
+        run: node founder.mjs
       - name: Demo data (load, integrity, privacy rules, wipe)
         working-directory: supabase/tests
         run: |

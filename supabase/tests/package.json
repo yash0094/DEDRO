@@ -24,7 +24,8 @@
     "launch": "node launch.mjs",
     "prelaunch": "node prelaunch.mjs",
     "exchange": "node exchange.mjs",
-    "find-trust": "node find-trust.mjs"
+    "find-trust": "node find-trust.mjs",
+    "founder": "node founder.mjs"
   },
   "dependencies": {
     "@electric-sql/pglite": "0.6.3"

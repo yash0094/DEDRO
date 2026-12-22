@@ -62,7 +62,7 @@ await as('a', () => q(`insert into public.legal_items (company_id, title) values
 ok('  reads legal', (await as('b', () => q(`select * from public.legal_items where company_id='${A1}'`))).length === 1);
 await blocked('  cannot write legal', () => as('b', () => q(`insert into public.legal_items (company_id, title) values ('${A1}', 'Forged')`)));
 ok('  cannot read ledger', (await as('b', () => q(`select * from public.ledger where company_id='${A1}'`))).length === 0);
-ok('bad area names are refused', (await as('a', () => val(`select public.set_company_member('${A1}', '${U.b}', 'custom', '{payroll:rw}')`))) === 'Unknown access area');
+ok('bad area names are refused', (await as('a', () => val(`select public.set_company_member('${A1}', '${U.b}', 'custom', '{banana:rw}')`))) === 'Unknown access area');
 ok('accountant is read-only on finance', (await as('a', () => val(`select public.set_company_member('${A1}', '${U.b}', 'accountant')`))) === 'ok');
 ok('  accountant reads finance', (await as('b', () => q(`select * from public.ledger where company_id='${A1}'`))).length === 3);
 await blocked('  accountant cannot write finance', () => as('b', () => q(`insert into public.ledger (company_id, kind, amount_rupees) values ('${A1}', 'income', 5)`)));
