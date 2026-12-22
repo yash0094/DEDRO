@@ -9,6 +9,7 @@ import { ScreenTimeTracker } from '../src/components/ScreenTimeTracker';
 import { Sidebar } from '../src/components/Sidebar';
 import { Button, Empty, Loading, Notice } from '../src/components/ui';
 import { AuthProvider, useAuth } from '../src/lib/auth';
+import { StepGate } from '../src/components/StepGate';
 import { reportError, watchErrors } from '../src/lib/errors';
 import { loadPrefs } from '../src/lib/prefs';
 import { TERMS_VERSION } from '../src/lib/legal';
@@ -58,14 +59,14 @@ const PUBLIC = ['welcome', 'privacy', 'terms', 'refunds', 'contact'];
 const SOLO = ['sign-in', 'onboarding', 'accept-terms', 'reset-password']; // full-screen pages without the desktop sidebar
 
 function Gate() {
-  const { session, loading, profile, isGuest, paused } = useAuth();
+  const { session, loading, profile, isGuest, paused, needsStep } = useAuth();
   const work = useMaintenance();
   const seg = useSegments();
   const { width } = useWindowDimensions();
   const first = seg[0] ?? '';
 
   useEffect(() => {
-    if (loading || first === 'reset-password') return;   // choosing a new password comes before anything else
+    if (loading || needsStep || first === 'reset-password') return;   // choosing a new password comes before anything else
     const inAuth = first === 'sign-in';
     if (!session && !inAuth && !PUBLIC.includes(first)) router.replace(Platform.OS === 'web' ? '/welcome' : '/sign-in');
     if (session && (inAuth || first === 'welcome')) router.replace('/');
@@ -73,7 +74,7 @@ function Gate() {
     else if (session && !isGuest && profile && (profile.terms_version !== TERMS_VERSION || !profile.adult_confirmed_at) && first !== 'accept-terms' && !PUBLIC.includes(first)) router.replace('/accept-terms');
     // First sign-in: choose User, Investor or Founder (guests skip this; they can only look around).
     else if (session && !isGuest && profile && !profile.account_type && first !== 'onboarding' && first !== 'accept-terms' && !PUBLIC.includes(first)) router.replace('/onboarding');
-  }, [session, loading, first, profile, isGuest]);
+  }, [session, loading, first, profile, isGuest, needsStep]);
   // The link in the "reset password" e-mail may land on the start page: take the person to the right screen.
   useEffect(() => { const { data } = supabase.auth.onAuthStateChange((e) => { if (e === 'PASSWORD_RECOVERY') router.replace('/reset-password'); }); return () => data.subscription.unsubscribe(); }, []);
   useEffect(() => { modeFromProfile(profile?.account_type); }, [profile?.account_type]);
@@ -93,6 +94,7 @@ function Gate() {
   }, [session]);
 
   if (loading) return <Loading />;
+  if (needsStep) return <StepGate />;   // the code from the authenticator app comes before everything, a new password included
   const screens = <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.obsidian }, animation: 'slide_from_right' }} />;
   const banner = work !== null ? `DEDRO is being worked on${work ? `: ${work}` : ''}. ${profile?.role === 'admin' ? 'Only admins can save things now.' : 'You can look around, but nothing can be saved until it is done.'}` : paused !== null ? `Your account is paused${paused ? `: ${paused}` : ''}. You can look around, download your data or write to us in Support.` : null;
   // Always the same frame, so a banner that comes or goes never restarts the screen you are on.

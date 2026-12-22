@@ -28,7 +28,7 @@ const userJson = async (u) => ({ id: u.id, aud: 'authenticated', role: 'authenti
 async function session(u, aal = 'aal1') {
   const now = Math.floor(Date.now() / 1000), refresh = randomBytes(12).toString('hex');
   await pool.query('insert into staging.refresh (token, user_id, aal) values ($1, $2, $3)', [refresh, u.id, aal]); await pool.query('update auth.users set last_sign_in_at = now() where id = $1', [u.id]);
-  return { access_token: sign({ sub: u.id, role: 'authenticated', aud: 'authenticated', is_anonymous: u.is_anonymous, email: u.email ?? '', aal, amr: [{ method: 'password', timestamp: now }, ...(aal === 'aal2' ? [{ method: 'totp', timestamp: now }] : [])], iat: now, exp: now + 3600 }), token_type: 'bearer', expires_in: 3600, expires_at: now + 3600, refresh_token: refresh, user: await userJson(u) };
+  return { access_token: sign({ sub: u.id, role: 'authenticated', aud: 'authenticated', is_anonymous: u.is_anonymous, email: u.email ?? '', aal, session_id: refresh, amr: [{ method: 'password', timestamp: now }, ...(aal === 'aal2' ? [{ method: 'totp', timestamp: now }] : [])], iat: now, exp: now + 3600 }), token_type: 'bearer', expires_in: 3600, expires_at: now + 3600, refresh_token: refresh, user: await userJson(u) };
 }
 /** Runs one statement as the signed-in person, so the real storage rules decide. */
 async function asPerson(claims, sql, params) {
@@ -96,7 +96,11 @@ createServer(async (q, r) => {
         return json(r, 404, { msg: 'not part of staging' });
       }
       if (a === 'health') return json(r, 200, { name: 'GoTrue', description: 'staging' });
-      if (a === 'logout') { if (claims) await pool.query('delete from staging.refresh where user_id = $1', [claims.sub]); return json(r, 204); }
+      if (a === 'logout') {   // like Supabase: 'global' ends every session, 'local' this one, 'others' all but this one
+        const scope = u.searchParams.get('scope') ?? 'global';
+        if (claims) await pool.query(`delete from staging.refresh where user_id = $1 and ($2 = 'global' or ($2 = 'local' and token = $3) or ($2 = 'others' and token <> $3))`, [claims.sub, scope, claims.session_id ?? '']);
+        return json(r, 204);
+      }
       return json(r, 404, { msg: 'not part of staging' });
     }
     if (p.startsWith('/storage/v1/object')) {

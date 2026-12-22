@@ -25,8 +25,9 @@ let ref = '';
 
 test('an admin with the password only gets no admin tools until the second step', async ({ page }) => {
   await passwordOnly(page, 'admin@staging.test'); await page.goto('/admin'); await page.waitForTimeout(2500);
+  // since update 0018 a person with an authenticator app types the code before anything opens
+  await expect(page.getByText('Enter your code', { exact: true })).toBeVisible();
   await expect(page.getByText('Second sign-in step').first()).toBeVisible();
-  await expect(page.getByText(/Admin tools open after the second step/)).toBeVisible();
   await expect(page.getByRole('tab', { name: 'Companies' })).toHaveCount(0);
   await page.getByLabel('6-digit code').fill('000000'); await press(page, 'Confirm code');
   await expect(page.getByText(/That code is not right/)).toBeVisible();

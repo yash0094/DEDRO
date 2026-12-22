@@ -28,6 +28,7 @@ end \$\$;
 -- ---- your changes go here (use alter table / create function; never drop a table that holds users' data) ----
 -- Every new table needs: row level security, its rules, the three guest rules, and written permissions, for example:
 --   grant select, insert, update, delete on public.my_table to authenticated;
+--   create policy "second step" on public.my_table as restrictive for all to authenticated using ((select public.second_step_ok())) with check ((select public.second_step_ok()));
 -- Every new function needs: revoke all ... from public, anon;  grant execute ... to authenticated;  (Supabase no longer opens them by itself)
 
 

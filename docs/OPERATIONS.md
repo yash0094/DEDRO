@@ -152,3 +152,24 @@ DEDRO puts important e-mails on a list (Admin > Status shows how many wait). Not
 - [ ] Inside checks every 10 minutes: Supabase > Database > Extensions, switch on `pg_cron`, then in the SQL Editor run `select cron.schedule('dedro-status-checks', '*/10 * * * *', 'select public.run_status_checks()');`
 - [ ] Outside checker with alerts: the GitHub workflow "Status check" (`.github/workflows/status.yml`) checks the website, the server and sign-in every 30 minutes once it is on the main branch. If one does not answer, the run fails and GitHub e-mails you. Open the file on GitHub and save it once yourself, so the alerts go to you.
 - [ ] To keep its results in Admin > Status: make a long random word, add it in GitHub > Settings > Secrets > Actions as `STATUS_TOKEN`, and in the Supabase SQL Editor run `update public.app_settings set status_token_hash = encode(extensions.digest('THE-SAME-WORD', 'sha256'), 'hex');`
+
+## 11. Find and trust (update 0018)
+
+### 11a. The second sign-in step for members
+Anyone may add an authenticator app in Security > Second sign-in step. From then on DEDRO asks for the code right after the password, and the database refuses everything until it is typed (tables, files and functions). People without an app notice nothing.
+
+**A member lost their phone and has no backup app.** They write to the support address from their account's e-mail.
+1. Check it is really them (reply to the account's e-mail address and ask something only they know, such as their username and roughly when they joined). A stranger asking for this is the usual way accounts are stolen.
+2. Supabase dashboard > SQL Editor:
+   `delete from auth.mfa_factors where user_id = (select id from auth.users where email = 'THEIR-EMAIL');`
+3. Tell them to sign in and set up a new app. Note in the support ticket what you checked.
+
+**If something is wrong with the check itself** (everyone with an app is refused), switch only the request check off in the SQL Editor:
+`alter role authenticator reset pgrst.db_pre_request; notify pgrst, 'reload config';`
+and on again with `alter role authenticator set pgrst.db_pre_request = 'public.check_request'; notify pgrst, 'reload config';`. The rules on tables and files stay on either way.
+
+**Order, and going back.** Publish the app first, then run the database update: an older app has no code screen, so a person with an authenticator app could not get in. For the same reason, do not roll the website back to a version before this one without first switching the request check off (above) and telling people with an app.
+
+### 11b. Notification choices
+Security > Notifications. A kind that is switched off is not listed in DEDRO. Account and safety notices always arrive, and e-mails are chosen separately.
+

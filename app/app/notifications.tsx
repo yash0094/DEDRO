@@ -36,7 +36,7 @@ export default function Notifications() {
     <Screen header={<Header variant="inner" />} withNav={false}>
       <PageTitle title="Notifications" subtitle={`${unread} unread`}>
         <Button title="Mark all as read" size="sm" kind="secondary" disabled={!unread} onPress={markAll} />
-        <Button title="Settings" size="sm" kind="secondary" onPress={() => router.push('/appearance')} />
+        <Button title="Settings" size="sm" kind="secondary" onPress={() => router.push('/security')} />
       </PageTitle>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: sp.sm }}>{KINDS.map(([k, l]) => <Chip key={k} label={l} active={f === k} onPress={() => setF(k)} />)}</View>
       <ErrorText text={err || d.err} />

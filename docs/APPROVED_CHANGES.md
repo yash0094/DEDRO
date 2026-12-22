@@ -9,12 +9,13 @@ Format: one line per file, with the file in backticks, what changes, and the dat
 - `app/app.json`, 22 December 2026: one build setting, `asyncRoutes` for the website in production, so each screen's program loads when the screen is opened instead of all at once. Nothing on screen changes (no colours, words, icons, names or layout); the phone app is not affected. Asked for in the founder's master prompt of 22 December, 14:54, section 8.5 ("code splitting, lazy loading, dynamic imports").
 
 - `app/src/components/ui.tsx`, 22 December 2026: Button gets one invisible marker (`data-dedro-glow` on primary buttons) so the website can light it softly when the pointer is over it. Its look at rest, its words, sizes and behaviour are unchanged (resting screenshots compared before and after). Asked for in the founder's premium experience prompt of 22 December, 16:27 ("if an enhancement requires modifying an established component, preserve its original behaviour and appearance while adding only the necessary premium interaction layer").
+- `app/app/_layout.tsx`, 22 December 2026 (Phase 2, the approved extra sign-in step): a person who has an authenticator app sees the code screen before anything else. Nothing changes for anyone without one.
 
 ## Decisions the founder approved on 22 December 2026 (ecosystem plan, used in later phases)
 
 - The placement map in `docs/ECOSYSTEM_PLAN.md`, section 5, as proposed, including the new lines in the More menu.
 - Meetings are called **"Boardroom"** on screen.
-- The Search screen is titled **"DEDRO ONE"** (Phase 2). The Search screen file is not protected; the change will still be listed here.
+- The Search screen is titled **"DEDRO ONE"** (Phase 2, built 22 December 2026; `app/app/search.tsx` is not protected). It also finds your messages, documents, projects and tasks, and has a "Start for your company" list.
 - New More-menu lines (Phase 2 to 6): Meetings (Network), Studio (Member "Work and learn", Investor "Research"), Departments, Approvals, Budgets, Payroll, Stock (Operations). The menu file (app/src/lib/nav.ts) gets its line here, in backticks, in the phase that changes it.
 
 ## Not protected, but worth knowing
@@ -28,3 +29,4 @@ Format: one line per file, with the file in backticks, what changes, and the dat
 - `app/src/components/ui.tsx` (also above): markers for card depth, loading light, empty and error states, and the buzz on primary buttons. Cards gain a soft shadow on the website; colours, sizes and words are unchanged.
 
 Checked by comparing every word's position, size, font and colour with the live version at phone width.
+- Phase 2 also: the Notifications screen's "Settings" button now opens Security (where the notification choices are) instead of Appearance.

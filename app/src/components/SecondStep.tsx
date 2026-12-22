@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 import { useAuth } from '../lib/auth';
+import { SUPPORT_EMAIL } from '../lib/legal';
 import { errorText, supabase } from '../lib/supabase';
 import { c, sp } from '../theme';
 import { TextAction } from './TextAction';
@@ -11,8 +12,9 @@ type Factor = { id: string; friendly_name?: string; status: string; created_at: 
 const WRONG = /invalid|verification_failed|incorrect|expired/i;
 
 /** The second sign-in step (update 0016): an authenticator app such as Google Authenticator, Microsoft Authenticator or a password manager.
- *  Required for admins: without it the database gives no admin powers. `gate` shows it as the only thing on the admin screen. */
-export function SecondStep({ gate = false }: { gate?: boolean }) {
+ *  Anyone may turn it on (update 0018); the database then refuses everything until the code is typed. Required for admins.
+ *  `gate` shows it as the only thing on the admin screen, `signIn` as the screen after the password. */
+export function SecondStep({ gate = false, signIn = false }: { gate?: boolean; signIn?: boolean }) {
   const { aal, profile } = useAuth();
   const [factors, setFactors] = useState<Factor[] | null>(null);
   const [setup, setSetup] = useState<{ id: string; qr: string; secret: string } | null>(null);
@@ -70,12 +72,13 @@ export function SecondStep({ gate = false }: { gate?: boolean }) {
         {factors.length ? <Badge label={aal === 'aal2' ? 'On · signed in with it' : 'On'} tone="gain" /> : <Badge label={admin ? 'Required for admins' : 'Off'} tone={admin ? 'caution' : 'neutral'} />}
       </View>
       {gate ? <Notice tone="caution" text={needCode ? 'Admin tools open after the second step. Type the code from your authenticator app.' : 'Admin tools open only with a second sign-in step, so a stolen password alone is not enough. Set it up once (about 2 minutes).'} /> : null}
+      {signIn ? <Notice text="Type the 6 digits your authenticator app shows to finish signing in." /> : null}
       {done ? <Notice text={done} /> : null}
       {needCode && !setup ? (
         <>
           <Field label="6-digit code" value={codeText} onChangeText={setCode} keyboardType="number-pad" maxLength={7} autoComplete="one-time-code" textContentType="oneTimeCode" placeholder="123456" />
           <Button title="Confirm code" busy={busy} disabled={codeText.replace(/\D/g, '').length !== 6} onPress={() => check(factors[0].id, false)} />
-          <Text style={{ color: c.faint, fontSize: 12.5 }}>Lost your phone? Use your backup app if you added one. Otherwise DEDRO's owner removes the old app in Supabase (see the admin guide), then you set it up again.</Text>
+          <Text style={{ color: c.faint, fontSize: 12.5 }}>Lost your phone? Use your backup app if you added one. Otherwise write to {SUPPORT_EMAIL} from your account's e-mail. After checking it is you, DEDRO removes the old app and you set it up again.</Text>
         </>
       ) : null}
       {!factors.length && !setup ? (

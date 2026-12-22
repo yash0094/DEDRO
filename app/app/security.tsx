@@ -5,6 +5,7 @@ import { Header } from '../src/components/Header';
 import { Badge, Button, Card, ErrorText, Field, ListRow, Notice, PageTitle, Screen, SectionHeader, Segmented } from '../src/components/ui';
 import { TextAction } from '../src/components/TextAction';
 import { EmailChoices } from '../src/components/EmailChoices';
+import { NotificationChoices } from '../src/components/NotificationChoices';
 import { SecondStep } from '../src/components/SecondStep';
 import { useAuth } from '../src/lib/auth';
 import { errorText, rpcOk, supabase } from '../src/lib/supabase';
@@ -56,6 +57,13 @@ export default function Security() {
     download(`dedro-my-data-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(data, null, 2), 'application/json');
   }
   async function signOut() { await supabase.auth.signOut(); router.replace('/sign-in'); }
+  // Everyone may add an authenticator app once the database enforces it (update 0018); before that only admins see it.
+  const stepForAll = useLoad(async () => !!uid && !isGuest && !(await supabase.rpc('second_step_ok')).error, [uid, isGuest]);
+  const [others, setOthers] = useState<string | null>(null);
+  async function signOutOthers() {
+    const { error } = await supabase.auth.signOut({ scope: 'others' });
+    setOthers(error ? errorText(error) : 'Your other devices are signed out. A screen already open there stops working within an hour.');
+  }
   async function del() {
     setBusy(true);
     await removeMyFiles(uid); // your photos and KYC files go first
@@ -107,7 +115,8 @@ export default function Security() {
       </Card>
       {isGuest ? <Notice text="You are a guest. Sign out and create an account with email or Google to keep your data and use the wallet." /> : null}
       {profile?.role === 'admin' || profile?.role === 'moderator' ? <Button title={profile.role === 'admin' ? 'Open admin console' : 'Open moderation'} kind="secondary" onPress={() => router.push('/admin')} /> : null}
-      {profile?.role === 'admin' || profile?.role === 'moderator' ? <SecondStep /> : null}
+      {profile?.role === 'admin' || profile?.role === 'moderator' || stepForAll.data ? <SecondStep /> : null}
+      {!isGuest && uid ? <NotificationChoices uid={uid} /> : null}
       {!isGuest && uid ? <EmailChoices uid={uid} /> : null}
       {blocked.data?.length ? (
         <Card style={{ gap: 0 }}><SectionHeader title="People you blocked" caption="You do not see their posts, comments or messages, and they cannot write to you or ask to connect." />
@@ -120,6 +129,13 @@ export default function Security() {
         <Button title="Make a complaint or follow one" kind="secondary" size="sm" onPress={() => router.push('/complaints')} />
       </Card>
       <Button title="Sign out" kind="secondary" onPress={signOut} />
+      {!isGuest ? (
+        <>
+          <Button title="Sign out my other devices" kind="secondary" onPress={signOutOthers} />
+          <Text style={{ color: c.faint, fontSize: 12.5 }}>Sign out ends every session, on all devices. This one keeps you signed in here and ends the rest.</Text>
+          {others ? <Notice text={others} /> : null}
+        </>
+      ) : null}
       <Card style={{ gap: sp.sm, borderColor: 'rgba(255,122,122,0.4)' }}>
         <SectionHeader title="Delete account" caption="Permanently removes your profile, posts, wallet, investments, messages, companies and every file you uploaded (photos and KYC documents). This cannot be undone." />
         <Field label='Type DELETE to confirm' value={confirm} onChangeText={setConfirm} autoCapitalize="characters" />

@@ -28,7 +28,8 @@ ok('a member is not asked for it', (await one1('a', 'select public.my_second_ste
 ok('steps are written in the admin log', (await one1('admin', `select public.log_second_step('verified')`)) === 'ok' && Number(await val(`select count(*) from public.admin_log where action = 'second_step_verified'`)) === 1);
 for (let i = 0; i < 5; i++) await one1('admin', `select public.log_second_step('failed')`);
 ok('five wrong codes: wait', (await one1('admin', `select public.log_second_step('failed')`)) === 'too_many_codes' && Number(await one1('admin', 'select public.second_step_wait()')) >= 1);
-ok('members cannot write these', (await one('a', `select public.log_second_step('verified')`)) === 'not allowed');
+ok('a member\'s own steps are not written in the admin log', (await one('a', `select public.log_second_step('verified')`)) === 'ok' && Number(await val(`select count(*) from public.admin_log where admin_id = '${U.a}'`)) === 0);
+ok('a guest cannot write these', (await one('g', `select public.log_second_step('verified')`)) === 'not allowed');
 ok('turning it on tells the person (and sends a security e-mail)', (await one1('admin', `select public.log_second_step('enrolled')`)) === 'ok' && Number(await val(`select count(*) from public.notifications where user_id = '${U.admin}' and title = 'Second sign-in step turned on'`)) === 1);
 { const r = await as('admin', () => q('select * from public.admin_second_step_report()')); ok('admins see who has an authenticator app', r.some((x) => x.id === U.admin && Number(x.apps) === 1) && r.some((x) => x.id === mod && Number(x.apps) === 0)); }
 await refused('password only: not that list', () => asLevel('admin', 'aal1', () => q('select * from public.admin_second_step_report()')));
