@@ -538,7 +538,7 @@ language sql stable security definer set search_path = public as $$
       or exists (select 1 from public.account_status s where s.user_id = auth.uid() and s.suspended_at is not null)
       or (exists (select 1 from public.app_settings x where x.maintenance_on) and not public.is_admin());
 $$;
-create function public.site_status() returns jsonb language sql stable security definer set search_path = public as $$ select jsonb_build_object('maintenance', maintenance_on, 'note', maintenance_note, 'environment', environment) from public.app_settings $$;
+create function public.site_status() returns jsonb language sql stable security definer set search_path = public as $$ select jsonb_build_object('maintenance', maintenance_on, 'note', maintenance_note) from public.app_settings $$;
 create function public.admin_set_maintenance(p_on boolean, p_note text) returns text
 language plpgsql security definer set search_path = public as $$
 begin
