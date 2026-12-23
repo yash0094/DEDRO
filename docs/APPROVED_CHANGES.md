@@ -64,3 +64,7 @@ Approved by the reply "Approve" to the animated preview.
 ## Welcome page top bar, 23 December 2026
 
 The top "Get started" button was cut off on phones. On narrow screens the tagline beside the logo is now slightly tighter (it wraps to two lines on the smallest phones). Same words, same button.
+
+## Mode change lasts 3 seconds, 23 December 2026
+
+Asked for by the owner. The mode change now lasts 3 seconds, like the opening. A tap skips it (the tap does not press what is underneath). Reduce motion keeps the short still picture.

@@ -18,7 +18,9 @@ export const PALETTES: Record<Motif, Palette> = {
 export const OPENING_MS = 3000;
 /** The opening starts to leave here, so that it has fully gone at 3 seconds. */
 export const OPENING_EXIT_MS = 2650;
-export const SWITCH_MS = 700;
+export const SWITCH_MS = 3000;
+/** A change of mode starts to leave here, so that it has fully gone at 3 seconds. */
+export const SWITCH_EXIT_MS = 2600;
 export const clamp = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 export const ease = (v: number) => { const x = clamp(v); return x * x * (3 - 2 * x); };
 export const seg = (t: number, from: number, to: number) => ease((t - from) / (to - from));
@@ -28,10 +30,10 @@ export const seg = (t: number, from: number, to: number) => ease((t - from) / (t
  * so the veil starts high, deepens quickly, then lifts. `from` is where an interrupted change left it.
  */
 export function veilAt(t: number, from = 0.72): number {
-  return (from + (1 - from) * seg(t, 0, 90)) * (1 - seg(t, 500, SWITCH_MS));
+  return (from + (1 - from) * seg(t, 0, 150)) * (1 - seg(t, SWITCH_EXIT_MS, SWITCH_MS));
 }
 /** Strength of the coloured light during a mode change. */
-export const switchLight = (t: number) => (0.45 + 0.55 * seg(t, 0, 150)) * (1 - seg(t, 520, SWITCH_MS));
+export const switchLight = (t: number) => (0.45 + 0.55 * seg(t, 0, 600)) * (1 - seg(t, SWITCH_EXIT_MS, SWITCH_MS));
 
 const channels = (hex: string): [number, number, number] => { const n = parseInt(hex.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
 export const rgba = (hex: string, a: number) => `rgba(${channels(hex).join(',')},${clamp(a).toFixed(3)})`;
@@ -278,18 +280,20 @@ function drawWord(g: CanvasRenderingContext2D, colour: string, cx: number, y: nu
 export const switchCentre = (H: number) => H * 0.46;
 const SWITCH_MARK = 76;
 function hero(g: CanvasRenderingContext2D, W: number, H: number, P: Palette, t: number, logo: HTMLImageElement | null) {
-  const cx = W / 2, cy = switchCentre(H), show = 1 - seg(t, 520, 690);
+  const cx = W / 2, cy = switchCentre(H), show = 1 - seg(t, SWITCH_EXIT_MS, SWITCH_MS - 50);
   if (show <= 0) return;
   g.save();
   g.translate(cx, cy + 16); g.scale(1, 1.15); glow(g, P.bg, 0, 0, 120, 0.85 * show); g.restore();   // calm dark behind the name
-  glow(g, P.b, cx, cy, SWITCH_MARK * 1.3, 0.26 * seg(t, 0, 220) * show);
-  const ring = clamp((t - 90) / 520);
-  if (ring > 0 && ring < 1) hexagon(g, P.b, cx, cy, SWITCH_MARK * 0.55 + ring * SWITCH_MARK * 1.5, 0.45 * (1 - ring), ring * 0.4);
-  streak(g, W, P, cx, cy, SWITCH_MARK, seg(t, 70, 210) * (1 - seg(t, 260, 470)));
-  glow(g, '#E6F6FF', cx, cy, SWITCH_MARK * 0.4, seg(t, 0, 90) * (1 - seg(t, 100, 260)) * 0.9);
-  const a = seg(t, 40, 240);
-  drawMark(g, logo, cx, cy, SWITCH_MARK * (0.84 + 0.16 * a + 0.05 * seg(t, 500, 700)), a * show, (t - 130) / 320, false);
-  drawWord(g, P.b, cx, cy + 66, (i) => seg(t, 100 + i * 25, 250 + i * 25), show);
+  glow(g, P.b, cx, cy, SWITCH_MARK * 1.3, (0.2 * seg(t, 100, 700) + 0.1 * seg(t, 1200, 2200)) * show);
+  for (let i = 0; i < 3; i++) {
+    const ring = clamp((t - 350 - i * 420) / 1500);
+    if (ring > 0 && ring < 1) hexagon(g, P.b, cx, cy, SWITCH_MARK * 0.55 + ring * SWITCH_MARK * 1.6, 0.4 * (1 - ring) * show, ring * 0.4);
+  }
+  streak(g, W, P, cx, cy, SWITCH_MARK, seg(t, 300, 800) * (1 - seg(t, 1100, 1800)));
+  glow(g, '#E6F6FF', cx, cy, SWITCH_MARK * 0.4, seg(t, 0, 250) * (1 - seg(t, 300, 900)) * 0.9);
+  const a = seg(t, 200, 900);
+  drawMark(g, logo, cx, cy, SWITCH_MARK * (0.86 + 0.14 * a + 0.05 * seg(t, SWITCH_EXIT_MS, SWITCH_MS)), a * show, (t - 700) / 900, false);
+  drawWord(g, P.b, cx, cy + 66, (i) => seg(t, 850 + i * 100, 1250 + i * 100), show);
 }
 
 /** The finished mark and name, for "reduce motion": no movement. */
@@ -328,7 +332,7 @@ export function drawOpening(g: CanvasRenderingContext2D, o: Opening) {
 /* ---------- a change of mode ---------- */
 /** One frame of a mode change. Returns the veil, so an interrupted change can carry on from it. */
 export function drawSwitch(g: CanvasRenderingContext2D, W: number, H: number, P: Palette, t: number, from: number, logo: HTMLImageElement | null): number {
-  const veil = veilAt(t, from), s = switchLight(t), p = t / SWITCH_MS, time = 2 + p * 1.6 + (P.motif === 'founder' ? 2 : P.motif === 'investor' ? 4 : 0);
+  const veil = veilAt(t, from), s = switchLight(t), p = t / SWITCH_MS, time = 2 + t / 1000 + (P.motif === 'founder' ? 2 : P.motif === 'investor' ? 4 : 0);
   g.clearRect(0, 0, W, H);
   g.fillStyle = rgba(P.bg, 0.92 * veil); g.fillRect(0, 0, W, H);
   aurora(g, W, H, P, time, s * (P.motif === 'investor' ? 0.6 : 0.85));

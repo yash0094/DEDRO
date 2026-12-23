@@ -1,7 +1,7 @@
 /**
  * The cinematic change between Member, Investor and Founder (website only).
- * It only listens: the mode has already changed when this starts, so nothing waits for it and nothing depends on it.
- * The layer lets every tap through, is removed when the movement ends, and a second change simply takes it over.
+ * It only listens: the mode has already changed when this starts, so nothing depends on it.
+ * It lasts 3 seconds, a tap skips it, it is removed when the movement ends, and a second change simply takes it over.
  * The DEDRO mark and name arrive in the middle of it, every time.
  * With "reduce motion" (or effects set to Still) they are shown without movement, then fade.
  */
@@ -15,6 +15,7 @@ const web = typeof document !== 'undefined' && typeof window !== 'undefined';
 let layer: HTMLCanvasElement | null = null;
 let frame = 0, veil = 0;
 let safety: ReturnType<typeof setTimeout> | undefined;
+let skipping = false;
 let logo: HTMLImageElement | null = null;
 /** The mark is fetched once and kept, so it is there on every change. */
 const mark = () => (logo ??= logoImage());
@@ -26,9 +27,21 @@ function paletteFor(m: Mode): Palette {
 }
 
 function finish() {
+  skipping = false;
   if (frame) window.cancelAnimationFrame(frame);
   if (safety) clearTimeout(safety);
   frame = 0; veil = 0; layer?.remove(); layer = null;
+}
+
+/** A tap ends the movement at once. The tap stops here, so nothing hidden under the light is pressed by mistake. */
+function skip() {
+  if (skipping || !layer) return;
+  skipping = true;
+  if (frame) window.cancelAnimationFrame(frame);
+  if (safety) clearTimeout(safety);
+  frame = 0;
+  layer.style.transition = 'opacity 180ms linear'; layer.style.opacity = '0';
+  safety = setTimeout(finish, 200);
 }
 
 function still() {
@@ -43,11 +56,13 @@ function play(m: Mode) {
   if (!layer) {
     layer = document.createElement('canvas');
     layer.setAttribute('aria-hidden', 'true'); layer.dataset.dedroCinema = 'switch';
-    layer.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2147483000';
+    layer.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;cursor:pointer;touch-action:none;z-index:2147483000';
+    layer.addEventListener('click', skip);
     document.body.appendChild(layer);
   }
   const canvas = layer, g = canvas.getContext('2d');
   if (!g) return finish();
+  skipping = false; canvas.style.transition = 'none';
   const W = window.innerWidth, H = window.innerHeight, scale = Math.min(window.devicePixelRatio || 1, 1.5), P = paletteFor(m);
   canvas.width = Math.round(W * scale); canvas.height = Math.round(H * scale);
   g.setTransform(scale, 0, 0, scale, 0, 0);
