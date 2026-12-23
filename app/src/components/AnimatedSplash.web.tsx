@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useAuth } from '../lib/auth';
-import { drawOpening, OPENING_EXIT_MS, OPENING_MS, seg } from '../lib/cinema';
+import { OPENING_EXIT_MS, OPENING_MS, PALETTES } from '../lib/cinema';
 import { logoImage } from '../lib/cinemaMark';
+import { buildStage, MARK } from '../lib/cinemaStage';
 import { motion } from '../lib/prefs';
 import { effectsStill } from '../lib/universeBoot';
 import { isVoiceOn, playIntroSound } from '../lib/voice';
@@ -18,7 +19,6 @@ const WORD = 'DEDRO'.split('');
 const SEEN = 'dedro.introSeen';
 const NEON = '#20D1FF';
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
-const MARK = 76;
 let shownThisLaunch = false;
 
 // The page sets one font for every element, so the monospace font is forced for the intro only.
@@ -49,56 +49,41 @@ export function AnimatedSplash() {
   useEffect(() => {
     if (!visible) return;
     const host = root.current as unknown as HTMLElement;
-    const canvas = document.createElement('canvas');
-    canvas.setAttribute('aria-hidden', 'true');
-    canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
-    host.prepend(canvas);
-    const g = canvas.getContext('2d'), logo = logoImage(), still = wantsStill();
-    let frame = 0, start = 0, exitAt = 0, exitMs = OPENING_MS - OPENING_EXIT_MS, stillTimer: ReturnType<typeof setTimeout> | undefined;
+    const still = wantsStill(), started = performance.now();
+    const W = window.innerWidth, H = window.innerHeight;
+    const at = (box.current as unknown as HTMLElement | null)?.getBoundingClientRect();
+    const stage = buildStage({ kind: 'opening', P: PALETTES.opening, W, H, cx: at ? at.left + at.width / 2 : W / 2, cy: at ? at.top + at.height / 2 : H / 2 - 35 }, logoImage().src, still);
+    stage.style.zIndex = '-1';   // behind the name and tagline, in front of the plain background
+    host.prepend(stage);
+
+    // the name and tagline arrive in their usual places
+    const arrive = (node: unknown, to: number, delay: number, rise: number) => {
+      const el = node as HTMLElement | null; if (!el) return;
+      if (still || typeof el.animate !== 'function') { el.style.opacity = String(to); return; }
+      el.animate([{ opacity: 0, transform: `translateY(${rise}px)` }, { opacity: to, transform: 'translateY(0px)' }], { delay, duration: 400, easing: 'ease-out', fill: 'both' });
+    };
+    letters.current.forEach((n, i) => arrive(n, 1, 1550 + i * 70, 8));
+    arrive(tag.current, 0.9, 1950, 0);
+
+    let timer: ReturnType<typeof setTimeout> | undefined, gone: ReturnType<typeof setTimeout> | undefined;
     const done = () => { markSeen(); setVisible(false); };
-
-    const paint = (now: number) => {
-      if (!start) start = now;
-      const elapsed = now - start;
-      if (!exitAt && elapsed >= OPENING_EXIT_MS && !loadingRef.current && !still) exitAt = now;
-      const out = exitAt ? 1 - seg(now - exitAt, 0, exitMs) : 1;
-      const story = still ? OPENING_EXIT_MS : Math.min(elapsed, OPENING_EXIT_MS);
-      const W = window.innerWidth, H = window.innerHeight, scale = Math.min(window.devicePixelRatio || 1, 1.5);
-      if (canvas.width !== Math.round(W * scale) || canvas.height !== Math.round(H * scale)) { canvas.width = Math.round(W * scale); canvas.height = Math.round(H * scale); }
-      const at = (box.current as unknown as HTMLElement | null)?.getBoundingClientRect();
-      if (g) {
-        g.setTransform(scale, 0, 0, scale, 0, 0);
-        drawOpening(g, { t: story, time: still ? 2.5 : elapsed / 1000, out, W, H, cx: at ? at.left + at.width / 2 : W / 2, cy: at ? at.top + at.height / 2 : H / 2 - 35, mark: MARK, logo });
-      }
-      letters.current.forEach((n, i) => {
-        const el = n as unknown as HTMLElement | null; if (!el) return;
-        const v = seg(story, 1550 + i * 70, 1900 + i * 70);
-        el.style.opacity = String(v * out); el.style.transform = `translateY(${((1 - v) * 8).toFixed(1)}px)`;
-      });
-      const t = tag.current as unknown as HTMLElement | null;
-      if (t) t.style.opacity = String(0.9 * seg(story, 1950, 2350) * out);
-      host.style.backgroundColor = out < 1 ? 'transparent' : '';   // lets the screen underneath come through while leaving
-      if (exitAt && out <= 0) return done();
-      frame = window.requestAnimationFrame(paint);
-    };
-
     leave.current = (ms: number) => {
-      if (still) { host.style.transition = `opacity ${ms}ms linear`; host.style.opacity = '0'; stillTimer = setTimeout(done, ms); return; }
-      exitMs = ms; exitAt = performance.now();
+      if (timer) clearTimeout(timer);
+      if (typeof host.animate === 'function') host.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms, fill: 'forwards' });
+      else host.style.opacity = '0';
+      gone = setTimeout(done, ms);
     };
+    // Leave by itself once the story has played and the app is ready.
+    const wait = () => {
+      if (performance.now() - started >= (still ? 900 : OPENING_EXIT_MS) && !loadingRef.current) {
+        if (!closing.current) { closing.current = true; leave.current(still ? 200 : OPENING_MS - OPENING_EXIT_MS); }
+        return;
+      }
+      timer = setTimeout(wait, 50);
+    };
+    wait();
 
-    if (still) {
-      // No movement: the finished picture, redrawn only until the mark has loaded, then a short fade once the app is ready.
-      let waited = 0;
-      const hold = () => {
-        paint(performance.now()); window.cancelAnimationFrame(frame); waited += 150;
-        if (waited >= 900 && !loadingRef.current) { if (!closing.current) { closing.current = true; leave.current(200); } return; }
-        stillTimer = setTimeout(hold, 150);
-      };
-      hold();
-    } else frame = window.requestAnimationFrame(paint);
-
-    return () => { window.cancelAnimationFrame(frame); if (stillTimer) clearTimeout(stillTimer); canvas.remove(); };
+    return () => { if (timer) clearTimeout(timer); if (gone) clearTimeout(gone); stage.remove(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

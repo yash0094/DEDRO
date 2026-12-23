@@ -68,3 +68,7 @@ The top "Get started" button was cut off on phones. On narrow screens the taglin
 ## Mode change lasts 3 seconds, 23 December 2026
 
 Asked for by the owner. The mode change now lasts 3 seconds, like the opening. A tap skips it (the tap does not press what is underneath). Reduce motion keeps the short still picture.
+
+## Smoother animations, 23 December 2026
+
+The owner reported the app fluctuating and sticking. The opening and mode change redrew the whole screen on every frame. They now paint their pictures once and only move and fade them (`app/src/lib/cinemaStage.ts`). Same look, same 3 seconds.
