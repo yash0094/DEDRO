@@ -13,7 +13,7 @@
     "android": {
       "package": "com.dedro.app",
       "versionCode": 2,
-      "adaptiveIcon": { "foregroundImage": "./assets/adaptive-foreground.png", "backgroundColor": "#101319" },
+      "adaptiveIcon": { "foregroundImage": "./assets/adaptive-foreground.png", "backgroundColor": "#050812" },
       "softwareKeyboardLayoutMode": "pan",
       "permissions": []
     },

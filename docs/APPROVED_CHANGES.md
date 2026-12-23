@@ -72,3 +72,12 @@ Asked for by the owner. The mode change now lasts 3 seconds, like the opening. A
 ## Smoother animations, 23 December 2026
 
 The owner reported the app fluctuating and sticking. The opening and mode change redrew the whole screen on every frame. They now paint their pictures once and only move and fade them (`app/src/lib/cinemaStage.ts`). Same look, same 3 seconds.
+
+## App icon, 23 December 2026
+
+Asked for by the owner ("small and fit into the app icon just like Google, Chrome"), option A Dark chosen. Same crystal logo, now smaller with space around it on the obsidian background.
+- `app/assets/icon.png`: logo 56% wide on #050812.
+- `app/assets/adaptive-foreground.png`: logo 42% wide, inside Android's safe circle, so no launcher shape cuts it.
+- `app/assets/favicon.png`: browser tab icon, rounded square, 256 px so it stays sharp.
+- `app/app.json`: the Android icon background colour `#101319` became `#050812`, the app's obsidian, so it matches.
+The in-app logo (`logo-d.png`) and the opening screen are unchanged.
