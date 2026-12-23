@@ -1,5 +1,6 @@
 import { readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { MODULES } from '../src/lib/ops';
 import { world } from './people';
 
 // The list of screens, read from the app folder, so a new screen is tested by itself.
@@ -14,6 +15,7 @@ export function allRoutes(): string[] {
       if (!f.endsWith('.tsx') || f.startsWith('_')) continue;
       const name = f.replace('.tsx', '');
       const parent = base.split('/').filter(Boolean)[0] ?? '';
+      if (name === '[module]') { out.push(...MODULES.map((m) => `${base}/${m.key}`)); continue; }
       out.push(name === 'index' ? base || '/' : name === '[id]' ? `${base}/${IDS[parent]}` : `${base}/${name}`);
     }
   };
