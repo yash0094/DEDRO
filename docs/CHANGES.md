@@ -144,3 +144,7 @@ Not built yet (need your decision or a new Android build): push notifications, r
 | Website: presses and hovers ease in, a soft cyan light on primary buttons, "/" opens Search | `webPolish.ts`, `ui.tsx` (one marker) |
 | Charts settle in when numbers change; AI answers labelled "AI suggestion · not checked by DEDRO", breathing dots while writing | `LineChart.tsx`, `app/ai.tsx` |
 | Resting screenshots unchanged (at most 0.07% of pixels, within normal noise) | `EXPERIENCE_REPORT.md` |
+
+## 23 December 2026: Google sign-in in the phone app
+- The phone app opens Google in a secure browser tab and comes back to `dedro://auth-callback` (new page `app/app/auth-callback.tsx`, helpers `googleNative.ts` and `oauthLink.ts`, package `expo-web-browser`). Before, the button stopped with an error on phones because it asked for a website address. The website's Google sign-in is unchanged.
+- Needs once, in Supabase > Authentication > URL Configuration > Redirect URLs: `dedro://**`.

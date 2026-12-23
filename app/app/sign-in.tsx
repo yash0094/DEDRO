@@ -5,6 +5,7 @@ import { Captcha, captchaEnabled } from '../src/components/Captcha';
 import { LogoMark } from '../src/components/Logo';
 import { Badge, Button, Card, ErrorText, Field, Notice, Screen, Segmented } from '../src/components/ui';
 import { errorText, supabase } from '../src/lib/supabase';
+import { googleSignInNative } from '../src/lib/googleNative';
 import { c, sp } from '../src/theme';
 
 /**
@@ -47,6 +48,12 @@ export default function SignIn() {
 
   async function google() {
     setBusy(true); setErr(null);
+    if (Platform.OS !== 'web') {   // phone app: Google opens in a secure browser tab and comes back to dedro://auth-callback
+      const e = await googleSignInNative().catch((x: unknown) => String((x as Error)?.message ?? x));
+      setBusy(false);
+      if (e && e !== 'cancelled') setErr(/not enabled/.test(e) ? 'Google sign-in is not switched on yet.' : e);
+      return;
+    }
     const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: typeof window !== 'undefined' ? window.location.origin : undefined } });
     if (error) { setBusy(false); setErr(/not enabled/.test(error.message) ? 'Google sign-in is not switched on yet.' : errorText(error)); }
   }
