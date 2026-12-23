@@ -1,7 +1,9 @@
 /**
- * The colour of each environment, on the website. Member keeps DEDRO's own colours exactly; Investor is Stellar Blue and
+ * The colour of each environment, on the website and in the phone app. Member keeps DEDRO's own colours exactly; Investor is Stellar Blue and
  * Founder is Quantum Violet. The theme file is not changed: its accent entries are pointed at CSS variables whose fallback
  * is the original value, and the variables are only set while Investor or Founder mode is open.
+ * In the phone app there are no CSS variables, so the same entries are switched to the mode's colours whenever the mode
+ * changes (screens read them while drawing), and back to DEDRO's own values for Member.
  */
 import { accents, c } from '../theme';
 import { onModeChange } from './mode';
@@ -17,7 +19,7 @@ export const PALETTES = {
   founder: { accent: '#7650D9', bright: '#A58AFF', deep: '#5A3BB0', second: '#45BFEF', ice: '#D9CEFF', bg: '#100B20', 'on-accent': '#FFFFFF', glow: '165,138,255' },
 };
 /** Text on a filled accent button. */
-export const onAccent: string = web ? `var(--dd-on-accent, ${c.obsidian})` : c.obsidian;
+export let onAccent: string = web ? `var(--dd-on-accent, ${c.obsidian})` : c.obsidian;
 
 if (web) {
   const was = { ...c };
@@ -33,7 +35,20 @@ html[data-dd-mode="${mode}"] ::selection { background: rgba(${p.glow},0.35); }`)
 }
 
 /** The background of a screen: see-through only while a universe is chosen, so its sky shows behind. */
-export const screenBg: string = web ? `var(--dd-screen, ${c.obsidian})` : c.obsidian;
+export let screenBg: string = web ? `var(--dd-screen, ${c.obsidian})` : c.obsidian;
 /** Slice colours of charts. */
 const SLICES = ['#20D1FF', '#2070FF', '#2EE0C8', '#C5D0DC', '#F2C46B', '#FF7A7A'];
 export const chartColors: string[] = web ? SLICES.map((v, i) => `var(--dd-c${i + 1}, ${v})`) : SLICES;
+
+if (!web) {
+  const was = { ...c };
+  const wasAccents = [...accents];
+  const keys = Object.keys(VARS) as (keyof typeof VARS)[];
+  onModeChange((m) => {
+    const p: Record<string, string> | null = m === 'user' ? null : PALETTES[m];
+    for (const key of keys) c[key] = p?.[VARS[key]] ?? was[key];
+    wasAccents.forEach((a, i) => { const key = keys.find((k) => was[k] === a); accents[i] = key ? c[key] : a; });
+    onAccent = p?.['on-accent'] ?? was.obsidian;
+    screenBg = c.obsidian;
+  });
+}

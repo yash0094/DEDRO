@@ -150,3 +150,8 @@ Not built yet (need your decision or a new Android build): push notifications, r
 - Needs once, in Supabase > Authentication > URL Configuration > Redirect URLs: `dedro://**`.
 - Phone app bot check: it stayed on "Verifying..." because the check ran on a page made inside the app. Cloudflare asks for a real web page, so the app now opens the website's small page `app/public/human-check.html` (with `human-check.js`) in its WebView, with cookies allowed for it, and offers "start it again" after 20 seconds. The website's own check is unchanged.
 - Phone app sign-in: the "Continue with Google" button is switched on, and the note "Google sign-in works on the website. In the app, use email." is removed because it is no longer true.
+
+## 24 December 2026: phone app gets the mode colours and the switch animation
+- Mode colours (Member Arctic Cyan, Investor Stellar Blue, Founder Quantum Violet) now also apply in the phone app: `app/src/lib/modeColours.ts` switches the same colour entries when the mode changes (the website keeps its CSS variables).
+- The cinematic change of mode (the DEDRO mark and name in the mode's light, 3 seconds, tap to skip, still picture with reduce motion) now also plays in the phone app: new `app/src/components/ModeCinema.tsx`, shown from `AnimatedSplash.tsx`. No protected file changed.
+- Not yet in the phone app: the notification badge in the top bar and one link style keep the Member cyan, because they sit in protected files (`Header.tsx`, `ui.tsx`); a chosen per-mode theme from Appearance is website-only.

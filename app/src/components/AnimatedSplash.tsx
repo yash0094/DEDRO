@@ -4,6 +4,7 @@ import { useAuth } from '../lib/auth';
 import { motion } from '../lib/prefs';
 import { isVoiceOn, playIntroSound } from '../lib/voice';
 import { LogoMark } from './Logo';
+import { ModeCinema } from './ModeCinema';
 
 /*
  * Opening screen: only the DEDRO mark, the word and the tagline appear. Behind them, soft glows drift,
@@ -40,7 +41,12 @@ function markSeen() {
 const rnd = (i: number, k: number) => { const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); };
 const glow = { shadowColor: NEON, shadowOpacity: 0.9, shadowRadius: 8, shadowOffset: { width: 0, height: 0 } } as const;
 
+/** The opening screen, plus the cinematic change of mode that plays over the app on every switch (ModeCinema). */
 export function AnimatedSplash() {
+  return <><OpeningSplash /><ModeCinema /></>;
+}
+
+function OpeningSplash() {
   const { loading } = useAuth();
   const { width: W, height: H } = useWindowDimensions();
   const [visible, setVisible] = useState(!shownThisLaunch && !seenOnWeb());
