@@ -42,6 +42,7 @@ export default function Welcome() {
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const wide = width >= bp.desktop, mid = width >= bp.tablet;
+  const narrow = width < 460;   // phones: a tighter tagline, so the top button is never pushed off the screen
   const [open, setOpen] = useState<number | null>(0);
   const pad = wide ? sp.xxl : sp.lg;
   const section = { width: '100%' as const, maxWidth: MAX_W, alignSelf: 'center' as const, paddingHorizontal: pad };
@@ -55,10 +56,10 @@ export default function Welcome() {
       <View style={{ paddingTop: insets.top, backgroundColor: c.midnight, borderBottomWidth: 0, borderBottomColor: c.lineSubtle }}>
         <View style={[section, { height: 60, flexDirection: 'row', alignItems: 'center', gap: sp.md }]}>
           <LogoMark size={30} />
-          <View><Text style={{ color: c.ink, fontSize: 15, fontWeight: '800', letterSpacing: 4.5 }}>DEDRO</Text><Text style={{ color: c.faint, fontSize: 9, fontWeight: '600', letterSpacing: 1.6, marginTop: 1 }}>THE INTEGRATED WORLD OF BUSINESS</Text></View>
+          <View style={{ flexShrink: 1 }}><Text style={{ color: c.ink, fontSize: 15, fontWeight: '800', letterSpacing: 4.5 }}>DEDRO</Text><Text style={{ color: c.faint, fontSize: narrow ? 8 : 9, fontWeight: '600', letterSpacing: narrow ? 0.6 : 1.6, marginTop: 1 }}>THE INTEGRATED WORLD OF BUSINESS</Text></View>
           <View style={{ flex: 1 }} />
           {mid ? <Text onPress={go} style={{ color: c.muted, fontWeight: '600', fontSize: 14, paddingHorizontal: sp.sm }}>Sign in</Text> : null}
-          <Button title="Get started" size="sm" onPress={go} />
+          <Button title="Get started" size="sm" onPress={go} style={{ flexShrink: 0 }} />
         </View>
       </View>
 

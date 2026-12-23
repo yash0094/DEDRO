@@ -125,3 +125,17 @@ test('a double tap on the first button never confirms a payment by accident', as
   expect(m.count('book_event')).toBe(0); // the second tap was ignored, so it is still waiting for a real confirm
   await expect(page.getByRole('button', { name: /Confirm: pay/ })).toBeVisible();
 });
+
+test('welcome page: the top "Get started" button fits on narrow phones', async ({ page }) => {
+  await page.addInitScript(() => sessionStorage.setItem('dedro.introSeen', '1'));
+  for (const width of [320, 360, 390, 412, 430]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/');
+    const button = page.getByRole('button', { name: 'Get started', exact: true }).first();
+    await expect(button).toBeVisible();
+    const box = (await button.boundingBox())!;
+    expect(box.x + box.width, `button ends inside a ${width}px screen`).toBeLessThanOrEqual(width - 12);
+    await expect(page.getByText('THE INTEGRATED WORLD OF BUSINESS', { exact: true }).first()).toBeVisible();
+    await page.screenshot({ path: `/tmp/shots/top-${width}.png`, clip: { x: 0, y: 0, width, height: 70 } });
+  }
+});
