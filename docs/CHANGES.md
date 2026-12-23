@@ -148,3 +148,5 @@ Not built yet (need your decision or a new Android build): push notifications, r
 ## 23 December 2026: Google sign-in in the phone app
 - The phone app opens Google in a secure browser tab and comes back to `dedro://auth-callback` (new page `app/app/auth-callback.tsx`, helpers `googleNative.ts` and `oauthLink.ts`, package `expo-web-browser`). Before, the button stopped with an error on phones because it asked for a website address. The website's Google sign-in is unchanged.
 - Needs once, in Supabase > Authentication > URL Configuration > Redirect URLs: `dedro://**`.
+- Phone app bot check: it stayed on "Verifying..." because the check ran on a page made inside the app. Cloudflare asks for a real web page, so the app now opens the website's small page `app/public/human-check.html` (with `human-check.js`) in its WebView, with cookies allowed for it, and offers "start it again" after 20 seconds. The website's own check is unchanged.
+- Phone app sign-in: the "Continue with Google" button is switched on, and the note "Google sign-in works on the website. In the app, use email." is removed because it is no longer true.

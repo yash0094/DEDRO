@@ -86,8 +86,7 @@ export default function SignIn() {
         <Card style={{ gap: 14, padding: sp.xl - 4 }}>
           {mode !== 'guest' ? (
             <>
-              <Button title="Continue with Google" kind="secondary" onPress={google} busy={busy} disabled={Platform.OS !== 'web'} />
-              {Platform.OS !== 'web' ? <Text style={{ color: c.faint, fontSize: 12.5, textAlign: 'center' }}>Google sign-in works on the website. In the app, use email.</Text> : null}
+              <Button title="Continue with Google" kind="secondary" onPress={google} busy={busy} />
               <Text style={{ color: c.faint, fontSize: 12.5, textAlign: 'center' }}>or use your email</Text>
             </>
           ) : null}

@@ -1,50 +1,63 @@
-import { useCallback } from 'react';
-import { View } from 'react-native';
+import { useCallback, useEffect, useState } from 'react';
+import { Text, View } from 'react-native';
 import { WebView } from 'react-native-webview';
+import { c } from '../theme';
 
 // Cloudflare Turnstile (bot check) for the Android/iOS app.
-// The page runs inside a small WebView whose address is the website (the key is allowed for that host).
+// Cloudflare asks that the check runs on a real web page, so the app opens the website's small page
+// /human-check.html inside a WebView (a page made inside the app gets stuck on "Verifying...").
 // The site key is public by design; the matching secret lives only in Supabase (Auth -> Attack Protection).
 const SITE_KEY = process.env.EXPO_PUBLIC_TURNSTILE_SITE_KEY ?? '0x4AAAAAAGf0aLBCDOFsLqfO';
 const BASE_URL = 'https://dedro.onrender.com';
+const PAGE = `${BASE_URL}/human-check.html?k=${encodeURIComponent(SITE_KEY)}`;
 export const captchaEnabled = !!SITE_KEY;
-
-const PAGE = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<style>html,body{margin:0;height:100%;background:transparent}body{display:flex;align-items:center;justify-content:center}</style>
-<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=ready&render=explicit" async defer></script></head>
-<body><div id="c"></div>
-<script>
-function post(t){window.ReactNativeWebView.postMessage(JSON.stringify({t:t}));}
-function ready(){turnstile.render('#c',{sitekey:${JSON.stringify(SITE_KEY)},theme:'dark',
-callback:function(t){post(t);},'expired-callback':function(){post(null);},'error-callback':function(){post(null);}});}
-</script></body></html>`;
 
 /** Shows the check in the app. Calls onToken(token) when passed, onToken(null) when it expires or fails.
  *  Change `resetKey` after each attempt: a token can be used only once (the box is rebuilt). */
 export function Captcha({ onToken, resetKey }: { onToken: (t: string | null) => void; resetKey: number }) {
+  const [again, setAgain] = useState(0);
+  const [slow, setSlow] = useState(false);
+  const [passed, setPassed] = useState(false);
+
+  // If it has not passed after 20 seconds, offer to start the check again.
+  useEffect(() => { setSlow(false); setPassed(false); const t = setTimeout(() => setSlow(true), 20000); return () => clearTimeout(t); }, [resetKey, again]);
+
   const onMessage = useCallback((e: { nativeEvent: { data: string } }) => {
     try {
       const m = JSON.parse(e.nativeEvent.data);
-      onToken(typeof m.t === 'string' && m.t.length > 0 ? m.t : null);
+      const ok = typeof m.t === 'string' && m.t.length > 0;
+      setPassed(ok);
+      onToken(ok ? m.t : null);
     } catch { onToken(null); }
   }, [onToken]);
 
   if (!captchaEnabled) return null;
   return (
-    <View style={{ height: 75, alignSelf: 'stretch' }}>
-      <WebView
-        key={resetKey}
-        source={{ html: PAGE, baseUrl: BASE_URL }}
-        originWhitelist={['https://*', 'about:*']}
-        javaScriptEnabled
-        domStorageEnabled
-        style={{ backgroundColor: 'transparent' }}
-        scrollEnabled={false}
-        onMessage={onMessage}
-        onError={() => onToken(null)}
-        // Only the check itself may load here; nothing else can navigate this box.
-        onShouldStartLoadWithRequest={(r) => r.url === 'about:blank' || r.url.startsWith(BASE_URL) || r.url.startsWith('https://challenges.cloudflare.com')}
-      />
+    <View style={{ alignSelf: 'stretch', gap: 6 }}>
+      <View style={{ height: 75, alignSelf: 'stretch' }}>
+        <WebView
+          key={`${resetKey}-${again}`}
+          source={{ uri: PAGE }}
+          originWhitelist={['https://*', 'about:blank', 'about:srcdoc']}
+          javaScriptEnabled
+          domStorageEnabled
+          thirdPartyCookiesEnabled
+          sharedCookiesEnabled
+          allowsInlineMediaPlayback
+          setSupportMultipleWindows={false}
+          style={{ backgroundColor: 'transparent' }}
+          scrollEnabled={false}
+          onMessage={onMessage}
+          onError={() => onToken(null)}
+          // Only the check itself may load here; nothing else can navigate this box.
+          onShouldStartLoadWithRequest={(r) => r.url.startsWith('about:') || r.url.startsWith(BASE_URL) || r.url.startsWith('https://challenges.cloudflare.com')}
+        />
+      </View>
+      {slow && !passed ? (
+        <Text accessibilityRole="button" onPress={() => { onToken(null); setAgain((n) => n + 1); }} style={{ color: c.faint, fontSize: 12.5, textAlign: 'center' }}>
+          Bot check taking long? Tap here to start it again.
+        </Text>
+      ) : null}
     </View>
   );
 }
