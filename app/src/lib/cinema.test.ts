@@ -11,7 +11,8 @@ test('the opening lasts three seconds and a mode change stays between 0.4 and 0.
 test('the veil of a mode change is dark at first, deepens, and is completely gone at the end', () => {
   assert.equal(veilAt(0), 0.72);
   assert.equal(veilAt(90), 1);
-  assert.ok(veilAt(400) < 0.7 && veilAt(400) > 0);
+  assert.equal(veilAt(440), 1);                       // stays dark while the DEDRO name is on show
+  assert.ok(veilAt(600) < 0.7 && veilAt(600) > 0);
   assert.equal(veilAt(SWITCH_MS), 0);
   assert.equal(veilAt(SWITCH_MS + 500), 0);
   assert.equal(switchLight(SWITCH_MS), 0);

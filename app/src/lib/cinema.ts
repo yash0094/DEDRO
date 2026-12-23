@@ -18,7 +18,7 @@ export const PALETTES: Record<Motif, Palette> = {
 export const OPENING_MS = 3000;
 /** The opening starts to leave here, so that it has fully gone at 3 seconds. */
 export const OPENING_EXIT_MS = 2650;
-export const SWITCH_MS = 600;
+export const SWITCH_MS = 700;
 export const clamp = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 export const ease = (v: number) => { const x = clamp(v); return x * x * (3 - 2 * x); };
 export const seg = (t: number, from: number, to: number) => ease((t - from) / (to - from));
@@ -28,10 +28,10 @@ export const seg = (t: number, from: number, to: number) => ease((t - from) / (t
  * so the veil starts high, deepens quickly, then lifts. `from` is where an interrupted change left it.
  */
 export function veilAt(t: number, from = 0.72): number {
-  return (from + (1 - from) * seg(t, 0, 90)) * (1 - seg(t, 250, SWITCH_MS));
+  return (from + (1 - from) * seg(t, 0, 90)) * (1 - seg(t, 500, SWITCH_MS));
 }
 /** Strength of the coloured light during a mode change. */
-export const switchLight = (t: number) => (0.45 + 0.55 * seg(t, 0, 150)) * (1 - seg(t, 330, SWITCH_MS));
+export const switchLight = (t: number) => (0.45 + 0.55 * seg(t, 0, 150)) * (1 - seg(t, 520, SWITCH_MS));
 
 const channels = (hex: string): [number, number, number] => { const n = parseInt(hex.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
 export const rgba = (hex: string, a: number) => `rgba(${channels(hex).join(',')},${clamp(a).toFixed(3)})`;
@@ -200,8 +200,8 @@ function motif(g: CanvasRenderingContext2D, W: number, H: number, P: Palette, p:
   if (P.motif === 'investor') {   // measured: hairlines, instrument arcs with tick marks, one pass of platinum light
     g.lineWidth = 0.6;
     for (let i = 0; i < 7; i++) { const y = H * (0.11 + i * 0.128), len = W * ease(p * 1.8 - i * 0.08); g.strokeStyle = rgba(P.c, 0.2 * s); g.beginPath(); g.moveTo((W - len) / 2, y); g.lineTo((W + len) / 2, y); g.stroke(); }
-    [70, 112, 154].forEach((r, i) => { g.strokeStyle = rgba(i ? P.b : P.c, (0.44 - i * 0.1) * s); g.beginPath(); g.arc(cx, cy, r * k, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ease(p * 1.5 - i * 0.12)); g.stroke(); });
-    for (let i = 0; i < 60; i++) { const q = -Math.PI / 2 + (i / 60) * Math.PI * 2; if (i / 60 > ease(p * 1.5 - 0.1)) break; const r0 = 162 * k, r1 = r0 + (i % 5 ? 4 : 9) * k;
+    [100, 138, 176].forEach((r, i) => { g.strokeStyle = rgba(i ? P.b : P.c, (0.44 - i * 0.1) * s); g.beginPath(); g.arc(cx, cy, r * k, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ease(p * 1.5 - i * 0.12)); g.stroke(); });
+    for (let i = 0; i < 60; i++) { const q = -Math.PI / 2 + (i / 60) * Math.PI * 2; if (i / 60 > ease(p * 1.5 - 0.1)) break; const r0 = 184 * k, r1 = r0 + (i % 5 ? 4 : 9) * k;
       g.strokeStyle = rgba(P.c, (i % 5 ? 0.18 : 0.4) * s); g.beginPath(); g.moveTo(cx + Math.cos(q) * r0, cy + Math.sin(q) * r0); g.lineTo(cx + Math.cos(q) * r1, cy + Math.sin(q) * r1); g.stroke(); }
     const x = -60 + (W + 120) * ease(p), gr = g.createLinearGradient(x - 70, 0, x + 70, 0);
     gr.addColorStop(0, rgba(P.c, 0)); gr.addColorStop(0.5, rgba(P.c, 0.11 * s)); gr.addColorStop(1, rgba(P.c, 0));
@@ -222,8 +222,87 @@ function motif(g: CanvasRenderingContext2D, W: number, H: number, P: Palette, p:
   }
 }
 
-/* ---------- the opening ---------- */
+/* ---------- the DEDRO mark ---------- */
 let markLayer: HTMLCanvasElement | null = null, mirrorLayer: HTMLCanvasElement | null = null;
+
+/** The mark with a band of refracted light passing over it (`sweep` 0 to 1) and, if asked, its reflection. */
+function drawMark(g: CanvasRenderingContext2D, logo: HTMLImageElement | null, cx: number, cy: number, size: number, alpha: number, sweep: number, reflect: boolean) {
+  if (alpha <= 0.004 || !logo || !logo.complete || !logo.naturalWidth) return;
+  markLayer ??= document.createElement('canvas'); mirrorLayer ??= document.createElement('canvas');
+  if (markLayer.width !== 256) markLayer.width = markLayer.height = mirrorLayer.width = mirrorLayer.height = 256;   // reused, not rebuilt each frame
+  const m = markLayer.getContext('2d')!, r = mirrorLayer.getContext('2d')!;
+  for (const c of [m, r]) { c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, 256, 256); }
+  m.drawImage(logo, 0, 0, 256, 256);
+  if (sweep > 0 && sweep < 1) {
+    m.globalCompositeOperation = 'source-atop';
+    const x = -120 + sweep * 500, gr = m.createLinearGradient(x - 70, 0, x + 70, 60);
+    gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.42, 'rgba(255,255,255,0.85)'); gr.addColorStop(0.58, 'rgba(32,209,255,0.75)'); gr.addColorStop(0.74, 'rgba(165,138,255,0.35)'); gr.addColorStop(1, 'rgba(32,209,255,0)');
+    m.fillStyle = gr; m.fillRect(0, 0, 256, 256);
+  }
+  g.save(); g.globalAlpha = alpha;
+  g.drawImage(markLayer, cx - size / 2, cy - size / 2, size, size);
+  if (reflect) {   // fades away with distance
+    r.translate(0, 256); r.scale(1, -1); r.drawImage(markLayer, 0, 0); r.setTransform(1, 0, 0, 1, 0, 0);
+    r.globalCompositeOperation = 'destination-in';
+    const fade = r.createLinearGradient(0, 0, 0, 150); fade.addColorStop(0, 'rgba(0,0,0,0.16)'); fade.addColorStop(1, 'rgba(0,0,0,0)');
+    r.fillStyle = fade; r.fillRect(0, 0, 256, 256);
+    g.drawImage(mirrorLayer, cx - size / 2, cy + size / 2 + 3, size, size);
+  }
+  g.restore();
+}
+
+/** A thin streak of light across the screen, through the mark. */
+function streak(g: CanvasRenderingContext2D, W: number, P: Palette, cx: number, cy: number, mark: number, flare: number) {
+  if (flare <= 0) return;
+  const gr = g.createLinearGradient(0, 0, W, 0);
+  gr.addColorStop(0, rgba(P.b, 0)); gr.addColorStop(0.5, `rgba(190,236,255,${(0.6 * flare).toFixed(3)})`); gr.addColorStop(1, rgba(P.a, 0));
+  g.fillStyle = gr; g.fillRect(0, cy - 0.6, W, 1.2);
+  g.save(); g.translate(cx, cy); g.scale(1, 0.09); glow(g, '#BEECFF', 0, 0, mark * 2.4, 0.45 * flare); g.restore();
+}
+
+const WORD = 'DEDRO';
+/** The name in spaced letters that arrive one after another. `at(i)` says how far letter i has come (0 to 1). */
+function drawWord(g: CanvasRenderingContext2D, colour: string, cx: number, y: number, at: (i: number) => number, alpha: number) {
+  g.save();
+  g.font = '700 22px ui-monospace, Menlo, Consolas, monospace'; g.textBaseline = 'middle'; g.textAlign = 'left';
+  const gap = 11, wide = g.measureText('D').width, total = WORD.length * wide + (WORD.length - 1) * gap;
+  for (let i = 0; i < WORD.length; i++) {
+    const v = at(i); if (v <= 0) continue;
+    g.fillStyle = rgba('#FFFFFF', v * alpha); g.shadowColor = rgba(colour, v * alpha); g.shadowBlur = 16;
+    g.fillText(WORD[i], cx - total / 2 + i * (wide + gap), y + (1 - v) * 9);
+  }
+  g.restore();
+}
+
+/** Where the mark and name stand during a mode change. */
+export const switchCentre = (H: number) => H * 0.46;
+const SWITCH_MARK = 76;
+function hero(g: CanvasRenderingContext2D, W: number, H: number, P: Palette, t: number, logo: HTMLImageElement | null) {
+  const cx = W / 2, cy = switchCentre(H), show = 1 - seg(t, 520, 690);
+  if (show <= 0) return;
+  g.save();
+  g.translate(cx, cy + 16); g.scale(1, 1.15); glow(g, P.bg, 0, 0, 120, 0.85 * show); g.restore();   // calm dark behind the name
+  glow(g, P.b, cx, cy, SWITCH_MARK * 1.3, 0.26 * seg(t, 0, 220) * show);
+  const ring = clamp((t - 90) / 520);
+  if (ring > 0 && ring < 1) hexagon(g, P.b, cx, cy, SWITCH_MARK * 0.55 + ring * SWITCH_MARK * 1.5, 0.45 * (1 - ring), ring * 0.4);
+  streak(g, W, P, cx, cy, SWITCH_MARK, seg(t, 70, 210) * (1 - seg(t, 260, 470)));
+  glow(g, '#E6F6FF', cx, cy, SWITCH_MARK * 0.4, seg(t, 0, 90) * (1 - seg(t, 100, 260)) * 0.9);
+  const a = seg(t, 40, 240);
+  drawMark(g, logo, cx, cy, SWITCH_MARK * (0.84 + 0.16 * a + 0.05 * seg(t, 500, 700)), a * show, (t - 130) / 320, false);
+  drawWord(g, P.b, cx, cy + 66, (i) => seg(t, 100 + i * 25, 250 + i * 25), show);
+}
+
+/** The finished mark and name, for "reduce motion": no movement. */
+export function drawStillSwitch(g: CanvasRenderingContext2D, W: number, H: number, P: Palette, logo: HTMLImageElement | null) {
+  g.clearRect(0, 0, W, H);
+  g.fillStyle = rgba(P.bg, 0.94); g.fillRect(0, 0, W, H);
+  const cx = W / 2, cy = switchCentre(H);
+  glow(g, P.b, cx, cy, SWITCH_MARK * 1.3, 0.2);
+  drawMark(g, logo, cx, cy, SWITCH_MARK, 1, 0, false);
+  drawWord(g, P.b, cx, cy + 66, () => 1, 1);
+}
+
+/* ---------- the opening ---------- */
 export type Opening = { t: number; time: number; out: number; W: number; H: number; cx: number; cy: number; mark: number; logo: HTMLImageElement | null };
 
 /** One frame of the opening. `t` runs along the story (and may be held); `time` keeps the light moving while it is. */
@@ -238,49 +317,23 @@ export function drawOpening(g: CanvasRenderingContext2D, o: Opening) {
   constellations(g, W, H, P, time, seg(t, 1000, 2300), 1);
   for (let i = 0; i < 3; i++) { const p = clamp((t - 1200 - i * 260) / 1500); if (p > 0 && p < 1) hexagon(g, P.b, cx, cy, mark * 0.58 + p * mark * 1.7, 0.3 * (1 - p), p * 0.35); }
   // refraction: a thin streak of light through the mark, and a point of light where it appears
-  const flare = seg(t, 1150, 1600) * (1 - seg(t, 1900, 2500));
-  if (flare > 0) {
-    const gr = g.createLinearGradient(0, 0, W, 0);
-    gr.addColorStop(0, rgba(P.b, 0)); gr.addColorStop(0.5, `rgba(190,236,255,${(0.6 * flare).toFixed(3)})`); gr.addColorStop(1, rgba(P.a, 0));
-    g.fillStyle = gr; g.fillRect(0, cy - 0.6, W, 1.2);
-    g.save(); g.translate(cx, cy); g.scale(1, 0.09); glow(g, '#BEECFF', 0, 0, mark * 2.4, 0.45 * flare); g.restore();
-  }
+  streak(g, W, P, cx, cy, mark, seg(t, 1150, 1600) * (1 - seg(t, 1900, 2500)));
   glow(g, '#E6F6FF', cx, cy, mark * 0.36, seg(t, 650, 900) * (1 - seg(t, 900, 1400)) * 0.9);
   const a = seg(t, 850, 1500), size = mark * (0.9 + 0.1 * a + 0.04 * (1 - out));
   glow(g, P.b, cx, cy, mark * 1.2, 0.22 * a);
-  if (a > 0 && logo && logo.complete && logo.naturalWidth) {
-    markLayer ??= document.createElement('canvas'); mirrorLayer ??= document.createElement('canvas');
-    if (markLayer.width !== 256) markLayer.width = markLayer.height = mirrorLayer.width = mirrorLayer.height = 256;   // reused, not rebuilt each frame
-    const m = markLayer.getContext('2d')!, r = mirrorLayer.getContext('2d')!;
-    for (const c of [m, r]) { c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, 256, 256); }
-    m.drawImage(logo, 0, 0, 256, 256);
-    const sweep = (t - 1300) / 800;
-    if (sweep > 0 && sweep < 1) {
-      m.globalCompositeOperation = 'source-atop';
-      const x = -120 + sweep * 500, gr = m.createLinearGradient(x - 70, 0, x + 70, 60);
-      gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.42, 'rgba(255,255,255,0.85)'); gr.addColorStop(0.58, 'rgba(32,209,255,0.75)'); gr.addColorStop(0.74, 'rgba(165,138,255,0.35)'); gr.addColorStop(1, 'rgba(32,209,255,0)');
-      m.fillStyle = gr; m.fillRect(0, 0, 256, 256);
-    }
-    // the reflection below the mark fades away with distance
-    r.translate(0, 256); r.scale(1, -1); r.drawImage(markLayer, 0, 0); r.setTransform(1, 0, 0, 1, 0, 0);
-    r.globalCompositeOperation = 'destination-in';
-    const fade = r.createLinearGradient(0, 0, 0, 150); fade.addColorStop(0, 'rgba(0,0,0,0.16)'); fade.addColorStop(1, 'rgba(0,0,0,0)');
-    r.fillStyle = fade; r.fillRect(0, 0, 256, 256);
-    g.globalAlpha = a * out;
-    g.drawImage(markLayer, cx - size / 2, cy - size / 2, size, size);
-    g.drawImage(mirrorLayer, cx - size / 2, cy + size / 2 + 3, size, size);
-  }
+  drawMark(g, logo, cx, cy, size, a * out, (t - 1300) / 800, true);
   g.restore();
 }
 
 /* ---------- a change of mode ---------- */
 /** One frame of a mode change. Returns the veil, so an interrupted change can carry on from it. */
-export function drawSwitch(g: CanvasRenderingContext2D, W: number, H: number, P: Palette, t: number, from: number): number {
+export function drawSwitch(g: CanvasRenderingContext2D, W: number, H: number, P: Palette, t: number, from: number, logo: HTMLImageElement | null): number {
   const veil = veilAt(t, from), s = switchLight(t), p = t / SWITCH_MS, time = 2 + p * 1.6 + (P.motif === 'founder' ? 2 : P.motif === 'investor' ? 4 : 0);
   g.clearRect(0, 0, W, H);
   g.fillStyle = rgba(P.bg, 0.92 * veil); g.fillRect(0, 0, W, H);
   aurora(g, W, H, P, time, s * (P.motif === 'investor' ? 0.6 : 0.85));
   stars(g, W, H, P, time, s);
   motif(g, W, H, P, p, time, s);
+  hero(g, W, H, P, t, logo);
   return veil;
 }

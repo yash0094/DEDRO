@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useAuth } from '../lib/auth';
 import { drawOpening, OPENING_EXIT_MS, OPENING_MS, seg } from '../lib/cinema';
+import { logoImage } from '../lib/cinemaMark';
 import { motion } from '../lib/prefs';
 import { effectsStill } from '../lib/universeBoot';
 import { isVoiceOn, playIntroSound } from '../lib/voice';
@@ -35,14 +36,6 @@ function wantsStill() {
   try { if (window.localStorage.getItem('dedro.reduceMotion') === 'on') return true; if (window.localStorage.getItem('dedro.reduceMotion') === 'off') return motion.reduced || effectsStill(); } catch { /* private window */ }
   return motion.reduced || effectsStill() || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 }
-function logoImage() {
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const asset = require('../../assets/logo-d.png') as string | { uri?: string; default?: string };
-  const img = new window.Image();
-  img.src = typeof asset === 'string' ? asset : asset.uri ?? asset.default ?? '';
-  return img;
-}
-
 export function AnimatedSplash() {
   const { loading } = useAuth();
   const [visible, setVisible] = useState(!shownThisLaunch && !seen());

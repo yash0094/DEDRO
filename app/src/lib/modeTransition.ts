@@ -2,9 +2,11 @@
  * The cinematic change between Member, Investor and Founder (website only).
  * It only listens: the mode has already changed when this starts, so nothing waits for it and nothing depends on it.
  * The layer lets every tap through, is removed when the movement ends, and a second change simply takes it over.
- * With "reduce motion" (or effects set to Still) it is a short soft fade.
+ * The DEDRO mark and name arrive in the middle of it, every time.
+ * With "reduce motion" (or effects set to Still) they are shown without movement, then fade.
  */
-import { drawSwitch, PALETTES, SWITCH_MS, warmUp, type Palette } from './cinema';
+import { drawStillSwitch, drawSwitch, PALETTES, SWITCH_MS, warmUp, type Palette } from './cinema';
+import { logoImage } from './cinemaMark';
 import { onModeChange, type Mode } from './mode';
 import { motion } from './prefs';
 import { effectsStill, universeFor } from './universeBoot';
@@ -13,6 +15,9 @@ const web = typeof document !== 'undefined' && typeof window !== 'undefined';
 let layer: HTMLCanvasElement | null = null;
 let frame = 0, veil = 0;
 let safety: ReturnType<typeof setTimeout> | undefined;
+let logo: HTMLImageElement | null = null;
+/** The mark is fetched once and kept, so it is there on every change. */
+const mark = () => (logo ??= logoImage());
 
 /** A theme chosen for the mode keeps its own colours during the change. */
 function paletteFor(m: Mode): Palette {
@@ -48,11 +53,12 @@ function play(m: Mode) {
   g.setTransform(scale, 0, 0, scale, 0, 0);
   safety = setTimeout(finish, SWITCH_MS + 600);   // never leave a veil behind, even if the browser stops drawing
 
+  const image = mark();
   if (still()) {
-    g.fillStyle = P.bg; g.fillRect(0, 0, W, H);
-    canvas.style.transition = 'none'; canvas.style.opacity = '0.6';
-    frame = window.requestAnimationFrame(() => { canvas.style.transition = 'opacity 150ms linear'; canvas.style.opacity = '0'; });
-    safety = (clearTimeout(safety), setTimeout(finish, 220));
+    canvas.style.transition = 'none'; canvas.style.opacity = '1';
+    drawStillSwitch(g, W, H, P, image);
+    clearTimeout(safety);
+    safety = setTimeout(() => { canvas.style.transition = 'opacity 150ms linear'; canvas.style.opacity = '0'; safety = setTimeout(finish, 170); }, 280);
     return;
   }
   canvas.style.opacity = '1';
@@ -62,10 +68,10 @@ function play(m: Mode) {
     const t = now - start;
     if (t >= SWITCH_MS) return finish();
     g.setTransform(scale, 0, 0, scale, 0, 0);
-    veil = drawSwitch(g, W, H, P, t, from);
+    veil = drawSwitch(g, W, H, P, t, from, image);
     frame = window.requestAnimationFrame(step);
   };
-  veil = drawSwitch(g, W, H, P, 0, from);   // at once, so the new screen never flashes before the veil
+  veil = drawSwitch(g, W, H, P, 0, from, image);   // at once, so the new screen never flashes before the veil
   frame = window.requestAnimationFrame(step);
 }
 
@@ -82,5 +88,5 @@ if (web) {
   });
   // Build the light ahead of time, when the browser is idle.
   const idle = (window as unknown as { requestIdleCallback?: (f: () => void) => void }).requestIdleCallback ?? ((f: () => void) => setTimeout(f, 1500));
-  idle(() => warmUp());
+  idle(() => { warmUp(); mark(); });
 }
