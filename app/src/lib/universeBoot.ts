@@ -60,6 +60,10 @@ const systemStill = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce
 /** How much movement right now: the person's choice, lowered for reduced motion or a device that cannot keep up. */
 const level = (): Level => (prefs.level === 'static' || motion.reduced || systemStill() || step >= 2 ? 'static' : step === 1 ? 'reduced' : prefs.level);
 
+/** For the cinematic layer (modeTransition.ts, the opening): the theme chosen for a mode, and whether movement is off. */
+export const universeFor = (m: Mode) => universeById(prefs.byMode[m]);
+export const effectsStill = () => web && prefs.level === 'static';
+
 function draw(now: number) {
   if (!canvas || !sky) return;
   const scale = Math.min(window.devicePixelRatio || 1, 1.5), w = window.innerWidth, h = window.innerHeight;

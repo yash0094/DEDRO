@@ -52,3 +52,10 @@ Approved by the reply "Build" after being told the themes need the Appearance sc
 
 With no universe chosen (the default for every mode) DEDRO looks as it did before.
 
+
+## Cinematic opening and mode change, 23 December 2026
+
+Approved by the reply "Approve" to the animated preview.
+
+- Website opening screen: `app/src/components/AnimatedSplash.web.tsx` (new). The same mark, word and tagline in the same places; stars, northern lights and constellations behind them replace the floating specks and orbiting lights. Three seconds. A tap anywhere still enters and plays the intro sound; the sound switch stays in Appearance. The phone app keeps the earlier opening.
+- Change of mode: `app/src/lib/modeTransition.ts` and `app/src/lib/cinema.ts` (new). The mode changes first; the light follows for 0.6 seconds and lets every tap through. A theme chosen for a mode keeps its colours. No screen, menu, label or navigation item changed.
