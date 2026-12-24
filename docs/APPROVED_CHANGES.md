@@ -81,3 +81,10 @@ Asked for by the owner ("small and fit into the app icon just like Google, Chrom
 - `app/assets/favicon.png`: browser tab icon, rounded square, 256 px so it stays sharp.
 - `app/app.json`: the Android icon background colour `#101319` became `#050812`, the app's obsidian, so it matches.
 The in-app logo (`logo-d.png`) and the opening screen are unchanged.
+
+## Phone app: badge and link follow the mode colour, 24 December 2026
+
+Approved by the owner's "Yes" to fixing them. In the phone app these two colours were fixed at start-up, so they stayed Member cyan in every mode. They are now read while drawing, like every other colour. Nothing else changed in these files.
+- `app/src/components/Header.tsx`: the notification badge background.
+- `app/src/components/ui.tsx`: the section action link ("Analyse", "See all").
+Also approved with the same "Yes": the phone app's opening screen (`AnimatedSplash.tsx`, not a protected file) now has the same northern-lights opening as the website, replacing its floating specks and orbiting lights.

@@ -51,7 +51,7 @@ export function Header({ variant = 'home', title, crown = false }: { variant?: '
           <IconBtn label="Search" onPress={() => router.push('/search')}><Glyph name="search" size={21} /></IconBtn>
           <IconBtn label={`Notifications, ${unread} unread`} onPress={() => router.push('/notifications')}>
             <Glyph name="bell" size={21} />
-            {unread ? <View style={st.badge}><Text style={{ color: onAccent, fontSize: 9, fontWeight: '800' }}>{unread > 9 ? '9+' : unread}</Text></View> : null}
+            {unread ? <View style={[st.badge, { backgroundColor: c.amethyst }]}><Text style={{ color: onAccent, fontSize: 9, fontWeight: '800' }}>{unread > 9 ? '9+' : unread}</Text></View> : null}
           </IconBtn>
           <IconBtn label="More, everything on DEDRO" onPress={() => router.push('/menu')}><Glyph name="grid" size={20} /></IconBtn>
         </View>

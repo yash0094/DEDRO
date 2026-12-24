@@ -20,7 +20,7 @@ const QUIET_START_MS = 4000;   // the saved mode is read back while the app open
 
 const rnd = (i: number, k: number) => { const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); };
 
-function Sky({ W, H, P, cy }: { W: number; H: number; P: Palette; cy: number }) {
+export function Sky({ W, H, P, cy }: { W: number; H: number; P: Palette; cy: number }) {
   const stars = useMemo(() => Array.from({ length: 70 }, (_, i) => ({ x: rnd(i, 1) * W, y: rnd(i, 2) * H, r: i < 56 ? 0.5 + rnd(i, 3) * 0.6 : 1.1 + rnd(i, 4) * 0.7, a: 0.25 + rnd(i, 5) * 0.5 })), [W, H]);
   return (
     <Svg width={W} height={H} style={StyleSheet.absoluteFill}>
@@ -40,7 +40,7 @@ function Sky({ W, H, P, cy }: { W: number; H: number; P: Palette; cy: number }) 
 }
 
 /** Three soft bands of northern light with a bright lower edge. */
-function Aurora({ W, H, P, flip }: { W: number; H: number; P: Palette; flip?: boolean }) {
+export function Aurora({ W, H, P, flip }: { W: number; H: number; P: Palette; flip?: boolean }) {
   const bands = [[P.a, 0.3, -0.13, 0.19, 1], [P.b, 0.37, -0.17, 0.24, 4.3], [P.c, 0.19, 0.08, 0.12, 8.7]] as const;
   return (
     <Svg width={W * 1.2} height={H} style={{ position: 'absolute', left: -W * 0.1, top: 0 }}>
@@ -65,7 +65,7 @@ function Aurora({ W, H, P, flip }: { W: number; H: number; P: Palette; flip?: bo
 }
 
 /** What makes each mode its own: Member constellations, Investor measured arcs, Founder orbits. */
-function Motif({ W, H, P, cx, cy }: { W: number; H: number; P: Palette; cx: number; cy: number }) {
+export function Motif({ W, H, P, cx, cy }: { W: number; H: number; P: Palette; cx: number; cy: number }) {
   const k = Math.min(W / 390, H / 700, 1.8);
   if (P.motif === 'investor') {
     return (
@@ -107,7 +107,7 @@ function Motif({ W, H, P, cx, cy }: { W: number; H: number; P: Palette; cx: numb
   );
 }
 
-const hexPoints = (r: number) => Array.from({ length: 6 }, (_, i) => { const q = (i * Math.PI) / 3; return `${100 + Math.cos(q) * r},${100 + Math.sin(q) * r}`; }).join(' ');
+export const hexPoints = (r: number) => Array.from({ length: 6 }, (_, i) => { const q = (i * Math.PI) / 3; return `${100 + Math.cos(q) * r},${100 + Math.sin(q) * r}`; }).join(' ');
 
 function Stage({ P, still, onDone }: { P: Palette; still: boolean; onDone: () => void }) {
   const { width: W, height: H } = useWindowDimensions();

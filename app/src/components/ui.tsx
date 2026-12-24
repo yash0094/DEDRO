@@ -67,7 +67,7 @@ export function SectionHeader({ title, caption, action, onAction }: { title: str
         {caption ? <Text style={{ color: c.faint, fontSize: 12 }}>{caption}</Text> : null}
       </View>
       {action && onAction ? (
-        <Pressable onPress={onAction} hitSlop={8} accessibilityRole="button"><Text style={st.link}>{action}</Text></Pressable>
+        <Pressable onPress={onAction} hitSlop={8} accessibilityRole="button"><Text style={[st.link, { color: c.amethystBright }]}>{action}</Text></Pressable>
       ) : null}
     </View>
   );
@@ -195,7 +195,7 @@ export function Panel({ id, title, caption, action, onAction, children, startFol
             {caption && !shut ? <Text style={{ color: c.faint, fontSize: 12 }}>{caption}</Text> : null}
           </View>
         </Pressable>
-        {action && onAction && !shut ? <Pressable onPress={onAction} hitSlop={8} accessibilityRole="button"><Text style={st.link}>{action}</Text></Pressable> : null}
+        {action && onAction && !shut ? <Pressable onPress={onAction} hitSlop={8} accessibilityRole="button"><Text style={[st.link, { color: c.amethystBright }]}>{action}</Text></Pressable> : null}
       </View>
       {shut ? null : <View style={{ marginTop: sp.sm }}>{children}</View>}
     </View>
