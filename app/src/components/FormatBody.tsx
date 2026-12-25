@@ -49,11 +49,17 @@ function Poll({ post }: { post: FeedPost }) {
   );
 }
 
+/** A post's photos: one wide, or two per row (an odd last one takes the full row).
+ *  Each photo gets an exact size from the measured width. On Android a stretched photo without a size draws nothing. */
 function Photos({ post }: { post: FeedPost }) {
-  if (!post.image_paths.length) return null;
+  const [w, setW] = useState(0);
+  const n = post.image_paths.length;
+  if (!n) return null;
+  const gap = 4, half = w ? (w - gap) / 2 : 0;
+  const size = (i: number) => (n === 1 ? { width: w, height: (w * 10) / 16 } : i === n - 1 && n % 2 === 1 ? { width: w, height: half } : { width: half, height: half });
   return (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4 }}>
-      {post.image_paths.map((p) => <Image key={p} source={{ uri: mediaUrl(p) }} accessibilityLabel="Post photo" style={{ flexGrow: 1, flexBasis: post.image_paths.length === 1 ? '100%' : '48%', aspectRatio: post.image_paths.length === 1 ? 16 / 10 : 1, borderRadius: r.sm, backgroundColor: c.input }} />)}
+    <View onLayout={(e) => { const x = Math.floor(e.nativeEvent.layout.width); if (x && x !== w) setW(x); }} style={{ flexDirection: 'row', flexWrap: 'wrap', gap, minHeight: w ? undefined : 120 }}>
+      {w ? post.image_paths.map((p, i) => <Image key={p} source={{ uri: mediaUrl(p) }} resizeMode="cover" accessibilityLabel="Post photo" style={{ ...size(i), borderRadius: r.sm, backgroundColor: c.input }} />) : null}
     </View>
   );
 }
