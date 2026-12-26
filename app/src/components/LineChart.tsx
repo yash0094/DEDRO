@@ -73,12 +73,12 @@ export function LineChart({ points, height = 240, compact = false }: { points: P
             <Line key={i} x1={pad.l} x2={w - pad.r} y1={y(g)} y2={y(g)} stroke={c.lineSubtle} strokeDasharray={i === 2 ? undefined : '3 4'} />
           ))}
           {!compact && grid.map((g, i) => (
-            <SvgText key={'t' + i} x={pad.l - 8} y={y(g) + 3.5} fill={c.faint} fontSize={10} textAnchor="end">{inrShort(g)}</SvgText>
+            <SvgText key={'t' + i} x={pad.l - 8} y={y(g) + 3.5} fill={c.faint} fontSize={10} fontWeight="700" textAnchor="end">{inrShort(g)}</SvgText>
           ))}
           {data.length > 1 && <Path d={area} fill="url(#lc)" />}
           <Path d={line} stroke={stroke} strokeWidth={2} fill="none" strokeLinejoin="round" />
           {!compact && data.map((p, i) => (i % every === 0 || i === data.length - 1) && (
-            <SvgText key={p.month} x={Math.min(w - 20, Math.max(pad.l + 14, x(i)))} y={height - 8} fill={c.faint} fontSize={10} textAnchor="middle">{label(p.month)}</SvgText>
+            <SvgText key={p.month} x={Math.min(w - 20, Math.max(pad.l + 14, x(i)))} y={height - 8} fill={c.faint} fontSize={10} fontWeight="700" textAnchor="middle">{label(p.month)}</SvgText>
           ))}
           {h && hover !== null ? (
             <>
