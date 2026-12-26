@@ -2,7 +2,7 @@ import { DefaultTheme, ThemeProvider } from '@react-navigation/native';
 import { Stack, router, useSegments, type ErrorBoundaryProps } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { cloneElement, useEffect } from 'react';
-import { Platform, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { Platform, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { AnimatedSplash } from '../src/components/AnimatedSplash';
 import { AppLock } from '../src/components/AppLock';
@@ -44,6 +44,18 @@ if (Platform.OS !== 'web') try {
     };
   }
 } catch { /* if the patch is not possible, phones keep the default font */ }
+// Website and phones: every Text and TextInput is at least bold (700). Text already bolder (headings at 800 and 900) keeps its weight.
+try {
+  for (const Comp of [Text, TextInput] as any[]) {
+    const orig = Comp.render;
+    if (typeof orig !== 'function' || Comp.__dedroBold) continue;
+    Comp.__dedroBold = true;
+    Comp.render = function (props: any, ...rest: any[]) {
+      const w = Number(StyleSheet.flatten(props?.style)?.fontWeight ?? 400);
+      return orig.call(this, w >= 700 ? props : { ...props, style: [props?.style, { fontWeight: '700' }] }, ...rest);
+    };
+  }
+} catch { /* if the patch is not possible, text keeps its normal weight */ }
 loadPrefs();
 watchErrors();
 
