@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { compact, controlsVisible, motionReducer, motionStart, parseTags, rank, score, topicWeights, videoProblem, type Rankable, type Signals } from './feed.ts';
+import { compact, controlsVisible, loadLanesWithSignals, motionReducer, motionStart, parseTags, rank, score, topicWeights, videoProblem, type Rankable, type Signals } from './feed.ts';
 
 const NOW = Date.parse('2026-12-20T12:00:00Z');
 const mk = (id: string, over: Partial<Rankable> = {}): Rankable => ({ id, author_id: 'a' + id, format: 'update', topic: 'general', tags: [], created_at: '2026-12-20T11:00:00Z', likes: 0, comments: 0, ...over });
-const sig = (over: Partial<Signals> = {}): Signals => ({ now: NOW, followed: new Set(), topics: {}, seen: new Set(), hidden: new Set(), ...over });
+const sig = (over: Partial<Signals> = {}): Signals => ({ now: NOW, followed: new Set(), topics: {}, seen: new Set(), hidden: new Set(), bookmarks: new Set(), ...over });
 
 test('playing hides every control; a tap pauses and shows them; a tap again hides them', () => {
   let s = motionStart;
@@ -66,3 +66,19 @@ test('rank spreads the same creator out when an equally good post exists', () =>
   assert.notEqual(out[0].author_id, out[1].author_id);
 });
 test('compact numbers', () => { assert.equal(compact(950), '950'); assert.equal(compact(1200), '1.2K'); assert.equal(compact(2000000), '2M'); });
+
+
+test('five feed lanes reuse one shared signals load', async () => {
+  const filters = ['video', 'opportunity', 'knowledge', 'story', 'poll'];
+  let signalLoads = 0;
+  const used: Signals[] = [];
+  const result = await loadLanesWithSignals(
+    async () => { signalLoads += 1; return sig(); },
+    filters,
+    async (filter, signals) => { used.push(signals); return filter; },
+  );
+  assert.equal(signalLoads, 1);
+  assert.equal(used.length, 5);
+  assert.ok(used.every((signals) => signals === used[0]));
+  assert.deepEqual(result, filters);
+});
