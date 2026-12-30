@@ -94,19 +94,17 @@ export default function Home() {
 
   const [take, setTake] = useState(PAGE);          // how many posts are open; "Show more" adds a page
   const feed = useLoad(async () => {
-    const [sig, ps, fo, bm, hp, st, cn] = await Promise.all([
+    const [sig, ps, fo, st, cn] = await Promise.all([
       loadSignals(uid, !!profile?.feed_personalise),
       supabase.from('posts').select(POST_SELECT).order('created_at', { ascending: false }).limit(take),
       supabase.from('follows').select('company_id').eq('user_id', uid),
-      supabase.from('bookmarks').select('post_id').eq('user_id', uid),
-      supabase.from('hidden_posts').select('post_id').eq('user_id', uid),
       supabase.from('stories').select('*, author:profiles(full_name,avatar_path)').order('created_at', { ascending: false }).limit(40),
       supabase.from('connections').select('requester_id,addressee_id').eq('status', 'accepted'),
     ]);
     return {
       connected: new Set(rows(cn).flatMap((x) => [x.requester_id as string, x.addressee_id as string]).filter((x) => x !== uid)),
       posts: rows(ps) as unknown as FeedPost[], follows: new Set(rows(fo).map((x) => x.company_id as string)),
-      bookmarks: new Set(rows(bm).map((x) => x.post_id as string)), hidden: new Set(rows(hp).map((x) => x.post_id as string)),
+      bookmarks: sig.bookmarks, hidden: sig.hidden,
       stories: rows(st) as unknown as Story[], sig, take,
     };
   }, [uid, take]);
@@ -288,7 +286,7 @@ export default function Home() {
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: sp.sm }}>
             {CATEGORIES.map(([k, l]) => <Chip key={k} label={l} active={filter === k} onPress={() => setFilter(k)} />)}
           </ScrollView>
-          {filter === 'foryou' ? <PulseLanes /> : null}
+          {filter === 'foryou' ? <PulseLanes signals={feed.data?.sig ?? null} /> : null}
           {filter === 'tasks' ? <Priorities /> : null}
           {filter === 'finance' ? (
             <Pressable onPress={() => router.push('/portfolio')} accessibilityRole="button" accessibilityLabel="Open wallet" style={{ backgroundColor: c.surface, borderRadius: r.md, padding: sp.lg, flexDirection: 'row', alignItems: 'center', gap: sp.md }}>
