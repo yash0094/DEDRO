@@ -15,6 +15,7 @@ const PAGE_SIZE = 24;
 export function ImmersiveFeed() {
   const { uid, isGuest } = useAuth();
   const { width, height } = useWindowDimensions();
+  const [pageHeight, setPageHeight] = useState(height);
   const [posts, setPosts] = useState<FeedPost[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -84,13 +85,13 @@ export function ImmersiveFeed() {
     const activeItem = index === active;
     const videoUrl = item.video_path ? supabase.storage.from('motion-media').getPublicUrl(item.video_path).data.publicUrl : null;
     return (
-      <View style={{ width, height, backgroundColor: '#050812', overflow: 'hidden' }}>
+      <View style={{ width, height: pageHeight, backgroundColor: '#050812', overflow: 'hidden' }}>
         {item.format === 'video' && videoUrl ? (
           <MotionItem uri={videoUrl} cover={item.cover_path} active={activeItem} paused={!activeItem} muted={muted} width={width} height={height} onWatched={() => {}} onFail={() => setNotice('This video could not be played.')} />
         ) : (
           <View style={{ flex: 1, justifyContent: 'center', paddingHorizontal: sp.xl, paddingTop: sp.xl, paddingBottom: 112 }}>
-            {item.cover_path ? <Image source={{ uri: mediaUrl(item.cover_path) }} resizeMode="contain" style={{ width: '100%', maxHeight: height * 0.48, aspectRatio: 16 / 9, marginBottom: sp.lg }} /> : null}
-            <View style={{ maxHeight: height * 0.68, overflow: 'hidden' }}>
+            {item.cover_path ? <Image source={{ uri: mediaUrl(item.cover_path) }} resizeMode="contain" style={{ width: '100%', maxHeight: pageHeight * 0.48, aspectRatio: 16 / 9, marginBottom: sp.lg }} /> : null}
+            <View style={{ maxHeight: pageHeight * 0.68, overflow: 'hidden' }}>
               <FormatBody post={item} body={<Text style={{ color: '#F4F7F6', fontSize: 18, lineHeight: 28 }}>{item.body}</Text>} />
             </View>
           </View>
@@ -127,18 +128,18 @@ export function ImmersiveFeed() {
   if (!posts.length) return <View style={{ flex: 1, backgroundColor: '#050812', alignItems: 'center', justifyContent: 'center', padding: sp.xl }}><Text style={{ color: '#fff', fontSize: 20 }}>Your feed is waiting.</Text><Text style={{ color: '#A8B0C0', marginTop: 8 }}>Be the first to share something with DEDRO.</Text><Pressable onPress={() => router.push('/compose')}><Text style={{ color: '#20D1FF', marginTop: 18 }}>Create a post</Text></Pressable></View>;
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#050812' }}>
+    <View onLayout={(e) => { const h = Math.round(e.nativeEvent.layout.height); if (h > 0 && h !== pageHeight) setPageHeight(h); }} style={{ flex: 1, backgroundColor: '#050812' }}>
       <FlatList
         data={posts}
         keyExtractor={(p) => p.id}
         renderItem={renderPost}
         pagingEnabled
-        snapToInterval={height}
+        snapToInterval={pageHeight}
         decelerationRate="fast"
         showsVerticalScrollIndicator={false}
-        getItemLayout={(_, i) => ({ length: height, offset: height * i, index: i })}
+        getItemLayout={(_, i) => ({ length: pageHeight, offset: pageHeight * i, index: i })}
         onMomentumScrollEnd={(e) => {
-          const next = Math.max(0, Math.min(posts.length - 1, Math.round(e.nativeEvent.contentOffset.y / height)));
+          const next = Math.max(0, Math.min(posts.length - 1, Math.round(e.nativeEvent.contentOffset.y / pageHeight)));
           setActive(next);
           if (next >= posts.length - 6 && !loadingMore) void loadPage(true);
         }}
