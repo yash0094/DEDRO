@@ -62,7 +62,18 @@ export type Signals = {
   topics: Record<string, number>;       // topic -> how often they liked or saved it (0 when they have not done so)
   seen: Set<string>;                    // posts already watched (only filled when the person opted in)
   hidden: Set<string>;
+  bookmarks: Set<string>;
 };
+
+/** Load shared feed preferences once, then use the same snapshot for every lane. */
+export async function loadLanesWithSignals<F, R>(
+  getSignals: () => Promise<Signals>,
+  filters: readonly F[],
+  loadLane: (filter: F, signals: Signals) => Promise<R>,
+): Promise<R[]> {
+  const signals = await getSignals();
+  return Promise.all(filters.map((filter) => loadLane(filter, signals)));
+}
 
 /** Higher is better. Uses only things the person chose: follows, likes and saves, freshness. No hidden engagement bait. */
 export function score(p: Rankable, s: Signals): number {

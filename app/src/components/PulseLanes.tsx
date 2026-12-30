@@ -1,8 +1,8 @@
 import { router } from 'expo-router';
 import { Image, Pressable, ScrollView, Text, View } from 'react-native';
 import { useAuth } from '../lib/auth';
-import { compact } from '../lib/feed';
-import { loadRanked } from '../lib/feedData';
+import { compact, type Signals } from '../lib/feed';
+import { loadRankedBatch } from '../lib/feedData';
 import { mediaUrl, supabase } from '../lib/supabase';
 import { rows, useLoad } from '../lib/useLoad';
 import { c, r, sp } from '../theme';
@@ -24,14 +24,15 @@ const rail = { gap: sp.md, paddingVertical: 2 } as const;
 const snippet = (s: string, n = 110) => (s.length > n ? s.slice(0, n).trimEnd() + '…' : s);
 
 /** Discovery lanes above the Pulse stream. A lane with nothing in it is left out: no placeholders, no invented numbers. */
-export function PulseLanes() {
-  const { uid, profile } = useAuth();
-  const pers = !!profile?.feed_personalise;
+export function PulseLanes({ signals }: { signals: Signals | null }) {
+  const { uid } = useAuth();
   const d = useLoad(async () => {
+    if (!signals) return null;
     const since = new Date(Date.now() - 86400000).toISOString(), week = new Date(Date.now() - 7 * 86400000).toISOString();
-    const [motion, opp, know, story, poll, ideas, np, nc, nj, ne] = await Promise.all([
-      loadRanked(uid, pers, { format: 'video' }, 20), loadRanked(uid, pers, { format: 'opportunity' }, 20), loadRanked(uid, pers, { format: 'knowledge' }, 20),
-      loadRanked(uid, pers, { format: 'story' }, 20), loadRanked(uid, pers, { formats: ['poll', 'compare'] }, 20),
+    const [[motion, opp, know, story, poll], ideas, np, nc, nj, ne] = await Promise.all([
+      loadRankedBatch(uid, false, [
+        { format: 'video' }, { format: 'opportunity' }, { format: 'knowledge' }, { format: 'story' }, { formats: ['poll', 'compare'] },
+      ], 20, signals),
       supabase.from('ideas').select('id,title,category,problem').order('created_at', { ascending: false }).limit(8),
       supabase.from('posts').select('id', { count: 'exact', head: true }).gte('created_at', since),
       supabase.from('companies').select('id', { count: 'exact', head: true }).eq('status', 'approved').gte('created_at', week),
@@ -42,7 +43,7 @@ export function PulseLanes() {
       motion: motion.slice(0, 10), opp: opp.slice(0, 6), know: know.slice(0, 6), story: story.slice(0, 6), poll: poll.slice(0, 4),
       ideas: rows(ideas) as unknown as Idea[], live: { posts: np.count ?? 0, companies: nc.count ?? 0, jobs: nj.count ?? 0, events: ne.count ?? 0 } as Live,
     };
-  }, [uid, pers]);
+  }, [uid, signals]);
   const x = d.data;
   if (!x) return null;
   const card = (p: FeedPost, accent: string, tag: string) => (

@@ -64,7 +64,7 @@ export function CandleChart({ candles, overlays = [], levels = [], mode = 'candl
         <Animated.View style={{ opacity: shown }}>
         <Svg width={w} height={height}>
           {grid.map((g, i) => <Line key={i} x1={PAD.l} x2={w - PAD.r} y1={y(g)} y2={y(g)} stroke={c.elevated} strokeDasharray={i === 2 ? undefined : '3 4'} />)}
-          {grid.map((g, i) => <SvgText key={'t' + i} x={PAD.l - 8} y={y(g) + 3.5} fill={c.faint} fontSize={10} textAnchor="end">{fmt(g)}</SvgText>)}
+          {grid.map((g, i) => <SvgText key={'t' + i} x={PAD.l - 8} y={y(g) + 3.5} fill={c.faint} fontSize={10} fontWeight="700" textAnchor="end">{fmt(g)}</SvgText>)}
           {levels.map((v, i) => <Line key={'lv' + i} x1={PAD.l} x2={w - PAD.r} y1={y(v)} y2={y(v)} stroke={c.caution} strokeOpacity={0.7} strokeDasharray="6 4" />)}
           {mode === 'candles'
             ? candles.map((k, i) => {
@@ -79,7 +79,7 @@ export function CandleChart({ candles, overlays = [], levels = [], mode = 'candl
             })
             : <Path d={path(candles.map((k) => k.c), x, y)} stroke={c.amethystBright} strokeWidth={2} fill="none" strokeLinejoin="round" />}
           {overlays.map((o) => <Path key={o.name} d={path(o.values, x, y)} stroke={o.color} strokeWidth={1.4} strokeDasharray={o.dash} fill="none" />)}
-          {candles.map((k, i) => (i % every === 0 || i === n - 1) && <SvgText key={'x' + i} x={Math.min(w - 24, Math.max(PAD.l + 14, x(i)))} y={height - 8} fill={c.faint} fontSize={10} textAnchor="middle">{new Date(k.t).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</SvgText>)}
+          {candles.map((k, i) => (i % every === 0 || i === n - 1) && <SvgText key={'x' + i} x={Math.min(w - 24, Math.max(PAD.l + 14, x(i)))} y={height - 8} fill={c.faint} fontSize={10} fontWeight="700" textAnchor="middle">{new Date(k.t).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</SvgText>)}
           {hover !== null ? <Line x1={x(hover)} x2={x(hover)} y1={PAD.t} y2={height - PAD.b} stroke={c.faint} strokeDasharray="2 3" /> : null}
         </Svg>
         </Animated.View>
@@ -118,7 +118,7 @@ export function IndicatorPanel({ title, lines, bars, refs = [], height = 90 }: {
         {w > 0 && (
           <Svg width={w} height={height}>
             {refs.map((v, i) => <Line key={i} x1={PAD.l} x2={w - PAD.r} y1={y(v)} y2={y(v)} stroke={c.faint} strokeOpacity={0.5} strokeDasharray="3 4" />)}
-            {refs.map((v, i) => <SvgText key={'r' + i} x={PAD.l - 8} y={y(v) + 3.5} fill={c.faint} fontSize={10} textAnchor="end">{fmt(v)}</SvgText>)}
+            {refs.map((v, i) => <SvgText key={'r' + i} x={PAD.l - 8} y={y(v) + 3.5} fill={c.faint} fontSize={10} fontWeight="700" textAnchor="end">{fmt(v)}</SvgText>)}
             {bars?.map((v, i) => v === null ? null : <Rect key={i} x={x(i) - Math.max(1, step * 0.35)} y={Math.min(y(v), y(0))} width={Math.max(1, step * 0.7)} height={Math.max(1, Math.abs(y(v) - y(0)))} fill={v >= 0 ? c.gain : c.loss} fillOpacity={0.55} />)}
             {lines.map((l) => <Path key={l.name} d={path(l.values, x, y)} stroke={l.color} strokeWidth={1.5} fill="none" />)}
           </Svg>

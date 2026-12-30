@@ -88,3 +88,8 @@ Approved by the owner's "Yes" to fixing them. In the phone app these two colours
 - `app/src/components/Header.tsx`: the notification badge background.
 - `app/src/components/ui.tsx`: the section action link ("Analyse", "See all").
 Also approved with the same "Yes": the phone app's opening screen (`AnimatedSplash.tsx`, not a protected file) now has the same northern-lights opening as the website, replacing its floating specks and orbiting lights.
+
+## Bold text everywhere, 26 December 2026
+
+Asked for by the owner: "Make the text inside the app bold".
+- `app/app/_layout.tsx`: every Text and TextInput is now at least bold (700), on the website and the phone. Text that was already bolder (800, 900) keeps its weight. Wording, sizes, colours, fonts and layout are unchanged.
