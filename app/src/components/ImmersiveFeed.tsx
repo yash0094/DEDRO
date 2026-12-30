@@ -27,9 +27,10 @@ export function ImmersiveFeed() {
   const [notice, setNotice] = useState('');
   const offset = useRef(0);
   const endLock = useRef(false);
+  const exhausted = useRef(false);
 
   const loadPage = useCallback(async (append: boolean) => {
-    if (endLock.current) return;
+    if (endLock.current || (append && exhausted.current)) return;
     endLock.current = true;
     append ? setLoadingMore(true) : setLoading(true);
     try {
@@ -38,6 +39,13 @@ export function ImmersiveFeed() {
       if (res.error) throw res.error;
       const page = (res.data ?? []) as unknown as FeedPost[];
       offset.current = start + page.length;
+      if (page.length < PAGE_SIZE) exhausted.current = true;
+      if (!append) {
+        setLiked(Object.fromEntries(page.filter((p) => p.reactions.some((x) => x.user_id === uid)).map((p) => [p.id, true])));
+        const ids = page.map((p) => p.id);
+        const bm = ids.length ? await supabase.from('bookmarks').select('post_id').eq('user_id', uid).in('post_id', ids) : { data: [] as { post_id: string }[] };
+        setSaved(Object.fromEntries(((bm.data ?? []) as { post_id: string }[]).map((x) => [x.post_id, true])));
+      }
       setPosts((old) => append ? [...old, ...page] : page);
       setError(null);
     } catch (e) { setError(errorText(e)); }
