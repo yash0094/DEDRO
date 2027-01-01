@@ -68,9 +68,9 @@ export default function CompanyForm() {
       <Field label="City" value={f.city} onChangeText={set('city')} maxLength={60} />
       <Field label="Website (optional)" value={f.website} onChangeText={set('website')} autoCapitalize="none" placeholder="https://" />
       <Field label="Team size (optional)" value={f.team_size} onChangeText={set('team_size')} keyboardType="number-pad" />
-      <Text style={{ color: c.muted, fontSize: 12.5, fontWeight: '600' }}>Stage</Text>
+      <Text style={{ color: c.muted, fontSize: 14, lineHeight: 20, fontWeight: '600' }}>Stage</Text>
       <Pills value={f.stage} onChange={set('stage')} options={STAGES} />
-      <Text style={{ color: c.ink, fontSize: 14, fontWeight: '800', marginTop: 6 }}>Business details (optional)</Text>
+      <Text style={{ color: c.ink, fontSize: 16, lineHeight: 22, fontWeight: '700', marginTop: 12 }}>Business details (optional)</Text>
       <Field label="Legal name" value={x.legal_name} onChangeText={setx('legal_name')} maxLength={120} placeholder="As registered, if different from the name above" />
       <Field label="Country" value={x.country} onChangeText={setx('country')} maxLength={60} />
       <Field label="Registered address" value={x.address} onChangeText={setx('address')} maxLength={200} />
@@ -78,7 +78,7 @@ export default function CompanyForm() {
       <Notice text="Registration number means the company's own registration only. Never enter a personal ID number here." />
       {!id ? (
         <>
-          <Text style={{ color: c.ink, fontSize: 14, fontWeight: '800', marginTop: 6 }}>Your role here (optional)</Text>
+          <Text style={{ color: c.ink, fontSize: 16, lineHeight: 22, fontWeight: '700', marginTop: 12 }}>Your role here (optional)</Text>
           <Field label="Your title" value={x.title} onChangeText={setx('title')} maxLength={60} placeholder="e.g. Founder and CEO" />
           <Field label="Your ownership %" value={x.pct} onChangeText={setx('pct')} keyboardType="decimal-pad" placeholder="Shown to others only after DEDRO verifies the company" />
         </>
