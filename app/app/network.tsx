@@ -51,10 +51,10 @@ export default function Network() {
     <Screen header={<Header variant="inner" />} withNav={false}>
       <PageTitle title="People" subtitle="Connections, requests and people you may know." />
       <TextInput value={q} onChangeText={search} placeholder="Find people by name or username" placeholderTextColor={c.faint} accessibilityLabel="Find people"
-        style={{ minHeight: 46, borderRadius: r.sm + 2, borderWidth: 0, borderColor: c.line, backgroundColor: c.input, color: c.ink, paddingHorizontal: 14, fontSize: 15 }} />
+        style={{ minHeight: 56, borderRadius: r.md, borderWidth: 0, borderColor: c.line, backgroundColor: c.input, color: c.ink, paddingHorizontal: 18, fontSize: 16 }} />
       <ErrorText text={err || d.err} />
       {found ? (
-        <Card style={{ gap: 0, paddingVertical: sp.sm }}>
+        <Card style={{ gap: 0, paddingVertical: sp.md }}>
           {found.length === 0 ? <Text style={{ color: c.faint, padding: sp.md }}>No one found.</Text> : found.map((p, i) => row(p, i, null))}
         </Card>
       ) : !d.data ? <Shimmer width="100%" height={160} radius={12} /> : (
