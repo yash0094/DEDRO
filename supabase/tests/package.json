@@ -29,6 +29,6 @@
     "records": "node records.mjs"
   },
   "dependencies": {
-    "@electric-sql/pglite": "0.6.3"
+    "@electric-sql/pglite": "0.6.4"
   }
 }
