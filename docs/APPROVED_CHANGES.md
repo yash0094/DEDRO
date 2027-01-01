@@ -93,3 +93,14 @@ Also approved with the same "Yes": the phone app's opening screen (`AnimatedSpla
 
 Asked for by the owner: "Make the text inside the app bold".
 - `app/app/_layout.tsx`: every Text and TextInput is now at least bold (700), on the website and the phone. Text that was already bolder (800, 900) keeps its weight. Wording, sizes, colours, fonts and layout are unchanged.
+
+
+## Owner-approved spacious mobile design refresh, 2 January 2027
+
+The owner requested an enterprise-quality, spacious mobile interface, explicitly allowing changes to shared UI files while preserving DEDRO's identity and functionality. The reference apps were provided for general usability qualities only; no brand, exact layout, text, imagery or palette is copied.
+
+- `app/src/theme.ts`: update spacing and radius tokens, use system sans-serif typography, and restore restrained separators while retaining DEDRO's obsidian, midnight and cyan palette.
+- `app/src/components/ui.tsx`: increase screen padding, vertical rhythm, typography readability and touch/input dimensions.
+- `app/src/components/Header.tsx`: adjust header height and touch targets.
+- `app/src/components/BottomNav.tsx`: increase nav breathing room and label readability without changing tabs or order.
+- `app/src/components/Hub.tsx`: improve discovery tile spacing, dimensions and text readability without changing routes or labels.
