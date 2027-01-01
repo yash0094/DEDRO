@@ -1,4 +1,5 @@
 import { Header } from '../../src/components/Header';
+import { EcosystemStart } from '../../src/components/EcosystemStart';
 import { HubGrid, type HubGroup } from '../../src/components/Hub';
 import { PageTitle, Screen } from '../../src/components/ui';
 import { supabase } from '../../src/lib/supabase';
@@ -39,6 +40,7 @@ export default function Explore() {
   return (
     <Screen header={<Header />}>
       <PageTitle title="EXPLORE" icon="search" subtitle="Find businesses, people, jobs, events and courses." />
+      <EcosystemStart role="member" />
       <HubGrid groups={groups} />
     </Screen>
   );
