@@ -11,17 +11,17 @@ import { bp, c, MAX_W, num, r, sp } from '../src/theme';
  * Everything on it is static marketing text. The preview card is an illustration with fictional numbers, and says so.
  */
 const FEATURES: [string, string, string][] = [
-  ['Finance', 'Portfolio, wallet and analytics', 'Record investments, track allocation and returns, and practise with a demo wallet that follows real wallet limits.'],
-  ['Business', 'Companies, ventures and capital', 'Browse approved companies, follow startups by stage, and pledge demo money to fundraising rounds.'],
-  ['Careers', 'Roles with a clear pipeline', 'Apply in a tap and follow every application through six stages. Companies hire from the same screen.'],
-  ['Network', 'People, messages and communities', 'Connect with people, chat with your connections, join communities and book events.'],
-  ['AI', 'An assistant with workspaces', 'Research briefs, document summaries, finance and business help, with your chats saved on your device.'],
-  ['Learning', 'Short courses that stick', 'Startup finance, valuation and pitching in plain words, with progress and certificates.'],
+  ['Funding', 'Discover businesses and funding opportunities', 'Explore companies, understand their journeys and connect with founders. DEDRO currently uses simulated money only.'],
+  ['Businesses', 'From idea to growing company', 'Discover ventures, explore founder pitches and help businesses find the people and support they need.'],
+  ['Work and earn', 'Skills meet real opportunities', 'Discover roles, tasks and collaboration opportunities posted by businesses, and follow your applications.'],
+  ['Connections', 'Founders, investors, mentors and members', 'Build relationships, join communities, attend events and find people to collaborate with.'],
+  ['Discovery', 'Find ideas, companies and people', 'Explore business updates, pitches, knowledge, discussions and opportunities in one place.'],
+  ['Growth', 'Learn, participate and grow', 'Build knowledge, share experience and take part in the business ecosystem around you.'],
 ];
 const STEPS: [string, string][] = [
   ['Create your account', 'Start with just your name, or use email or Google. A security check keeps bots out.'],
-  ['Follow and explore', 'Follow companies you like. Your Home dashboard fills with their updates, roles and events.'],
-  ['Act and track', 'Apply, book, connect or record an investment. Portfolio and Inbox keep score.'],
+  ['Discover and connect', 'Explore companies, founder ideas, opportunities, communities and events.'],
+  ['Take part and grow', 'Connect with founders, discover work, attend events and explore funding opportunities.'],
 ];
 const SECURITY: [string, string][] = [
   ['Row-level security', 'Every table in the database checks who you are before showing or changing a row.'],
@@ -69,10 +69,10 @@ export default function Welcome() {
           <View style={{ alignSelf: 'flex-start' }}><Badge label="Demo product · simulated money" tone="caution" /></View>
           <Text style={{ color: c.amethystBright, fontSize: 13, fontWeight: '700', letterSpacing: 2.2, textTransform: 'uppercase' }}>The integrated world of business</Text>
           <Text accessibilityRole="header" style={{ color: c.ink, fontSize: wide ? 52 : 36, lineHeight: wide ? 58 : 42, fontWeight: '800', letterSpacing: -1.2 }}>
-            Discover companies.{'\n'}Work, invest and grow.
+            Ideas become businesses.{'\n'}Businesses find room to grow.
           </Text>
           <Text style={{ color: c.muted, fontSize: wide ? 18 : 16, lineHeight: wide ? 28 : 24, maxWidth: 560 }}>
-            DEDRO brings businesses, careers, events and your portfolio into one calm, data-first dashboard. Built in Bengaluru for students, founders and early investors.
+            DEDRO brings founders, investors, members and businesses together to discover opportunities, build connections, find talent and explore funding — all in one connected ecosystem. Built in Bengaluru for India's next generation of builders.
           </Text>
           <View style={{ flexDirection: 'row', gap: sp.md, flexWrap: 'wrap' }}>
             <Button title="Get started, it's free" onPress={go} style={{ minWidth: 200 }} />
@@ -81,34 +81,25 @@ export default function Welcome() {
           <Text style={{ color: c.faint, fontSize: 12.5 }}>No card needed. Start with just your name.</Text>
         </View>
 
-        {/* Product preview: illustration with fictional numbers */}
-        <View style={{ flex: wide ? 1 : undefined, backgroundColor: c.surface, borderRadius: r.lg, borderWidth: 0, borderColor: c.line, padding: sp.lg, gap: sp.md }}>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-            <Text style={{ color: c.faint, fontSize: 12, fontWeight: '600' }}>{new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</Text>
-            <Badge label="Illustration" />
+        {/* Ecosystem preview: an illustrative journey across the DEDRO community */}
+        <View style={{ flex: wide ? 1 : undefined, backgroundColor: c.surface, borderRadius: r.lg, padding: sp.xl, gap: sp.lg }}>
+          <View style={{ gap: 6 }}>
+            <Badge label="One connected ecosystem" />
+            <Text style={{ color: c.ink, fontSize: 23, fontWeight: '800', lineHeight: 29 }}>Good ideas grow when the right people meet.</Text>
+            <Text style={{ color: c.muted, fontSize: 13.5, lineHeight: 21 }}>A simple view of how people and businesses can find each other on DEDRO.</Text>
           </View>
-          <Text style={{ color: c.ink, fontSize: 22, fontWeight: '800' }}>Good evening, Aarav</Text>
-          <View style={{ flexDirection: 'row', gap: sp.sm }}>
-            {[['Net worth', '₹68.2 L', '+0.05% today'], ['Cash', '₹8.43 L', 'Demo wallet']].map(([l, v, s]) => (
-              <View key={l} style={{ flex: 1, backgroundColor: c.input, borderRadius: r.md, borderWidth: 0, borderColor: c.lineSubtle, padding: sp.md, gap: 3 }}>
-                <Text style={{ color: c.faint, fontSize: 11.5 }}>{l}</Text>
-                <Text style={[{ color: c.ink, fontSize: 19, fontWeight: '800' }, num]}>{v}</Text>
-                <Text style={{ color: l === 'Net worth' ? c.gain : c.faint, fontSize: 11 }}>{s}</Text>
-              </View>
-            ))}
-          </View>
-          <View style={{ height: 90, backgroundColor: c.input, borderRadius: r.md, borderWidth: 0, borderColor: c.lineSubtle, overflow: 'hidden', flexDirection: 'row', alignItems: 'flex-end', paddingHorizontal: 10, gap: 5, paddingBottom: 10 }}>
-            {[28, 34, 30, 42, 38, 50, 46, 58, 55, 64, 60, 72].map((h, i) => (
-              <View key={i} style={{ flex: 1, height: h, borderRadius: 3, backgroundColor: i === 11 ? c.amethystBright : c.amethystDeep }} />
-            ))}
-          </View>
-          {[['Orbit Mobility', 'Raising seed · Bengaluru'], ['Product analyst', 'Atlas Innovations · Hybrid']].map(([t, s]) => (
-            <View key={t} style={{ flexDirection: 'row', alignItems: 'center', gap: sp.md, borderTopWidth: 0, borderTopColor: c.lineSubtle, paddingTop: sp.md }}>
-              <View style={{ width: 32, height: 32, borderRadius: r.sm, backgroundColor: c.active, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: c.ice, fontWeight: '700', fontSize: 12 }}>{t.slice(0, 2).toUpperCase()}</Text></View>
-              <View style={{ flex: 1 }}><Text style={{ color: c.ink, fontWeight: '600', fontSize: 13.5 }}>{t}</Text><Text style={{ color: c.faint, fontSize: 12 }}>{s}</Text></View>
+          {[
+            ['01', 'FOUNDERS', 'Share ideas, pitch ventures and find support.'],
+            ['02', 'INVESTORS', 'Discover businesses and explore opportunities.'],
+            ['03', 'MEMBERS', 'Find work, collaborate and build experience.'],
+            ['04', 'BUSINESSES', 'Meet talent, customers and potential partners.'],
+          ].map(([n, title, desc]) => (
+            <View key={n} style={{ flexDirection: 'row', alignItems: 'center', gap: sp.md, backgroundColor: c.input, borderRadius: r.md, padding: sp.md }}>
+              <View style={{ width: 36, height: 36, borderRadius: r.sm, backgroundColor: c.active, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: c.ice, fontWeight: '800', fontSize: 12 }}>{n}</Text></View>
+              <View style={{ flex: 1, gap: 3 }}><Text style={{ color: c.ink, fontWeight: '800', fontSize: 12, letterSpacing: 1 }}>{title}</Text><Text style={{ color: c.muted, fontSize: 12.5, lineHeight: 18 }}>{desc}</Text></View>
             </View>
           ))}
-          <Text style={{ color: c.faint, fontSize: 11 }}>Fictional names and numbers, for illustration.</Text>
+          <Text style={{ color: c.faint, fontSize: 11.5 }}>DEDRO is a growing platform. Feature availability depends on the current product release.</Text>
         </View>
       </View>
 
@@ -192,7 +183,7 @@ export default function Welcome() {
       <View style={[section, { paddingTop: 64 }]}>
         <View style={{ borderRadius: r.lg, borderWidth: 0, borderColor: c.amethystDeep, backgroundColor: c.surface2, padding: wide ? 48 : sp.xl, alignItems: 'center', gap: sp.lg }}>
           <Text style={{ color: c.ink, fontSize: wide ? 32 : 24, fontWeight: '800', textAlign: 'center', letterSpacing: -0.5 }}>Start exploring DEDRO</Text>
-          <Text style={{ color: c.muted, fontSize: 15, textAlign: 'center', maxWidth: 480 }}>Free to join. Your account works on the website and the Android app.</Text>
+          <Text style={{ color: c.muted, fontSize: 15, textAlign: 'center', maxWidth: 480 }}>Free to join. Join the ecosystem. Discover what you can build together.</Text>
           <Button title="Get started" onPress={go} style={{ minWidth: 220 }} />
         </View>
       </View>
