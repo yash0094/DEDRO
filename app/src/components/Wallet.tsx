@@ -5,7 +5,7 @@ import { useAuth } from '../lib/auth';
 import { rpcOk, supabase } from '../lib/supabase';
 import { GROUPS, inGroup, KIND_LABEL, type EntryKind, type Group } from '../lib/walletKinds';
 import { rows, useLoad } from '../lib/useLoad';
-import { c, num, sp } from '../theme';
+import { c, num, r, sp } from '../theme';
 import { dayTime, Pills, Progress, Sheet } from './kit';
 import { Badge, Button, Card, Empty, ErrorText, Field, ListRow, Notice, SectionHeader, Shimmer } from './ui';
 
