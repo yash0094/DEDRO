@@ -93,3 +93,8 @@ Also approved with the same "Yes": the phone app's opening screen (`AnimatedSpla
 
 Asked for by the owner: "Make the text inside the app bold".
 - `app/app/_layout.tsx`: every Text and TextInput is now at least bold (700), on the website and the phone. Text that was already bolder (800, 900) keeps its weight. Wording, sizes, colours, fonts and layout are unchanged.
+
+
+## Owner-approved ecosystem entry, 2 January 2027
+
+- `app/src/components/Hub.tsx`: improve spacing, card dimensions and text readability in existing discovery tiles. Routes, labels and feature availability stay unchanged.
