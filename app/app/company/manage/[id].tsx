@@ -49,7 +49,7 @@ export default function Manage() {
         <Button title="Post as company" size="sm" kind="secondary" disabled={!approved} onPress={() => router.push('/compose')} />
       </PageTitle>
       {co.status === 'rejected' ? (
-        <Card style={{ gap: sp.sm }}>
+        <Card style={{ gap: sp.lg, padding: sp.xl }}>
           <SectionHeader title="DEDRO did not approve this company" caption={co.review_note || 'Check the name, the website and the description.'} />
           {co.review_note !== undefined ? <Button title="I fixed it, send it again" size="sm" onPress={async () => { const m = await rpcOk('resubmit_company', { p_company: id }); setErr(m); if (!m) d.reload(); }} /> : null}
         </Card>
@@ -58,7 +58,7 @@ export default function Manage() {
       <Segmented value={tab} onChange={setTab} options={[['roles', 'Roles'], ['listings', 'Listings'], ['capital', 'Fundraising'], ['partners', 'Partnerships']]} />
 
       {tab === 'roles' ? (
-        <Card style={{ gap: 0 }}>
+        <Card style={{ gap: sp.md, padding: sp.xl }}>
           <SectionHeader title="Roles" caption="Open or close; applicants move through six stages" action="Hiring pipeline" onAction={() => router.push('/employer')} />
           <View style={{ height: sp.sm }} />
           {d.data.jobs.map((j, i) => <ListRow key={j.id} first={i === 0} title={j.title} subtitle={`${j.work_mode} · ${j.applications?.[0]?.count ?? 0} applicants`}
@@ -137,7 +137,7 @@ export default function Manage() {
       <Sheet open={sheet === 'partners'} onClose={() => setSheet(null)} title="Partnership request">
         <Field label="Title" value={part.title} onChangeText={(v) => setPart({ ...part, title: v })} maxLength={100} placeholder="e.g. Distribution partner wanted" />
         <Field label="Details" value={part.body} onChangeText={(v) => setPart({ ...part, body: v })} multiline maxLength={1500} />
-        <Text style={{ color: c.muted, fontSize: 12.5, fontWeight: '600' }}>Send to</Text>
+        <Text style={{ color: c.muted, fontSize: 14, lineHeight: 20, fontWeight: '600' }}>Send to</Text>
         <Pills value={part.to_company} onChange={(v) => setPart({ ...part, to_company: v })} options={[['', 'Anyone (open request)'], ...d.data.others.slice(0, 12).map((x) => [x.id, x.name] as [string, string])]} />
         <ErrorText text={err} />
         <Button title="Send" disabled={part.title.trim().length < 3} onPress={() => run(supabase.from('partnerships').insert({ from_company: id, to_company: part.to_company || null, title: part.title.trim(), body: part.body.trim() }))} />
