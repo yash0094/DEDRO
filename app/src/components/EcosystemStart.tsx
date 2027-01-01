@@ -12,7 +12,7 @@ const content: Record<Role, { eyebrow: string; title: string; body: string; acti
 export function EcosystemStart({ role }: { role: Role }) {
   const x = content[role];
   return (
-    <View style={{ backgroundColor: c.surface, borderRadius: r.xl, padding: sp.xl, gap: sp.lg }}>
+    <View style={{ backgroundColor: c.surface, borderRadius: r.lg, padding: sp.xl, gap: sp.lg }}>
       <View style={{ gap: sp.sm }}>
         <Text style={{ color: c.amethystBright, fontSize: 11, fontWeight: '800', letterSpacing: 1.5 }}>{x.eyebrow}</Text>
         <Text accessibilityRole="header" style={{ color: c.ink, fontSize: 25, lineHeight: 32, fontWeight: '700', letterSpacing: -0.45 }}>{x.title}</Text>
