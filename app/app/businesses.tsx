@@ -71,7 +71,7 @@ export default function Businesses() {
         <Button title="Register a company" size="sm" onPress={() => router.push('/company/new')} />
       </PageTitle>
       <TextInput value={q} onChangeText={setQ} placeholder="Search companies" placeholderTextColor={c.faint} accessibilityLabel="Search companies"
-        style={{ minHeight: 46, borderRadius: r.sm + 2, borderWidth: 0, borderColor: c.line, backgroundColor: c.input, color: c.ink, paddingHorizontal: 14, fontSize: 15 }} />
+        style={{ minHeight: 56, borderRadius: r.md, borderWidth: 0, borderColor: c.line, backgroundColor: c.input, color: c.ink, paddingHorizontal: 18, fontSize: 16 }} />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: sp.sm }}>
         <Chip label={locating ? 'Finding you…' : me ? 'Near me ✓' : 'Near me'} active={!!me} onPress={nearMe} />
         <Chip label="Verified only" active={verified} onPress={() => setVerified(!verified)} />
@@ -81,7 +81,7 @@ export default function Businesses() {
       {cities.length > 2 ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: sp.sm }}>{cities.map((x) => <Chip key={x} label={x === 'All' ? 'All cities' : x} active={city === x} onPress={() => setCity(x)} />)}</View> : null}
       <ErrorText text={err || d.err || side.err} />
       {!d.list ? <Shimmer width="100%" height={200} radius={12} /> : shown.length === 0 ? <Empty title="No companies match" body="Try another filter, or register your own company." /> : (
-        <Card style={{ gap: 0, paddingVertical: sp.sm }}>
+        <Card style={{ gap: 0, paddingVertical: sp.md }}>
           {shown.map((x, i) => {
             const on = follows.has(x.id);
             return <ListRow key={x.id} first={i === 0} lead={x.name} title={x.name} subtitle={[x.industry, x.city, away(x) !== null ? (away(x) === 0 ? 'in your city' : `${away(x)} km away`) : '', x.tagline].filter(Boolean).join(' · ')} onPress={() => router.push(`/company/${x.id}`)}
