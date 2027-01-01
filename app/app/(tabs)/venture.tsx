@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { CompanySwitcher } from '../../src/components/CompanySwitcher';
+import { EcosystemStart } from '../../src/components/EcosystemStart';
 import { Header } from '../../src/components/Header';
 import { HubGrid } from '../../src/components/Hub';
 import { opsGroups } from '../../src/components/OpsTools';
@@ -107,6 +108,7 @@ export default function Venture() {
 
   return (
     <Screen header={<Header />}>
+      <EcosystemStart role="founder" />
       <PageTitle title="VENTURE" icon="building" subtitle="Your companies, how they connect, and the way into each workspace.">
         <Button title="Add business" onPress={() => router.push('/add-business')} />
       </PageTitle>
