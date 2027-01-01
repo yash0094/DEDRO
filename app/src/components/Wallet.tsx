@@ -86,7 +86,7 @@ export function Wallet() {
           <Badge label="Demo money" tone="caution" />
         </View>
         <Text style={{ color: c.faint, fontSize: 14, lineHeight: 20 }} onPress={() => setHide((h) => !h)}>Available balance · tap to {hide ? 'show' : 'hide'}</Text>
-        <Text style={[{ color: c.ink, fontSize: 36, lineHeight: 44, fontWeight: '700', letterSpacing: -0.8 }, num]}>{hide ? '₹ ••••••' : rs(st.balance ?? 0)}</Text>
+        <Text style={[{ color: c.ink, fontSize: 38, lineHeight: 48, fontWeight: '700', letterSpacing: -0.8 }, num]}>{hide ? '₹ ••••••' : rs(st.balance ?? 0)}</Text>
         <Text style={{ color: c.faint, fontSize: 13, lineHeight: 19 }}>{st.holder}{st.frozen ? ' · Frozen' : ''}</Text>
       </View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: sp.md }}>
