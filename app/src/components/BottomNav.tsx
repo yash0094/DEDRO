@@ -55,7 +55,7 @@ const st = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(16,19,25,0.97)', borderRadius: 24,
     paddingHorizontal: 4, paddingVertical: 6, width: '94%', maxWidth: 440, elevation: 12, shadowColor: '#000', shadowOpacity: 0.55, shadowRadius: 20, shadowOffset: { width: 0, height: 8 },
   },
-  item: { flex: 1, minHeight: 52, minWidth: 64, alignItems: 'center', justifyContent: 'center', gap: 2 },
+  item: { flex: 1, minHeight: 56, minWidth: 64, alignItems: 'center', justifyContent: 'center', gap: 2 },
   icon: { width: 44, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
-  label: { fontSize: 10.5, color: c.faint, fontWeight: '800', letterSpacing: 0.8 },
+  label: { fontSize: 11, color: c.faint, fontWeight: '800', letterSpacing: 0.8 },
 });
