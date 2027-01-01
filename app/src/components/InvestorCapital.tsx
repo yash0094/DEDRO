@@ -33,7 +33,7 @@ const FLOW_KINDS = Object.keys(FLOW_LABEL) as FlowKind[];
 const today = () => new Date().toISOString().slice(0, 10);
 const sgn = (n: number, f: (x: number) => string) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${f(Math.abs(n))}`;
 const tone = (n: number) => (n > 0 ? 'gain' : n < 0 ? 'loss' : undefined);
-const Label = ({ t }: { t: string }) => <Text style={{ color: c.faint, fontSize: 12, fontWeight: '800', letterSpacing: 1 }}>{t.toUpperCase()}</Text>;
+const Label = ({ t }: { t: string }) => <Text style={{ color: c.faint, fontSize: 12, fontWeight: '700', letterSpacing: 0.8 }}>{t.toUpperCase()}</Text>;
 
 /** CAPITAL for investors: portfolios, returns, risk, income and reports. All figures come from the records you enter. DEDRO moves no money and gives no advice. */
 export function InvestorCapital() {
@@ -78,7 +78,7 @@ export function InvestorCapital() {
   return (
     <>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: sp.md }}>
-        <Text accessibilityRole="header" style={{ color: c.ink, fontSize: 24, fontWeight: '800', letterSpacing: 1.5, flex: 1 }}>CAPITAL</Text>
+        <Text accessibilityRole="header" style={{ color: c.ink, fontSize: 28, lineHeight: 35, fontWeight: '700', letterSpacing: 0.2, flex: 1 }}>CAPITAL</Text>
         <Badge label="Your records" tone="caution" />
       </View>
       <Segmented value={view} onChange={pick} options={VIEWS} />
@@ -138,7 +138,7 @@ function Overview({ inv, s, flows, hide, setHide, m, onAdd, goHoldings }: { inv:
             <StatTile label="REALISED GAIN" value={hide ? '••••' : sgn(parts.realised, inrShort)} sub="Sales less their cost, plus income" tone={tone(parts.realised)} />
             <StatTile label="UNREALISED GAIN" value={hide ? '••••' : sgn(parts.unrealised, inrShort)} sub="On what you still hold" tone={tone(parts.unrealised)} />
           </View>
-          <Text style={{ color: c.faint, fontSize: 11.5 }}>Total gain = value now + income + sale proceeds − money in = realised + unrealised.</Text>
+          <Text style={{ color: c.faint, fontSize: 13, lineHeight: 19 }}>Total gain = value now + income + sale proceeds − money in = realised + unrealised.</Text>
         </>
       ) : <Text style={{ color: c.faint, fontSize: 11.5 }}>Total gain = value now + income + sale proceeds − money in. It is not split into realised and unrealised until every sale you record has what that part cost you.</Text>}
 
@@ -159,7 +159,7 @@ function Overview({ inv, s, flows, hide, setHide, m, onAdd, goHoldings }: { inv:
         <Segmented value={period} onChange={setPeriod} options={PERIODS.map((x) => [x[0], x[0]] as [Period, string])} />
         <Text style={[{ color: perf.gain === 0 ? c.muted : perf.gain > 0 ? c.gain : c.loss, fontSize: 20, fontWeight: '800' }, num]}>{hide ? '••••' : `${perf.gain >= 0 ? '+' : '−'}${inr(Math.abs(perf.gain))} (${perf.pct}%)`}</Text>
         {hide ? null : <LineChart points={perf.points} height={190} />}
-        <Text style={{ color: c.faint, fontSize: 11.5 }}>Moves in recorded values only. Income and sales are not in this chart.</Text>
+        <Text style={{ color: c.faint, fontSize: 13, lineHeight: 19 }}>Moves in recorded values only. Income and sales are not in this chart.</Text>
         <Button title={range.open ? 'Close custom dates' : 'Custom dates'} size="sm" kind="secondary" onPress={() => setRange((x) => ({ ...x, open: !x.open }))} />
         {range.open ? (
           <View style={{ gap: sp.sm }}>
@@ -325,7 +325,7 @@ function Risk({ inv }: { inv: Inv[] }) {
         <StatTile label="BIGGEST FALL" value={enough ? `${maxDrawdown(pts)}%` : '–'} sub={enough ? 'Peak to low, month by month' : 'Needs 3 months of history'} tone={enough && maxDrawdown(pts) < 0 ? 'loss' : undefined} />
         <StatTile label="MONTHLY SWING" value={enough ? `${volatility(pts)}%` : '–'} sub={enough ? 'Typical month-to-month move' : 'Needs 3 months of history'} />
       </View>
-      <Text style={{ color: c.faint, fontSize: 11.5 }}>Fall and swing come from the values you recorded, so they only show changes you entered. Concentration index: below 1,500 is spread out, above 2,500 is concentrated.</Text>
+      <Text style={{ color: c.faint, fontSize: 13, lineHeight: 19 }}>Fall and swing come from the values you recorded, so they only show changes you entered. Concentration index: below 1,500 is spread out, above 2,500 is concentrated.</Text>
       {alerts.length ? (
         <Card style={{ gap: 6, borderColor: c.caution }}>
           <Text style={{ color: c.caution, fontWeight: '800' }}>What stands out</Text>
@@ -393,7 +393,7 @@ function Cash({ ready, ready20, inv, flows, reload, income12 }: { ready: boolean
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: sp.md }}>
         <StatTile label="INCOME, LAST 12 MONTHS" value={inrShort(income12)} sub="Dividends, interest, distributions" />
       </View>
-      <Text style={{ color: c.faint, fontSize: 11.5 }}>A record of money already received. It is not a promise of future income.</Text>
+      <Text style={{ color: c.faint, fontSize: 13, lineHeight: 19 }}>A record of money already received. It is not a promise of future income.</Text>
       <ErrorText text={err} />
       {months.length ? (
         <Card style={{ gap: 0 }}>
@@ -419,7 +419,7 @@ function Cash({ ready, ready20, inv, flows, reload, income12 }: { ready: boolean
         {ready20 && f.kind === 'proceeds' ? <Field label="What that part had cost you (₹, optional)" hint="Fill this in to see realised and unrealised gain separately." value={cost} onChangeText={setCost} keyboardType="decimal-pad" /> : null}
         <Field label="Date" value={f.on} onChangeText={(x) => setF({ ...f, on: x })} placeholder="YYYY-MM-DD" />
         <Field label="Note (optional)" value={f.note} onChangeText={(x) => setF({ ...f, note: x })} maxLength={200} />
-        <Text style={{ color: c.faint, fontSize: 11.5 }}>If you sell part of a holding, also update its value on the investment page so Value now stays right.</Text>
+        <Text style={{ color: c.faint, fontSize: 13, lineHeight: 19 }}>If you sell part of a holding, also update its value on the investment page so Value now stays right.</Text>
         <ErrorText text={err} />
         <Button title="Save" busy={busy} onPress={save} />
       </Sheet>

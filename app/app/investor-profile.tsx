@@ -35,7 +35,7 @@ export default function InvestorProfile() {
     <Screen header={<Header variant="inner" />} withNav={false}>
       <PageTitle title="Investor profile" subtitle="What you look for" />
       {!d.data && !d.err ? <Shimmer width="100%" height={120} radius={12} /> : null}
-      <Text style={{ color: c.muted, fontSize: 13, fontWeight: '600' }}>Investor type</Text>
+      <Text style={{ color: c.muted, fontSize: 14, lineHeight: 20, fontWeight: '600' }}>Investor type</Text>
       <Pills value={f.category || null} onChange={(k) => setF({ ...f, category: k })} options={INVESTOR_CATEGORIES} />
       {ready ? <Field label="About you" hint="A short introduction founders will read." value={f.bio} onChangeText={(x) => setF({ ...f, bio: x })} multiline maxLength={600} /> : null}
       <Field label="Investment thesis" value={f.thesis} onChangeText={(x) => setF({ ...f, thesis: x })} multiline maxLength={1000} />
@@ -47,7 +47,7 @@ export default function InvestorProfile() {
       {ready ? <Field label="Experience" hint="For example: 8 years in early-stage funds." value={f.experience} onChangeText={(x) => setF({ ...f, experience: x })} multiline maxLength={300} /> : null}
       {ready ? <Field label="Credentials" hint="Shown as written by you. DEDRO does not check it." value={f.credentials} onChangeText={(x) => setF({ ...f, credentials: x })} multiline maxLength={300} /> : null}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: sp.md }}>
-        <View style={{ flex: 1 }}><Text style={{ color: c.ink, fontWeight: '700' }}>Visible to founders</Text><Text style={{ color: c.faint, fontSize: 12.5 }}>Off by default. When on, signed-in members can read this page of details and your name.</Text></View>
+        <View style={{ flex: 1 }}><Text style={{ color: c.ink, fontWeight: '700' }}>Visible to founders</Text><Text style={{ color: c.faint, fontSize: 13.5, lineHeight: 20 }}>Off by default. When on, signed-in members can read this page of details and your name.</Text></View>
         <Switch value={f.visible} onValueChange={(v) => setF({ ...f, visible: v })} accessibilityLabel="Visible to founders" />
       </View>
       <ErrorText text={err ?? d.err} />

@@ -57,12 +57,12 @@ export default function Company() {
   }
   return (
     <Screen header={<Header variant="inner" />} withNav={false}>
-      <Card style={{ gap: sp.md }}>
+      <Card style={{ gap: sp.lg, padding: sp.xl }}>
         <View style={{ flexDirection: 'row', gap: sp.md, alignItems: 'center' }}>
           <Avatar name={co.name} path={co.logo_path} size={64} />
           <View style={{ flex: 1, gap: 4 }}>
             <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-              <Text style={{ color: c.ink, fontSize: 22, fontWeight: '800' }}>{co.name}</Text>
+              <Text style={{ color: c.ink, fontSize: 24, lineHeight: 30, fontWeight: '700' }}>{co.name}</Text>
               {co.verified ? <Badge label="Verified" tone="blue" /> : null}
               {co.status !== 'approved' ? <Badge label={co.status === 'pending' ? 'Waiting for approval' : 'Not approved'} tone="caution" /> : null}
             </View>
@@ -95,9 +95,9 @@ export default function Company() {
         <ErrorText text={err} />
       </Card>
       <Segmented value={tab} onChange={setTab} options={[['about', 'About'], ['posts', `Posts ${d.data.posts.length}`], ['jobs', `Roles ${d.data.jobs.length}`], ['products', 'Products'], ['capital', 'Capital']]} />
-      {tab === 'about' ? <Card><SectionHeader title="About" /><Text style={{ color: c.muted, lineHeight: 21 }}>{co.description || 'No description yet.'}</Text><Notice text="Company details are written by the company. DEDRO checks that companies exist, not their financial performance." /></Card> : null}
+      {tab === 'about' ? <Card style={{ gap: sp.md, padding: sp.xl }}><SectionHeader title="About" /><Text style={{ color: c.muted, lineHeight: 24 }}>{co.description || 'No description yet.'}</Text><Notice text="Company details are written by the company. DEDRO checks that companies exist, not their financial performance." /></Card> : null}
       {tab === 'posts' ? (d.data.posts.length ? d.data.posts.map((p) => <PostCard key={p.id} post={p} bookmarked={false} onChanged={d.reload} onHide={d.reload} />) : <Empty title="No posts yet" body="Company updates appear here." />) : null}
-      {tab === 'jobs' ? (d.data.jobs.length ? <Card style={{ gap: 0, paddingVertical: sp.sm }}>{d.data.jobs.map((j, i) => <ListRow key={j.id} first={i === 0} title={j.title} subtitle={`${j.work_mode}${j.location ? ' · ' + j.location : ''}`} right={<Badge label={j.is_open ? 'Open' : 'Closed'} tone={j.is_open ? 'gain' : 'neutral'} />} onPress={() => router.push(`/job/${j.id}`)} />)}</Card> : <Empty title="No roles" body="This company has no open roles." />) : null}
+      {tab === 'jobs' ? (d.data.jobs.length ? <Card style={{ gap: 0, paddingVertical: sp.md }}>{d.data.jobs.map((j, i) => <ListRow key={j.id} first={i === 0} title={j.title} subtitle={`${j.work_mode}${j.location ? ' · ' + j.location : ''}`} right={<Badge label={j.is_open ? 'Open' : 'Closed'} tone={j.is_open ? 'gain' : 'neutral'} />} onPress={() => router.push(`/job/${j.id}`)} />)}</Card> : <Empty title="No roles" body="This company has no open roles." />) : null}
       {tab === 'products' ? (d.data.listings.length ? <Card style={{ gap: 0, paddingVertical: sp.sm }}>{d.data.listings.map((x, i) => <ListRow key={x.id} first={i === 0} title={x.title} subtitle={x.category} value={x.price || undefined} onPress={() => router.push(`/listing/${x.id}`)} />)}</Card> : <Empty title="No listings" body="Products and services appear here." />) : null}
       {tab === 'capital' ? (d.data.camps.length ? d.data.camps.map((x) => (
         <Card key={x.id} style={{ gap: sp.sm }}>

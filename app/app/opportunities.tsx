@@ -35,7 +35,7 @@ export default function Opportunities() {
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: sp.sm }}>{(['all', 'Role', 'Event', 'Funding', 'Partnership'] as const).map((x) => <Chip key={x} label={x === 'all' ? 'All' : x + 's'} active={k === x} onPress={() => setK(x)} />)}</View>
       <ErrorText text={d.err} />
       {!d.data ? <Shimmer width="100%" height={200} radius={12} /> : shown.length === 0 ? <Empty title="Nothing open right now" body="New roles, events and rounds appear here." /> : (
-        <Card style={{ gap: 0, paddingVertical: sp.sm }}>
+        <Card style={{ gap: 0, paddingVertical: sp.md }}>
           {shown.map((x, i) => { const n = days(x.closes); return <ListRow key={x.kind + x.id} first={i === 0} title={x.title} subtitle={`${x.sub}${n !== null ? ` · ${n} day${n === 1 ? '' : 's'} left` : ''}`} onPress={() => router.push(x.href as never)} right={<Badge label={x.kind} tone="blue" />} />; })}
         </Card>
       )}

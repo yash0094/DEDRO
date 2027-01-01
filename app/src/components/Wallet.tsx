@@ -5,7 +5,7 @@ import { useAuth } from '../lib/auth';
 import { rpcOk, supabase } from '../lib/supabase';
 import { GROUPS, inGroup, KIND_LABEL, type EntryKind, type Group } from '../lib/walletKinds';
 import { rows, useLoad } from '../lib/useLoad';
-import { c, num, sp } from '../theme';
+import { c, num, r, sp } from '../theme';
 import { dayTime, Pills, Progress, Sheet } from './kit';
 import { Badge, Button, Card, Empty, ErrorText, Field, ListRow, Notice, SectionHeader, Shimmer } from './ui';
 
@@ -80,16 +80,16 @@ export function Wallet() {
   const shown = w.data.entries.filter((x) => inGroup(x.kind, filter));
   return (
     <>
-      <View style={{ backgroundColor: c.surface2, borderRadius: 12, borderWidth: 0, borderColor: c.line, borderTopColor: c.amethyst, borderTopWidth: 0, padding: sp.lg, gap: sp.sm }}>
+      <View style={{ backgroundColor: c.surface2, borderRadius: r.lg, borderWidth: 1, borderColor: c.lineSubtle, padding: sp.xl, gap: sp.md }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Text style={{ color: c.muted, fontSize: 12, fontWeight: '800', letterSpacing: 2 }}>DEDRO WALLET</Text>
+          <Text style={{ color: c.muted, fontSize: 12, fontWeight: '700', letterSpacing: 1.4 }}>DEDRO WALLET</Text>
           <Badge label="Demo money" tone="caution" />
         </View>
-        <Text style={{ color: c.faint, fontSize: 12.5 }} onPress={() => setHide((h) => !h)}>Available balance · tap to {hide ? 'show' : 'hide'}</Text>
-        <Text style={[{ color: c.ink, fontSize: 32, fontWeight: '800', letterSpacing: -0.8 }, num]}>{hide ? '₹ ••••••' : rs(st.balance ?? 0)}</Text>
-        <Text style={{ color: c.faint, fontSize: 12 }}>{st.holder}{st.frozen ? ' · Frozen' : ''}</Text>
+        <Text style={{ color: c.faint, fontSize: 14, lineHeight: 20 }} onPress={() => setHide((h) => !h)}>Available balance · tap to {hide ? 'show' : 'hide'}</Text>
+        <Text style={[{ color: c.ink, fontSize: 38, lineHeight: 48, fontWeight: '700', letterSpacing: -0.8 }, num]}>{hide ? '₹ ••••••' : rs(st.balance ?? 0)}</Text>
+        <Text style={{ color: c.faint, fontSize: 13, lineHeight: 19 }}>{st.holder}{st.frozen ? ' · Frozen' : ''}</Text>
       </View>
-      <View style={{ flexDirection: 'row', gap: sp.sm }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: sp.md }}>
         <Button title="Add" onPress={() => open('add')} style={{ flex: 1 }} />
         <Button title="Transfer" kind="secondary" onPress={() => open('send')} style={{ flex: 1 }} />
         <Button title="Withdraw" kind="secondary" onPress={() => open('withdraw')} style={{ flex: 1 }} />

@@ -8,9 +8,9 @@ export const c = {
   elevated: '#202733',        // elevated surface
   active: '#26303F',          // selected
   input: '#080A0F',           // input wells (secondary background)
-  line: 'transparent',        // borders and divider lines are switched off app-wide
-  lineSubtle: 'transparent',
-  lineStrong: 'transparent',
+  line: '#263445',             // restrained separators on dark surfaces
+  lineSubtle: '#202B38',
+  lineStrong: '#38516A',
   amethyst: '#20D1FF',        // Electric Cyan (primary accent)
   amethystBright: '#6FE0FF',  // light cyan
   amethystDeep: '#2070FF',    // Electric Blue
@@ -29,9 +29,9 @@ export const c = {
 };
 
 /** Corner radii. Financial-terminal feel: small, consistent corners. Pills only for tags and chips. */
-export const r = { xs: 6, sm: 8, md: 12, lg: 16, pill: 999 };
+export const r = { xs: 8, sm: 12, md: 16, lg: 20, xl: 24, pill: 999 };
 /** Spacing scale in px (4-point grid). */
-export const sp = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 };
+export const sp = { xs: 4, sm: 8, md: 12, lg: 18, xl: 24, xxl: 32, xxxl: 40 };
 /** Numbers line up in columns (prices, balances, tables). */
 export const num = { fontVariant: ['tabular-nums' as const] };
 /** Screen widths: phone below 600, tablet 600 to 1024, desktop above. Content never grows wider than MAX_W. */
@@ -69,6 +69,6 @@ export const type = {
 export const NAV_CLEARANCE = 84;
 
 /** The app font: Times New Roman on the website; the serif font of the phone on Android (it has no Times New Roman). */
-export const FONT = "'Times New Roman', Times, serif";
+export const FONT = 'System';
 /** Colours for tiles and charts, so each number has its own tint. */
 export const accents = [c.amethyst, c.blue, c.teal, c.white, c.gain, c.pink];

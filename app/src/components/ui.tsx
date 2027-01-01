@@ -25,7 +25,7 @@ export function Screen({ children, withNav = true, header }: { children: ReactNo
   useEffect(() => {
     Animated.timing(enter, { toValue: 1, duration: motion.reduced ? 0 : 220, easing: Easing.out(Easing.cubic), useNativeDriver: Platform.OS !== 'web' }).start();
   }, [enter]);
-  const pad = width >= bp.desktop ? sp.xxl : width >= bp.tablet ? sp.xl : sp.lg;
+  const pad = width >= bp.desktop ? sp.xxxl : width >= bp.tablet ? sp.xxl : sp.xl;
   return (
     <Animated.View style={{ flex: 1, backgroundColor: screenBg, opacity: enter, transform: [{ translateY: enter.interpolate({ inputRange: [0, 1], outputRange: [8, 0] }) }] }}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -33,7 +33,7 @@ export function Screen({ children, withNav = true, header }: { children: ReactNo
         <ScrollView
           {...(withNav ? navScroll : {})}
           keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{ padding: pad, paddingBottom: (withNav ? NAV_CLEARANCE : s(8)) + insets.bottom, gap: sp.lg, width: '100%', maxWidth: MAX_W, alignSelf: 'center' }}
+          contentContainerStyle={{ padding: pad, paddingBottom: (withNav ? NAV_CLEARANCE : s(8)) + insets.bottom, gap: sp.xl, width: '100%', maxWidth: MAX_W, alignSelf: 'center' }}
         >
           {children}
         </ScrollView>
@@ -227,7 +227,7 @@ export function ListRow({ title, subtitle, value, tone, lead, icon, onPress, fir
       {onPress && !right ? <View style={{ transform: [{ rotate: '-90deg' }] }}><Glyph name="chevron" size={15} color={c.faint} sw={2} /></View> : null}
     </>
   );
-  const base: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: sp.md, paddingVertical: sp.md, borderTopWidth: 0, borderTopColor: c.lineSubtle, minHeight: 52 };
+  const base: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: sp.md, paddingVertical: sp.md, borderTopWidth: 0, borderTopColor: c.lineSubtle, minHeight: 60 };
   return onPress
     ? <Pressable onPress={onPress} accessibilityRole="button" style={(s0) => [base, s0.pressed && { opacity: 0.7 }, (s0 as { hovered?: boolean }).hovered && { backgroundColor: 'rgba(255,255,255,0.02)' }]}>{body}</Pressable>
     : <View style={base}>{body}</View>;
@@ -249,7 +249,7 @@ export function Segmented<T extends string>({ value, options, onChange }: { valu
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 4, padding: 3, backgroundColor: c.input, borderRadius: r.md, borderWidth: 0, borderColor: c.lineSubtle }} style={{ flexGrow: 0, alignSelf: 'flex-start', maxWidth: '100%' }}>
       {options.map(([k, l]) => (
         <Pressable key={k} onPress={() => onChange(k)} accessibilityRole="tab" aria-selected={value === k}
-          style={{ paddingHorizontal: 14, minHeight: 34, justifyContent: 'center', borderRadius: r.sm, backgroundColor: value === k ? c.active : 'transparent' }}>
+          style={{ paddingHorizontal: 14, minHeight: 40, justifyContent: 'center', borderRadius: r.sm, backgroundColor: value === k ? c.active : 'transparent' }}>
           <Text style={{ color: value === k ? c.ink : c.faint, fontWeight: '700', fontSize: 13 }}>{l}</Text>
         </Pressable>
       ))}
@@ -301,15 +301,15 @@ export function ErrorText({ text }: { text: string | null }) {
 }
 
 export const st = StyleSheet.create({
-  btn: { minHeight: 44, borderRadius: r.sm + 2, borderWidth: 0, alignItems: 'center', justifyContent: 'center', paddingHorizontal: sp.lg + 2 },
+  btn: { minHeight: 48, borderRadius: r.md, borderWidth: 0, alignItems: 'center', justifyContent: 'center', paddingHorizontal: sp.lg + 2 },
   btnText: { color: c.ink, fontWeight: '700', fontSize: 14.5, letterSpacing: -0.2 },
   label: { color: c.muted, fontSize: 12.5, fontWeight: '600' },
   hint: { color: c.faint, fontSize: 11.5 },
-  input: { minHeight: 46, borderRadius: r.sm + 2, borderWidth: 0, borderColor: c.line, backgroundColor: c.input, color: c.ink, paddingHorizontal: sp.md + 2, fontSize: 15 },
-  card: { backgroundColor: c.surface, borderRadius: r.md, borderWidth: 0, borderColor: c.lineSubtle, padding: sp.lg, gap: sp.md },
+  input: { minHeight: 52, borderRadius: r.md, borderWidth: 0, borderColor: c.line, backgroundColor: c.input, color: c.ink, paddingHorizontal: sp.md + 2, fontSize: 16 },
+  card: { backgroundColor: c.surface, borderRadius: r.md, borderWidth: 0, borderColor: c.lineSubtle, padding: sp.xl, gap: sp.lg },
   chip: { paddingHorizontal: sp.md + 2, minHeight: 34, justifyContent: 'center', borderRadius: r.pill, borderWidth: 0, borderColor: c.line, backgroundColor: c.surface },
-  h2: { color: c.ink, fontSize: 15.5, lineHeight: 21, fontWeight: '700', letterSpacing: -0.1 },
-  pageTitle: { color: c.ink, fontSize: 24, lineHeight: 30, fontWeight: '800', letterSpacing: -0.4 },
+  h2: { color: c.ink, fontSize: 17, lineHeight: 24, fontWeight: '700', letterSpacing: -0.1 },
+  pageTitle: { color: c.ink, fontSize: 27, lineHeight: 34, fontWeight: '700', letterSpacing: -0.4 },
   link: { color: c.amethystBright, fontWeight: '600', fontSize: 13.5 },
 });
 

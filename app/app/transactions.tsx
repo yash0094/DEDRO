@@ -35,7 +35,7 @@ export default function Transactions() {
         <Button title="Download CSV" size="sm" kind="secondary" disabled={!list.length} onPress={exportCsv} />
       </PageTitle>
       <TextInput value={q} onChangeText={setQ} placeholder="Search by person or note" placeholderTextColor={c.faint} accessibilityLabel="Search transactions"
-        style={{ minHeight: 46, borderRadius: r.sm + 2, borderWidth: 0, borderColor: c.line, backgroundColor: c.input, color: c.ink, paddingHorizontal: 14, fontSize: 15 }} />
+        style={{ minHeight: 56, borderRadius: r.md, borderWidth: 0, borderColor: c.line, backgroundColor: c.input, color: c.ink, paddingHorizontal: 18, fontSize: 16 }} />
       <Pills value={kind} onChange={setKind} options={GROUPS} />
       <View style={{ flexDirection: 'row', gap: sp.sm }}>
         <View style={{ flex: 1 }}><Field label="From" value={from} onChangeText={setFrom} placeholder="YYYY-MM-DD" /></View>
@@ -43,7 +43,7 @@ export default function Transactions() {
       </View>
       <ErrorText text={d.err} />
       {!d.data ? <Shimmer width="100%" height={200} radius={12} /> : list.length === 0 ? <Empty title="No transactions" body="Wallet activity appears here." /> : (
-        <Card style={{ gap: 0, paddingVertical: sp.sm }}>
+        <Card style={{ gap: 0, paddingVertical: sp.md }}>
           {list.map((x, i) => <ListRow key={x.id} first={i === 0} lead={x.amount_paise > 0 ? '↓' : '↑'} title={`${LABEL[x.kind]}${x.counterparty ? ' · ' + x.counterparty : ''}`} subtitle={`${dayTime(x.created_at)}${x.note ? ' · ' + x.note : ''}`}
             value={`${x.amount_paise > 0 ? '+' : '−'}${rs(x.amount_paise)}`} tone={x.amount_paise > 0 ? 'gain' : undefined} onPress={() => setOpen(x)} />)}
         </Card>
