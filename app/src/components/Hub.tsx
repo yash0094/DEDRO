@@ -18,13 +18,13 @@ export function HubGrid({ groups }: { groups: HubGroup[] }) {
             {g.tiles.map((t) => (
               <Pressable key={g.title + t.label} disabled={!!t.locked} onPress={() => router.push(t.href)} accessibilityRole="link" aria-disabled={!!t.locked}
                 accessibilityLabel={t.locked ? `${t.label}. ${t.locked}` : `${t.label}. ${t.desc}`}
-                style={({ pressed }) => ({ flexBasis: 150, flexGrow: 1, minHeight: 92, padding: sp.md, gap: 8, borderRadius: r.md, backgroundColor: pressed ? c.elevated : c.surface, opacity: t.locked ? 0.5 : 1 })}>
-                <View style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: c.active, alignItems: 'center', justifyContent: 'center' }}>
+                style={({ pressed }) => ({ flexBasis: 150, flexGrow: 1, minHeight: 112, padding: sp.lg, gap: sp.md, borderRadius: r.lg, backgroundColor: pressed ? c.elevated : c.surface, opacity: t.locked ? 0.5 : 1 })}>
+                <View style={{ width: 40, height: 40, borderRadius: r.md, backgroundColor: c.active, alignItems: 'center', justifyContent: 'center' }}>
                   <Glyph name={t.locked ? 'lock' : t.icon} size={19} color={c.amethystBright} />
                 </View>
                 <View style={{ gap: 1 }}>
-                  <Text style={{ color: c.ink, fontWeight: '700', fontSize: 14 }} numberOfLines={1}>{t.label}</Text>
-                  <Text style={{ color: c.faint, fontSize: 11.5, lineHeight: 15 }} numberOfLines={2}>{t.locked ?? t.desc}</Text>
+                  <Text style={{ color: c.ink, fontWeight: '700', fontSize: 15 }} numberOfLines={1}>{t.label}</Text>
+                  <Text style={{ color: c.faint, fontSize: 12.5, lineHeight: 18 }} numberOfLines={2}>{t.locked ?? t.desc}</Text>
                 </View>
               </Pressable>
             ))}
