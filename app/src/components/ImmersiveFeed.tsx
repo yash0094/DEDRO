@@ -95,7 +95,7 @@ export function ImmersiveFeed() {
     return (
       <View style={{ width, height: pageHeight, backgroundColor: '#050812', overflow: 'hidden' }}>
         {item.format === 'video' && videoUrl ? (
-          <MotionItem uri={videoUrl} cover={item.cover_path} active={activeItem} paused={!activeItem} muted={muted} width={width} height={height} onWatched={() => {}} onFail={() => setNotice('This video could not be played.')} />
+          <MotionItem uri={videoUrl} cover={item.cover_path} active={activeItem} paused={!activeItem} muted={muted} width={width} height={pageHeight} onWatched={() => {}} onFail={() => setNotice('This video could not be played.')} />
         ) : (
           <View style={{ flex: 1, justifyContent: 'center', paddingHorizontal: sp.xl, paddingTop: sp.xl, paddingBottom: 112 }}>
             {item.cover_path ? <Image source={{ uri: mediaUrl(item.cover_path) }} resizeMode="contain" style={{ width: '100%', maxHeight: pageHeight * 0.48, aspectRatio: 16 / 9, marginBottom: sp.lg }} /> : null}
@@ -152,7 +152,7 @@ export function ImmersiveFeed() {
           if (next >= posts.length - 6 && !loadingMore) void loadPage(true);
         }}
         onScrollEndDrag={Platform.OS === 'web' ? (e) => {
-          const next = Math.max(0, Math.min(posts.length - 1, Math.round(e.nativeEvent.contentOffset.y / height)));
+          const next = Math.max(0, Math.min(posts.length - 1, Math.round(e.nativeEvent.contentOffset.y / pageHeight)));
           setActive(next);
           if (next >= posts.length - 6 && !loadingMore) void loadPage(true);
         } : undefined}
