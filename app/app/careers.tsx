@@ -46,7 +46,7 @@ export default function Careers() {
         <Button title="I'm hiring" size="sm" kind="secondary" onPress={() => router.push('/companies')} />
       </PageTitle>
       <TextInput value={q} onChangeText={setQ} placeholder="Search roles, companies, cities" placeholderTextColor={c.faint} accessibilityLabel="Search roles"
-        style={{ minHeight: 46, borderRadius: r.sm + 2, borderWidth: 0, borderColor: c.line, backgroundColor: c.input, color: c.ink, paddingHorizontal: 14, fontSize: 15 }} />
+        style={{ minHeight: 56, borderRadius: r.md, borderWidth: 0, borderColor: c.line, backgroundColor: c.input, color: c.ink, paddingHorizontal: 18, fontSize: 16 }} />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: sp.sm }}>
         {[['all', 'Any mode'], ['remote', 'Remote'], ['hybrid', 'Hybrid'], ['onsite', 'Onsite']].map(([k, l]) => <Chip key={k} label={l} active={mode === k} onPress={() => setMode(k)} />)}
       </View>
@@ -56,7 +56,7 @@ export default function Careers() {
       </View>
       <ErrorText text={err || d.err} />
       {!d.list ? <Shimmer width="100%" height={200} radius={12} /> : shown.length === 0 ? <Empty title="No roles match" body="Try another filter." /> : (
-        <Card style={{ gap: 0, paddingVertical: sp.sm }}>
+        <Card style={{ gap: 0, paddingVertical: sp.md }}>
           {shown.map((j, i) => (
             <ListRow key={j.id} first={i === 0} lead={j.company?.name ?? 'J'} title={j.title} subtitle={[j.company?.name, j.work_mode, j.location, j.pay, ago(j.created_at)].filter(Boolean).join(' · ')} onPress={() => router.push(`/job/${j.id}`)}
               right={<View style={{ flexDirection: 'row', gap: 6, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'flex-end', flexShrink: 1 }}>{has.applied.has(j.id) ? <Badge label="Applied" tone="gain" /> : null}<Button title={has.saved.has(j.id) ? 'Saved' : 'Save'} size="sm" kind="secondary" onPress={() => toggle(j.id)} /></View>} />
