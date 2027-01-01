@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Text, View } from 'react-native';
 import { Header } from '../../src/components/Header';
+import { EcosystemStart } from '../../src/components/EcosystemStart';
 import { HubGrid, type HubGroup } from '../../src/components/Hub';
 import { Progress } from '../../src/components/kit';
 import { Badge, Button, Card, Chip, Empty, ErrorText, Field, Notice, PageTitle, Panel, Screen, SectionHeader, Segmented, Shimmer, StatTile } from '../../src/components/ui';
@@ -74,6 +75,7 @@ export default function DealFlow() {
 
   return (
     <Screen header={<Header />}>
+      <EcosystemStart role="investor" />
       <PageTitle title="DEALS" icon="handshake" subtitle="Find companies raising, look into them, and keep your own pipeline." />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: sp.md }}>
         <StatTile label="Active deals" count={sum.live} format={(n) => String(Math.round(n))} value="" loading={!d.data} onPress={() => router.push('/deals')} />
