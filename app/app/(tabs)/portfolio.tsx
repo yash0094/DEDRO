@@ -68,7 +68,7 @@ function MemberWallet() {
   return (
     <Screen header={<Header />}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: sp.md }}>
-        <Text accessibilityRole="header" style={{ color: c.ink, fontSize: 24, fontWeight: '800', letterSpacing: 1.5, flex: 1 }}>WALLET</Text>
+        <Text accessibilityRole="header" style={{ color: c.ink, fontSize: 26, lineHeight: 32, fontWeight: '700', letterSpacing: -0.35, flex: 1 }}>WALLET</Text>
         <Badge label="Simulated" tone="caution" />
       </View>
       <Segmented value={view} onChange={pick} options={[['overview', 'Overview'], ['wallet', 'Wallet'], ['investments', 'Investments']]} />
@@ -79,7 +79,7 @@ function MemberWallet() {
       {view === 'overview' ? (!data.data ? <Shimmer width="100%" height={260} radius={12} /> : (
         <>
           {/* Wallet: cash only. Investments are counted separately below. */}
-          <Card style={{ gap: sp.md }}>
+          <Card style={{ gap: sp.lg, padding: sp.xl }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
               <Text style={{ color: c.faint, fontSize: 12, fontWeight: '800', letterSpacing: 1.6 }}>WALLET · CASH</Text>
               <Pressable onPress={() => setHide((h) => !h)} hitSlop={10} accessibilityRole="button" accessibilityLabel={hide ? 'Show balances' : 'Hide balances'}
@@ -88,8 +88,8 @@ function MemberWallet() {
                 <Text style={{ color: c.muted, fontSize: 12.5 }}>{hide ? 'Show' : 'Hide'}</Text>
               </Pressable>
             </View>
-            <Text style={[{ color: c.ink, fontSize: 36, fontWeight: '800', letterSpacing: -1 }, num]}>{data.data.walletOpen ? (hide ? '₹ ••••••' : inr(cash)) : 'Not opened'}</Text>
-            <Text style={{ color: c.faint, fontSize: 12 }}>Cash in your demo wallet. Your investments are counted separately below.</Text>
+            <Text style={[{ color: c.ink, fontSize: 38, lineHeight: 46, fontWeight: '700', letterSpacing: -0.8 }, num]}>{data.data.walletOpen ? (hide ? '₹ ••••••' : inr(cash)) : 'Not opened'}</Text>
+            <Text style={{ color: c.faint, fontSize: 13.5, lineHeight: 20 }}>Cash in your demo wallet. Your investments are counted separately below.</Text>
             <View style={{ flexDirection: 'row', gap: sp.sm }}>
               <Button title="Add funds" onPress={() => router.push('/portfolio?view=wallet&do=add')} style={{ flex: 1 }} />
               <Button title="Transfer to Bank" kind="secondary" onPress={() => router.push('/portfolio?view=wallet&do=withdraw')} style={{ flex: 1 }} />
