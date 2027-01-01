@@ -31,7 +31,7 @@ export default function Capital() {
       {!d.list ? <Shimmer width="100%" height={200} radius={12} /> : list.length === 0 ? <Empty title="No rounds" body="Companies start fundraising from their owner tools." /> : list.map((x) => (
         <Card key={x.id} style={{ gap: sp.lg, padding: sp.xl }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: sp.sm }}>
-            <View style={{ flex: 1 }}><Text style={{ color: c.ink, fontWeight: '700', fontSize: 18, lineHeight: 24 }}>{x.title}</Text><Text style={{ color: c.faint, fontSize: 13.5, lineHeight: 20 }}>{x.company?.name · {x.company?.industry} · closes {new Date(x.closes_on).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</Text></View>
+            <View style={{ flex: 1 }}><Text style={{ color: c.ink, fontWeight: '700', fontSize: 18, lineHeight: 24 }}>{x.title}</Text><Text style={{ color: c.faint, fontSize: 13.5, lineHeight: 20 }}>{`${x.company?.name ?? ''} · ${x.company?.industry ?? ''} · closes ${new Date(x.closes_on).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}`}</Text></View>
             <Badge label={x.company?.stage ?? ''} tone="blue" />
           </View>
           <Progress value={x.raised / x.target_rupees} label={`${inrShort(x.raised)} of ${inrShort(x.target_rupees)}`} right={`${x.investors} investors`} />
