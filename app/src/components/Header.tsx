@@ -68,10 +68,10 @@ export function Header({ variant = 'home', title, crown = false }: { variant?: '
 }
 
 const st = StyleSheet.create({
-  bar: { height: 64, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: sp.lg - 2, width: '100%', maxWidth: MAX_W + 64, alignSelf: 'center' },
-  brand: { color: c.ink, fontSize: 19, fontWeight: '800', letterSpacing: 5 },
+  bar: { height: 72, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: sp.lg - 2, width: '100%', maxWidth: MAX_W + 64, alignSelf: 'center' },
+  brand: { color: c.ink, fontSize: 19, fontWeight: '800', letterSpacing: 3.5 },
   demo: { color: c.faint, fontSize: 8.5, fontWeight: '700', letterSpacing: 1.4, marginTop: 1 },
-  icon: { width: 38, height: 38, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  icon: { width: 42, height: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   badge: { position: 'absolute', top: 3, right: 2, minWidth: 16, height: 16, borderRadius: 8, paddingHorizontal: 3, backgroundColor: c.amethyst, alignItems: 'center', justifyContent: 'center', borderWidth: 0, borderColor: c.midnight },
   titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: sp.md, paddingHorizontal: sp.lg, paddingBottom: sp.md, width: '100%', maxWidth: MAX_W + 64, alignSelf: 'center' },
   title: { color: c.ink, fontSize: 22, fontWeight: '800', letterSpacing: -0.3, flex: 1 },
